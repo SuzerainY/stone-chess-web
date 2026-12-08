@@ -43,6 +43,7 @@ describe("decodeStreamLine on a recorded finished game", () => {
       position: {
         fen: "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1",
         turn: "white",
+        ply: 0,
         lastMove: undefined,
         clocks: { white: 600, black: 600 },
       },
@@ -55,6 +56,7 @@ describe("decodeStreamLine on a recorded finished game", () => {
       position: {
         fen: "8/ppk3p1/2pp4/8/1P5P/P7/1r5b/4K1r1 w - - 1 42",
         turn: "white",
+        ply: 82,
         lastMove: { from: "g5", to: "g1", promotion: undefined },
         clocks: { white: 788, black: 158 },
       },
@@ -105,6 +107,8 @@ describe("decodeStreamLine on single lines", () => {
     ["a move outside the board", '{"fen":"8/8/8/8/8/8/8/k6K b - - 0 60","lm":"h2h9"}'],
     ["an unknown promotion", '{"fen":"8/8/8/8/8/8/8/k6K b - - 0 60","lm":"h2h1k"}'],
     ["a FEN with no side to move", '{"fen":"8/8/8/8/8/8/8/k6K","lm":"h2h1"}'],
+    ["a FEN with no move number", '{"fen":"8/8/8/8/8/8/8/k6K b - - 0","lm":"h2h1"}'],
+    ["a FEN with move number 0", '{"fen":"8/8/8/8/8/8/8/k6K b - - 0 0","lm":"h2h1"}'],
     ["an unknown status", '{"id":"abcdEFGH","status":{"id":99,"name":"exploded"}}'],
     ["an unknown winner", '{"id":"abcdEFGH","status":{"id":30,"name":"mate"},"winner":"red"}'],
     ["a malformed game id", '{"id":"abc","status":{"id":30,"name":"mate"}}'],

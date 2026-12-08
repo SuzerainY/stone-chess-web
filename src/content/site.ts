@@ -1,4 +1,5 @@
 import type { ShownPerf } from "@/lichess/profile";
+import type { ResultCopy, ResultWording } from "@/lichess/result";
 
 export type ExternalHref = `https://${string}`;
 export type InPageHref = `#${string}`;
@@ -66,6 +67,9 @@ export type SiteContent = {
     readonly caption: string;
     readonly unavailable: RichText;
   };
+  readonly live: {
+    readonly results: ResultCopy;
+  };
   readonly status: {
     readonly heading: string;
     readonly body: RichText;
@@ -105,6 +109,16 @@ const lichess: ExternalLink = {
   href: "https://lichess.org/@/StoneChessGo",
 };
 
+const gameOver = "Game over";
+
+function same(sentence: string): ResultWording {
+  return { won: sentence, lost: sentence, drawn: sentence };
+}
+
+function decisive(won: string, lost: string): ResultWording {
+  return { won, lost, drawn: gameOver };
+}
+
 const roadmapAnchor: InPageHref = "#roadmap";
 const downloadAnchor: InPageHref = "#download";
 
@@ -142,6 +156,27 @@ export const site: SiteContent = {
     caption:
       "Live from Lichess. A bot's Lichess rating comes mostly from games against other bots, so it does not compare directly with human ratings or with the estimated CCRL targets below.",
     unavailable: ["Lichess stats are unavailable right now. They are on the ", lichess, " profile."],
+  },
+  live: {
+    results: {
+      scores: { white: "1–0", black: "0–1", none: "½–½" },
+      sentences: {
+        mate: decisive("StoneChessGo won by checkmate", "StoneChessGo lost by checkmate"),
+        resign: decisive("StoneChessGo won by resignation", "StoneChessGo lost by resignation"),
+        outoftime: {
+          won: "StoneChessGo won on time",
+          lost: "StoneChessGo lost on time",
+          drawn: "Draw: time ran out, but the other side could not checkmate",
+        },
+        timeout: decisive("StoneChessGo won: its opponent left the game", "StoneChessGo lost: it left the game"),
+        stalemate: same("Draw by stalemate"),
+        draw: same("Draw"),
+        insufficientMaterialClaim: same("Draw by insufficient material"),
+        cheat: same("Game ended by Lichess"),
+        unknownFinish: same(gameOver),
+        variantEnd: same(gameOver),
+      },
+    },
   },
   status: {
     heading: "Where it stands today",

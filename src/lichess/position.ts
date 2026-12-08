@@ -17,6 +17,7 @@ export type Move = {
 export type Position = {
   readonly fen: string;
   readonly turn: Color;
+  readonly ply: number;
   readonly lastMove: Move | undefined;
   readonly clocks: ByColor<number> | undefined;
 };
@@ -50,6 +51,12 @@ export function parseUciMove(uci: string): Move | undefined {
 }
 
 const turns: Readonly<Record<"w" | "b", Color>> = { w: "white", b: "black" };
+const turnPly: Readonly<Record<Color, number>> = { white: 0, black: 1 };
+
+function plyOf(fullMoves: string | undefined, turn: Color): number | undefined {
+  const moves = Number(fullMoves);
+  return Number.isInteger(moves) && moves >= 1 ? (moves - 1) * 2 + turnPly[turn] : undefined;
+}
 
 function decodeClocks(json: JsonObject): ByColor<number> | undefined {
   const white = numberField(json, "wc");
@@ -59,11 +66,14 @@ function decodeClocks(json: JsonObject): ByColor<number> | undefined {
 
 export function decodePosition(json: JsonObject): Position | undefined {
   const fen = stringField(json, "fen");
-  const turnKey = fen?.split(" ")[1];
+  const fields = fen?.split(" ") ?? [];
+  const turnKey = fields[1];
+  const turn = isKeyOf(turns, turnKey) ? turns[turnKey] : undefined;
+  const ply = turn === undefined ? undefined : plyOf(fields[5], turn);
   const uci = stringField(json, "lm");
   const lastMove = uci === undefined ? undefined : parseUciMove(uci);
-  if (fen === undefined || !isKeyOf(turns, turnKey) || (uci !== undefined && lastMove === undefined)) {
+  if (fen === undefined || turn === undefined || ply === undefined || (uci !== undefined && lastMove === undefined)) {
     return undefined;
   }
-  return { fen, turn: turns[turnKey], lastMove, clocks: decodeClocks(json) };
+  return { fen, turn, ply, lastMove, clocks: decodeClocks(json) };
 }

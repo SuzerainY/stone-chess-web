@@ -53,6 +53,21 @@ const statuses: Readonly<Record<GameStatus, true>> = {
   variantEnd: true,
 };
 
+export type NoResultStatus = "created" | "started" | "aborted" | "noStart";
+
+export type ResultStatus = Exclude<GameStatus, NoResultStatus>;
+
+const noResultStatuses: Readonly<Record<NoResultStatus, true>> = {
+  created: true,
+  started: true,
+  aborted: true,
+  noStart: true,
+};
+
+export function hasResult(status: GameStatus): status is ResultStatus {
+  return !isKeyOf(noResultStatuses, status);
+}
+
 export type Player = {
   readonly id: string;
   readonly name: string;
