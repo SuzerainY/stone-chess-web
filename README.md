@@ -36,3 +36,11 @@ Every link renders through `SiteLink` in [src/components/site-link.tsx](src/comp
 | `src/content/site.ts` | All copy and links |
 | `src/lichess/` | Lichess API URLs and the decoders that check every response at the boundary; recorded responses in `testdata/` |
 | `src/assets/` | The logo used in the header and hero |
+
+## Licence
+
+Copyright (C) 2026 Ryan White.
+
+This site is free software: you can redistribute it and modify it under the terms of the GNU General Public License, version 3 or (at your option) any later version, as published by the Free Software Foundation. See [LICENSE](LICENSE).
+The source of the deployed site is the `main` branch of this repository.
+The Stone Chess engine itself is a separate project under the MIT License.

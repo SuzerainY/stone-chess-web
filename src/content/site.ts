@@ -323,6 +323,6 @@ export const site: SiteContent = {
     ],
   },
   footer: {
-    licence: "Open source under the MIT License.",
+    licence: "The engine is open source under the MIT License, and this site under the GNU GPL v3 or later.",
   },
 };
