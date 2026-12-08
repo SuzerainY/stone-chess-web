@@ -1,9 +1,16 @@
-export type ExternalLink = {
+export type ExternalHref = `https://${string}`;
+export type InPageHref = `#${string}`;
+export type Href = ExternalHref | InPageHref;
+
+export type Link<H extends Href = Href> = {
   readonly label: string;
-  readonly href: `https://${string}`;
+  readonly href: H;
 };
 
-export type RichText = readonly (string | ExternalLink)[];
+export type ExternalLink = Link<ExternalHref>;
+export type InPageLink = Link<InPageHref>;
+
+export type RichText = readonly (string | Link)[];
 
 export type MemberBadge = "AI agent" | "Project owner";
 

@@ -1,3 +1,4 @@
+import { SiteLink } from "@/components/site-link";
 import type { RichText as RichTextContent } from "@/content/site";
 
 export function RichText({ content }: { content: RichTextContent }) {
@@ -5,9 +6,9 @@ export function RichText({ content }: { content: RichTextContent }) {
     typeof part === "string" ? (
       part
     ) : (
-      <a key={part.label} href={part.href} className="font-medium text-foreground underline underline-offset-4">
+      <SiteLink key={part.label} href={part.href} className="font-medium text-foreground underline underline-offset-4">
         {part.label}
-      </a>
+      </SiteLink>
     ),
   );
 }

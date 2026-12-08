@@ -22,6 +22,8 @@ Node.js 20.9 or later and npm. Adding shadcn/ui components with the CLI needs No
 
 All text and links on the page are in [src/content/site.ts](src/content/site.ts).
 The `SiteContent` type there checks every edit at compile time.
+A link's href type sets its behaviour: an `https://` link opens in a new tab, and a `#` link scrolls within the page.
+Every link renders through `SiteLink` in [src/components/site-link.tsx](src/components/site-link.tsx), and lint rejects a bare `<a>`.
 
 ## Layout
 
