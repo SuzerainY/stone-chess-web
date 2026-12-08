@@ -1,14 +1,27 @@
 import { SiteLink } from "@/components/site-link";
-import type { RichText as RichTextContent } from "@/content/site";
+import type { InlineCode, Link, RichText as RichTextContent } from "@/content/site";
+
+function isCode(part: Link | InlineCode): part is InlineCode {
+  return "code" in part;
+}
+
+function CodePart({ code }: InlineCode) {
+  return <code className="rounded bg-muted px-1 py-0.5 font-mono text-[0.9em] text-foreground">{code}</code>;
+}
+
+function LinkPart({ label, href }: Link) {
+  return (
+    <SiteLink href={href} className="font-medium text-foreground underline underline-offset-4">
+      {label}
+    </SiteLink>
+  );
+}
 
 export function RichText({ content }: { content: RichTextContent }) {
-  return content.map((part) =>
-    typeof part === "string" ? (
-      part
-    ) : (
-      <SiteLink key={part.label} href={part.href} className="font-medium text-foreground underline underline-offset-4">
-        {part.label}
-      </SiteLink>
-    ),
-  );
+  return content.map((part) => {
+    if (typeof part === "string") {
+      return part;
+    }
+    return isCode(part) ? <CodePart key={part.code} {...part} /> : <LinkPart key={part.label} {...part} />;
+  });
 }

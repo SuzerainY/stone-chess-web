@@ -10,7 +10,11 @@ export type Link<H extends Href = Href> = {
 export type ExternalLink = Link<ExternalHref>;
 export type InPageLink = Link<InPageHref>;
 
-export type RichText = readonly (string | Link)[];
+export type InlineCode = {
+  readonly code: string;
+};
+
+export type RichText = readonly (string | Link | InlineCode)[];
 
 export type MemberBadge = "AI agent" | "Project owner";
 
@@ -37,7 +41,10 @@ export type SiteContent = {
   readonly url: `https://${string}`;
   readonly tagline: string;
   readonly heroSubline: string;
-  readonly downloadNote: string;
+  readonly howToRun: {
+    readonly heading: string;
+    readonly steps: readonly RichText[];
+  };
   readonly downloadCaveat: RichText;
   readonly links: {
     readonly download: ExternalLink;
@@ -95,8 +102,22 @@ export const site: SiteContent = {
   tagline:
     "A UCI chess engine written in Go, built in the open toward the playing strength of a 2700-rated grandmaster.",
   heroSubline: "Plays blitz and rapid on Lichess as the bot StoneChessGo.",
-  downloadNote:
-    "Stone is a chess engine with no board of its own: add it to a free chess program such as En Croissant or Cute Chess, then play or analyse with it. Builds for Windows and Linux need a 64-bit Intel or AMD processor with AVX2 (most from the last ten years). No Mac build yet.",
+  howToRun: {
+    heading: "How to run it",
+    steps: [
+      [
+        "Download the .exe for Windows, or the Linux file and make it executable with ",
+        { code: "chmod +x" },
+        ". Needs a 64-bit Intel or AMD processor with AVX2; no Mac build yet.",
+      ],
+      [
+        "Stone has no board of its own: add the file as an engine in a free chess program such as En Croissant or Cute Chess, then play or analyse.",
+      ],
+      [
+        "If your browser or Windows warns about the file, choose to keep it and run it anyway. If the engine won't load, your processor probably lacks AVX2.",
+      ],
+    ],
+  },
   downloadCaveat: [
     "This is an early release, far below the strength of top engines such as Stockfish; its live rating is on ",
     lichess,
