@@ -34,4 +34,5 @@ Every link renders through `SiteLink` in [src/components/site-link.tsx](src/comp
 | `src/components/` | Page sections, the theme toggle and the brand marks |
 | `src/components/ui/` | shadcn/ui components, added with `npx shadcn add` |
 | `src/content/site.ts` | All copy and links |
+| `src/lichess/` | Lichess API URLs and the decoders that check every response at the boundary; recorded responses in `testdata/` |
 | `src/assets/` | The logo used in the header and hero |

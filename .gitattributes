@@ -1,0 +1,2 @@
+# Recorded Lichess responses keep LF so tests see the bytes Lichess sent.
+src/lichess/testdata/** text eol=lf
