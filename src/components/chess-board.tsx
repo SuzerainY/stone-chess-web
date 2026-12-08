@@ -3,6 +3,7 @@
 import "@lichess-org/chessground/assets/chessground.base.css";
 import "@lichess-org/chessground/assets/chessground.brown.css";
 import "@lichess-org/chessground/assets/chessground.cburnett.css";
+import "./chess-board.css";
 
 import { Chessground } from "@lichess-org/chessground";
 import type { Api } from "@lichess-org/chessground/api";
@@ -32,7 +33,7 @@ export default function ChessBoard({ fen, ply, orientation, lastMove }: ChessBoa
     if (element.current === null) {
       return;
     }
-    const api = Chessground(element.current, { fen: emptyBoard, orientation, viewOnly: true, coordinates: false });
+    const api = Chessground(element.current, { fen: emptyBoard, orientation, viewOnly: true, coordinates: true });
     board.current = api;
     shownPly.current = undefined;
     return () => {
