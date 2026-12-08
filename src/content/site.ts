@@ -1,3 +1,5 @@
+import type { ShownPerf } from "@/lichess/profile";
+
 export type ExternalHref = `https://${string}`;
 export type InPageHref = `#${string}`;
 export type Href = ExternalHref | InPageHref;
@@ -50,6 +52,19 @@ export type SiteContent = {
   readonly about: {
     readonly heading: string;
     readonly paragraphs: readonly string[];
+  };
+  readonly lichess: {
+    readonly username: string;
+  };
+  readonly stats: {
+    readonly perfLabels: Readonly<Record<ShownPerf, string>>;
+    readonly provisional: string;
+    readonly ratedGames: (count: number) => string;
+    readonly noRatingLabel: string;
+    readonly noRatingValue: string;
+    readonly gamesLabel: string;
+    readonly caption: string;
+    readonly unavailable: RichText;
   };
   readonly status: {
     readonly heading: string;
@@ -114,14 +129,26 @@ export const site: SiteContent = {
       "Every change that alters play must beat the current version in engine-vs-engine matches (SPRT) before it is merged. The path: a solid search and a hand-written evaluation first, then an NNUE evaluation.",
     ],
   },
+  lichess: {
+    username: "StoneChessGo",
+  },
+  stats: {
+    perfLabels: { blitz: "Lichess blitz", rapid: "Lichess rapid" },
+    provisional: "Provisional",
+    ratedGames: (count) => (count === 1 ? "1 rated game" : `${count} rated games`),
+    noRatingLabel: "Lichess rating",
+    noRatingValue: "no rated games yet",
+    gamesLabel: "Games on Lichess",
+    caption:
+      "Live from Lichess. A bot's Lichess rating comes mostly from games against other bots, so it does not compare directly with human ratings or with the estimated CCRL targets below.",
+    unavailable: ["Lichess stats are unavailable right now. They are on the ", lichess, " profile."],
+  },
   status: {
     heading: "Where it stands today",
     body: [
       "An early engine, now in ",
       { label: "Phase 3 of the roadmap", href: roadmapAnchor },
-      " and far below the goal. It has no measured rating estimate yet; the first comes from the reference-engine gauntlet that Phase 3 builds. Its live Lichess rating is on the ",
-      { label: "StoneChessGo profile", href: lichess.href },
-      ".",
+      " and far below the goal. It has no measured rating estimate yet; the first comes from the reference-engine gauntlet that Phase 3 builds. Its live Lichess rating is shown above.",
     ],
   },
   download: {

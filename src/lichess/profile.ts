@@ -43,3 +43,12 @@ export function decodeProfile(json: unknown): Profile | undefined {
   }
   return { perfs: decodePerfs(perfs), gamesPlayed };
 }
+
+export type ProfileResult = { readonly ok: true; readonly profile: Profile } | { readonly ok: false };
+
+export const profileUnavailable: ProfileResult = { ok: false };
+
+export function profileResultOf(json: unknown): ProfileResult {
+  const profile = decodeProfile(json);
+  return profile === undefined ? profileUnavailable : { ok: true, profile };
+}
