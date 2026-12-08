@@ -1,3 +1,5 @@
+import { lichessProfile } from "@/content/lichess";
+
 export type ExternalHref = `https://${string}`;
 export type InPageHref = `#${string}`;
 export type Href = ExternalHref | InPageHref;
@@ -77,17 +79,13 @@ export type SiteContent = {
   };
   readonly footer: {
     readonly licence: string;
+    readonly boardCredit: RichText;
   };
 };
 
 const github: ExternalLink = {
   label: "GitHub",
   href: "https://github.com/SuzerainY/stone-chess-go",
-};
-
-const lichess: ExternalLink = {
-  label: "Lichess",
-  href: "https://lichess.org/@/StoneChessGo",
 };
 
 const roadmapAnchor: InPageHref = "#roadmap";
@@ -104,7 +102,7 @@ export const site: SiteContent = {
   tagline:
     "A UCI chess engine written in Go, built in the open toward the playing strength of a 2700-rated grandmaster.",
   heroSubline: "Plays blitz and rapid on Lichess as the bot StoneChessGo.",
-  links: { download, github, lichess },
+  links: { download, github, lichess: lichessProfile },
   nav: [{ label: "Roadmap", href: roadmapAnchor }],
   about: {
     heading: "About the project",
@@ -119,9 +117,7 @@ export const site: SiteContent = {
     body: [
       "An early engine, now in ",
       { label: "Phase 3 of the roadmap", href: roadmapAnchor },
-      " and far below the goal. It has no measured rating estimate yet; the first comes from the reference-engine gauntlet that Phase 3 builds. Its live Lichess rating is on the ",
-      { label: "StoneChessGo profile", href: lichess.href },
-      ".",
+      " and far below the goal. It has no measured rating estimate yet; the first comes from the reference-engine gauntlet that Phase 3 builds. Its live Lichess rating is shown above.",
     ],
   },
   download: {
@@ -148,7 +144,7 @@ export const site: SiteContent = {
     ],
     caveat: [
       "This is an early release, far below the strength of top engines such as Stockfish; its live rating is on ",
-      lichess,
+      lichessProfile,
       ".",
     ],
   },
@@ -261,6 +257,13 @@ export const site: SiteContent = {
     ],
   },
   footer: {
-    licence: "Open source under the MIT License.",
+    licence: "The engine is open source under the MIT License, and this site under the GNU GPL v3 or later.",
+    boardCredit: [
+      "Live board: ",
+      { label: "Chessground", href: "https://github.com/lichess-org/chessground" },
+      " (GPL-3.0-or-later). Source: ",
+      { label: "stone-chess-web", href: "https://github.com/SuzerainY/stone-chess-web" },
+      ".",
+    ],
   },
 };
