@@ -1,6 +1,3 @@
-import { Suspense } from "react";
-
-import { LichessStatsSkeleton } from "@/components/lichess-stats";
 import { LiveLichessStats } from "@/components/live-lichess-stats";
 import { PresenceChip } from "@/components/presence-chip";
 import { lichessContent } from "@/content/lichess";
@@ -17,9 +14,7 @@ export function HeroStats() {
       <div className="mb-4 flex justify-center">
         <PresenceChip />
       </div>
-      <Suspense fallback={<LichessStatsSkeleton />}>
-        <CachedLichessStats />
-      </Suspense>
+      <CachedLichessStats />
       <p className="mx-auto mt-4 max-w-xl text-xs leading-5 text-balance text-muted-foreground">{lichessContent.stats.caption}</p>
     </div>
   );

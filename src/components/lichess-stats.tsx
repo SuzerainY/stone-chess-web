@@ -31,13 +31,3 @@ export function LichessStats({ result }: { result: ProfileResult }) {
     </dl>
   );
 }
-
-export function LichessStatsSkeleton() {
-  return (
-    <div aria-hidden className="flex flex-wrap justify-center gap-3">
-      {[0, 1].map((index) => (
-        <div key={index} className={`${tileClass} h-[5.75rem] motion-safe:animate-pulse`} />
-      ))}
-    </div>
-  );
-}

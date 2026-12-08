@@ -22,11 +22,6 @@ async function fetchProfile(username: string): Promise<ProfileResult> {
 
 export async function getCachedProfile(username: string): Promise<ProfileResult> {
   "use cache";
-  const result = await fetchProfile(username);
-  if (result.ok) {
-    cacheLife("minutes");
-  } else {
-    cacheLife("seconds");
-  }
-  return result;
+  cacheLife("minutes");
+  return fetchProfile(username);
 }
