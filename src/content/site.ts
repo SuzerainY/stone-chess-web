@@ -100,11 +100,9 @@ export const site: SiteContent = {
   status: {
     heading: "Where it stands today",
     body: [
-      "An early engine at ",
-      { label: "Phase 2 of the roadmap", href: roadmapAnchor },
-      ", far below the goal. It has no measured rating estimate yet; the first comes from the reference-engine gauntlet in ",
-      { label: "Phase 3", href: roadmapAnchor },
-      ". Its live Lichess rating is on the ",
+      "An early engine, now in ",
+      { label: "Phase 3 of the roadmap", href: roadmapAnchor },
+      " and far below the goal. It has no measured rating estimate yet; the first comes from the reference-engine gauntlet that Phase 3 builds. Its live Lichess rating is on the ",
       { label: "StoneChessGo profile", href: lichess.href },
       ".",
     ],
@@ -138,14 +136,14 @@ export const site: SiteContent = {
       {
         number: 2,
         title: "First playable engine, live on Lichess",
-        status: "current",
+        status: "done",
         summary:
-          "Alpha-beta search with quiescence, a material and piece-square evaluation, time management, and the bot playing on Lichess. Ends with the first release, v0.1.0.",
+          "Alpha-beta search with quiescence, a material and piece-square evaluation, time management, and the bot playing on Lichess. The first release, v0.1.0, follows as Phase 3's first step.",
       },
       {
         number: 3,
         title: "Test infrastructure",
-        status: "planned",
+        status: "current",
         summary:
           "SPRT testing, automated game review by a reference engine, and a gauntlet against engines with published CCRL ratings that gives the first rating estimate.",
       },
