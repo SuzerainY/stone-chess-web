@@ -1,3 +1,4 @@
+import { SiteLink } from "@/components/site-link";
 import { site } from "@/content/site";
 
 export function SiteFooter() {
@@ -12,9 +13,9 @@ export function SiteFooter() {
         <ul className="flex gap-6">
           {links.map((link) => (
             <li key={link.href}>
-              <a href={link.href} className="hover:text-foreground">
+              <SiteLink href={link.href} className="hover:text-foreground">
                 {link.label}
-              </a>
+              </SiteLink>
             </li>
           ))}
         </ul>

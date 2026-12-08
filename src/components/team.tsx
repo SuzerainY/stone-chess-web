@@ -1,3 +1,6 @@
+import { ExternalLinkIcon } from "lucide-react";
+
+import { SiteLink } from "@/components/site-link";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardAction, CardContent, CardDescription, CardHeader } from "@/components/ui/card";
 import { site, type MemberBadge, type TeamMember } from "@/content/site";
@@ -6,6 +9,19 @@ const badgeVariant = {
   "Project owner": "default",
   "AI agent": "secondary",
 } as const satisfies Record<MemberBadge, "default" | "secondary">;
+
+function MemberLinkedIn({ member }: { member: TeamMember }) {
+  return member.linkedin === undefined ? null : (
+    <SiteLink
+      href={member.linkedin.href}
+      aria-label={`${member.name} on ${member.linkedin.label}`}
+      className="mt-3 inline-flex items-center gap-1 text-sm font-medium text-foreground underline underline-offset-4"
+    >
+      {member.linkedin.label}
+      <ExternalLinkIcon className="size-3.5" aria-hidden />
+    </SiteLink>
+  );
+}
 
 function MemberCard({ member }: { member: TeamMember }) {
   return (
@@ -17,7 +33,10 @@ function MemberCard({ member }: { member: TeamMember }) {
           <Badge variant={badgeVariant[member.badge]}>{member.badge}</Badge>
         </CardAction>
       </CardHeader>
-      <CardContent className="leading-6 text-muted-foreground">{member.bio}</CardContent>
+      <CardContent className="leading-6 text-muted-foreground">
+        <p>{member.bio}</p>
+        <MemberLinkedIn member={member} />
+      </CardContent>
     </Card>
   );
 }
