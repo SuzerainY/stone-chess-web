@@ -1,10 +1,14 @@
+import { DownloadIcon } from "lucide-react";
 import Image from "next/image";
 
 import { GitHubMark, LichessMark } from "@/components/brand-icons";
+import { RichText } from "@/components/rich-text";
 import { SiteLink } from "@/components/site-link";
 import { buttonVariants } from "@/components/ui/button";
 import crown from "@/assets/stone-chess-crown.png";
 import { site } from "@/content/site";
+
+const secondaryAction = buttonVariants({ variant: "outline", size: "lg", className: "px-4" });
 
 export function Hero() {
   return (
@@ -14,14 +18,24 @@ export function Hero() {
       <p className="mt-6 text-lg text-balance text-muted-foreground sm:text-xl">{site.tagline}</p>
       <p className="mt-3 text-sm text-muted-foreground">{site.heroSubline}</p>
       <div className="mt-10 flex flex-col gap-3 sm:flex-row">
-        <SiteLink href={site.links.github.href} className={buttonVariants({ size: "lg", className: "px-4" })}>
+        <SiteLink href={site.links.download.href} className={buttonVariants({ size: "lg", className: "px-4" })}>
+          <DownloadIcon />
+          {site.links.download.label}
+        </SiteLink>
+        <SiteLink href={site.links.github.href} className={secondaryAction}>
           <GitHubMark />
           {site.links.github.label}
         </SiteLink>
-        <SiteLink href={site.links.lichess.href} className={buttonVariants({ variant: "outline", size: "lg", className: "px-4" })}>
+        <SiteLink href={site.links.lichess.href} className={secondaryAction}>
           <LichessMark />
           {site.links.lichess.label}
         </SiteLink>
+      </div>
+      <div className="mt-5 max-w-xl space-y-2 text-sm text-balance text-muted-foreground">
+        <p>{site.downloadNote}</p>
+        <p>
+          <RichText content={site.downloadCaveat} />
+        </p>
       </div>
     </section>
   );

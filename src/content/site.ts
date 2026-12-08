@@ -37,7 +37,10 @@ export type SiteContent = {
   readonly url: `https://${string}`;
   readonly tagline: string;
   readonly heroSubline: string;
+  readonly downloadNote: string;
+  readonly downloadCaveat: RichText;
   readonly links: {
+    readonly download: ExternalLink;
     readonly github: ExternalLink;
     readonly lichess: ExternalLink;
   };
@@ -74,6 +77,11 @@ const github: ExternalLink = {
   href: "https://github.com/SuzerainY/stone-chess-go",
 };
 
+const download: ExternalLink = {
+  label: "Download the engine",
+  href: "https://github.com/SuzerainY/stone-chess-go/releases/latest",
+};
+
 const lichess: ExternalLink = {
   label: "Lichess",
   href: "https://lichess.org/@/StoneChessGo",
@@ -87,7 +95,14 @@ export const site: SiteContent = {
   tagline:
     "A UCI chess engine written in Go, built in the open toward the playing strength of a 2700-rated grandmaster.",
   heroSubline: "Plays blitz and rapid on Lichess as the bot StoneChessGo.",
-  links: { github, lichess },
+  downloadNote:
+    "Stone is a chess engine with no board of its own: add it to a free chess program such as En Croissant or Cute Chess, then play or analyse with it. Builds for Windows and Linux need a 64-bit Intel or AMD processor with AVX2 (most from the last ten years). No Mac build yet.",
+  downloadCaveat: [
+    "This is an early release, far below the strength of top engines such as Stockfish; its live rating is on ",
+    lichess,
+    ".",
+  ],
+  links: { download, github, lichess },
   nav: [{ label: "Roadmap", href: roadmapAnchor }],
   about: {
     heading: "About the project",
