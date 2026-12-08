@@ -27,6 +27,17 @@ describe("statTiles", () => {
     expect(tiles[0]?.detail).toBe("1 rated game");
   });
 
+  test("groups the thousands in the rated games, as in the games tile", () => {
+    const tiles = statTiles(
+      profile({ blitz: { rating: 1644, games: 220_050, provisional: false } }, 1_444_470),
+      lichessContent.stats,
+    );
+    expect(tiles).toEqual([
+      { label: "Lichess blitz", value: "1644", detail: "220,050 rated games" },
+      { label: "Games on Lichess", value: "1,444,470", detail: undefined },
+    ]);
+  });
+
   test("shows blitz before rapid", () => {
     const tiles = statTiles(
       profile({

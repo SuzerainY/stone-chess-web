@@ -15,7 +15,7 @@ function ratingTile(perf: ShownPerf, rating: PerfRating, copy: StatsCopy): StatT
   return {
     label: copy.perfLabels[perf],
     value: rating.provisional ? copy.provisional : String(rating.rating),
-    detail: copy.ratedGames(rating.games),
+    detail: copy.ratedGames(rating.games, countFormat.format(rating.games)),
   };
 }
 

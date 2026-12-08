@@ -44,7 +44,7 @@ export type LichessContent = {
   readonly stats: {
     readonly perfLabels: Readonly<Record<ShownPerf, string>>;
     readonly provisional: string;
-    readonly ratedGames: (count: number) => string;
+    readonly ratedGames: (count: number, shownCount: string) => string;
     readonly noRatingLabel: string;
     readonly noRatingValue: string;
     readonly gamesLabel: string;
@@ -89,7 +89,7 @@ export const lichessContent: LichessContent = {
   stats: {
     perfLabels: { blitz: "Lichess blitz", rapid: "Lichess rapid" },
     provisional: "Provisional",
-    ratedGames: (count) => (count === 1 ? "1 rated game" : `${count} rated games`),
+    ratedGames: (count, shownCount) => (count === 1 ? "1 rated game" : `${shownCount} rated games`),
     noRatingLabel: "Lichess rating",
     noRatingValue: "no rated games yet",
     gamesLabel: "Games on Lichess",
