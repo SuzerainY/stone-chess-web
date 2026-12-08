@@ -1,4 +1,5 @@
 import { About } from "@/components/about";
+import { Download } from "@/components/download";
 import { Hero } from "@/components/hero";
 import { Roadmap } from "@/components/roadmap";
 import { SiteFooter } from "@/components/site-footer";
@@ -12,6 +13,7 @@ export default function Home() {
       <main className="flex-1">
         <Hero />
         <About />
+        <Download />
         <Roadmap />
         <Team />
       </main>

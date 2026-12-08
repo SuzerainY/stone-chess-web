@@ -2,7 +2,7 @@ import { SiteLink } from "@/components/site-link";
 import { site } from "@/content/site";
 
 export function SiteFooter() {
-  const links = [site.links.github, site.links.lichess];
+  const links = [site.links.download, site.links.github, site.links.lichess];
 
   return (
     <footer className="border-t">
@@ -10,7 +10,7 @@ export function SiteFooter() {
         <p>
           {site.name}. {site.footer.licence}
         </p>
-        <ul className="flex gap-6">
+        <ul className="flex flex-wrap gap-x-6 gap-y-2">
           {links.map((link) => (
             <li key={link.href}>
               <SiteLink href={link.href} className="hover:text-foreground">

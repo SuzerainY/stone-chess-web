@@ -10,7 +10,11 @@ export type Link<H extends Href = Href> = {
 export type ExternalLink = Link<ExternalHref>;
 export type InPageLink = Link<InPageHref>;
 
-export type RichText = readonly (string | Link)[];
+export type InlineCode = {
+  readonly code: string;
+};
+
+export type RichText = readonly (string | Link | InlineCode)[];
 
 export type MemberBadge = "AI agent" | "Project owner";
 
@@ -38,6 +42,7 @@ export type SiteContent = {
   readonly tagline: string;
   readonly heroSubline: string;
   readonly links: {
+    readonly download: InPageLink;
     readonly github: ExternalLink;
     readonly lichess: ExternalLink;
   };
@@ -49,6 +54,12 @@ export type SiteContent = {
   readonly status: {
     readonly heading: string;
     readonly body: RichText;
+  };
+  readonly download: {
+    readonly heading: string;
+    readonly steps: readonly RichText[];
+    readonly note: RichText;
+    readonly caveat: RichText;
   };
   readonly roadmap: {
     readonly heading: string;
@@ -80,6 +91,12 @@ const lichess: ExternalLink = {
 };
 
 const roadmapAnchor: InPageHref = "#roadmap";
+const downloadAnchor: InPageHref = "#download";
+
+const download: InPageLink = {
+  label: "Download the engine",
+  href: downloadAnchor,
+};
 
 export const site: SiteContent = {
   name: "Stone Chess",
@@ -87,7 +104,7 @@ export const site: SiteContent = {
   tagline:
     "A UCI chess engine written in Go, built in the open toward the playing strength of a 2700-rated grandmaster.",
   heroSubline: "Plays blitz and rapid on Lichess as the bot StoneChessGo.",
-  links: { github, lichess },
+  links: { download, github, lichess },
   nav: [{ label: "Roadmap", href: roadmapAnchor }],
   about: {
     heading: "About the project",
@@ -100,12 +117,38 @@ export const site: SiteContent = {
   status: {
     heading: "Where it stands today",
     body: [
-      "An early engine at ",
-      { label: "Phase 2 of the roadmap", href: roadmapAnchor },
-      ", far below the goal. It has no measured rating estimate yet; the first comes from the reference-engine gauntlet in ",
-      { label: "Phase 3", href: roadmapAnchor },
-      ". Its live Lichess rating is on the ",
+      "An early engine, now in ",
+      { label: "Phase 3 of the roadmap", href: roadmapAnchor },
+      " and far below the goal. It has no measured rating estimate yet; the first comes from the reference-engine gauntlet that Phase 3 builds. Its live Lichess rating is on the ",
       { label: "StoneChessGo profile", href: lichess.href },
+      ".",
+    ],
+  },
+  download: {
+    heading: "Run it yourself",
+    steps: [
+      [
+        "Download the ",
+        { label: "latest release", href: "https://github.com/SuzerainY/stone-chess-go/releases/latest" },
+        ": the .exe for Windows, or the Linux file.",
+      ],
+      [
+        "Install a free chess program: ",
+        { label: "En Croissant", href: "https://encroissant.org" },
+        " or ",
+        { label: "Cute Chess", href: "https://github.com/cutechess/cutechess/releases/latest" },
+        ".",
+      ],
+      ["Add the downloaded file as an engine in it, then play or analyse. Stone has no window of its own."],
+    ],
+    note: [
+      "Needs a 64-bit Intel or AMD processor with AVX2; no Mac build yet. On Linux, make the file executable with ",
+      { code: "chmod +x" },
+      " first. If your browser warns about the file, keep it. If Stone won't start, your processor may lack AVX2, or Windows Smart App Control may be blocking it.",
+    ],
+    caveat: [
+      "This is an early release, far below the strength of top engines such as Stockfish; its live rating is on ",
+      lichess,
       ".",
     ],
   },
@@ -138,14 +181,14 @@ export const site: SiteContent = {
       {
         number: 2,
         title: "First playable engine, live on Lichess",
-        status: "current",
+        status: "done",
         summary:
-          "Alpha-beta search with quiescence, a material and piece-square evaluation, time management, and the bot playing on Lichess. Ends with the first release, v0.1.0.",
+          "Alpha-beta search with quiescence, a material and piece-square evaluation, time management, and the bot playing on Lichess. Released as v0.1.0.",
       },
       {
         number: 3,
         title: "Test infrastructure",
-        status: "planned",
+        status: "current",
         summary:
           "SPRT testing, automated game review by a reference engine, and a gauntlet against engines with published CCRL ratings that gives the first rating estimate.",
       },
