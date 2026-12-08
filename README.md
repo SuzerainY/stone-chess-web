@@ -1,2 +1,34 @@
 # stone-chess-web
-Repository for the stone chess web app
+
+The public website for [Stone Chess](https://github.com/SuzerainY/stone-chess-go), a UCI chess engine written in Go.
+It is a single-page [Next.js](https://nextjs.org) site (App Router, TypeScript, Tailwind CSS, shadcn/ui).
+
+## Requirements
+
+Node.js 20.9 or later and npm. Adding shadcn/ui components with the CLI needs Node.js 20.18.1 or later.
+
+## Commands
+
+| Task | Command |
+|---|---|
+| Install dependencies | `npm install` |
+| Run the development server on http://localhost:3000 | `npm run dev` |
+| Lint, failing on any warning | `npm run lint` |
+| Type-check | `npm run typecheck` |
+| Production build | `npm run build` |
+| Serve the production build | `npm run start` |
+
+## Editing the copy
+
+All text and links on the page are in [src/content/site.ts](src/content/site.ts).
+The `SiteContent` type there checks every edit at compile time.
+
+## Layout
+
+| Path | Contents |
+|---|---|
+| `src/app/` | Layout, page, global styles and the favicon and app icons |
+| `src/components/` | Page sections, the theme toggle and the brand marks |
+| `src/components/ui/` | shadcn/ui components, added with `npx shadcn add` |
+| `src/content/site.ts` | All copy and links |
+| `src/assets/` | The logo used in the header and hero |

@@ -1,0 +1,39 @@
+import { Badge } from "@/components/ui/badge";
+import { Card, CardAction, CardContent, CardDescription, CardHeader } from "@/components/ui/card";
+import { site, type MemberBadge, type TeamMember } from "@/content/site";
+
+const badgeVariant = {
+  "Project owner": "default",
+  "AI agent": "secondary",
+} as const satisfies Record<MemberBadge, "default" | "secondary">;
+
+function MemberCard({ member }: { member: TeamMember }) {
+  return (
+    <Card>
+      <CardHeader>
+        <h3 className="font-heading text-base font-medium">{member.name}</h3>
+        <CardDescription>{member.role}</CardDescription>
+        <CardAction>
+          <Badge variant={badgeVariant[member.badge]}>{member.badge}</Badge>
+        </CardAction>
+      </CardHeader>
+      <CardContent className="leading-6 text-muted-foreground">{member.bio}</CardContent>
+    </Card>
+  );
+}
+
+export function Team() {
+  return (
+    <section aria-labelledby="team" className="mx-auto max-w-5xl px-6 py-20">
+      <h2 id="team" className="text-2xl font-semibold tracking-tight">
+        {site.team.heading}
+      </h2>
+      <p className="mt-4 text-muted-foreground">{site.team.intro}</p>
+      <div className="mt-10 grid gap-4 sm:grid-cols-2">
+        {site.team.members.map((member) => (
+          <MemberCard key={member.name} member={member} />
+        ))}
+      </div>
+    </section>
+  );
+}
