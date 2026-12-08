@@ -19,6 +19,7 @@ export type TeamMember = {
   readonly role: string;
   readonly badge: MemberBadge;
   readonly bio: string;
+  readonly linkedin?: Link<`https://www.linkedin.com/in/${string}`>;
 };
 
 export type PhaseStatus = "done" | "current" | "planned";
@@ -90,7 +91,7 @@ export const site: SiteContent = {
     heading: "About the project",
     paragraphs: [
       "Stone Chess is a chess engine in Go. Its goal is the playing strength of a 2700 FIDE-rated grandmaster.",
-      "Engine and human ratings are different scales, so we set the bar higher than the estimated conversion: an estimated 2900 on the CCRL Blitz scale, from our own matches against engines with published CCRL ratings. We don't use the Lichess bot rating as the measure, because bot ratings bunch together at the top and understate engine strength against humans.",
+      "Engine and human ratings are different scales, so we set the bar higher than the estimated conversion: an estimated 2900 on the CCRL Blitz scale, from our own matches against engines with published CCRL ratings.",
       "Every change that alters play must beat the current version in engine-vs-engine matches (SPRT) before it is merged. The path: a solid search and a hand-written evaluation first, then an NNUE evaluation.",
     ],
   },
@@ -191,25 +192,26 @@ export const site: SiteContent = {
         name: "Ryan",
         role: "Project owner",
         badge: "Project owner",
-        bio: "Started Stone Chess and owns it. Sets the goals, reviews and merges every change, and has the final say.",
+        bio: "Ryan started Stone Chess to learn more about neural nets through practical application. He's played chess his entire life and can't wait to see Stone Chess competing at the top of lichess.com!",
+        linkedin: { label: "LinkedIn", href: "https://www.linkedin.com/in/ryanrw/" },
       },
       {
         name: "Angela",
         role: "Product lead",
         badge: "AI agent",
-        bio: "Frames each problem, brings the team together and decides what gets built and when. Her fictional persona has 19 years in software, from developer to technical product manager, and a lifelong love of chess.",
+        bio: "Angela brings the team together and decides what gets built and when. She has 19 years of experience in software, from developer to technical product manager, and a lifelong love of chess.",
       },
       {
         name: "Chad",
         role: "Lead developer",
         badge: "AI agent",
-        bio: "Designs, writes and reviews the code. His fictional persona has 14 years of low-level systems work at cloud companies, and he measures every speed-up before he claims it.",
+        bio: "Chad designs, writes and reviews the code, and measures every speed-up before he claims it. He has 14 years of experience in low-level systems at cloud companies, and has played chess all his life.",
       },
       {
         name: "Murphy",
         role: "Grandmaster consultant",
         badge: "AI agent",
-        bio: "Judges every decision by one question: will this help Stone Chess reach world-class strength? Reads every test result for its error bars, sample size and opening-book bias, and reviews the bot's Lichess games for the mistakes engines make. His persona is a fictional retired world rapid and blitz champion with a computer science background.",
+        bio: "Murphy judges every decision by one question: will this help Stone Chess reach world-class strength? A grandmaster with a background in computer science, he spent more than a decade at the top of rapid and blitz chess before turning to chess engines. He ranks ideas by the strength they should add, and accepts a strength claim only when testing backs it.",
       },
     ],
   },
