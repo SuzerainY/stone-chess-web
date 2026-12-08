@@ -15,7 +15,6 @@ export function HeroStats() {
         <PresenceChip />
       </div>
       <CachedLichessStats />
-      <p className="mx-auto mt-4 max-w-xl text-xs leading-5 text-balance text-muted-foreground">{lichessContent.stats.caption}</p>
     </div>
   );
 }

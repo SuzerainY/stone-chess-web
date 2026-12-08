@@ -24,10 +24,15 @@ export function LichessStats({ result }: { result: ProfileResult }) {
     );
   }
   return (
-    <dl className="flex flex-wrap justify-center gap-3">
-      {statTiles(result.profile, lichessContent.stats).map((tile) => (
-        <Tile key={tile.label} tile={tile} />
-      ))}
-    </dl>
+    <>
+      <dl className="flex flex-wrap justify-center gap-3">
+        {statTiles(result.profile, lichessContent.stats).map((tile) => (
+          <Tile key={tile.label} tile={tile} />
+        ))}
+      </dl>
+      <p className="mx-auto mt-4 max-w-xl text-xs leading-5 text-balance text-muted-foreground">
+        {lichessContent.stats.caption}
+      </p>
+    </>
   );
 }

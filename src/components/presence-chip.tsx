@@ -7,11 +7,10 @@ import type { Presence } from "@/lichess/watch";
 
 const presences: readonly Presence[] = ["playing", "online", "offline"];
 
-const dotClass: Readonly<Record<Presence | "unknown", string>> = {
+const dotClass: Readonly<Record<Presence, string>> = {
   playing: "bg-red-500 motion-safe:animate-pulse",
   online: "bg-emerald-500",
   offline: "bg-muted-foreground/50",
-  unknown: "bg-muted-foreground/25",
 };
 
 const chipClass = "inline-flex items-center gap-2 rounded-full border px-3 py-1 text-xs font-medium";
@@ -29,19 +28,41 @@ function ChipLabel({ presence }: { presence: Presence | undefined }) {
   );
 }
 
-export function PresenceChip() {
-  const { presence } = useLichessWatch().state;
-  const content = (
+function ChipContent({ presence }: { presence: Presence }) {
+  return (
     <>
-      <span aria-hidden className={`size-2 rounded-full ${dotClass[presence ?? "unknown"]}`} />
+      <span aria-hidden className={`size-2 rounded-full ${dotClass[presence]}`} />
       <ChipLabel presence={presence} />
     </>
   );
-  return presence === "playing" ? (
-    <SiteLink href="#live" className={`${chipClass} hover:bg-muted`}>
-      {content}
-    </SiteLink>
-  ) : (
-    <span className={`${chipClass} text-muted-foreground`}>{content}</span>
+}
+
+function ReservedChip() {
+  return (
+    <span aria-hidden className={`${chipClass} invisible`}>
+      <span className="size-2" />
+      <ChipLabel presence={undefined} />
+    </span>
   );
+}
+
+export function PresenceChip() {
+  const { presence } = useLichessWatch().state;
+  switch (presence) {
+    case undefined:
+      return <ReservedChip />;
+    case "playing":
+      return (
+        <SiteLink href="#live" className={`${chipClass} hover:bg-muted`}>
+          <ChipContent presence={presence} />
+        </SiteLink>
+      );
+    case "online":
+    case "offline":
+      return (
+        <span className={`${chipClass} text-muted-foreground`}>
+          <ChipContent presence={presence} />
+        </span>
+      );
+  }
 }

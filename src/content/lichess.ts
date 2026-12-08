@@ -102,7 +102,7 @@ export const lichessContent: LichessContent = {
     gamesLabel: "Games on Lichess",
     caption:
       "Live from Lichess. A bot's Lichess rating comes mostly from games against other bots, so it does not compare directly with human ratings or with the estimated CCRL targets below.",
-    unavailable: ["Lichess stats are unavailable right now. They are on the ", lichessProfile, " profile."],
+    unavailable: ["Lichess stats are unavailable right now. See them on ", lichessProfile, "."],
   },
   presence: { playing: "Playing now", online: "Online", offline: "Offline" },
   live: {
