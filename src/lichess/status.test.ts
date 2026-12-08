@@ -21,6 +21,11 @@ describe("decodeStatus", () => {
     expect(decodeStatus(json, botId)).toMatchObject({ kind: "playing", standard: false });
   });
 
+  test("flags a game in progress that the status does not identify", () => {
+    const json = [{ id: botId, name: "StoneChessGo", online: true, playing: true }];
+    expect(decodeStatus(json, botId)).toEqual({ kind: "playingUnidentified" });
+  });
+
   test("reads an online bot that is not playing", () => {
     expect(decodeStatus([{ id: botId, name: "StoneChessGo", online: true }], botId)).toEqual({ kind: "online" });
   });

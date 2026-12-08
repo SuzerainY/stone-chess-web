@@ -12,7 +12,7 @@ const secondaryAction = buttonVariants({ variant: "outline", size: "lg", classNa
 
 export function Hero() {
   return (
-    <section className="mx-auto flex max-w-3xl flex-col items-center px-6 pt-20 pb-24 text-center sm:pt-28">
+    <section className="mx-auto flex max-w-3xl flex-col items-center px-6 pt-20 pb-12 text-center sm:pt-28">
       <Image src={crown} alt={`${site.name} logo`} width={160} height={160} preload className="size-28 sm:size-40" />
       <h1 className="mt-8 text-4xl font-semibold tracking-tight sm:text-6xl">{site.name}</h1>
       <p className="mt-6 text-lg text-balance text-muted-foreground sm:text-xl">{site.tagline}</p>

@@ -1,11 +1,11 @@
 import { describe, expect, test } from "vitest";
 
-import { site } from "@/content/site";
+import { lichessContent } from "@/content/lichess";
 
 import { hasResult, type Color, type GameStatus, type ResultStatus } from "./game";
 import { resultOf } from "./result";
 
-const copy = site.live.results;
+const copy = lichessContent.live.results;
 
 function line(status: ResultStatus, winner: Color | undefined, botColor: Color): string {
   const result = resultOf(status, winner, botColor, copy);

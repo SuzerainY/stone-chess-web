@@ -21,8 +21,9 @@ Node.js 20.9 or later and npm. Adding shadcn/ui components with the CLI needs No
 
 ## Editing the copy
 
-All text and links on the page are in [src/content/site.ts](src/content/site.ts).
-The `SiteContent` type there checks every edit at compile time.
+All text and links on the page are in [src/content/site.ts](src/content/site.ts), except the Lichess stats and live game, which are in [src/content/lichess.ts](src/content/lichess.ts).
+That copy is separate because client components import it, and only what they import is sent to the browser.
+The `SiteContent` and `LichessContent` types check every edit at compile time.
 A link's href type sets its behaviour: an `https://` link opens in a new tab, and a `#` link scrolls within the page.
 Every link renders through `SiteLink` in [src/components/site-link.tsx](src/components/site-link.tsx), and lint rejects a bare `<a>`.
 
@@ -33,8 +34,9 @@ Every link renders through `SiteLink` in [src/components/site-link.tsx](src/comp
 | `src/app/` | Layout, page, global styles and the favicon and app icons |
 | `src/components/` | Page sections, the theme toggle and the brand marks |
 | `src/components/ui/` | shadcn/ui components, added with `npx shadcn add` |
-| `src/content/site.ts` | All copy and links |
-| `src/lichess/` | Lichess API URLs and the decoders that check every response at the boundary; recorded responses in `testdata/` |
+| `src/content/site.ts` | All copy and links, except the Lichess copy |
+| `src/content/lichess.ts` | The copy of the Lichess stats and live game |
+| `src/lichess/` | Lichess API URLs, the decoders that check every response at the boundary, and the live-game watcher; recorded responses in `testdata/` |
 | `src/assets/` | The logo used in the header and hero |
 
 ## Licence

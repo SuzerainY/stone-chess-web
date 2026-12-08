@@ -1,8 +1,9 @@
-import { gameStreamUrl, statusUrl, userUrl } from "./endpoints";
+import { decodeCurrentGame } from "./current-game";
+import { currentGameUrl, gameStreamUrl, statusUrl, userUrl } from "./endpoints";
 import { userIdOf } from "./game";
 import { appendChunk } from "./ndjson";
 import { profileResultOf, type ProfileResult } from "./profile";
-import { decodeStatus } from "./status";
+import { decodeStatus, type BotStatus } from "./status";
 import { decodeStreamLine, type StreamLine } from "./stream-line";
 import {
   boardGameId,
@@ -109,20 +110,28 @@ export function createWatcher(options: WatcherOptions): Watcher {
     return pollIntervalMs * (1 - pollJitter + 2 * pollJitter * options.random());
   }
 
-  async function fetchStatus(signal: AbortSignal): Promise<unknown> {
+  async function fetchJson(url: string, signal: AbortSignal): Promise<unknown> {
     try {
-      const response = await options.fetch(statusUrl(options.username), { signal });
+      const response = await options.fetch(url, { signal, headers: { Accept: "application/json" } });
       return response.ok ? await response.json() : undefined;
     } catch {
       return undefined;
     }
   }
 
+  async function readStatus(signal: AbortSignal): Promise<BotStatus | undefined> {
+    const reading = decodeStatus(await fetchJson(statusUrl(options.username), signal), botId);
+    if (reading?.kind !== "playingUnidentified") {
+      return reading;
+    }
+    return decodeCurrentGame(await fetchJson(currentGameUrl(options.username), signal));
+  }
+
   async function poll(): Promise<void> {
     pollTimer = undefined;
     const controller = new AbortController();
     poller = controller;
-    const status = decodeStatus(await fetchStatus(controller.signal), botId);
+    const status = await readStatus(controller.signal);
     if (poller !== controller) {
       return;
     }

@@ -1,4 +1,4 @@
-import type { SiteContent } from "@/content/site";
+import type { LichessContent } from "@/content/lichess";
 import { shownPerfs, type PerfRating, type Profile, type ShownPerf } from "@/lichess/profile";
 
 export type StatTile = {
@@ -7,7 +7,7 @@ export type StatTile = {
   readonly detail: string | undefined;
 };
 
-type StatsCopy = SiteContent["stats"];
+type StatsCopy = LichessContent["stats"];
 
 const countFormat = new Intl.NumberFormat("en-US");
 

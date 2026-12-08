@@ -12,6 +12,10 @@ export function statusUrl(username: string): string {
   return `${origin}/api/users/status?ids=${encodeURIComponent(username)}&withGameMetas=true`;
 }
 
+export function currentGameUrl(username: string): string {
+  return `${origin}/api/user/${encodeURIComponent(username)}/current-game?moves=false&tags=false&clocks=false&evals=false&opening=false`;
+}
+
 export function gameStreamUrl(gameId: string): string {
   return `${origin}/api/stream/game/${gameId}`;
 }

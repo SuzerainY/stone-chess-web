@@ -93,10 +93,20 @@ function harness(handler: Handler): Harness {
   };
 }
 
-function route(routes: { readonly status: () => Reply; readonly stream?: () => Reply; readonly user?: () => Reply }) {
+type Routes = {
+  readonly status: () => Reply;
+  readonly stream?: () => Reply;
+  readonly currentGame?: () => Reply;
+  readonly user?: () => Reply;
+};
+
+function route(routes: Routes) {
   return (url: string): Reply => {
     if (url.includes("/api/stream/game/")) {
       return routes.stream?.() ?? json({}, 404);
+    }
+    if (url.includes("/current-game")) {
+      return routes.currentGame?.() ?? json({ error: "Not found" }, 404);
     }
     if (url.includes("/api/user/")) {
       return routes.user?.() ?? new Response(userJson);
@@ -104,6 +114,12 @@ function route(routes: { readonly status: () => Reply; readonly stream?: () => R
     return routes.status();
   };
 }
+
+const unidentified = (): Response => json([{ id: "stonechessgo", name: username, online: true, playing: true }]);
+const currentGame = (status: string): Response =>
+  json({ id: liveId, variant: "standard", status, clock: { initial: 600, increment: 5 } });
+const currentGameCalls = (h: Harness): number[] =>
+  h.calls.filter((call) => call.url.includes("/current-game")).map((call) => call.at);
 
 const closed = (bytes: Uint8Array): Body => ({ chunks: [bytes], open: false });
 const open = (bytes: Uint8Array): Body => ({ chunks: [bytes], open: true });
@@ -165,6 +181,38 @@ describe("polling", () => {
     expect(h.statusCalls()).toEqual([0]);
     await vi.advanceTimersByTimeAsync(1);
     expect(h.statusCalls()).toEqual([0, failureWaitMs]);
+  });
+});
+
+describe("a status that does not name the game", () => {
+  test("looks up the current game and streams it", async () => {
+    const h = begin(route({ status: unidentified, currentGame: () => currentGame("started"), stream: () => open(liveGame) }));
+    await settle();
+    expect(currentGameCalls(h)).toEqual([0]);
+    expect(h.calls.map((call) => call.url)).toContain(`https://lichess.org/api/stream/game/${liveId}`);
+    expect(h.last()).toMatchObject({ presence: "playing", board: { kind: "live" } });
+  });
+
+  test("does not look up the current game when the status names it", async () => {
+    const h = begin(route({ status: () => statusReply({ id: liveId }), stream: () => open(liveGame) }));
+    await settle();
+    expect(currentGameCalls(h)).toEqual([]);
+  });
+
+  test("reads the bot as online when its current game has ended", async () => {
+    const h = begin(route({ status: unidentified, currentGame: () => currentGame("mate") }));
+    await settle();
+    expect(h.last()).toMatchObject({ presence: "online", board: { kind: "idle" } });
+    expect(h.calls.filter((call) => call.url.includes("/stream/"))).toEqual([]);
+  });
+
+  test("waits a full minute when the current-game lookup fails", async () => {
+    const h = begin(route({ status: unidentified, currentGame: () => json({ error: "Too many requests" }, 429) }));
+    await vi.advanceTimersByTimeAsync(failureWaitMs - 1);
+    expect(h.statusCalls()).toEqual([0]);
+    await vi.advanceTimersByTimeAsync(1);
+    expect(h.statusCalls()).toEqual([0, failureWaitMs]);
+    expect(currentGameCalls(h)).toEqual([0, failureWaitMs]);
   });
 });
 

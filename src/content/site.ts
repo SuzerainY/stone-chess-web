@@ -1,5 +1,4 @@
-import type { ShownPerf } from "@/lichess/profile";
-import type { ResultCopy, ResultWording } from "@/lichess/result";
+import { lichessProfile } from "@/content/lichess";
 
 export type ExternalHref = `https://${string}`;
 export type InPageHref = `#${string}`;
@@ -54,22 +53,6 @@ export type SiteContent = {
     readonly heading: string;
     readonly paragraphs: readonly string[];
   };
-  readonly lichess: {
-    readonly username: string;
-  };
-  readonly stats: {
-    readonly perfLabels: Readonly<Record<ShownPerf, string>>;
-    readonly provisional: string;
-    readonly ratedGames: (count: number) => string;
-    readonly noRatingLabel: string;
-    readonly noRatingValue: string;
-    readonly gamesLabel: string;
-    readonly caption: string;
-    readonly unavailable: RichText;
-  };
-  readonly live: {
-    readonly results: ResultCopy;
-  };
   readonly status: {
     readonly heading: string;
     readonly body: RichText;
@@ -96,6 +79,7 @@ export type SiteContent = {
   };
   readonly footer: {
     readonly licence: string;
+    readonly boardCredit: RichText;
   };
 };
 
@@ -103,21 +87,6 @@ const github: ExternalLink = {
   label: "GitHub",
   href: "https://github.com/SuzerainY/stone-chess-go",
 };
-
-const lichess: ExternalLink = {
-  label: "Lichess",
-  href: "https://lichess.org/@/StoneChessGo",
-};
-
-const gameOver = "Game over";
-
-function same(sentence: string): ResultWording {
-  return { won: sentence, lost: sentence, drawn: sentence };
-}
-
-function decisive(won: string, lost: string): ResultWording {
-  return { won, lost, drawn: gameOver };
-}
 
 const roadmapAnchor: InPageHref = "#roadmap";
 const downloadAnchor: InPageHref = "#download";
@@ -133,7 +102,7 @@ export const site: SiteContent = {
   tagline:
     "A UCI chess engine written in Go, built in the open toward the playing strength of a 2700-rated grandmaster.",
   heroSubline: "Plays blitz and rapid on Lichess as the bot StoneChessGo.",
-  links: { download, github, lichess },
+  links: { download, github, lichess: lichessProfile },
   nav: [{ label: "Roadmap", href: roadmapAnchor }],
   about: {
     heading: "About the project",
@@ -142,41 +111,6 @@ export const site: SiteContent = {
       "Engine and human ratings are different scales, so we set the bar higher than the estimated conversion: an estimated 2900 on the CCRL Blitz scale, from our own matches against engines with published CCRL ratings.",
       "Every change that alters play must beat the current version in engine-vs-engine matches (SPRT) before it is merged. The path: a solid search and a hand-written evaluation first, then an NNUE evaluation.",
     ],
-  },
-  lichess: {
-    username: "StoneChessGo",
-  },
-  stats: {
-    perfLabels: { blitz: "Lichess blitz", rapid: "Lichess rapid" },
-    provisional: "Provisional",
-    ratedGames: (count) => (count === 1 ? "1 rated game" : `${count} rated games`),
-    noRatingLabel: "Lichess rating",
-    noRatingValue: "no rated games yet",
-    gamesLabel: "Games on Lichess",
-    caption:
-      "Live from Lichess. A bot's Lichess rating comes mostly from games against other bots, so it does not compare directly with human ratings or with the estimated CCRL targets below.",
-    unavailable: ["Lichess stats are unavailable right now. They are on the ", lichess, " profile."],
-  },
-  live: {
-    results: {
-      scores: { white: "1–0", black: "0–1", none: "½–½" },
-      sentences: {
-        mate: decisive("StoneChessGo won by checkmate", "StoneChessGo lost by checkmate"),
-        resign: decisive("StoneChessGo won by resignation", "StoneChessGo lost by resignation"),
-        outoftime: {
-          won: "StoneChessGo won on time",
-          lost: "StoneChessGo lost on time",
-          drawn: "Draw: time ran out, but the other side could not checkmate",
-        },
-        timeout: decisive("StoneChessGo won: its opponent left the game", "StoneChessGo lost: it left the game"),
-        stalemate: same("Draw by stalemate"),
-        draw: same("Draw"),
-        insufficientMaterialClaim: same("Draw by insufficient material"),
-        cheat: same("Game ended by Lichess"),
-        unknownFinish: same(gameOver),
-        variantEnd: same(gameOver),
-      },
-    },
   },
   status: {
     heading: "Where it stands today",
@@ -210,7 +144,7 @@ export const site: SiteContent = {
     ],
     caveat: [
       "This is an early release, far below the strength of top engines such as Stockfish; its live rating is on ",
-      lichess,
+      lichessProfile,
       ".",
     ],
   },
@@ -324,5 +258,12 @@ export const site: SiteContent = {
   },
   footer: {
     licence: "The engine is open source under the MIT License, and this site under the GNU GPL v3 or later.",
+    boardCredit: [
+      "Live board: ",
+      { label: "Chessground", href: "https://github.com/lichess-org/chessground" },
+      " (GPL-3.0-or-later). Source: ",
+      { label: "stone-chess-web", href: "https://github.com/SuzerainY/stone-chess-web" },
+      ".",
+    ],
   },
 };

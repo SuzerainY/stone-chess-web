@@ -1,6 +1,6 @@
 import { RichText } from "@/components/rich-text";
 import { statTiles, type StatTile } from "@/components/stat-tiles";
-import { site } from "@/content/site";
+import { lichessContent } from "@/content/lichess";
 import type { ProfileResult } from "@/lichess/profile";
 
 const tileClass = "flex w-40 flex-col items-center rounded-xl border bg-muted/40 px-3 py-4";
@@ -19,13 +19,13 @@ export function LichessStats({ result }: { result: ProfileResult }) {
   if (!result.ok) {
     return (
       <p className="text-sm text-muted-foreground">
-        <RichText content={site.stats.unavailable} />
+        <RichText content={lichessContent.stats.unavailable} />
       </p>
     );
   }
   return (
     <dl className="flex flex-wrap justify-center gap-3">
-      {statTiles(result.profile, site.stats).map((tile) => (
+      {statTiles(result.profile, lichessContent.stats).map((tile) => (
         <Tile key={tile.label} tile={tile} />
       ))}
     </dl>
