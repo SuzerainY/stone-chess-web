@@ -2,7 +2,7 @@ import type { ExternalLink, RichText } from "@/content/site";
 import type { Color, Speed } from "@/lichess/game";
 import type { PromotionRole, Square } from "@/lichess/position";
 import type { ShownPerf } from "@/lichess/profile";
-import type { ResultCopy, ResultWording } from "@/lichess/result";
+import type { ResultCopy, ResultWording, Wording } from "@/lichess/result";
 import type { Presence } from "@/lichess/watch";
 
 export type SpokenPlayers = {
@@ -13,7 +13,7 @@ export type SpokenPlayers = {
   readonly opponentRating: string;
 };
 
-export type SpokenStart = {
+export type SpokenGame = {
   readonly bot: string;
   readonly rated: string;
   readonly speed: string;
@@ -35,7 +35,7 @@ export type SpeechCopy = {
   readonly startingPosition: string;
   readonly toMove: (color: string) => string;
   readonly clocks: (bot: string, botClock: string, opponent: string, opponentClock: string) => string;
-  readonly started: (start: SpokenStart) => string;
+  readonly playing: (game: SpokenGame) => string;
   readonly gameOver: (sentence: string) => string;
 };
 
@@ -76,12 +76,19 @@ export const lichessProfile: ExternalLink = {
 
 const gameOver = "Game over";
 
-function same(sentence: string): ResultWording {
-  return { won: sentence, lost: sentence, drawn: sentence };
+const scored = (sentence: string): Wording => ({ sentence, scored: true });
+const unscored = (sentence: string): Wording => ({ sentence, scored: false });
+
+function decisive(won: string, lost: string, drawn: Wording = unscored(gameOver)): ResultWording {
+  return { won: scored(won), lost: scored(lost), drawn };
 }
 
-function decisive(won: string, lost: string): ResultWording {
-  return { won, lost, drawn: gameOver };
+function drawn(sentence: string): ResultWording {
+  return { won: unscored(sentence), lost: unscored(sentence), drawn: scored(sentence) };
+}
+
+function unscoredAlways(sentence: string): ResultWording {
+  return { won: unscored(sentence), lost: unscored(sentence), drawn: unscored(sentence) };
 }
 
 export const lichessContent: LichessContent = {
@@ -130,27 +137,31 @@ export const lichessContent: LichessContent = {
       startingPosition: "Starting position.",
       toMove: (color) => `${color} to move.`,
       clocks: (bot, botClock, opponent, opponentClock) => `Clocks: ${bot} ${botClock}, ${opponent} ${opponentClock}.`,
-      started: (s) =>
-        `${s.bot} started a ${s.rated} ${s.speed} game${s.timeControl === undefined ? "" : `, ${s.timeControl},`} as ${s.botColor} against ${s.opponent}.`,
-      gameOver: (sentence) => `Game over: ${sentence}.`,
+      playing: (s) =>
+        `${s.bot} is playing a ${s.rated} ${s.speed} game${s.timeControl === undefined ? "" : `, ${s.timeControl}`}, as ${s.botColor} against ${s.opponent}.`,
+      gameOver: (sentence) => (sentence === gameOver ? `${gameOver}.` : `${gameOver}: ${sentence}.`),
     },
     results: {
       scores: { white: "1–0", black: "0–1", none: "½–½" },
       sentences: {
         mate: decisive("StoneChessGo won by checkmate", "StoneChessGo lost by checkmate"),
         resign: decisive("StoneChessGo won by resignation", "StoneChessGo lost by resignation"),
-        outoftime: {
-          won: "StoneChessGo won on time",
-          lost: "StoneChessGo lost on time",
-          drawn: "Draw: time ran out, but the other side could not checkmate",
-        },
-        timeout: decisive("StoneChessGo won: its opponent left the game", "StoneChessGo lost: it left the game"),
-        stalemate: same("Draw by stalemate"),
-        draw: same("Draw"),
-        insufficientMaterialClaim: same("Draw by insufficient material"),
-        cheat: same("Game ended by Lichess"),
-        unknownFinish: same(gameOver),
-        variantEnd: same(gameOver),
+        outoftime: decisive(
+          "StoneChessGo won on time",
+          "StoneChessGo lost on time",
+          scored("Draw: time ran out, but the other side had no way to checkmate"),
+        ),
+        timeout: decisive(
+          "StoneChessGo won: its opponent left the game",
+          "StoneChessGo lost: it left the game",
+          scored("Draw: a player left the game"),
+        ),
+        stalemate: drawn("Draw by stalemate"),
+        draw: drawn("Draw"),
+        insufficientMaterialClaim: drawn("Draw by insufficient material"),
+        cheat: unscoredAlways("Game ended by Lichess"),
+        unknownFinish: decisive("StoneChessGo won", "StoneChessGo lost"),
+        variantEnd: unscoredAlways(gameOver),
       },
     },
   },

@@ -5,7 +5,17 @@ import type { GameHead } from "@/lichess/game";
 import type { Position } from "@/lichess/position";
 import type { FinishedGame, LiveGame } from "@/lichess/watch";
 
-import { boardLabel, endAnnouncement, formatClock, headerLine, startAnnouncement, visualRating } from "./live-text";
+import {
+  boardLabel,
+  botVisualRating,
+  endAnnouncement,
+  formatClock,
+  gameResult,
+  headerLine,
+  playingAnnouncement,
+  resultLine,
+  visualRating,
+} from "./live-text";
 
 const copy = lichessContent.live;
 
@@ -57,6 +67,23 @@ describe("visual text", () => {
     expect(visualRating(head.players.black)).toBe("2373?");
     expect(visualRating(head.players.white)).toBe("2105");
   });
+
+  test("shows no rating on the bot's row while it is provisional", () => {
+    expect(botVisualRating(head.players.black)).toBe("");
+  });
+
+  test("shows the bot's settled rating on its row", () => {
+    expect(botVisualRating({ ...head.players.black, provisional: false })).toBe("2373");
+  });
+
+  test("puts the score before the result sentence", () => {
+    expect(resultLine(gameResult(finished, copy))).toBe("0–1 · StoneChessGo won by resignation");
+  });
+
+  test("shows the sentence alone when the result has no score", () => {
+    const unknown: FinishedGame = { ...finished, status: "unknownFinish", winner: undefined };
+    expect(resultLine(gameResult(unknown, copy))).toBe("Game over");
+  });
 });
 
 describe("boardLabel", () => {
@@ -91,20 +118,25 @@ describe("boardLabel", () => {
 });
 
 describe("announcements", () => {
-  test("announces the start of a game", () => {
-    expect(startAnnouncement(game, copy)).toBe(
-      "StoneChessGo started a rated rapid game, 10+5, as Black against BOT OpponentBot.",
+  test("announces the game being played, for a visitor who may join mid-game", () => {
+    expect(playingAnnouncement(game, copy)).toBe(
+      "StoneChessGo is playing a rated rapid game, 10+5, as Black against BOT OpponentBot.",
     );
   });
 
   test("announces a casual game without a time control", () => {
     const casual = { ...game, timeControl: undefined, head: { ...head, rated: false, speed: "correspondence" as const } };
-    expect(startAnnouncement(casual, copy)).toBe(
-      "StoneChessGo started a casual correspondence game as Black against BOT OpponentBot.",
+    expect(playingAnnouncement(casual, copy)).toBe(
+      "StoneChessGo is playing a casual correspondence game, as Black against BOT OpponentBot.",
     );
   });
 
   test("announces the end of a game without the score", () => {
     expect(endAnnouncement(finished, copy)).toBe("Game over: StoneChessGo won by resignation.");
+  });
+
+  test("announces Game over once when that is the whole result", () => {
+    const unknown: FinishedGame = { ...finished, status: "unknownFinish", winner: undefined };
+    expect(endAnnouncement(unknown, copy)).toBe("Game over.");
   });
 });

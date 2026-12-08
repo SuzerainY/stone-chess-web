@@ -2,7 +2,12 @@ import type { Color, ResultStatus } from "./game";
 
 export type Outcome = "won" | "lost" | "drawn";
 
-export type ResultWording = Readonly<Record<Outcome, string>>;
+export type Wording = {
+  readonly sentence: string;
+  readonly scored: boolean;
+};
+
+export type ResultWording = Readonly<Record<Outcome, Wording>>;
 
 export type ResultCopy = {
   readonly scores: Readonly<Record<Color | "none", string>>;
@@ -10,7 +15,7 @@ export type ResultCopy = {
 };
 
 export type GameResult = {
-  readonly score: string;
+  readonly score: string | undefined;
   readonly sentence: string;
 };
 
@@ -29,8 +34,9 @@ export function resultOf(
   botColor: Color,
   copy: ResultCopy,
 ): GameResult {
+  const wording = copy.sentences[status][outcomeOf(winner, botColor)];
   return {
-    score: copy.scores[winner ?? "none"],
-    sentence: copy.sentences[status][outcomeOf(winner, botColor)],
+    score: wording.scored ? copy.scores[winner ?? "none"] : undefined,
+    sentence: wording.sentence,
   };
 }

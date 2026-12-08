@@ -5,12 +5,14 @@ import dynamic from "next/dynamic";
 import { useLichessWatch } from "@/components/lichess-watch";
 import {
   boardLabel,
+  botVisualRating,
   endAnnouncement,
   formatClock,
   gameResult,
   headerLine,
   sides,
-  startAnnouncement,
+  playingAnnouncement,
+  resultLine,
   visualRating,
 } from "@/components/live-text";
 import { SiteLink } from "@/components/site-link";
@@ -28,7 +30,14 @@ const ChessBoard = dynamic(() => import("@/components/chess-board"), {
 const copy = lichessContent.live;
 const linkClass = "font-medium text-foreground underline underline-offset-4";
 
-function PlayerRow({ player, clock, active }: { player: Player; clock: number | undefined; active: boolean }) {
+type PlayerRowProps = {
+  readonly player: Player;
+  readonly rating: string;
+  readonly clock: number | undefined;
+  readonly active: boolean;
+};
+
+function PlayerRow({ player, rating, clock, active }: PlayerRowProps) {
   return (
     <div className="flex items-center justify-between gap-3 py-2 text-sm">
       <span className="flex min-w-0 items-center gap-1.5">
@@ -36,7 +45,7 @@ function PlayerRow({ player, clock, active }: { player: Player; clock: number | 
           <span className="rounded-sm bg-muted px-1 font-mono text-[0.7rem] font-semibold">{player.title}</span>
         )}
         <span className="truncate font-medium">{player.name}</span>
-        <span className="text-muted-foreground tabular-nums">{visualRating(player)}</span>
+        <span className="text-muted-foreground tabular-nums">{rating}</span>
       </span>
       {clock === undefined ? null : (
         <span
@@ -59,11 +68,11 @@ function GameView({ game, finished }: { game: Game; finished: boolean }) {
   return (
     <div className="mx-auto w-full max-w-[22rem]">
       <p className="text-center text-sm text-muted-foreground">{headerLine(game, copy)}</p>
-      <PlayerRow player={opponent} clock={clocks?.[opponentColor]} active={activeColor === opponentColor} />
+      <PlayerRow player={opponent} rating={visualRating(opponent)} clock={clocks?.[opponentColor]} active={activeColor === opponentColor} />
       <div role="img" aria-label={boardLabel(game, finished, copy)} className="aspect-square w-full">
         <ChessBoard fen={fen} ply={ply} orientation={botColor} lastMove={lastMove} />
       </div>
-      <PlayerRow player={bot} clock={clocks?.[botColor]} active={activeColor === botColor} />
+      <PlayerRow player={bot} rating={botVisualRating(bot)} clock={clocks?.[botColor]} active={activeColor === botColor} />
       {finished || clocks === undefined ? null : (
         <p className="mt-1 text-center text-xs text-muted-foreground">{copy.delayNote}</p>
       )}
@@ -98,18 +107,14 @@ function BoardContent({ board, presenceKnown }: { board: Board; presenceKnown: b
           <GameLink game={board.game} label={copy.watchLive} />
         </>
       );
-    case "over": {
-      const result = gameResult(board.game, copy);
+    case "over":
       return (
         <>
           <GameView game={board.game} finished />
-          <p className="mt-3 text-center font-medium">
-            {result.score} · {result.sentence}
-          </p>
+          <p className="mt-3 text-center font-medium">{resultLine(gameResult(board.game, copy))}</p>
           <GameLink game={board.game} label={copy.replay} />
         </>
       );
-    }
   }
 }
 
@@ -126,7 +131,7 @@ function GameLink({ game, label }: { game: Game; label: string }) {
 function announcement(board: Board): string {
   switch (board.kind) {
     case "live":
-      return startAnnouncement(board.game, copy);
+      return playingAnnouncement(board.game, copy);
     case "over":
       return endAnnouncement(board.game, copy);
     case "idle":
