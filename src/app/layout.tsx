@@ -16,6 +16,7 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
+  metadataBase: new URL(site.url),
   title: site.name,
   description: site.tagline,
   openGraph: {
@@ -23,6 +24,9 @@ export const metadata: Metadata = {
     siteName: site.name,
     title: site.name,
     description: site.tagline,
+  },
+  twitter: {
+    card: "summary_large_image",
   },
 };
 

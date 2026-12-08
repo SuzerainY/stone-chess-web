@@ -34,6 +34,7 @@ export type RoadmapPhase = {
 
 export type SiteContent = {
   readonly name: string;
+  readonly url: `https://${string}`;
   readonly tagline: string;
   readonly heroSubline: string;
   readonly links: {
@@ -82,6 +83,7 @@ const roadmapAnchor: InPageHref = "#roadmap";
 
 export const site: SiteContent = {
   name: "Stone Chess",
+  url: "https://stonechess.com",
   tagline:
     "A UCI chess engine written in Go, built in the open toward the playing strength of a 2700-rated grandmaster.",
   heroSubline: "Plays blitz and rapid on Lichess as the bot StoneChessGo.",
