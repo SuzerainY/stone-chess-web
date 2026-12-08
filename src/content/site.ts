@@ -21,6 +21,16 @@ export type TeamMember = {
   readonly bio: string;
 };
 
+export type PhaseStatus = "done" | "current" | "planned";
+
+export type RoadmapPhase = {
+  readonly number: number;
+  readonly title: string;
+  readonly summary: string;
+  readonly status: PhaseStatus;
+  readonly target?: string;
+};
+
 export type SiteContent = {
   readonly name: string;
   readonly tagline: string;
@@ -29,6 +39,7 @@ export type SiteContent = {
     readonly github: ExternalLink;
     readonly lichess: ExternalLink;
   };
+  readonly nav: readonly InPageLink[];
   readonly about: {
     readonly heading: string;
     readonly paragraphs: readonly string[];
@@ -36,6 +47,15 @@ export type SiteContent = {
   readonly status: {
     readonly heading: string;
     readonly body: RichText;
+  };
+  readonly roadmap: {
+    readonly heading: string;
+    readonly intro: string;
+    readonly phaseLabel: string;
+    readonly targetLabel: string;
+    readonly statusLabels: Readonly<Record<PhaseStatus, string>>;
+    readonly phases: readonly RoadmapPhase[];
+    readonly fullRoadmap: ExternalLink;
   };
   readonly team: {
     readonly heading: string;
@@ -57,12 +77,15 @@ const lichess: ExternalLink = {
   href: "https://lichess.org/@/StoneChessGo",
 };
 
+const roadmapAnchor: InPageHref = "#roadmap";
+
 export const site: SiteContent = {
   name: "Stone Chess",
   tagline:
     "A UCI chess engine written in Go, built in the open toward the playing strength of a 2700-rated grandmaster.",
   heroSubline: "Plays blitz and rapid on Lichess as the bot StoneChessGo.",
   links: { github, lichess },
+  nav: [{ label: "Roadmap", href: roadmapAnchor }],
   about: {
     heading: "About the project",
     paragraphs: [
@@ -74,10 +97,91 @@ export const site: SiteContent = {
   status: {
     heading: "Where it stands today",
     body: [
-      "An early engine at Phase 2 of the roadmap, far below the goal. It has no measured rating estimate yet; the first comes from the reference-engine gauntlet in Phase 3. Its live Lichess rating is on the ",
+      "An early engine at ",
+      { label: "Phase 2 of the roadmap", href: roadmapAnchor },
+      ", far below the goal. It has no measured rating estimate yet; the first comes from the reference-engine gauntlet in ",
+      { label: "Phase 3", href: roadmapAnchor },
+      ". Its live Lichess rating is on the ",
       { label: "StoneChessGo profile", href: lichess.href },
       ".",
     ],
+  },
+  roadmap: {
+    heading: "Roadmap",
+    intro:
+      "Eight phases from an empty repository to the goal. Targets are estimated CCRL Blitz ratings (an engine rating list, not a Lichess rating), measured by our own gauntlets against rated engines. Until a gauntlet runs, they are only targets.",
+    phaseLabel: "Phase",
+    targetLabel: "Target:",
+    statusLabels: {
+      done: "Done",
+      current: "In progress",
+      planned: "Planned",
+    },
+    phases: [
+      {
+        number: 0,
+        title: "Project foundation",
+        status: "done",
+        summary:
+          "Project layout, code rules enforced by tests and lint, continuous integration and a reproducible benchmark.",
+      },
+      {
+        number: 1,
+        title: "Chess core",
+        status: "done",
+        summary:
+          "Bitboards, magic bitboards, fully legal move generation and Zobrist hashing, with move generation verified by a perft suite.",
+      },
+      {
+        number: 2,
+        title: "First playable engine, live on Lichess",
+        status: "current",
+        summary:
+          "Alpha-beta search with quiescence, a material and piece-square evaluation, time management, and the bot playing on Lichess. Ends with the first release, v0.1.0.",
+      },
+      {
+        number: 3,
+        title: "Test infrastructure",
+        status: "planned",
+        summary:
+          "SPRT testing, automated game review by a reference engine, and a gauntlet against engines with published CCRL ratings that gives the first rating estimate.",
+      },
+      {
+        number: 4,
+        title: "Search core",
+        status: "planned",
+        target: "~2300–2500 CCRL",
+        summary:
+          "A transposition table, full move ordering, PVS, null-move pruning, late-move reductions, futility and SEE pruning, aspiration windows and better time management. Each feature is kept only if it passes an SPRT test.",
+      },
+      {
+        number: 5,
+        title: "Evaluation and first NNUE",
+        status: "planned",
+        target: "~2600–2850 CCRL",
+        summary:
+          "A tuned hand-written evaluation, then the first NNUE, trained on positions from the Lichess open database using Lichess's published evaluations, and a dedicated machine for the bot.",
+      },
+      {
+        number: 6,
+        title: "Strength scaling",
+        status: "planned",
+        target: "≥ 2900 CCRL, stretch 3000+",
+        summary:
+          "Bigger nets and more data, singular extensions, SPSA tuning and multi-threaded search. The release that reaches our line for 2700 human-equivalent strength is v1.0.0.",
+      },
+      {
+        number: 7,
+        title: "Production on Lichess",
+        status: "planned",
+        summary:
+          "Syzygy tablebases, pondering, an opening book and monitoring, playing rated blitz and rapid until Stone qualifies for the Lichess bot leaderboard.",
+      },
+    ],
+    fullRoadmap: {
+      label: "Read the full roadmap on GitHub",
+      href: "https://github.com/SuzerainY/stone-chess-go/blob/main/docs/roadmap.md",
+    },
   },
   team: {
     heading: "The team",

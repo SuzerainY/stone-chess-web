@@ -10,12 +10,17 @@ import { site } from "@/content/site";
 export function SiteHeader() {
   return (
     <header className="sticky top-0 z-10 border-b bg-background/80 backdrop-blur-sm">
-      <div className="mx-auto flex h-14 max-w-5xl items-center justify-between px-6">
+      <div className="mx-auto flex h-(--header-height) max-w-5xl items-center justify-between px-6">
         <SiteLink href="#top" className="flex items-center gap-2.5 font-semibold tracking-tight">
           <Image src={crown} alt="" width={28} height={28} loading="eager" />
           {site.name}
         </SiteLink>
         <nav className="flex items-center gap-1">
+          {site.nav.map((link) => (
+            <SiteLink key={link.href} href={link.href} className={buttonVariants({ variant: "ghost" })}>
+              {link.label}
+            </SiteLink>
+          ))}
           <SiteLink
             href={site.links.github.href}
             aria-label={`${site.name} on ${site.links.github.label}`}
