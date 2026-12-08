@@ -1,0 +1,24 @@
+import { site } from "@/content/site";
+
+export function SiteFooter() {
+  const links = [site.links.github, site.links.lichess];
+
+  return (
+    <footer className="border-t">
+      <div className="mx-auto flex max-w-5xl flex-col gap-4 px-6 py-8 text-sm text-muted-foreground sm:flex-row sm:items-center sm:justify-between">
+        <p>
+          {site.name}. {site.footer.licence}
+        </p>
+        <ul className="flex gap-6">
+          {links.map((link) => (
+            <li key={link.href}>
+              <a href={link.href} className="hover:text-foreground">
+                {link.label}
+              </a>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </footer>
+  );
+}

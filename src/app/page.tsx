@@ -1,10 +1,19 @@
-import { ThemeToggle } from "@/components/theme-toggle";
+import { About } from "@/components/about";
+import { Hero } from "@/components/hero";
+import { SiteFooter } from "@/components/site-footer";
+import { SiteHeader } from "@/components/site-header";
+import { Team } from "@/components/team";
 
 export default function Home() {
   return (
-    <main className="flex flex-1 flex-col items-center justify-center gap-4">
-      <h1 className="text-3xl font-semibold tracking-tight">Stone Chess</h1>
-      <ThemeToggle />
-    </main>
+    <>
+      <SiteHeader />
+      <main className="flex-1">
+        <Hero />
+        <About />
+        <Team />
+      </main>
+      <SiteFooter />
+    </>
   );
 }
