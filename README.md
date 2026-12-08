@@ -15,6 +15,7 @@ Node.js 20.9 or later and npm. Adding shadcn/ui components with the CLI needs No
 | Run the development server on http://localhost:3000 | `npm run dev` |
 | Lint, failing on any warning | `npm run lint` |
 | Type-check | `npm run typecheck` |
+| Unit tests (Vitest; each `*.test.ts` sits beside its code) | `npm test` |
 | Production build | `npm run build` |
 | Serve the production build | `npm run start` |
 

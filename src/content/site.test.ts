@@ -1,0 +1,21 @@
+import { describe, expect, test } from "vitest";
+
+import { site, type PhaseStatus } from "@/content/site";
+
+const phases = site.roadmap.phases;
+const statusOrder: Readonly<Record<PhaseStatus, number>> = { done: 0, current: 1, planned: 2 };
+
+describe("roadmap phases", () => {
+  test("are numbered from 0 without gaps, in order", () => {
+    expect(phases.map((phase) => phase.number)).toEqual(phases.map((_, index) => index));
+  });
+
+  test("have exactly one phase in progress", () => {
+    expect(phases.filter((phase) => phase.status === "current")).toHaveLength(1);
+  });
+
+  test("list done phases before the current one and planned phases after it", () => {
+    const order = phases.map((phase) => statusOrder[phase.status]);
+    expect(order).toEqual([...order].sort((a, b) => a - b));
+  });
+});
