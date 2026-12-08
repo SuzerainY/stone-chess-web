@@ -2,7 +2,6 @@ import { DownloadIcon } from "lucide-react";
 import Image from "next/image";
 
 import { GitHubMark, LichessMark } from "@/components/brand-icons";
-import { RichText } from "@/components/rich-text";
 import { SiteLink } from "@/components/site-link";
 import { buttonVariants } from "@/components/ui/button";
 import crown from "@/assets/stone-chess-crown.png";
@@ -31,19 +30,6 @@ export function Hero() {
           {site.links.lichess.label}
         </SiteLink>
       </div>
-      <div className="mt-8 w-full max-w-lg text-left">
-        <h2 className="text-sm font-medium">{site.howToRun.heading}</h2>
-        <ol className="mt-2 list-decimal space-y-1.5 pl-5 text-sm text-pretty text-muted-foreground">
-          {site.howToRun.steps.map((step, index) => (
-            <li key={index}>
-              <RichText content={step} />
-            </li>
-          ))}
-        </ol>
-      </div>
-      <p className="mt-5 max-w-xl text-sm text-balance text-muted-foreground">
-        <RichText content={site.downloadCaveat} />
-      </p>
     </section>
   );
 }

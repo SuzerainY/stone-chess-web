@@ -41,13 +41,8 @@ export type SiteContent = {
   readonly url: `https://${string}`;
   readonly tagline: string;
   readonly heroSubline: string;
-  readonly howToRun: {
-    readonly heading: string;
-    readonly steps: readonly RichText[];
-  };
-  readonly downloadCaveat: RichText;
   readonly links: {
-    readonly download: ExternalLink;
+    readonly download: InPageLink;
     readonly github: ExternalLink;
     readonly lichess: ExternalLink;
   };
@@ -59,6 +54,12 @@ export type SiteContent = {
   readonly status: {
     readonly heading: string;
     readonly body: RichText;
+  };
+  readonly download: {
+    readonly heading: string;
+    readonly steps: readonly RichText[];
+    readonly note: RichText;
+    readonly caveat: RichText;
   };
   readonly roadmap: {
     readonly heading: string;
@@ -84,17 +85,18 @@ const github: ExternalLink = {
   href: "https://github.com/SuzerainY/stone-chess-go",
 };
 
-const download: ExternalLink = {
-  label: "Download the engine",
-  href: "https://github.com/SuzerainY/stone-chess-go/releases/latest",
-};
-
 const lichess: ExternalLink = {
   label: "Lichess",
   href: "https://lichess.org/@/StoneChessGo",
 };
 
 const roadmapAnchor: InPageHref = "#roadmap";
+const downloadAnchor: InPageHref = "#download";
+
+const download: InPageLink = {
+  label: "Download the engine",
+  href: downloadAnchor,
+};
 
 export const site: SiteContent = {
   name: "Stone Chess",
@@ -102,27 +104,6 @@ export const site: SiteContent = {
   tagline:
     "A UCI chess engine written in Go, built in the open toward the playing strength of a 2700-rated grandmaster.",
   heroSubline: "Plays blitz and rapid on Lichess as the bot StoneChessGo.",
-  howToRun: {
-    heading: "How to run it",
-    steps: [
-      [
-        "Download the .exe for Windows, or the Linux file and make it executable with ",
-        { code: "chmod +x" },
-        ". Needs a 64-bit Intel or AMD processor with AVX2; no Mac build yet.",
-      ],
-      [
-        "Stone has no board of its own: add the file as an engine in a free chess program such as En Croissant or Cute Chess, then play or analyse.",
-      ],
-      [
-        "If your browser or Windows warns about the file, choose to keep it and run it anyway. If the engine won't load, your processor probably lacks AVX2.",
-      ],
-    ],
-  },
-  downloadCaveat: [
-    "This is an early release, far below the strength of top engines such as Stockfish; its live rating is on ",
-    lichess,
-    ".",
-  ],
   links: { download, github, lichess },
   nav: [{ label: "Roadmap", href: roadmapAnchor }],
   about: {
@@ -140,6 +121,34 @@ export const site: SiteContent = {
       { label: "Phase 3 of the roadmap", href: roadmapAnchor },
       " and far below the goal. It has no measured rating estimate yet; the first comes from the reference-engine gauntlet that Phase 3 builds. Its live Lichess rating is on the ",
       { label: "StoneChessGo profile", href: lichess.href },
+      ".",
+    ],
+  },
+  download: {
+    heading: "Run it yourself",
+    steps: [
+      [
+        "Download the ",
+        { label: "latest release", href: "https://github.com/SuzerainY/stone-chess-go/releases/latest" },
+        ": the .exe for Windows, or the Linux file.",
+      ],
+      [
+        "Install a free chess program: ",
+        { label: "En Croissant", href: "https://encroissant.org" },
+        " or ",
+        { label: "Cute Chess", href: "https://github.com/cutechess/cutechess/releases/latest" },
+        ".",
+      ],
+      ["Add the downloaded file as an engine in it, then play or analyse. Stone has no window of its own."],
+    ],
+    note: [
+      "Needs a 64-bit Intel or AMD processor with AVX2; no Mac build yet. On Linux, make the file executable with ",
+      { code: "chmod +x" },
+      " first. If your browser warns about the file, keep it. If Stone won't start, your processor may lack AVX2, or Windows Smart App Control may be blocking it.",
+    ],
+    caveat: [
+      "This is an early release, far below the strength of top engines such as Stockfish; its live rating is on ",
+      lichess,
       ".",
     ],
   },
