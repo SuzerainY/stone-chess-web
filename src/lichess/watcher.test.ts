@@ -171,6 +171,27 @@ describe("polling", () => {
     expect(h.statusCalls()).toEqual([0, 3_000]);
   });
 
+  test("ignores a visible signal while the tab is already visible", async () => {
+    const h = begin(route({ status: () => statusReply({ id: liveId }), stream: () => open(liveGame) }));
+    await settle();
+    h.watcher.setVisible(true);
+    await settle();
+    expect(h.calls.map((call) => call.signal?.aborted ?? false)).toEqual([false, false]);
+    expect(h.statusCalls()).toEqual([0]);
+  });
+
+  test("keeps the full minute after a 429 when the tab is hidden and shown again", async () => {
+    const h = begin(route({ status: () => json({ error: "Too many requests" }, 429) }));
+    await vi.advanceTimersByTimeAsync(3_000);
+    h.watcher.setVisible(false);
+    await vi.advanceTimersByTimeAsync(2_000);
+    h.watcher.setVisible(true);
+    await vi.advanceTimersByTimeAsync(failureWaitMs - 5_001);
+    expect(h.statusCalls()).toEqual([0]);
+    await vi.advanceTimersByTimeAsync(1);
+    expect(h.statusCalls()).toEqual([0, failureWaitMs]);
+  });
+
   test.each([
     ["a 429", () => json({ error: "Too many requests" }, 429)],
     ["a request that fails without a response", () => new TypeError("Failed to fetch")],
@@ -278,6 +299,23 @@ describe("streaming a game", () => {
     expect(h.calls.filter((call) => call.url.includes("/api/user/"))).toEqual([]);
   });
 
+  test("waits a full minute before the next poll when the profile refresh gets a 429", async () => {
+    let playing = true;
+    const h = begin(
+      route({
+        status: () => statusReply(playing ? { id: finishedId } : undefined),
+        stream: () => closed(finishedGame),
+        user: () => json({ error: "Too many requests" }, 429),
+      }),
+    );
+    await settle();
+    playing = false;
+    await vi.advanceTimersByTimeAsync(profileRefreshDelayMs + failureWaitMs - 1);
+    expect(h.statusCalls()).toEqual([0]);
+    await vi.advanceTimersByTimeAsync(1);
+    expect(h.statusCalls()).toEqual([0, profileRefreshDelayMs + failureWaitMs]);
+  });
+
   test("keeps the server's stats when the profile refresh fails", async () => {
     const h = begin(
       route({
@@ -336,6 +374,19 @@ describe("stream failures", () => {
     expect(h.calls.filter((call) => call.url.includes("/stream/"))).toHaveLength(1);
     await vi.advanceTimersByTimeAsync(1);
     expect(h.calls.filter((call) => call.url.includes("/stream/"))).toHaveLength(2);
+  });
+
+  test("keeps the full minute after a failed stream when the tab is hidden and shown again", async () => {
+    const h = begin(
+      route({ status: () => statusReply({ id: liveId }), stream: () => json({ error: "Too many requests" }, 429) }),
+    );
+    await vi.advanceTimersByTimeAsync(3_000);
+    h.watcher.setVisible(false);
+    h.watcher.setVisible(true);
+    await vi.advanceTimersByTimeAsync(failureWaitMs - 3_001);
+    expect(h.calls).toHaveLength(2);
+    await vi.advanceTimersByTimeAsync(1);
+    expect(h.statusCalls()).toEqual([0, failureWaitMs]);
   });
 
   test("goes idle and resumes polling when the game's stream is not found", async () => {

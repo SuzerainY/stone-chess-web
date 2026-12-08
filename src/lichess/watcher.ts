@@ -59,10 +59,15 @@ export function createWatcher(options: WatcherOptions): Watcher {
   let holdTimer: Timer;
   let profileTimer: Timer;
   let drops = 0;
+  let resumeAt = 0;
 
   function cancel(timer: Timer): undefined {
     clearTimeout(timer);
     return undefined;
+  }
+
+  function backOff(): void {
+    resumeAt = Date.now() + failureWaitMs;
   }
 
   function dispatch(events: readonly WatchEvent[]): void {
@@ -95,9 +100,11 @@ export function createWatcher(options: WatcherOptions): Watcher {
       const result = response.ok ? profileResultOf(await response.json()) : undefined;
       if (result?.ok === true) {
         options.onProfile(result);
+        return;
       }
+      backOff();
     } catch {
-      return;
+      backOff();
     }
   }
 
@@ -129,6 +136,11 @@ export function createWatcher(options: WatcherOptions): Watcher {
 
   async function poll(): Promise<void> {
     pollTimer = undefined;
+    const backOffLeftMs = resumeAt - Date.now();
+    if (backOffLeftMs > 0) {
+      schedulePoll(backOffLeftMs);
+      return;
+    }
     const controller = new AbortController();
     poller = controller;
     const status = await readStatus(controller.signal);
@@ -137,6 +149,7 @@ export function createWatcher(options: WatcherOptions): Watcher {
     }
     poller = undefined;
     if (status === undefined) {
+      backOff();
       schedulePoll(failureWaitMs);
       return;
     }
@@ -226,6 +239,7 @@ export function createWatcher(options: WatcherOptions): Watcher {
       retryStream(reconnectDelayMs(drops));
       return;
     }
+    backOff();
     retryStream(failureWaitMs);
   }
 
@@ -241,6 +255,9 @@ export function createWatcher(options: WatcherOptions): Watcher {
 
   return {
     setVisible(next) {
+      if (next === visible) {
+        return;
+      }
       hide();
       if (next) {
         visible = true;
