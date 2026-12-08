@@ -138,7 +138,7 @@ export const site: SiteContent = {
         title: "First playable engine, live on Lichess",
         status: "done",
         summary:
-          "Alpha-beta search with quiescence, a material and piece-square evaluation, time management, and the bot playing on Lichess. The first release, v0.1.0, follows as Phase 3's first step.",
+          "Alpha-beta search with quiescence, a material and piece-square evaluation, time management, and the bot playing on Lichess. Released as v0.1.0.",
       },
       {
         number: 3,
