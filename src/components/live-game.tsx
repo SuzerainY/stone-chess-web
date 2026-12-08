@@ -53,7 +53,7 @@ function GameView({ game, finished }: { game: Game; finished: boolean }) {
   const { bot, opponent } = sides(game);
   const { botColor } = game.head;
   const opponentColor = opposite[botColor];
-  const { clocks, turn, fen, lastMove } = game.position;
+  const { clocks, turn, fen, ply, lastMove } = game.position;
   const activeColor = finished ? undefined : turn;
 
   return (
@@ -61,7 +61,7 @@ function GameView({ game, finished }: { game: Game; finished: boolean }) {
       <p className="text-center text-sm text-muted-foreground">{headerLine(game, copy)}</p>
       <PlayerRow player={opponent} clock={clocks?.[opponentColor]} active={activeColor === opponentColor} />
       <div role="img" aria-label={boardLabel(game, finished, copy)} className="aspect-square w-full">
-        <ChessBoard fen={fen} orientation={botColor} lastMove={lastMove} />
+        <ChessBoard fen={fen} ply={ply} orientation={botColor} lastMove={lastMove} />
       </div>
       <PlayerRow player={bot} clock={clocks?.[botColor]} active={activeColor === botColor} />
       {finished || clocks === undefined ? null : (
