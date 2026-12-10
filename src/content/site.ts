@@ -202,13 +202,13 @@ export const site: SiteContent = {
         status: "planned",
         target: "~2450–2650 with the tuned hand-written evaluation (v1.0.0); ~2600–2850 with the first NNUE (v2.0.0)",
         summary:
-          "A tuned hand-written evaluation, released as v1.0.0, the complete classical engine. Then the first NNUE, trained on positions from Lichess games and Stone's self-play, all scored by Stone itself, released as v2.0.0. Chess960 support arrives so self-play can use varied starting positions, and the bot moves to its own machine.",
+          "A tuned hand-written evaluation, released as v1.0.0, the complete classical engine. Then the first NNUE, trained on positions from Lichess games and Stone's self-play, all scored by Stone itself, released as v2.0.0. Chess960 support arrives, so self-play can start from varied positions and the bot can play Chess960 games on Lichess. The bot also moves to its own machine.",
       },
       {
         number: 6,
         title: "Strength scaling",
         status: "planned",
-        target: "~3200 CCRL Blitz",
+        target: "~3200 CCRL Blitz, passing 3000 on the way",
         summary:
           "Bigger nets with king and output buckets, more data, faster inference, singular extensions, correction histories, SPSA tuning and multi-threaded search.",
       },
