@@ -208,9 +208,9 @@ export const site: SiteContent = {
         number: 6,
         title: "Strength scaling",
         status: "planned",
-        target: "≥ 2900 (our human-2700 line), exit ~3200",
+        target: "~3200 CCRL Blitz",
         summary:
-          "Bigger nets with king and output buckets, more data, faster inference, singular extensions, correction histories, SPSA tuning and multi-threaded search. The release that passes our 2900 line for 2700 human-equivalent strength is announced as it does.",
+          "Bigger nets with king and output buckets, more data, faster inference, singular extensions, correction histories, SPSA tuning and multi-threaded search.",
       },
       {
         number: 7,
