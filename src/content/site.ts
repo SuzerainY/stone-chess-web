@@ -100,16 +100,16 @@ export const site: SiteContent = {
   name: "Stone Chess",
   url: "https://stonechess.com",
   tagline:
-    "A UCI chess engine written in Go, built in the open toward the playing strength of a 2700-rated grandmaster.",
+    "A UCI chess engine written in Go, built in the open toward the top 100 of the CCRL Blitz and 40/15 rating lists.",
   heroSubline: "Plays blitz and rapid on Lichess as the bot StoneChessGo.",
   links: { download, github, lichess: lichessProfile },
   nav: [{ label: "Roadmap", href: roadmapAnchor }],
   about: {
     heading: "About the project",
     paragraphs: [
-      "Stone Chess is a chess engine in Go. Its goal is the playing strength of a 2700 FIDE-rated grandmaster.",
-      "Engine and human ratings are different scales, so we set the bar higher than the estimated conversion: an estimated 2900 on the CCRL Blitz scale, from our own matches against engines with published CCRL ratings.",
-      "Every change that alters play must beat the current version in engine-vs-engine matches (SPRT) before it is merged. The path: a solid search and a hand-written evaluation first, then an NNUE evaluation.",
+      "Stone Chess is a chess engine in Go. Its goal is the top 100 of the CCRL Blitz and CCRL 40/15 rating lists, playing on one CPU. We pin that bar to the December 2026 lists: at least 3550 CCRL Blitz and 3480 CCRL 40/15.",
+      "On the way it should pass the playing strength of a 2700-rated grandmaster. Engine and human ratings are different scales, and published conversions put 2700 FIDE at about 2650–2850 CCRL Blitz, so we draw that line at 2900. Every rating we give for Stone is an estimate from our own matches against engines with published CCRL ratings; Stone is not on the CCRL lists.",
+      "Every change that alters play must beat the current version in engine-vs-engine matches (SPRT) before it is merged. The path: a solid search and a tuned hand-written evaluation (v1.0.0), then an NNUE evaluation (v2.0.0), then larger nets and a modern search (v3.0.0).",
     ],
   },
   status: {
@@ -117,7 +117,7 @@ export const site: SiteContent = {
     body: [
       "An early engine, now in ",
       { label: "Phase 3 of the roadmap", href: roadmapAnchor },
-      " and far below the goal. It has no measured rating estimate yet; the first comes from the reference-engine gauntlet that Phase 3 builds. Its live Lichess rating is shown above.",
+      " and far below the goal. It has no measured rating estimate yet: the gauntlet that measures it against CCRL-rated engines is built, and its first run, on v0.1.0, comes next. Its live Lichess rating is shown above.",
     ],
   },
   download: {
@@ -151,7 +151,7 @@ export const site: SiteContent = {
   roadmap: {
     heading: "Roadmap",
     intro:
-      "Eight phases from an empty repository to the goal. Targets are estimated CCRL Blitz ratings (an engine rating list, not a Lichess rating), measured by our own gauntlets against rated engines. Until a gauntlet runs, they are only targets.",
+      "Nine phases from an empty repository to the goal. Targets are estimated ratings on the CCRL engine lists, CCRL Blitz unless marked, from our own gauntlets against CCRL-rated engines; they are not Lichess ratings. Until a gauntlet measures one, it is only a target.",
     phaseLabel: "Phase",
     targetLabel: "Target:",
     statusLabels: {
@@ -186,38 +186,46 @@ export const site: SiteContent = {
         title: "Test infrastructure",
         status: "current",
         summary:
-          "SPRT testing, automated game review by a reference engine, and a gauntlet against engines with published CCRL ratings that gives the first rating estimate.",
+          "SPRT testing and a gauntlet against engines with published CCRL ratings, each started with one command, plus automated game review by a reference engine. The gauntlet's first run gives the first rating estimate, for v0.1.0.",
       },
       {
         number: 4,
         title: "Search core",
         status: "planned",
-        target: "~2300–2500 CCRL",
+        target: "~2300–2500 CCRL Blitz",
         summary:
-          "A transposition table, full move ordering, PVS, null-move pruning, late-move reductions, futility and SEE pruning, aspiration windows and better time management. Each feature is kept only if it passes an SPRT test.",
+          "A transposition table, full move ordering, PVS, null-move pruning, late-move reductions, futility and SEE pruning, aspiration windows and better time management, plus two evaluation fixes from its Lichess games: a passed-pawn term, and scaling toward a draw near the 50-move rule. Each change is kept only if it passes SPRT.",
       },
       {
         number: 5,
-        title: "Evaluation and first NNUE",
+        title: "Evaluation, first NNUE, dedicated bot host",
         status: "planned",
-        target: "~2600–2850 CCRL",
+        target: "~2450–2650 with the tuned hand-written evaluation (v1.0.0); ~2600–2850 with the first NNUE (v2.0.0)",
         summary:
-          "A tuned hand-written evaluation, then the first NNUE, trained on positions from the Lichess open database using Lichess's published evaluations, and a dedicated machine for the bot.",
+          "A tuned hand-written evaluation, released as v1.0.0, the complete classical engine. Then the first NNUE, trained on positions from Lichess games and Stone's self-play, all scored by Stone itself, released as v2.0.0. Chess960 support arrives so self-play can use varied starting positions, and the bot moves to its own machine.",
       },
       {
         number: 6,
         title: "Strength scaling",
         status: "planned",
-        target: "≥ 2900 CCRL, stretch 3000+",
+        target: "≥ 2900 (our human-2700 line), exit ~3200",
         summary:
-          "Bigger nets and more data, singular extensions, SPSA tuning and multi-threaded search. The release that reaches our line for 2700 human-equivalent strength is v1.0.0.",
+          "Bigger nets with king and output buckets, more data, faster inference, singular extensions, correction histories, SPSA tuning and multi-threaded search. The release that passes our 2900 line for 2700 human-equivalent strength is announced as it does.",
       },
       {
         number: 7,
         title: "Production on Lichess",
         status: "planned",
         summary:
-          "Syzygy tablebases, pondering, an opening book and monitoring, playing rated blitz and rapid until Stone qualifies for the Lichess bot leaderboard.",
+          "Syzygy tablebases, pondering, an opening book, move overhead tuned per time control and monitoring, playing rated blitz and rapid until Stone qualifies for the Lichess bot leaderboard.",
+      },
+      {
+        number: 8,
+        title: "Top 100 on CCRL",
+        status: "planned",
+        target: "≥ 3550 CCRL Blitz and ≥ 3480 CCRL 40/15, one CPU",
+        summary:
+          "Larger multi-layer nets, billions of Stone's own training positions, the remaining modern search techniques and broad tuning, tested on several machines' worth of compute. The release that reaches the bar is v3.0.0, offered to the CCRL testers, who choose which engines they list.",
       },
     ],
     fullRoadmap: {

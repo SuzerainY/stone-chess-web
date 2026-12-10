@@ -4,8 +4,13 @@ import { site, type PhaseStatus } from "@/content/site";
 
 const phases = site.roadmap.phases;
 const statusOrder: Readonly<Record<PhaseStatus, number>> = { done: 0, current: 1, planned: 2 };
+const countWords = ["Zero", "One", "Two", "Three", "Four", "Five", "Six", "Seven", "Eight", "Nine", "Ten", "Eleven"];
 
 describe("roadmap phases", () => {
+  test("are counted by the intro's first word", () => {
+    expect(site.roadmap.intro.split(" ")[0]).toBe(countWords[phases.length]);
+  });
+
   test("are numbered from 0 without gaps, in order", () => {
     expect(phases.map((phase) => phase.number)).toEqual(phases.map((_, index) => index));
   });
