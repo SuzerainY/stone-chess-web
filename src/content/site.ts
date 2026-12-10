@@ -100,7 +100,7 @@ export const site: SiteContent = {
   name: "Stone Chess",
   url: "https://stonechess.com",
   tagline:
-    "A UCI chess engine written in Go, built in the open toward the top 100 of the CCRL Blitz and 40/15 rating lists.",
+    "An open source chess engine written from scratch in Go, aiming for the top 100 of the CCRL Blitz and 40/15 lists.",
   heroSubline: "Plays blitz and rapid on Lichess as the bot StoneChessGo.",
   links: { download, github, lichess: lichessProfile },
   nav: [{ label: "Roadmap", href: roadmapAnchor }],
