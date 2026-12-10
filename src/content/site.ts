@@ -107,9 +107,9 @@ export const site: SiteContent = {
   about: {
     heading: "About the project",
     paragraphs: [
-      "Stone Chess is a chess engine in Go. Its goal is the top 100 of the CCRL Blitz and CCRL 40/15 rating lists, playing on one CPU. We pin that bar to the December 2026 lists: at least 3550 CCRL Blitz and 3480 CCRL 40/15.",
-      "On the way it should pass the playing strength of a 2700-rated grandmaster. Engine and human ratings are different scales, and published conversions put 2700 FIDE at about 2650–2850 CCRL Blitz, so we draw that line at 2900. Every rating we give for Stone is an estimate from our own matches against engines with published CCRL ratings; Stone is not on the CCRL lists.",
-      "Every change that alters play must beat the current version in engine-vs-engine matches (SPRT) before it is merged. The path: a solid search and a tuned hand-written evaluation (v1.0.0), then an NNUE evaluation (v2.0.0), then larger nets and a modern search (v3.0.0).",
+      "Stone Chess is a chess engine written from scratch in Go, in the open. Its goal is the top 100 of the CCRL Blitz and 40/15 lists, which no Go engine has reached.",
+      "Its strength will be its own. Its neural network will learn only from positions Stone has scored itself, and no change to its play is merged without passing engine-vs-engine tests (SPRT).",
+      "It plays live on Lichess as StoneChessGo, and its games are reviewed for the next mistakes to fix. One person builds it with a small team of AI agents, and the whole plan is public.",
     ],
   },
   status: {
@@ -151,7 +151,7 @@ export const site: SiteContent = {
   roadmap: {
     heading: "Roadmap",
     intro:
-      "Nine phases from an empty repository to the goal. Targets are estimated ratings on the CCRL engine lists, CCRL Blitz unless marked, from our own gauntlets against CCRL-rated engines; they are not Lichess ratings. Until a gauntlet measures one, it is only a target.",
+      "Nine phases from an empty repository to the goal. Targets are estimated ratings on the CCRL engine lists, CCRL Blitz unless marked, from our own gauntlets against CCRL-rated engines; they are not Lichess ratings. Until a gauntlet measures one, it is only a target. Stone is not on the CCRL lists yet.",
     phaseLabel: "Phase",
     targetLabel: "Target:",
     statusLabels: {
