@@ -107,7 +107,7 @@ export const site: SiteContent = {
   about: {
     heading: "About the project",
     paragraphs: [
-      "Stone Chess is a chess engine written from scratch in Go, in the open. Its goal is the top 100 of the CCRL Blitz and 40/15 lists on one CPU.",
+      "Stone Chess is an open source chess engine written from scratch in Go. Its goal is the top 100 of the CCRL Blitz and 40/15 lists on one CPU.",
       "Its strength will be its own. Its neural network will learn only from positions Stone has scored itself, and no change to its play is merged without passing engine-vs-engine tests (SPRT).",
       "It plays live on Lichess as StoneChessGo, and its games are reviewed for the next mistakes to fix. One person builds it with a small team of AI agents, and the whole plan is public.",
     ],
