@@ -116,8 +116,8 @@ export const site: SiteContent = {
     heading: "Where it stands today",
     body: [
       "An early engine, now in ",
-      { label: "Phase 3 of the roadmap", href: roadmapAnchor },
-      " and far below the goal. It has no measured rating estimate yet: the gauntlet that measures it against CCRL-rated engines is built, and its first run, on v0.1.0, comes next. Its live Lichess rating is shown above.",
+      { label: "Phase 4 of the roadmap", href: roadmapAnchor },
+      " and far below the goal. Our first gauntlet, 1,000 games against four engines rated on CCRL Blitz, puts v0.1.0 at about 1730, estimated CCRL Blitz; the Lichess rating above is on another scale. Work now is on the search core, starting with the transposition table.",
     ],
   },
   download: {
@@ -151,7 +151,7 @@ export const site: SiteContent = {
   roadmap: {
     heading: "Roadmap",
     intro:
-      "Nine phases from an empty repository to the goal. Targets are estimated ratings on the CCRL engine lists, CCRL Blitz unless marked, from our own gauntlets against CCRL-rated engines; they are not Lichess ratings. Until a gauntlet measures one, it is only a target. Stone is not on the CCRL lists yet.",
+      "Nine phases from an empty repository to the goal. Targets are ratings each phase sets out to reach, not forecasts. They are on the CCRL scale, CCRL Blitz unless marked, as measured by our own gauntlets against CCRL-rated engines, and are not Lichess ratings. Stone is not on the CCRL lists yet; its first measured estimate, for v0.1.0, is under Phase 3.",
     phaseLabel: "Phase",
     targetLabel: "Target:",
     statusLabels: {
@@ -184,17 +184,17 @@ export const site: SiteContent = {
       {
         number: 3,
         title: "Test infrastructure",
-        status: "current",
+        status: "done",
         summary:
-          "SPRT testing and a gauntlet against engines with published CCRL ratings, each started with one command, plus automated game review by a reference engine. The gauntlet's first run gives the first rating estimate, for v0.1.0.",
+          "SPRT testing and a gauntlet against engines with published CCRL ratings, each started with one command, plus automated game review by a reference engine. The gauntlet's first run, 1,000 games at 75 s + 0.6 s against Blunder 4.0.0, Rustic Alpha 2, Rustic Alpha 3.0.0 and Halogen 3.0 (1615 to 1991 on CCRL Blitz), puts v0.1.0's engine at 1732\u00A0±\u00A023, estimated CCRL Blitz. The ± is a 95% interval covering the games and the anchors' rating errors; it leaves out systematic error, such as how our time control maps to CCRL's.",
       },
       {
         number: 4,
         title: "Search core",
-        status: "planned",
-        target: "~2300–2500 CCRL Blitz",
+        status: "current",
+        target: "~2300–2500 CCRL Blitz, about 570–770 above v0.1.0",
         summary:
-          "A transposition table, full move ordering, PVS, null-move pruning, late-move reductions, futility and SEE pruning, aspiration windows and better time management, plus two evaluation fixes from its Lichess games: a passed-pawn term, and scaling toward a draw near the 50-move rule. Each change is kept only if it passes SPRT.",
+          "A transposition table, full move ordering, PVS, null-move pruning, late-move reductions, futility and SEE pruning, aspiration windows and better time management, plus two evaluation fixes from its Lichess games: a passed-pawn term, and scaling toward a draw near the 50-move rule. Each change to its play is kept only if it passes SPRT. Done so far: castling re-encoded as king takes rook, the form Chess960 needs, before any search feature depends on it; builds with profile-guided optimisation, about 11–13% more nodes per second, kept after passing SPRT; and a regression suite of 38 positions where Stone went wrong in its own games.",
       },
       {
         number: 5,
