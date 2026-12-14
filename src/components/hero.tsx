@@ -1,7 +1,7 @@
 import { DownloadIcon } from "lucide-react";
 import Image from "next/image";
 
-import { GitHubMark, LichessMark } from "@/components/brand-icons";
+import { GitHubMark } from "@/components/brand-icons";
 import { SiteLink } from "@/components/site-link";
 import { buttonVariants } from "@/components/ui/button";
 import crown from "@/assets/stone-chess-crown.png";
@@ -31,10 +31,6 @@ export function Hero() {
           <SiteLink href={site.links.github.href} className={secondaryAction}>
             <GitHubMark />
             {site.links.github.label}
-          </SiteLink>
-          <SiteLink href={site.links.lichess.href} className={secondaryAction}>
-            <LichessMark />
-            {site.links.lichess.label}
           </SiteLink>
         </div>
       </div>

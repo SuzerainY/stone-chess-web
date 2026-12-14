@@ -44,7 +44,7 @@ export function LichessHeader({ profile, presence }: LichessHeaderProps) {
     <div className="flex flex-col gap-2">
       <div className="flex flex-wrap items-end justify-between gap-x-6 gap-y-3">
         <h2 id="lichess-heading" className="text-xl font-semibold tracking-tight sm:text-2xl">
-          <SiteLink href={heading.href} className="underline-offset-4 hover:underline">
+          <SiteLink href={heading.href} className="underline underline-offset-4 hover:decoration-2">
             {heading.label}
           </SiteLink>
         </h2>
