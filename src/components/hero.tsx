@@ -2,7 +2,6 @@ import { DownloadIcon } from "lucide-react";
 import Image from "next/image";
 
 import { GitHubMark, LichessMark } from "@/components/brand-icons";
-import { HeroStats } from "@/components/hero-stats";
 import { SiteLink } from "@/components/site-link";
 import { buttonVariants } from "@/components/ui/button";
 import crown from "@/assets/stone-chess-crown.png";
@@ -31,7 +30,6 @@ export function Hero() {
           {site.links.lichess.label}
         </SiteLink>
       </div>
-      <HeroStats />
     </section>
   );
 }

@@ -44,22 +44,32 @@ export type LichessContent = {
   readonly stats: {
     readonly perfLabels: Readonly<Record<ShownPerf, string>>;
     readonly provisional: string;
-    readonly ratedGames: (count: number, shownCount: string) => string;
-    readonly noRatingLabel: string;
-    readonly noRatingValue: string;
-    readonly gamesLabel: string;
+    readonly noRating: string;
     readonly caption: string;
     readonly unavailable: RichText;
   };
   readonly presence: Readonly<Record<Presence, string>>;
   readonly live: {
-    readonly heading: string;
+    readonly heading: ExternalLink;
+    readonly liveLabel: string;
+    readonly lastGameLabel: string;
     readonly idle: string;
     readonly recentGames: ExternalLink;
     readonly playingNow: string;
     readonly watchLive: string;
     readonly replay: string;
-    readonly delayNote: string;
+    readonly challenge: ExternalLink;
+    readonly offline: string;
+    readonly challengeTerms: string;
+    readonly columns: Readonly<Record<"player" | "rating" | "material" | "clock", string>>;
+    readonly playersCaption: string;
+    readonly provisionalRating: string;
+    readonly clockNote: string;
+    readonly behindLive: string;
+    readonly moveToPlay: (move: number, color: string) => string;
+    readonly startingPosition: string;
+    readonly finalPosition: (move: number) => string;
+    readonly played: (date: string) => string;
     readonly speeds: Readonly<Record<Speed, string>>;
     readonly rated: string;
     readonly casual: string;
@@ -94,25 +104,34 @@ function unscoredAlways(sentence: string): ResultWording {
 export const lichessContent: LichessContent = {
   username: "StoneChessGo",
   stats: {
-    perfLabels: { blitz: "Lichess blitz", rapid: "Lichess rapid" },
+    perfLabels: { blitz: "Blitz", rapid: "Rapid" },
     provisional: "Provisional",
-    ratedGames: (count, shownCount) => (count === 1 ? "1 rated game" : `${shownCount} rated games`),
-    noRatingLabel: "Lichess rating",
-    noRatingValue: "no rated games yet",
-    gamesLabel: "Games on Lichess",
-    caption:
-      "Live from Lichess. A bot's Lichess rating comes mostly from games against other bots, so it does not compare directly with human ratings or with the CCRL estimates and targets below.",
+    noRating: "no rated games yet",
+    caption: "Mostly from games against other bots, so not comparable with human or CCRL ratings.",
     unavailable: ["Lichess stats are unavailable right now. See them on ", lichessProfile, "."],
   },
   presence: { playing: "Playing now", online: "Online", offline: "Offline" },
   live: {
-    heading: "StoneChessGo on Lichess",
+    heading: { label: "StoneChessGo on Lichess", href: lichessProfile.href },
+    liveLabel: "Live game",
+    lastGameLabel: "Last game",
     idle: "StoneChessGo is not playing right now.",
     recentGames: { label: "Recent games on Lichess", href: "https://lichess.org/@/StoneChessGo/all" },
     playingNow: "StoneChessGo is playing now.",
     watchLive: "Watch live on Lichess",
     replay: "Replay on Lichess",
-    delayNote: "Delayed by 3 half-moves. Clocks show the time at this position.",
+    challenge: { label: "Challenge StoneChessGo on Lichess", href: "https://lichess.org/?user=StoneChessGo#friend" },
+    offline: "Offline now. StoneChessGo plays in set time slots, not 24/7.",
+    challengeTerms: "Takes challenges at 3–15 min + 0–10 s increment, rated or casual, standard chess only.",
+    columns: { player: "Player", rating: "Rating", material: "Material", clock: "Clock" },
+    playersCaption: "Players",
+    provisionalRating: "provisional rating",
+    clockNote: "Clocks show the time at this position.",
+    behindLive: "3 half-moves behind live",
+    moveToPlay: (move, color) => `Move ${move} · ${color} to move`,
+    startingPosition: "Starting position",
+    finalPosition: (move) => `Final position after move ${move}`,
+    played: (date) => `Played ${date}`,
     speeds: {
       ultraBullet: "UltraBullet",
       bullet: "Bullet",

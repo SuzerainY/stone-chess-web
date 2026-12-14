@@ -16,13 +16,27 @@ export function visualRating(player: Player): string {
   return player.rating === undefined ? "" : `${player.rating}${player.provisional ? "?" : ""}`;
 }
 
-export function botVisualRating(player: Player): string {
-  return player.provisional ? "" : visualRating(player);
+export function metaLine(game: LiveGame, copy: LiveCopy): string {
+  const speed = [copy.speeds[game.head.speed], game.timeControl].filter((part) => part !== undefined).join(" ");
+  return `${speed} · ${game.head.rated ? copy.rated : copy.casual}`;
 }
 
-export function headerLine(game: LiveGame, copy: LiveCopy): string {
-  const parts = [copy.speeds[game.head.speed], game.timeControl, game.head.rated ? copy.rated : copy.casual];
-  return parts.filter((part) => part !== undefined).join(" · ");
+function livePositionLine(position: Position, copy: LiveCopy): string {
+  const shown = position.ply === 0 ? copy.startingPosition : copy.moveToPlay(Math.floor(position.ply / 2) + 1, copy.colors[position.turn]);
+  return position.clocks === undefined ? shown : `${shown} · ${copy.behindLive}`;
+}
+
+export function moveLine(position: Position, finished: boolean, copy: LiveCopy): string {
+  if (!finished) {
+    return livePositionLine(position, copy);
+  }
+  return position.ply === 0 ? copy.startingPosition : copy.finalPosition(Math.ceil(position.ply / 2));
+}
+
+const playedDate = new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" });
+
+export function playedLine(createdAt: number, copy: LiveCopy): string {
+  return copy.played(playedDate.format(createdAt));
 }
 
 export function sides(game: LiveGame): { readonly bot: Player; readonly opponent: Player } {

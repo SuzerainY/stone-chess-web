@@ -7,11 +7,12 @@ import type { FinishedGame, LiveGame } from "@/lichess/shown-game";
 
 import {
   boardLabel,
-  botVisualRating,
   endAnnouncement,
   formatClock,
   gameResult,
-  headerLine,
+  metaLine,
+  moveLine,
+  playedLine,
   playingAnnouncement,
   resultLine,
   visualRating,
@@ -54,14 +55,12 @@ describe("formatClock", () => {
 });
 
 describe("visual text", () => {
-  test("heads the board with speed, time control and whether the game is rated", () => {
-    expect(headerLine(game, copy)).toBe("Rapid · 10+5 · Rated");
+  test("gives the speed with its time control, then whether the game is rated", () => {
+    expect(metaLine(game, copy)).toBe("Rapid 10+5 · Rated");
   });
 
   test("leaves out a time control Lichess did not give", () => {
-    expect(headerLine({ ...game, timeControl: undefined, head: { ...head, rated: false } }, copy)).toBe(
-      "Rapid · Casual",
-    );
+    expect(metaLine({ ...game, timeControl: undefined, head: { ...head, rated: false } }, copy)).toBe("Rapid · Casual");
   });
 
   test("marks a provisional rating with a question mark, visually only", () => {
@@ -69,12 +68,31 @@ describe("visual text", () => {
     expect(visualRating(head.players.white)).toBe("2105");
   });
 
-  test("shows no rating on the bot's row while it is provisional", () => {
-    expect(botVisualRating(head.players.black)).toBe("");
+  test.each([
+    [0, "white", "Starting position · 3 half-moves behind live"],
+    [1, "black", "Move 1 · Black to move · 3 half-moves behind live"],
+    [2, "white", "Move 2 · White to move · 3 half-moves behind live"],
+    [3, "black", "Move 2 · Black to move · 3 half-moves behind live"],
+  ] as const)("numbers the move of a live position at ply %i", (ply, turn, line) => {
+    expect(moveLine({ ...position, ply, turn }, false, copy)).toBe(line);
   });
 
-  test("shows the bot's settled rating on its row", () => {
-    expect(botVisualRating({ ...head.players.black, provisional: false })).toBe("2373");
+  test("says nothing of the delay for a live game without clocks, which Lichess does not delay", () => {
+    expect(moveLine({ ...position, ply: 2, turn: "white", clocks: undefined }, false, copy)).toBe("Move 2 · White to move");
+  });
+
+  test.each([
+    [81, "Final position after move 41"],
+    [82, "Final position after move 41"],
+    [156, "Final position after move 78"],
+    [0, "Starting position"],
+  ])("names the last move played in a finished game of %i plies", (ply, line) => {
+    expect(moveLine({ ...position, ply }, true, copy)).toBe(line);
+  });
+
+  test("dates a game in UTC, the same on the server and in any browser", () => {
+    expect(playedLine(Date.UTC(2026, 11, 12, 23, 59), copy)).toBe("Played 12 December 2026");
+    expect(playedLine(1797226745895, copy)).toBe("Played 14 December 2026");
   });
 
   test("puts the score before the result sentence", () => {
