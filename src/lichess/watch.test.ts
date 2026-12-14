@@ -144,6 +144,24 @@ describe("reduceWatch", () => {
     });
   });
 
+  test("reads the bot as online, not playing, as soon as its game ends", () => {
+    expect(over.presence).toBe("online");
+  });
+
+  test("keeps an offline reading when a game ends", () => {
+    const offlineLive = run([status({ kind: "offline" })], live);
+    const ended = run([endLine({ id: gameId, status: "mate", winner: "black" })], { ...offlineLive, board: live.board });
+    expect(ended.presence).toBe("offline");
+  });
+
+  test("reads the bot as online while Lichess still reports the finished game as being played", () => {
+    expect(run([status(playing(gameId))], over).presence).toBe("online");
+  });
+
+  test("reads the bot as playing when the poll finds a new game after a finished one", () => {
+    expect(run([status(playing(otherGameId))], over).presence).toBe("playing");
+  });
+
   test.each(["aborted", "noStart"] as const)("keeps the previous last game when the game ends as %s", (ended) => {
     const from = run([status(playing(gameId)), headLine, positionLine(10)], watchStateFrom(earlierGame));
     const state = run([endLine({ id: gameId, status: ended, winner: undefined })], from);

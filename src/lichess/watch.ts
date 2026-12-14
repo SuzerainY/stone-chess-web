@@ -84,6 +84,12 @@ function boardFor(status: PlayingStatus): Board {
     : { kind: "elsewhere", gameId: status.gameId };
 }
 
+const presenceAfterGame: Readonly<Record<Presence, Presence>> = { playing: "online", online: "online", offline: "offline" };
+
+function presenceOf(status: BotStatus, finishedGameId: string | undefined): Presence {
+  return status.kind === "playing" && status.gameId === finishedGameId ? presenceAfterGame.playing : status.kind;
+}
+
 function onStatus(board: Board, status: BotStatus, finishedGameId: string | undefined): Board {
   if (status.kind !== "playing" || status.gameId === finishedGameId) {
     return idle;
@@ -134,7 +140,8 @@ function onEnd(state: WatchState, end: GameEnd): WatchState {
     return state;
   }
   const lastGame = finishedGameOf(state.board, end) ?? state.lastGame;
-  return { ...state, board: idle, lastGame, finishedGameId: end.id };
+  const presence = state.presence === undefined ? undefined : presenceAfterGame[state.presence];
+  return { ...state, presence, board: idle, lastGame, finishedGameId: end.id };
 }
 
 function onLine(state: WatchState, line: StreamLine): WatchState {
@@ -157,7 +164,11 @@ function onStreamGone(board: Board): Board {
 export function reduceWatch(state: WatchState, event: WatchEvent): WatchState {
   switch (event.type) {
     case "status":
-      return { ...state, presence: event.status.kind, board: onStatus(state.board, event.status, state.finishedGameId) };
+      return {
+        ...state,
+        presence: presenceOf(event.status, state.finishedGameId),
+        board: onStatus(state.board, event.status, state.finishedGameId),
+      };
     case "currentGame":
       return onCurrentGame(state, event.game);
     case "line":

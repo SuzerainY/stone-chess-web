@@ -50,11 +50,9 @@ function PlayerRow({ game, color, isBot }: PlayerRowProps) {
         <span className="flex min-w-0 items-center gap-2">
           <ColorSquare color={color} />
           {isBot || player.title === undefined ? null : (
-            <span className="rounded-sm bg-muted px-1 font-mono text-[0.7rem] font-semibold">{player.title}</span>
+            <span className="shrink-0 rounded-sm bg-muted px-1 font-mono text-[0.7rem] font-semibold">{player.title}</span>
           )}
-          <span className="truncate" title={player.name}>
-            {player.name}
-          </span>
+          <span className="min-w-0 wrap-anywhere">{player.name}</span>
         </span>
       </th>
       <td className={`${numberCell} text-muted-foreground`}>{isBot ? <BotRating player={player} /> : visualRating(player)}</td>
