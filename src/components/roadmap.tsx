@@ -49,6 +49,12 @@ function PhaseTarget({ target }: { target: string | undefined }) {
   );
 }
 
+function PhaseProgress({ progress, className }: { progress: string | undefined; className: string }) {
+  return progress === undefined ? null : (
+    <p className={`mt-3 text-sm leading-6 ${className}`}>{progress}</p>
+  );
+}
+
 function PhaseItem({ phase }: { phase: RoadmapPhase }) {
   const style = statusStyle[phase.status];
 
@@ -72,6 +78,7 @@ function PhaseItem({ phase }: { phase: RoadmapPhase }) {
           <span className={style.label}>{site.roadmap.statusLabels[phase.status]}</span>
         </div>
         <p className={`mt-2 text-sm leading-6 ${style.summary}`}>{phase.summary}</p>
+        <PhaseProgress progress={phase.progress} className={style.summary} />
         <PhaseTarget target={phase.target} />
       </div>
     </li>

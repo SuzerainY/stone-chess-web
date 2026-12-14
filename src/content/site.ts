@@ -35,6 +35,7 @@ export type RoadmapPhase = {
   readonly title: string;
   readonly summary: string;
   readonly status: PhaseStatus;
+  readonly progress?: string;
   readonly target?: string;
 };
 
@@ -117,7 +118,7 @@ export const site: SiteContent = {
     body: [
       "An early engine, now in ",
       { label: "Phase 4 of the roadmap", href: roadmapAnchor },
-      " and far below the goal. Our first gauntlet, 1,000 games against four engines rated on CCRL Blitz, puts v0.1.0 at about 1730, estimated CCRL Blitz; the Lichess rating above is on another scale. Work now is on the search core, starting with the transposition table.",
+      " and far below the goal. A 1,250-game gauntlet against five CCRL-rated engines puts its latest release, v0.2.0, at about 2150, estimated CCRL Blitz, some 400 above v0.1.0. The Lichess rating above is on another scale. Work now is on the rest of the search: SEE, PVS and late-move reductions next.",
     ],
   },
   download: {
@@ -143,7 +144,7 @@ export const site: SiteContent = {
       " first. If your browser warns about the file, keep it. If Stone won't start, your processor may lack AVX2, or Windows Smart App Control may be blocking it.",
     ],
     caveat: [
-      "This is an early release, far below the strength of top engines such as Stockfish; its live rating is on ",
+      "Stone is still far below the strength of top engines such as Stockfish; its live rating is on ",
       lichessProfile,
       ".",
     ],
@@ -151,7 +152,7 @@ export const site: SiteContent = {
   roadmap: {
     heading: "Roadmap",
     intro:
-      "Nine phases from an empty repository to the goal. Targets are ratings each phase sets out to reach, not forecasts. They are on the CCRL scale, CCRL Blitz unless marked, as measured by our own gauntlets against CCRL-rated engines, and are not Lichess ratings. Stone is not on the CCRL lists yet; its first measured estimate, for v0.1.0, is under Phase 3.",
+      "Nine phases from an empty repository to the goal. Targets are ratings each phase sets out to reach, not forecasts. They are on the CCRL scale, CCRL Blitz unless marked, as measured by our own gauntlets against CCRL-rated engines, and are not Lichess ratings. Stone is not on the CCRL lists yet; its first measured estimate, for v0.1.0, is under Phase 3, and v0.2.0's under Phase 4.",
     phaseLabel: "Phase",
     targetLabel: "Target:",
     statusLabels: {
@@ -192,9 +193,11 @@ export const site: SiteContent = {
         number: 4,
         title: "Search core",
         status: "current",
-        target: "~2300–2500 CCRL Blitz, about 570–770 above v0.1.0",
+        target: "~2300–2500 CCRL Blitz, about 155–355 above v0.2.0",
         summary:
-          "A transposition table, full move ordering, PVS, null-move pruning, late-move reductions, futility and SEE pruning, aspiration windows and better time management, plus two evaluation fixes from its Lichess games: a passed-pawn term, and scaling toward a draw near the 50-move rule. Each change to its play is kept only if it passes SPRT. Done so far: castling re-encoded as king takes rook, the form Chess960 needs, before any search feature depends on it; builds with profile-guided optimisation, about 11–13% more nodes per second, kept after passing SPRT; and a regression suite of 38 positions where Stone went wrong in its own games.",
+          "Done so far: castling re-encoded as king takes rook, the form Chess960 needs, before any search feature depends on it; builds with profile-guided optimisation, kept after passing SPRT; a regression suite of 38 positions where Stone went wrong in its own games; a transposition table; a passed-pawn term in the evaluation, prompted by its Lichess games; killer and history move ordering; and null-move pruning. Still to come: SEE, first in quiescence and then for move ordering and pruning; PVS; late-move reductions; a check extension; reverse futility, futility and late-move pruning; aspiration windows; and better time management. Each change to its play is kept only if it passes SPRT.",
+        progress:
+          "A gauntlet of 1,250 games at 75 s + 0.6 s against Rustic Alpha 2, Rustic Alpha 3.0.0, Halogen 3.0, Blunder 6.1.0 and Halogen 5 (1720 to 2281 on CCRL Blitz) puts v0.2.0, released in December 2026, at 2146\u00A0±\u00A023, estimated CCRL Blitz; the ± is a 95% interval, as in Phase 3.",
       },
       {
         number: 5,
@@ -202,7 +205,7 @@ export const site: SiteContent = {
         status: "planned",
         target: "~2450–2650 with the tuned hand-written evaluation (v1.0.0); ~2600–2850 with the first NNUE (v2.0.0)",
         summary:
-          "A tuned hand-written evaluation, released as v1.0.0, the complete classical engine. Then the first NNUE, trained on positions from Lichess games and Stone's self-play, all scored by Stone itself, released as v2.0.0. Chess960 support arrives, so self-play can start from varied positions and the bot can play Chess960 games on Lichess. The bot also moves to its own machine.",
+          "A tuned hand-written evaluation that scales its score toward a draw in known drawn endings and near the 50-move rule, released as v1.0.0, the complete classical engine. Then the first NNUE, trained on positions from Lichess games and Stone's self-play, all scored by Stone itself, released as v2.0.0. Chess960 support arrives, so self-play can start from varied positions and the bot can play Chess960 games on Lichess. MultiPV lets you see several of Stone's best lines at once when you analyse with it in a GUI. The bot also moves to its own machine.",
       },
       {
         number: 6,
