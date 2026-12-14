@@ -25,7 +25,7 @@ function MemberLinkedIn({ member }: { member: TeamMember }) {
 
 function MemberCard({ member }: { member: TeamMember }) {
   return (
-    <Card>
+    <Card size="sm">
       <CardHeader>
         <h3 className="font-heading text-base font-medium">{member.name}</h3>
         <CardDescription>{member.role}</CardDescription>
@@ -43,12 +43,12 @@ function MemberCard({ member }: { member: TeamMember }) {
 
 export function Team() {
   return (
-    <section id="team" aria-labelledby="team-heading" className="mx-auto max-w-5xl px-6 py-20">
+    <section id="team" aria-labelledby="team-heading" className="mx-auto max-w-5xl px-6 py-12">
       <h2 id="team-heading" className="text-2xl font-semibold tracking-tight">
         {site.team.heading}
       </h2>
       <p className="mt-4 text-muted-foreground">{site.team.intro}</p>
-      <div className="mt-10 grid gap-4 sm:grid-cols-2">
+      <div className="mt-6 grid gap-3 sm:grid-cols-2">
         {site.team.members.map((member) => (
           <MemberCard key={member.name} member={member} />
         ))}

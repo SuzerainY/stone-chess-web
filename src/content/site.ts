@@ -1,4 +1,4 @@
-import { lichessContent, lichessProfile } from "@/content/lichess";
+import { lichessProfile } from "@/content/lichess";
 
 export type ExternalHref = `https://${string}`;
 export type InPageHref = `#${string}`;
@@ -58,7 +58,6 @@ export type SiteContent = {
   readonly name: string;
   readonly url: `https://${string}`;
   readonly tagline: string;
-  readonly heroSubline: string;
   readonly links: {
     readonly download: InPageLink;
     readonly github: ExternalLink;
@@ -67,7 +66,7 @@ export type SiteContent = {
   readonly nav: readonly InPageLink[];
   readonly about: {
     readonly heading: string;
-    readonly paragraphs: readonly RichText[];
+    readonly body: RichText;
   };
   readonly status: {
     readonly heading: string;
@@ -119,33 +118,22 @@ export const site: SiteContent = {
   url: "https://stonechess.com",
   tagline:
     "An open source chess engine written from scratch in Go, aiming for the top 100 of the CCRL Blitz and 40/15 lists.",
-  heroSubline: "Plays blitz and rapid on Lichess as the bot StoneChessGo.",
   links: { download, github, lichess: lichessProfile },
   nav: [{ label: "Roadmap", href: roadmapAnchor }],
   about: {
     heading: "About the project",
-    paragraphs: [
-      [
-        "Stone Chess is an open source chess engine written from scratch in Go. Our goal is the top 100 of the CCRL Blitz and 40/15 lists on one CPU, making it one of the strongest Go engines ever.",
-      ],
-      [
-        "We are taking a fully self-made route. Stone's neural network will learn only from positions Stone has scored itself, and no change to its play is merged without passing engine-vs-engine tests (SPRT).",
-      ],
-      [
-        "It plays live on Lichess as ",
-        { label: lichessContent.username, href: lichessProfile.href },
-        ". One person builds it with a small team of AI agents (",
-        { label: "learn more", href: teamAnchor, ariaLabel: "Learn more about the team" },
-        ").",
-      ],
+    body: [
+      "We are taking a fully self-made route: Stone's neural network will learn only from positions it has scored itself, and no change to its play is merged without passing engine-vs-engine tests (SPRT). It is built by one person with a small team of AI agents (",
+      { label: "learn more", href: teamAnchor, ariaLabel: "Learn more about the team" },
+      ").",
     ],
   },
   status: {
     heading: "Where it stands today",
     body: [
-      "Stone Chess is still early in development, now in ",
+      "Stone is in ",
       { label: "Phase 4 of the roadmap", href: roadmapAnchor },
-      ". A 1,250-game gauntlet against five CCRL-rated engines puts its latest release, v0.2.0, at about 2150, estimated CCRL Blitz (about 400 Elo above v0.1.0). We are currently working on the rest of the search: PVS and late-move reductions next.",
+      ". A gauntlet against CCRL-rated engines puts its latest release, v0.2.0, at about 2150, estimated CCRL Blitz (about 400 Elo above v0.1.0).",
     ],
   },
   download: {
@@ -170,16 +158,12 @@ export const site: SiteContent = {
       { code: "chmod +x" },
       " first. If your browser warns about the file, keep it. If Stone won't start, your processor may lack AVX2, or Windows Smart App Control may be blocking it.",
     ],
-    caveat: [
-      "Stone is still far below the strength of top engines such as Stockfish; its live rating is on ",
-      lichessProfile,
-      ".",
-    ],
+    caveat: ["Stone is still far below the strength of top engines such as Stockfish."],
   },
   roadmap: {
     heading: "Roadmap",
     intro:
-      "Nine phases from an empty repository to the goal. Targets are what each phase sets out to reach, not forecasts. All ratings here are CCRL Blitz unless marked, not Lichess ratings. Stone is not on the CCRL lists yet, so its results are our own estimates from gauntlets against CCRL-rated engines; each ± is a 95% interval covering the games and the anchors' rating errors, leaving out systematic error such as how our time control maps to CCRL's.",
+      "Targets are what each phase sets out to reach, not forecasts. Ratings are CCRL Blitz unless marked, not Lichess ratings. Stone is not on the CCRL lists yet: its results are our own estimates from gauntlets against CCRL-rated engines, and each ± is a 95% interval covering the games and the anchors' rating errors, not systematic error such as how our time control maps to CCRL's.",
     phaseLabel: "Phase",
     targetLabel: "Target:",
     statusLabels: {
