@@ -145,7 +145,7 @@ export const site: SiteContent = {
     body: [
       "Stone Chess is still early in development, now in ",
       { label: "Phase 4 of the roadmap", href: roadmapAnchor },
-      ". A 1,250-game gauntlet against five CCRL-rated engines puts its latest release, v0.2.0, at about 2150, estimated CCRL Blitz (about 400 Elo above v0.1.0). We are currently working on the rest of the search: SEE, PVS and late-move reductions next.",
+      ". A 1,250-game gauntlet against five CCRL-rated engines puts its latest release, v0.2.0, at about 2150, estimated CCRL Blitz (about 400 Elo above v0.1.0). We are currently working on the rest of the search: PVS and late-move reductions next.",
     ],
   },
   download: {
@@ -252,7 +252,7 @@ export const site: SiteContent = {
           { label: "Passed-pawn evaluation", state: "done" },
           { label: "Killer and history move ordering", state: "done" },
           { label: "Null-move pruning", state: "done" },
-          { label: "Static exchange evaluation (SEE)", state: "pending" },
+          { label: "Static exchange evaluation (SEE)", state: "done" },
           { label: "Principal variation search (PVS)", state: "pending" },
           { label: "Late-move reductions (LMR)", state: "pending" },
           { label: "Check extension", state: "pending" },
