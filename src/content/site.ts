@@ -167,7 +167,7 @@ export const site: SiteContent = {
   roadmap: {
     heading: "Roadmap",
     intro:
-      "Nine phases from an empty repository to the goal. Targets are what each phase sets out to reach, not forecasts. All ratings here are CCRL Blitz unless marked, not Lichess ratings. Stone is not on the CCRL lists yet, so its results are our own estimates from gauntlets against CCRL-rated engines; each ± is a 95% interval covering the games and the anchors' rating errors, leaving out systematic error such as how our time control maps to CCRL's.",
+      "Targets are what each phase sets out to reach, not forecasts. Ratings are CCRL Blitz unless marked, not Lichess ratings. Stone is not on the CCRL lists yet: its results are our own estimates from gauntlets against CCRL-rated engines, and each ± is a 95% interval covering the games and the anchors' rating errors, not systematic error such as how our time control maps to CCRL's.",
     phaseLabel: "Phase",
     targetLabel: "Target:",
     statusLabels: {
