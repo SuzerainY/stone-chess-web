@@ -1,15 +1,15 @@
-import { ArrowUpRightIcon, CheckIcon } from "lucide-react";
+import { ArrowUpRightIcon, CheckIcon, CircleCheckIcon, CircleIcon, type LucideIcon } from "lucide-react";
 import type { ReactNode } from "react";
 
 import { SiteLink } from "@/components/site-link";
 import { badgeVariants } from "@/components/ui/badge";
-import { site, type PhaseStatus, type RoadmapPhase } from "@/content/site";
+import { site, type FeatureState, type PhaseStatus, type RoadmapPhase, type TrackedFeature } from "@/content/site";
 
 type StatusStyle = {
   readonly marker: string;
   readonly mark: (phase: RoadmapPhase) => ReactNode;
   readonly title: string;
-  readonly summary: string;
+  readonly text: string;
   readonly label: string;
   readonly ariaCurrent: "step" | undefined;
 };
@@ -19,7 +19,7 @@ const statusStyle = {
     marker: "bg-muted text-muted-foreground",
     mark: () => <CheckIcon className="size-4" aria-hidden />,
     title: "font-medium text-muted-foreground",
-    summary: "text-muted-foreground",
+    text: "text-muted-foreground",
     label: "sr-only",
     ariaCurrent: undefined,
   },
@@ -27,7 +27,7 @@ const statusStyle = {
     marker: "bg-primary text-primary-foreground ring-4 ring-primary/15",
     mark: (phase) => phase.number,
     title: "font-semibold text-foreground",
-    summary: "text-foreground",
+    text: "text-foreground",
     label: badgeVariants(),
     ariaCurrent: "step",
   },
@@ -35,23 +35,70 @@ const statusStyle = {
     marker: "border bg-background text-foreground",
     mark: (phase) => phase.number,
     title: "font-medium text-foreground",
-    summary: "text-muted-foreground",
+    text: "text-muted-foreground",
     label: "sr-only",
     ariaCurrent: undefined,
   },
 } as const satisfies Record<PhaseStatus, StatusStyle>;
+
+const featureMark = {
+  done: CircleCheckIcon,
+  pending: CircleIcon,
+} as const satisfies Record<FeatureState, LucideIcon>;
+
+const featureList = "mt-2 space-y-1 text-sm leading-6";
+
+function FeatureList({ features, className }: { features: readonly string[]; className: string }) {
+  return (
+    <ul className={`${featureList} list-disc pl-5 marker:text-muted-foreground ${className}`}>
+      {features.map((feature) => (
+        <li key={feature}>{feature}</li>
+      ))}
+    </ul>
+  );
+}
+
+function TrackedFeatureItem({ feature }: { feature: TrackedFeature }) {
+  const Mark = featureMark[feature.state];
+
+  return (
+    <li className="flex gap-2">
+      <Mark className="mt-1 size-4 shrink-0" aria-hidden />
+      <span>
+        <span className="sr-only">{site.roadmap.featureLabels[feature.state]} </span>
+        {feature.label}
+      </span>
+    </li>
+  );
+}
+
+function TrackedFeatureList({ features, className }: { features: readonly TrackedFeature[]; className: string }) {
+  return (
+    <ul role="list" className={`${featureList} ${className}`}>
+      {features.map((feature) => (
+        <TrackedFeatureItem key={feature.label} feature={feature} />
+      ))}
+    </ul>
+  );
+}
+
+function PhaseFeatures({ phase, className }: { phase: RoadmapPhase; className: string }) {
+  return phase.status === "current" ? (
+    <TrackedFeatureList features={phase.features} className={className} />
+  ) : (
+    <FeatureList features={phase.features} className={className} />
+  );
+}
+
+function PhaseResult({ result, className }: { result: string | undefined; className: string }) {
+  return result === undefined ? null : <p className={`mt-3 text-sm leading-6 ${className}`}>{result}</p>;
+}
 
 function PhaseTarget({ target }: { target: string | undefined }) {
   return target === undefined ? null : (
     <p className="mt-3 font-mono text-xs text-muted-foreground">
       {site.roadmap.targetLabel} {target}
     </p>
-  );
-}
-
-function PhaseProgress({ progress, className }: { progress: string | undefined; className: string }) {
-  return progress === undefined ? null : (
-    <p className={`mt-3 text-sm leading-6 ${className}`}>{progress}</p>
   );
 }
 
@@ -77,8 +124,8 @@ function PhaseItem({ phase }: { phase: RoadmapPhase }) {
           </h3>
           <span className={style.label}>{site.roadmap.statusLabels[phase.status]}</span>
         </div>
-        <p className={`mt-2 text-sm leading-6 ${style.summary}`}>{phase.summary}</p>
-        <PhaseProgress progress={phase.progress} className={style.summary} />
+        <PhaseFeatures phase={phase} className={style.text} />
+        <PhaseResult result={phase.result} className={style.text} />
         <PhaseTarget target={phase.target} />
       </div>
     </li>
