@@ -58,7 +58,6 @@ export type SiteContent = {
   readonly name: string;
   readonly url: `https://${string}`;
   readonly tagline: string;
-  readonly heroSubline: string;
   readonly links: {
     readonly download: InPageLink;
     readonly github: ExternalLink;
@@ -119,7 +118,6 @@ export const site: SiteContent = {
   url: "https://stonechess.com",
   tagline:
     "An open source chess engine written from scratch in Go, aiming for the top 100 of the CCRL Blitz and 40/15 lists.",
-  heroSubline: "Plays blitz and rapid on Lichess as the bot StoneChessGo.",
   links: { download, github, lichess: lichessProfile },
   nav: [{ label: "Roadmap", href: roadmapAnchor }],
   about: {

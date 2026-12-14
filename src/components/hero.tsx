@@ -23,7 +23,6 @@ export function Hero() {
       <div className="contents md:flex md:min-w-0 md:flex-col">
         <h1 className="text-4xl font-semibold tracking-tight sm:text-6xl">{site.name}</h1>
         <p className="mt-4 basis-full text-lg text-balance text-muted-foreground sm:text-xl">{site.tagline}</p>
-        <p className="mt-3 basis-full text-sm text-muted-foreground">{site.heroSubline}</p>
         <div className="mt-6 flex basis-full flex-wrap justify-center gap-3 md:justify-start">
           <SiteLink href={site.links.download.href} className={buttonVariants({ size: "lg", className: "px-4" })}>
             <DownloadIcon />
