@@ -69,16 +69,12 @@ describe("visual text", () => {
   });
 
   test.each([
-    [0, "white", "Starting position · 3 half-moves behind live"],
-    [1, "black", "Move 1 · Black to move · 3 half-moves behind live"],
-    [2, "white", "Move 2 · White to move · 3 half-moves behind live"],
-    [3, "black", "Move 2 · Black to move · 3 half-moves behind live"],
-  ] as const)("numbers the move of a live position at ply %i", (ply, turn, line) => {
+    [0, "white", "Starting position"],
+    [1, "black", "Move 1 · Black to move"],
+    [2, "white", "Move 2 · White to move"],
+    [3, "black", "Move 2 · Black to move"],
+  ] as const)("numbers the move of a live position at ply %i, with nothing about the delay", (ply, turn, line) => {
     expect(moveLine({ ...position, ply, turn }, false, copy)).toBe(line);
-  });
-
-  test("says nothing of the delay for a live game without clocks, which Lichess does not delay", () => {
-    expect(moveLine({ ...position, ply: 2, turn: "white", clocks: undefined }, false, copy)).toBe("Move 2 · White to move");
   });
 
   test.each([
@@ -108,7 +104,7 @@ describe("visual text", () => {
 describe("boardLabel", () => {
   test("describes a live game in Murphy's words", () => {
     expect(boardLabel(game, false, copy)).toBe(
-      "Live game, delayed by 3 half-moves. StoneChessGo, Black, provisional rating, against BOT OpponentBot, rated 2105. Last move b8 to c6. White to move. Clocks: StoneChessGo 0:07, OpponentBot 4:12.",
+      "Live game. StoneChessGo, Black, provisional rating, against BOT OpponentBot, rated 2105. Last move b8 to c6. White to move. Clocks: StoneChessGo 0:07, OpponentBot 4:12.",
     );
   });
 
@@ -122,7 +118,7 @@ describe("boardLabel", () => {
     expect(boardLabel(promoted, false, copy)).toContain(" Last move e7 to e8, promotes to knight.");
   });
 
-  test("drops the clocks and the delay for a game without clocks", () => {
+  test("drops the clocks for a game without clocks", () => {
     const unclocked = { ...game, position: { ...position, clocks: undefined } };
     expect(boardLabel(unclocked, false, copy)).toBe(
       "Live game. StoneChessGo, Black, provisional rating, against BOT OpponentBot, rated 2105. Last move b8 to c6. White to move.",

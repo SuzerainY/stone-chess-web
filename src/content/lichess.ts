@@ -24,7 +24,6 @@ export type SpokenGame = {
 
 export type SpeechCopy = {
   readonly liveGame: string;
-  readonly liveGameDelayed: string;
   readonly finishedGame: string;
   readonly rating: (rating: number) => string;
   readonly provisional: string;
@@ -65,7 +64,6 @@ export type LichessContent = {
     readonly playersCaption: string;
     readonly provisionalRating: string;
     readonly clockNote: string;
-    readonly behindLive: string;
     readonly moveToPlay: (move: number, color: string) => string;
     readonly startingPosition: string;
     readonly finalPosition: (move: number) => string;
@@ -127,7 +125,6 @@ export const lichessContent: LichessContent = {
     playersCaption: "Players",
     provisionalRating: "provisional rating",
     clockNote: "Clocks show the time at this position.",
-    behindLive: "3 half-moves behind live",
     moveToPlay: (move, color) => `Move ${move} · ${color} to move`,
     startingPosition: "Starting position",
     finalPosition: (move) => `Final position after move ${move}`,
@@ -145,7 +142,6 @@ export const lichessContent: LichessContent = {
     colors: { white: "White", black: "Black" },
     speech: {
       liveGame: "Live game.",
-      liveGameDelayed: "Live game, delayed by 3 half-moves.",
       finishedGame: "Finished game.",
       rating: (rating) => `rated ${rating}`,
       provisional: "provisional rating",

@@ -21,16 +21,13 @@ export function metaLine(game: LiveGame, copy: LiveCopy): string {
   return `${speed} · ${game.head.rated ? copy.rated : copy.casual}`;
 }
 
-function livePositionLine(position: Position, copy: LiveCopy): string {
-  const shown = position.ply === 0 ? copy.startingPosition : copy.moveToPlay(Math.floor(position.ply / 2) + 1, copy.colors[position.turn]);
-  return position.clocks === undefined ? shown : `${shown} · ${copy.behindLive}`;
-}
-
 export function moveLine(position: Position, finished: boolean, copy: LiveCopy): string {
-  if (!finished) {
-    return livePositionLine(position, copy);
+  if (position.ply === 0) {
+    return copy.startingPosition;
   }
-  return position.ply === 0 ? copy.startingPosition : copy.finalPosition(Math.ceil(position.ply / 2));
+  return finished
+    ? copy.finalPosition(Math.ceil(position.ply / 2))
+    : copy.moveToPlay(Math.floor(position.ply / 2) + 1, copy.colors[position.turn]);
 }
 
 const playedDate = new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" });
@@ -55,11 +52,8 @@ function spokenRating(player: Player, speech: SpeechCopy): string {
   return player.rating === undefined ? speech.unrated : speech.rating(player.rating);
 }
 
-function openingSentence(position: Position, finished: boolean, speech: SpeechCopy): string {
-  if (finished) {
-    return speech.finishedGame;
-  }
-  return position.clocks === undefined ? speech.liveGame : speech.liveGameDelayed;
+function openingSentence(finished: boolean, speech: SpeechCopy): string {
+  return finished ? speech.finishedGame : speech.liveGame;
 }
 
 function moveSentence(position: Position, speech: SpeechCopy): string {
@@ -85,7 +79,7 @@ export function boardLabel(game: LiveGame, finished: boolean, copy: LiveCopy): s
   const { speech } = copy;
   const { bot, opponent } = sides(game);
   const sentences = [
-    openingSentence(game.position, finished, speech),
+    openingSentence(finished, speech),
     speech.players({
       bot: bot.name,
       botColor: copy.colors[game.head.botColor],
