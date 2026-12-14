@@ -3,7 +3,7 @@ import { describe, expect, test } from "vitest";
 import { lichessContent } from "@/content/lichess";
 import type { GameHead } from "@/lichess/game";
 import type { Position } from "@/lichess/position";
-import type { FinishedGame, LiveGame } from "@/lichess/watch";
+import type { FinishedGame, LiveGame } from "@/lichess/shown-game";
 
 import {
   boardLabel,
@@ -21,6 +21,7 @@ const copy = lichessContent.live;
 
 const head: GameHead = {
   id: "M2DMbQxu",
+  createdAt: 1796707601644,
   speed: "rapid",
   rated: true,
   botColor: "black",
@@ -38,7 +39,7 @@ const position: Position = {
   clocks: { white: 252, black: 7 },
 };
 
-const game: LiveGame = { head, timeControl: "10+5", position };
+const game: LiveGame = { head, timeControl: "10+5", position, opening: undefined };
 const finished: FinishedGame = { ...game, status: "resign", winner: "black" };
 
 describe("formatClock", () => {

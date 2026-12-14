@@ -78,6 +78,7 @@ export type Player = {
 
 export type GameHead = {
   readonly id: string;
+  readonly createdAt: number;
   readonly speed: Speed;
   readonly rated: boolean;
   readonly players: ByColor<Player>;
@@ -128,26 +129,34 @@ function botColorIn(players: ByColor<Player>, botId: string): Color | undefined 
 
 export function decodeHead(json: JsonObject, botId: string): GameHead | undefined {
   const id = stringField(json, "id");
+  const createdAt = numberField(json, "createdAt");
   const speed = stringField(json, "speed");
   const rated = json["rated"];
   const players = decodePlayers(json);
   const botColor = players === undefined ? undefined : botColorIn(players, botId);
-  if (!isGameId(id) || !isKeyOf(speeds, speed) || typeof rated !== "boolean" || players === undefined) {
+  if (!isGameId(id) || createdAt === undefined || !isKeyOf(speeds, speed) || typeof rated !== "boolean") {
     return undefined;
   }
-  return botColor === undefined ? undefined : { id, speed, rated, players, botColor };
+  return players === undefined || botColor === undefined ? undefined : { id, createdAt, speed, rated, players, botColor };
 }
 
-export function decodeEnd(json: JsonObject): GameEnd | undefined {
+function endOf(json: JsonObject, status: string | undefined): GameEnd | undefined {
   const id = stringField(json, "id");
-  const statusObject = objectField(json, "status");
-  const status = statusObject === undefined ? undefined : stringField(statusObject, "name");
   const winner = stringField(json, "winner");
   const winnerValid = winner === undefined || isKeyOf(colorKeys, winner);
   if (!isGameId(id) || !isKeyOf(statuses, status) || !winnerValid) {
     return undefined;
   }
   return { id, status, winner };
+}
+
+export function decodeEnd(json: JsonObject): GameEnd | undefined {
+  const statusObject = objectField(json, "status");
+  return endOf(json, statusObject === undefined ? undefined : stringField(statusObject, "name"));
+}
+
+export function decodeExportEnd(json: JsonObject): GameEnd | undefined {
+  return endOf(json, stringField(json, "status"));
 }
 
 export function userIdOf(username: string): string {

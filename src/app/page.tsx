@@ -7,13 +7,16 @@ import { Roadmap } from "@/components/roadmap";
 import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
 import { Team } from "@/components/team";
+import { lichessContent } from "@/content/lichess";
+import { getCachedLichess } from "@/lichess/cached-lichess";
 
-export default function Home() {
+export default async function Home() {
+  const snapshot = await getCachedLichess(lichessContent.username);
   return (
     <>
       <SiteHeader />
       <main className="flex-1">
-        <LichessWatchProvider>
+        <LichessWatchProvider snapshot={snapshot}>
           <Hero />
           <LiveGame />
         </LichessWatchProvider>

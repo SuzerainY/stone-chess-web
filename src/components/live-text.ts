@@ -2,7 +2,7 @@ import type { LichessContent } from "@/content/lichess";
 import { opposite, type Player } from "@/lichess/game";
 import type { Position } from "@/lichess/position";
 import { resultOf, type GameResult } from "@/lichess/result";
-import type { FinishedGame, LiveGame } from "@/lichess/watch";
+import type { FinishedGame, LiveGame } from "@/lichess/shown-game";
 
 type LiveCopy = LichessContent["live"];
 type SpeechCopy = LiveCopy["speech"];

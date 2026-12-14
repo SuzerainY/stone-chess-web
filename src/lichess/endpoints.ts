@@ -13,7 +13,7 @@ export function statusUrl(username: string): string {
 }
 
 export function currentGameUrl(username: string): string {
-  return `${origin}/api/user/${encodeURIComponent(username)}/current-game?moves=false&tags=false&clocks=false&evals=false&opening=false`;
+  return `${origin}/api/user/${encodeURIComponent(username)}/current-game?moves=true&tags=false&clocks=true&evals=false&opening=true&lastFen=true`;
 }
 
 export function gameStreamUrl(gameId: string): string {

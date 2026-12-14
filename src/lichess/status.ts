@@ -1,15 +1,14 @@
 import { isGameId } from "./game";
 import { isObject, objectField, stringField } from "./json";
 
-export type BotStatus =
-  | { readonly kind: "offline" }
-  | { readonly kind: "online" }
-  | {
-      readonly kind: "playing";
-      readonly gameId: string;
-      readonly timeControl: string | undefined;
-      readonly standard: boolean;
-    };
+export type PlayingStatus = {
+  readonly kind: "playing";
+  readonly gameId: string;
+  readonly timeControl: string | undefined;
+  readonly standard: boolean;
+};
+
+export type BotStatus = { readonly kind: "offline" } | { readonly kind: "online" } | PlayingStatus;
 
 export type StatusReading = BotStatus | { readonly kind: "playingUnidentified" };
 

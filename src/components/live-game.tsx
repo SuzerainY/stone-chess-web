@@ -20,7 +20,8 @@ import { lichessContent } from "@/content/lichess";
 import type { ExternalLink } from "@/content/site";
 import { gamePageUrl } from "@/lichess/endpoints";
 import { opposite, type Player } from "@/lichess/game";
-import type { Board, LiveGame as Game } from "@/lichess/watch";
+import type { FinishedGame, LiveGame as Game } from "@/lichess/shown-game";
+import { shownGame, type WatchState } from "@/lichess/watch";
 
 const ChessBoard = dynamic(() => import("@/components/chess-board"), {
   ssr: false,
@@ -91,30 +92,39 @@ function CompactCard({ text, link }: { text: string | undefined; link: ExternalL
   );
 }
 
-function BoardContent({ board, presenceKnown }: { board: Board; presenceKnown: boolean }) {
-  switch (board.kind) {
-    case "idle":
-      return <CompactCard text={presenceKnown ? copy.idle : undefined} link={copy.recentGames} />;
-    case "elsewhere":
-    case "connecting":
-      return (
-        <CompactCard text={copy.playingNow} link={{ label: copy.watchLive, href: gamePageUrl(board.gameId, "white") }} />
-      );
+function LastGame({ game }: { game: FinishedGame }) {
+  return (
+    <>
+      <GameView game={game} finished />
+      <p className="mt-3 text-center font-medium">{resultLine(gameResult(game, copy))}</p>
+      <GameLink game={game} label={copy.replay} />
+    </>
+  );
+}
+
+function PlayingNow({ state }: { state: WatchState }) {
+  const gameId = state.board.kind === "elsewhere" || state.board.kind === "connecting" ? state.board.gameId : undefined;
+  return gameId === undefined ? null : (
+    <div className="mb-6">
+      <CompactCard text={copy.playingNow} link={{ label: copy.watchLive, href: gamePageUrl(gameId, "white") }} />
+    </div>
+  );
+}
+
+function BoardContent({ state }: { state: WatchState }) {
+  const shown = shownGame(state);
+  switch (shown.kind) {
+    case "none":
+      return <CompactCard text={state.presence === undefined ? undefined : copy.idle} link={copy.recentGames} />;
     case "live":
       return (
         <>
-          <GameView game={board.game} finished={false} />
-          <GameLink game={board.game} label={copy.watchLive} />
+          <GameView game={shown.game} finished={false} />
+          <GameLink game={shown.game} label={copy.watchLive} />
         </>
       );
-    case "over":
-      return (
-        <>
-          <GameView game={board.game} finished />
-          <p className="mt-3 text-center font-medium">{resultLine(gameResult(board.game, copy))}</p>
-          <GameLink game={board.game} label={copy.replay} />
-        </>
-      );
+    case "last":
+      return <LastGame game={shown.game} />;
   }
 }
 
@@ -128,15 +138,14 @@ function GameLink({ game, label }: { game: Game; label: string }) {
   );
 }
 
-function announcement(board: Board): string {
-  switch (board.kind) {
+function announcement(state: WatchState): string {
+  const shown = shownGame(state);
+  switch (shown.kind) {
     case "live":
-      return playingAnnouncement(board.game, copy);
-    case "over":
-      return endAnnouncement(board.game, copy);
-    case "idle":
-    case "elsewhere":
-    case "connecting":
+      return playingAnnouncement(shown.game, copy);
+    case "last":
+      return shown.game.head.id === state.finishedGameId ? endAnnouncement(shown.game, copy) : "";
+    case "none":
       return "";
   }
 }
@@ -148,9 +157,10 @@ export function LiveGame() {
       <h2 id="live-heading" className="sr-only">
         {copy.heading}
       </h2>
-      <BoardContent board={state.board} presenceKnown={state.presence !== undefined} />
+      <PlayingNow state={state} />
+      <BoardContent state={state} />
       <div aria-live="polite" className="sr-only">
-        {announcement(state.board)}
+        {announcement(state)}
       </div>
     </section>
   );
