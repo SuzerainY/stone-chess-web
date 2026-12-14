@@ -43,8 +43,8 @@ function MemberCard({ member }: { member: TeamMember }) {
 
 export function Team() {
   return (
-    <section aria-labelledby="team" className="mx-auto max-w-5xl px-6 py-20">
-      <h2 id="team" className="text-2xl font-semibold tracking-tight">
+    <section id="team" aria-labelledby="team-heading" className="mx-auto max-w-5xl px-6 py-20">
+      <h2 id="team-heading" className="text-2xl font-semibold tracking-tight">
         {site.team.heading}
       </h2>
       <p className="mt-4 text-muted-foreground">{site.team.intro}</p>

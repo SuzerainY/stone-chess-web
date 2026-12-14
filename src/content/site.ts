@@ -1,4 +1,4 @@
-import { lichessProfile } from "@/content/lichess";
+import { lichessContent, lichessProfile } from "@/content/lichess";
 
 export type ExternalHref = `https://${string}`;
 export type InPageHref = `#${string}`;
@@ -7,6 +7,7 @@ export type Href = ExternalHref | InPageHref;
 export type Link<H extends Href = Href> = {
   readonly label: string;
   readonly href: H;
+  readonly ariaLabel?: string;
 };
 
 export type ExternalLink = Link<ExternalHref>;
@@ -30,13 +31,28 @@ export type TeamMember = {
 
 export type PhaseStatus = "done" | "current" | "planned";
 
-export type RoadmapPhase = {
+export type FeatureState = "done" | "pending";
+
+export type TrackedFeature = {
+  readonly label: string;
+  readonly state: FeatureState;
+};
+
+type NonEmpty<T> = readonly [T, ...T[]];
+
+type PhaseOf<S extends PhaseStatus, F, R extends string> = {
   readonly number: number;
   readonly title: string;
-  readonly summary: string;
-  readonly status: PhaseStatus;
+  readonly status: S;
+  readonly features: NonEmpty<F>;
+  readonly result?: R;
   readonly target?: string;
 };
+
+export type DonePhase = PhaseOf<"done", string, string>;
+export type CurrentPhase = PhaseOf<"current", TrackedFeature, string>;
+export type PlannedPhase = PhaseOf<"planned", string, never>;
+export type RoadmapPhase = DonePhase | CurrentPhase | PlannedPhase;
 
 export type SiteContent = {
   readonly name: string;
@@ -51,7 +67,7 @@ export type SiteContent = {
   readonly nav: readonly InPageLink[];
   readonly about: {
     readonly heading: string;
-    readonly paragraphs: readonly string[];
+    readonly paragraphs: readonly RichText[];
   };
   readonly status: {
     readonly heading: string;
@@ -69,6 +85,7 @@ export type SiteContent = {
     readonly phaseLabel: string;
     readonly targetLabel: string;
     readonly statusLabels: Readonly<Record<PhaseStatus, string>>;
+    readonly featureLabels: Readonly<Record<FeatureState, string>>;
     readonly phases: readonly RoadmapPhase[];
     readonly fullRoadmap: ExternalLink;
   };
@@ -90,6 +107,7 @@ const github: ExternalLink = {
 
 const roadmapAnchor: InPageHref = "#roadmap";
 const downloadAnchor: InPageHref = "#download";
+const teamAnchor: InPageHref = "#team";
 
 const download: InPageLink = {
   label: "Download the engine",
@@ -107,17 +125,27 @@ export const site: SiteContent = {
   about: {
     heading: "About the project",
     paragraphs: [
-      "Stone Chess is an open source chess engine written from scratch in Go. Our goal is the top 100 of the CCRL Blitz and 40/15 lists on one CPU, making it one of the strongest Go engines ever.",
-      "Its strength will be its own. Its neural network will learn only from positions Stone has scored itself, and no change to its play is merged without passing engine-vs-engine tests (SPRT).",
-      "It plays live on Lichess as StoneChessGo, and its games are reviewed for the next mistakes to fix. One person builds it with a small team of AI agents, and the whole plan is public.",
+      [
+        "Stone Chess is an open source chess engine written from scratch in Go. Our goal is the top 100 of the CCRL Blitz and 40/15 lists on one CPU, making it one of the strongest Go engines ever.",
+      ],
+      [
+        "We are taking a fully self-made route. Stone's neural network will learn only from positions Stone has scored itself, and no change to its play is merged without passing engine-vs-engine tests (SPRT).",
+      ],
+      [
+        "It plays live on Lichess as ",
+        { label: lichessContent.username, href: lichessProfile.href },
+        ". One person builds it with a small team of AI agents (",
+        { label: "learn more", href: teamAnchor, ariaLabel: "Learn more about the team" },
+        ").",
+      ],
     ],
   },
   status: {
     heading: "Where it stands today",
     body: [
-      "An early engine, now in ",
+      "Stone Chess is still early in development, now in ",
       { label: "Phase 4 of the roadmap", href: roadmapAnchor },
-      " and far below the goal. Our first gauntlet, 1,000 games against four engines rated on CCRL Blitz, puts v0.1.0 at about 1730, estimated CCRL Blitz; the Lichess rating above is on another scale. Work now is on the search core, starting with the transposition table.",
+      ". A 1,250-game gauntlet against five CCRL-rated engines puts its latest release, v0.2.0, at about 2150, estimated CCRL Blitz (about 400 Elo above v0.1.0). We are currently working on the rest of the search: PVS and late-move reductions next.",
     ],
   },
   download: {
@@ -143,7 +171,7 @@ export const site: SiteContent = {
       " first. If your browser warns about the file, keep it. If Stone won't start, your processor may lack AVX2, or Windows Smart App Control may be blocking it.",
     ],
     caveat: [
-      "This is an early release, far below the strength of top engines such as Stockfish; its live rating is on ",
+      "Stone is still far below the strength of top engines such as Stockfish; its live rating is on ",
       lichessProfile,
       ".",
     ],
@@ -151,7 +179,7 @@ export const site: SiteContent = {
   roadmap: {
     heading: "Roadmap",
     intro:
-      "Nine phases from an empty repository to the goal. Targets are ratings each phase sets out to reach, not forecasts. They are on the CCRL scale, CCRL Blitz unless marked, as measured by our own gauntlets against CCRL-rated engines, and are not Lichess ratings. Stone is not on the CCRL lists yet; its first measured estimate, for v0.1.0, is under Phase 3.",
+      "Nine phases from an empty repository to the goal. Targets are what each phase sets out to reach, not forecasts. All ratings here are CCRL Blitz unless marked, not Lichess ratings. Stone is not on the CCRL lists yet, so its results are our own estimates from gauntlets against CCRL-rated engines; each ± is a 95% interval covering the games and the anchors' rating errors, leaving out systematic error such as how our time control maps to CCRL's.",
     phaseLabel: "Phase",
     targetLabel: "Target:",
     statusLabels: {
@@ -159,73 +187,140 @@ export const site: SiteContent = {
       current: "In progress",
       planned: "Planned",
     },
+    featureLabels: {
+      done: "Done:",
+      pending: "To do:",
+    },
     phases: [
       {
         number: 0,
         title: "Project foundation",
         status: "done",
-        summary:
-          "Project layout, code rules enforced by tests and lint, continuous integration and a reproducible benchmark.",
+        features: [
+          "Code rules enforced by tests and lint",
+          "Continuous integration",
+          "A reproducible benchmark",
+          "Release builds for Linux and Windows",
+        ],
       },
       {
         number: 1,
         title: "Chess core",
         status: "done",
-        summary:
-          "Bitboards, magic bitboards, fully legal move generation and Zobrist hashing, with move generation verified by a perft suite.",
+        features: [
+          "Bitboards and magic bitboards",
+          "Fully legal move generation",
+          "Zobrist hashing",
+          "FEN parsing and output",
+          "Move generation verified by perft",
+        ],
       },
       {
         number: 2,
         title: "First playable engine, live on Lichess",
         status: "done",
-        summary:
-          "Alpha-beta search with quiescence, a material and piece-square evaluation, time management, and the bot playing on Lichess. Released as v0.1.0.",
+        features: [
+          "UCI protocol",
+          "Alpha-beta search with iterative deepening",
+          "Quiescence search",
+          "MVV-LVA capture ordering",
+          "Material and piece-square evaluation",
+          "Draw detection: repetition, 50-move rule, insufficient material",
+          "Basic time management",
+          "First release, v0.1.0",
+        ],
       },
       {
         number: 3,
         title: "Test infrastructure",
         status: "done",
-        summary:
-          "SPRT testing and a gauntlet against engines with published CCRL ratings, each started with one command, plus automated game review by a reference engine. The gauntlet's first run, 1,000 games at 75 s + 0.6 s against Blunder 4.0.0, Rustic Alpha 2, Rustic Alpha 3.0.0 and Halogen 3.0 (1615 to 1991 on CCRL Blitz), puts v0.1.0's engine at 1732\u00A0±\u00A023, estimated CCRL Blitz. The ± is a 95% interval covering the games and the anchors' rating errors; it leaves out systematic error, such as how our time control maps to CCRL's.",
+        features: [
+          "SPRT engine-vs-engine testing",
+          "Gauntlet against CCRL-rated engines",
+          "Automated game review by a reference engine",
+          "Regression position suite",
+        ],
+        result:
+          "v0.1.0: 1732\u00A0±\u00A023, estimated CCRL Blitz (first gauntlet: 1,000 games against four CCRL-rated engines)",
       },
       {
         number: 4,
         title: "Search core",
         status: "current",
-        target: "~2300–2500 CCRL Blitz, about 570–770 above v0.1.0",
-        summary:
-          "A transposition table, full move ordering, PVS, null-move pruning, late-move reductions, futility and SEE pruning, aspiration windows and better time management, plus two evaluation fixes from its Lichess games: a passed-pawn term, and scaling toward a draw near the 50-move rule. Each change to its play is kept only if it passes SPRT. Done so far: castling re-encoded as king takes rook, the form Chess960 needs, before any search feature depends on it; builds with profile-guided optimisation, about 11–13% more nodes per second, kept after passing SPRT; and a regression suite of 38 positions where Stone went wrong in its own games.",
+        features: [
+          { label: "Transposition table", state: "done" },
+          { label: "Passed-pawn evaluation", state: "done" },
+          { label: "Killer and history move ordering", state: "done" },
+          { label: "Null-move pruning", state: "done" },
+          { label: "Static exchange evaluation (SEE)", state: "done" },
+          { label: "Principal variation search (PVS)", state: "pending" },
+          { label: "Late-move reductions (LMR)", state: "pending" },
+          { label: "Check extension", state: "pending" },
+          { label: "Reverse futility, futility, late-move and SEE pruning", state: "pending" },
+          { label: "Better time management and aspiration windows", state: "pending" },
+        ],
+        result:
+          "v0.2.0: 2146\u00A0±\u00A023, estimated CCRL Blitz (1,250 games against five CCRL-rated engines)",
+        target: "~2300–2500 CCRL Blitz, about 155–355 above v0.2.0",
       },
       {
         number: 5,
         title: "Evaluation, first NNUE, dedicated bot host",
         status: "planned",
+        features: [
+          "Texel-tuned hand-written evaluation",
+          "Draw scaling for known draws and the 50-move rule",
+          "Training data scored by Stone",
+          "First NNUE",
+          "Chess960 support, on Lichess too",
+          "MultiPV for analysis",
+          "Bot on its own machine",
+        ],
         target: "~2450–2650 with the tuned hand-written evaluation (v1.0.0); ~2600–2850 with the first NNUE (v2.0.0)",
-        summary:
-          "A tuned hand-written evaluation, released as v1.0.0, the complete classical engine. Then the first NNUE, trained on positions from Lichess games and Stone's self-play, all scored by Stone itself, released as v2.0.0. Chess960 support arrives, so self-play can start from varied positions and the bot can play Chess960 games on Lichess. The bot also moves to its own machine.",
       },
       {
         number: 6,
         title: "Strength scaling",
         status: "planned",
+        features: [
+          "Bigger nets with king and output buckets",
+          "More training data",
+          "Faster net inference (AVX2)",
+          "Singular extensions",
+          "Correction histories",
+          "SPSA tuning",
+          "Multi-threaded search (Lazy SMP)",
+        ],
         target: "~3200 CCRL Blitz, passing 3000 on the way",
-        summary:
-          "Bigger nets with king and output buckets, more data, faster inference, singular extensions, correction histories, SPSA tuning and multi-threaded search.",
       },
       {
         number: 7,
         title: "Production on Lichess",
         status: "planned",
-        summary:
-          "Syzygy tablebases, pondering, an opening book, move overhead tuned per time control and monitoring, playing rated blitz and rapid until Stone qualifies for the Lichess bot leaderboard.",
+        features: [
+          "Syzygy tablebases for the bot",
+          "Opening book",
+          "Pondering",
+          "Move overhead tuned per time control",
+          "Monitoring",
+          "A place on the Lichess bot leaderboard",
+        ],
       },
       {
         number: 8,
         title: "Top 100 on CCRL",
         status: "planned",
+        features: [
+          "Larger multi-layer nets",
+          "Billions of Stone's own training positions",
+          "Continuation and capture histories",
+          "Multiple extensions, multicut and history pruning",
+          "Node-based time management",
+          "Broad SPSA tuning",
+          "Syzygy probing inside the engine",
+          "v3.0.0, offered to the CCRL testers",
+        ],
         target: "≥ 3550 CCRL Blitz and ≥ 3480 CCRL 40/15, one CPU",
-        summary:
-          "Larger multi-layer nets, billions of Stone's own training positions, the remaining modern search techniques and broad tuning, tested on several machines' worth of compute. The release that reaches the bar is v3.0.0, offered to the CCRL testers, who choose which engines they list.",
       },
     ],
     fullRoadmap: {

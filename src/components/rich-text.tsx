@@ -9,9 +9,9 @@ function CodePart({ code }: InlineCode) {
   return <code className="rounded bg-muted px-1 py-0.5 font-mono text-[0.9em] text-foreground">{code}</code>;
 }
 
-function LinkPart({ label, href }: Link) {
+function LinkPart({ label, href, ariaLabel }: Link) {
   return (
-    <SiteLink href={href} className="font-medium text-foreground underline underline-offset-4">
+    <SiteLink href={href} aria-label={ariaLabel} className="font-medium text-foreground underline underline-offset-4">
       {label}
     </SiteLink>
   );

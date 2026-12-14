@@ -9,8 +9,10 @@ export function About() {
           {site.about.heading}
         </h2>
         <div className="mt-6 space-y-4 leading-7 text-muted-foreground">
-          {site.about.paragraphs.map((paragraph) => (
-            <p key={paragraph}>{paragraph}</p>
+          {site.about.paragraphs.map((paragraph, index) => (
+            <p key={index}>
+              <RichText content={paragraph} />
+            </p>
           ))}
         </div>
       </div>
