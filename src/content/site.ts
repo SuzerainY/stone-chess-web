@@ -131,9 +131,9 @@ export const site: SiteContent = {
   status: {
     heading: "Where it stands today",
     body: [
-      "Stone Chess is still early in development, now in ",
+      "Stone is in ",
       { label: "Phase 4 of the roadmap", href: roadmapAnchor },
-      ". A 1,250-game gauntlet against five CCRL-rated engines puts its latest release, v0.2.0, at about 2150, estimated CCRL Blitz (about 400 Elo above v0.1.0). We are currently working on the rest of the search: PVS and late-move reductions next.",
+      ". A gauntlet against CCRL-rated engines puts its latest release, v0.2.0, at about 2150, estimated CCRL Blitz (about 400 Elo above v0.1.0).",
     ],
   },
   download: {
