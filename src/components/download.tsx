@@ -3,11 +3,11 @@ import { site } from "@/content/site";
 
 export function Download() {
   return (
-    <section id="download" aria-labelledby="download-heading" className="mx-auto max-w-5xl px-6 py-20">
+    <section id="download" aria-labelledby="download-heading" className="mx-auto max-w-5xl px-6 py-12">
       <h2 id="download-heading" className="text-2xl font-semibold tracking-tight">
         {site.download.heading}
       </h2>
-      <ol className="mt-8 max-w-3xl space-y-4">
+      <ol className="mt-5 max-w-3xl space-y-2">
         {site.download.steps.map((step, index) => (
           <li key={index} className="grid grid-cols-[2rem_1fr] items-start gap-x-4">
             <span
@@ -22,7 +22,7 @@ export function Download() {
           </li>
         ))}
       </ol>
-      <div className="mt-8 max-w-3xl space-y-3 text-sm leading-6 text-pretty text-muted-foreground">
+      <div className="mt-5 max-w-3xl space-y-3 text-sm leading-6 text-pretty text-muted-foreground">
         <p>
           <RichText content={site.download.note} />
         </p>
