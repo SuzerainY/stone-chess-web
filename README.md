@@ -35,7 +35,7 @@ Every link renders through `SiteLink` in [src/components/site-link.tsx](src/comp
 | `src/components/` | Page sections, the theme toggle and the brand marks |
 | `src/components/ui/` | shadcn/ui components, added with `npx shadcn add` |
 | `src/content/site.ts` | All copy and links, except the Lichess copy |
-| `src/content/lichess.ts` | The copy of the Lichess stats and live game |
+| `src/content/lichess.ts` | The copy of the Lichess card: ratings, the live or last game, and the challenge |
 | `src/lichess/` | Lichess API URLs, the decoders that check every response at the boundary, and the live-game watcher; recorded responses in `testdata/` |
 | `src/assets/` | The logo used in the header and hero |
 

@@ -3,15 +3,16 @@ import { describe, expect, test } from "vitest";
 import { lichessContent } from "@/content/lichess";
 import type { GameHead } from "@/lichess/game";
 import type { Position } from "@/lichess/position";
-import type { FinishedGame, LiveGame } from "@/lichess/watch";
+import type { FinishedGame, LiveGame } from "@/lichess/shown-game";
 
 import {
   boardLabel,
-  botVisualRating,
   endAnnouncement,
   formatClock,
   gameResult,
-  headerLine,
+  metaLine,
+  moveLine,
+  playedLine,
   playingAnnouncement,
   resultLine,
   visualRating,
@@ -21,6 +22,7 @@ const copy = lichessContent.live;
 
 const head: GameHead = {
   id: "M2DMbQxu",
+  createdAt: 1796707601644,
   speed: "rapid",
   rated: true,
   botColor: "black",
@@ -38,7 +40,7 @@ const position: Position = {
   clocks: { white: 252, black: 7 },
 };
 
-const game: LiveGame = { head, timeControl: "10+5", position };
+const game: LiveGame = { head, timeControl: "10+5", position, opening: undefined };
 const finished: FinishedGame = { ...game, status: "resign", winner: "black" };
 
 describe("formatClock", () => {
@@ -53,14 +55,12 @@ describe("formatClock", () => {
 });
 
 describe("visual text", () => {
-  test("heads the board with speed, time control and whether the game is rated", () => {
-    expect(headerLine(game, copy)).toBe("Rapid · 10+5 · Rated");
+  test("gives the speed with its time control, then whether the game is rated", () => {
+    expect(metaLine(game, copy)).toBe("Rapid 10+5 · Rated");
   });
 
   test("leaves out a time control Lichess did not give", () => {
-    expect(headerLine({ ...game, timeControl: undefined, head: { ...head, rated: false } }, copy)).toBe(
-      "Rapid · Casual",
-    );
+    expect(metaLine({ ...game, timeControl: undefined, head: { ...head, rated: false } }, copy)).toBe("Rapid · Casual");
   });
 
   test("marks a provisional rating with a question mark, visually only", () => {
@@ -68,12 +68,27 @@ describe("visual text", () => {
     expect(visualRating(head.players.white)).toBe("2105");
   });
 
-  test("shows no rating on the bot's row while it is provisional", () => {
-    expect(botVisualRating(head.players.black)).toBe("");
+  test.each([
+    [0, "white", "Starting position"],
+    [1, "black", "Move 1 · Black to move"],
+    [2, "white", "Move 2 · White to move"],
+    [3, "black", "Move 2 · Black to move"],
+  ] as const)("numbers the move of a live position at ply %i, with nothing about the delay", (ply, turn, line) => {
+    expect(moveLine({ ...position, ply, turn }, false, copy)).toBe(line);
   });
 
-  test("shows the bot's settled rating on its row", () => {
-    expect(botVisualRating({ ...head.players.black, provisional: false })).toBe("2373");
+  test.each([
+    [81, "Final position after move 41"],
+    [82, "Final position after move 41"],
+    [156, "Final position after move 78"],
+    [0, "Starting position"],
+  ])("names the last move played in a finished game of %i plies", (ply, line) => {
+    expect(moveLine({ ...position, ply }, true, copy)).toBe(line);
+  });
+
+  test("dates a game in UTC, the same on the server and in any browser", () => {
+    expect(playedLine(Date.UTC(2026, 11, 12, 23, 59), copy)).toBe("Played 12 December 2026");
+    expect(playedLine(1797226745895, copy)).toBe("Played 14 December 2026");
   });
 
   test("puts the score before the result sentence", () => {
@@ -89,7 +104,7 @@ describe("visual text", () => {
 describe("boardLabel", () => {
   test("describes a live game in Murphy's words", () => {
     expect(boardLabel(game, false, copy)).toBe(
-      "Live game, delayed by 3 half-moves. StoneChessGo, Black, provisional rating, against BOT OpponentBot, rated 2105. Last move b8 to c6. White to move. Clocks: StoneChessGo 0:07, OpponentBot 4:12.",
+      "Live game. StoneChessGo, Black, provisional rating, against BOT OpponentBot, rated 2105. Last move b8 to c6. White to move. Clocks: StoneChessGo 0:07, OpponentBot 4:12.",
     );
   });
 
@@ -103,7 +118,7 @@ describe("boardLabel", () => {
     expect(boardLabel(promoted, false, copy)).toContain(" Last move e7 to e8, promotes to knight.");
   });
 
-  test("drops the clocks and the delay for a game without clocks", () => {
+  test("drops the clocks for a game without clocks", () => {
     const unclocked = { ...game, position: { ...position, clocks: undefined } };
     expect(boardLabel(unclocked, false, copy)).toBe(
       "Live game. StoneChessGo, Black, provisional rating, against BOT OpponentBot, rated 2105. Last move b8 to c6. White to move.",

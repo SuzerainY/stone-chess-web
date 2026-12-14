@@ -22,6 +22,7 @@ describe("decodeStreamLine on a recorded finished game", () => {
       kind: "head",
       head: {
         id: "OX0b37XU",
+        createdAt: 1796706850134,
         speed: "rapid",
         rated: true,
         botColor: "black",
@@ -114,15 +115,19 @@ describe("decodeStreamLine on single lines", () => {
     ["a malformed game id", '{"id":"abc","status":{"id":30,"name":"mate"}}'],
     [
       "a head without the bot",
-      '{"id":"abcdEFGH","speed":"rapid","rated":true,"players":{"white":{"user":{"id":"a","name":"A"}},"black":{"user":{"id":"b","name":"B"}}}}',
+      '{"id":"abcdEFGH","createdAt":1796706850134,"speed":"rapid","rated":true,"players":{"white":{"user":{"id":"a","name":"A"}},"black":{"user":{"id":"b","name":"B"}}}}',
     ],
     [
       "a head with an anonymous player",
-      '{"id":"abcdEFGH","speed":"rapid","rated":true,"players":{"white":{"user":{"id":"stonechessgo","name":"StoneChessGo"}},"black":{}}}',
+      '{"id":"abcdEFGH","createdAt":1796706850134,"speed":"rapid","rated":true,"players":{"white":{"user":{"id":"stonechessgo","name":"StoneChessGo"}},"black":{}}}',
+    ],
+    [
+      "a head without its creation time",
+      '{"id":"abcdEFGH","speed":"rapid","rated":true,"players":{"white":{"user":{"id":"stonechessgo","name":"StoneChessGo"}},"black":{"user":{"id":"b","name":"B"}}}}',
     ],
     [
       "a head with an unknown speed",
-      '{"id":"abcdEFGH","speed":"glacial","rated":true,"players":{"white":{"user":{"id":"stonechessgo","name":"StoneChessGo"}},"black":{"user":{"id":"b","name":"B"}}}}',
+      '{"id":"abcdEFGH","createdAt":1796706850134,"speed":"glacial","rated":true,"players":{"white":{"user":{"id":"stonechessgo","name":"StoneChessGo"}},"black":{"user":{"id":"b","name":"B"}}}}',
     ],
   ])("rejects %s", (_, text) => {
     expect(decodeStreamLine(text, botId)).toBeUndefined();

@@ -1,23 +1,14 @@
-import { decodeCurrentGame } from "./current-game";
+import { decodeCurrentGame, statusOfCurrentGame, type CurrentGame } from "./current-game";
 import { currentGameUrl, gameStreamUrl, statusUrl, userUrl } from "./endpoints";
 import { userIdOf } from "./game";
 import { appendChunk } from "./ndjson";
 import { profileResultOf, type ProfileResult } from "./profile";
 import { decodeStatus, type BotStatus } from "./status";
 import { decodeStreamLine, type StreamLine } from "./stream-line";
-import {
-  boardGameId,
-  boardPly,
-  initialWatchState,
-  reduceWatch,
-  wantsStream,
-  type WatchEvent,
-  type WatchState,
-} from "./watch";
+import { boardGameId, boardPly, reduceWatch, wantsCurrentGame, wantsStream, type WatchEvent, type WatchState } from "./watch";
 
 export const pollIntervalMs = 10_000;
 export const failureWaitMs = 60_000;
-export const holdMs = 60_000;
 export const profileRefreshDelayMs = 5_000;
 export const firstReconnectMs = 2_000;
 
@@ -27,6 +18,7 @@ export type WatcherOptions = {
   readonly username: string;
   readonly fetch: typeof fetch;
   readonly random: () => number;
+  readonly initialState: WatchState;
   readonly onChange: (state: WatchState) => void;
   readonly onProfile: (result: ProfileResult) => void;
 };
@@ -40,6 +32,20 @@ type StreamOutcome = "closed" | "failed" | "gone" | "aborted";
 
 type Timer = ReturnType<typeof setTimeout> | undefined;
 
+type Step = (signal: AbortSignal) => Promise<Next>;
+
+type Next = {
+  readonly step: Step;
+  readonly delayMs: number;
+};
+
+type PollReading = {
+  readonly events: readonly WatchEvent[];
+  readonly failed: boolean;
+};
+
+const failedReading: PollReading = { events: [], failed: true };
+
 export function reconnectDelayMs(drops: number): number {
   return Math.min(firstReconnectMs * 2 ** Math.max(drops - 1, 0), failureWaitMs);
 }
@@ -48,70 +54,52 @@ function streamFailureOf(status: number): StreamOutcome {
   return status === 404 ? "gone" : "failed";
 }
 
+const statusEvent = (status: BotStatus): WatchEvent => ({ type: "status", status });
+const currentGameEvent = (game: CurrentGame): WatchEvent => ({ type: "currentGame", game });
+
 export function createWatcher(options: WatcherOptions): Watcher {
   const botId = userIdOf(options.username);
-  let state = initialWatchState;
+  let state = options.initialState;
   let visible = false;
-  let poller: AbortController | undefined;
-  let stream: AbortController | undefined;
-  let pollTimer: Timer;
-  let streamTimer: Timer;
-  let holdTimer: Timer;
-  let profileTimer: Timer;
+  let job: AbortController | undefined;
+  let timer: Timer;
   let drops = 0;
   let resumeAt = 0;
+  let lastGameChecked = false;
 
-  function cancel(timer: Timer): undefined {
-    clearTimeout(timer);
-    return undefined;
+  function dispatch(events: readonly WatchEvent[]): void {
+    state = events.reduce(reduceWatch, state);
+    options.onChange(state);
   }
 
   function backOff(): void {
     resumeAt = Date.now() + failureWaitMs;
   }
 
-  function dispatch(events: readonly WatchEvent[]): void {
-    const previous = state.board;
-    state = events.reduce(reduceWatch, state);
-    options.onChange(state);
-    if (previous.kind !== "over" && state.board.kind === "over") {
-      startHold(state.board.game.head.rated);
+  function schedule(next: Next): void {
+    const delayMs = Math.max(next.delayMs, resumeAt - Date.now());
+    if (delayMs <= 0) {
+      void run(next.step);
+      return;
     }
-    if (previous.kind === "over" && state.board.kind !== "over") {
-      holdTimer = cancel(holdTimer);
-    }
-    openStreamIfWanted();
+    timer = setTimeout(() => {
+      timer = undefined;
+      void run(next.step);
+    }, delayMs);
   }
 
-  function startHold(rated: boolean): void {
-    holdTimer = setTimeout(() => {
-      holdTimer = undefined;
-      dispatch([{ type: "holdExpired" }]);
-    }, holdMs);
-    if (rated) {
-      profileTimer = setTimeout(refreshProfile, profileRefreshDelayMs);
-    }
-  }
-
-  async function refreshProfile(): Promise<void> {
-    profileTimer = undefined;
-    try {
-      const response = await options.fetch(userUrl(options.username));
-      const result = response.ok ? profileResultOf(await response.json()) : undefined;
-      if (result?.ok === true) {
-        options.onProfile(result);
-        return;
-      }
-      backOff();
-    } catch {
-      backOff();
+  async function run(step: Step): Promise<void> {
+    const controller = new AbortController();
+    job = controller;
+    const next = await step(controller.signal);
+    if (job === controller) {
+      job = undefined;
+      schedule(next);
     }
   }
 
-  function schedulePoll(delayMs: number): void {
-    pollTimer = cancel(pollTimer);
-    pollTimer = setTimeout(() => void poll(), delayMs);
-  }
+  const polling = (delayMs: number): Next => ({ step: poll, delayMs });
+  const streaming = (gameId: string, delayMs: number): Next => ({ step: (signal) => watchGame(gameId, signal), delayMs });
 
   function nextPollMs(): number {
     return pollIntervalMs * (1 - pollJitter + 2 * pollJitter * options.random());
@@ -126,44 +114,49 @@ export function createWatcher(options: WatcherOptions): Watcher {
     }
   }
 
-  async function readStatus(signal: AbortSignal): Promise<BotStatus | undefined> {
+  async function readCurrentGame(signal: AbortSignal): Promise<CurrentGame | undefined> {
+    const game = decodeCurrentGame(await fetchJson(currentGameUrl(options.username), signal), botId);
+    lastGameChecked ||= game !== undefined && game.kind !== "ongoing";
+    return game;
+  }
+
+  async function readUnidentified(signal: AbortSignal): Promise<PollReading> {
+    const game = await readCurrentGame(signal);
+    return game === undefined
+      ? failedReading
+      : { events: [statusEvent(statusOfCurrentGame(game)), currentGameEvent(game)], failed: false };
+  }
+
+  async function readPoll(signal: AbortSignal): Promise<PollReading> {
     const reading = decodeStatus(await fetchJson(statusUrl(options.username), signal), botId);
-    if (reading?.kind !== "playingUnidentified") {
-      return reading;
+    if (reading === undefined) {
+      return failedReading;
     }
-    return decodeCurrentGame(await fetchJson(currentGameUrl(options.username), signal));
+    if (reading.kind === "playingUnidentified") {
+      return readUnidentified(signal);
+    }
+    if (!wantsCurrentGame(state, reading, lastGameChecked)) {
+      return { events: [statusEvent(reading)], failed: false };
+    }
+    const game = await readCurrentGame(signal);
+    const gameEvents = game === undefined ? [] : [currentGameEvent(game)];
+    return { events: [statusEvent(reading), ...gameEvents], failed: game === undefined };
   }
 
-  async function poll(): Promise<void> {
-    pollTimer = undefined;
-    const backOffLeftMs = resumeAt - Date.now();
-    if (backOffLeftMs > 0) {
-      schedulePoll(backOffLeftMs);
-      return;
+  async function poll(signal: AbortSignal): Promise<Next> {
+    const reading = await readPoll(signal);
+    if (signal.aborted) {
+      return polling(0);
     }
-    const controller = new AbortController();
-    poller = controller;
-    const status = await readStatus(controller.signal);
-    if (poller !== controller) {
-      return;
-    }
-    poller = undefined;
-    if (status === undefined) {
+    if (reading.failed) {
       backOff();
-      schedulePoll(failureWaitMs);
-      return;
     }
-    dispatch([{ type: "status", status }]);
-    if (!wantsStream(state.board)) {
-      schedulePoll(nextPollMs());
-    }
-  }
-
-  function openStreamIfWanted(): void {
+    dispatch(reading.events);
     const gameId = boardGameId(state.board);
-    if (visible && wantsStream(state.board) && gameId !== undefined && !stream && !streamTimer) {
-      void watchGame(gameId);
+    if (wantsStream(state.board) && gameId !== undefined) {
+      return streaming(gameId, 0);
     }
+    return polling(reading.failed ? failureWaitMs : nextPollMs());
   }
 
   function linesOf(texts: readonly string[]): readonly StreamLine[] | undefined {
@@ -208,49 +201,69 @@ export function createWatcher(options: WatcherOptions): Watcher {
     }
   }
 
-  async function watchGame(gameId: string): Promise<void> {
-    const controller = new AbortController();
-    stream = controller;
-    const outcome = await readStream(gameId, controller.signal);
-    if (stream !== controller) {
-      return;
+  async function watchGame(gameId: string, signal: AbortSignal): Promise<Next> {
+    const outcome = await readStream(gameId, signal);
+    if (outcome === "aborted") {
+      return polling(0);
     }
-    stream = undefined;
-    afterStream(outcome);
-  }
-
-  function retryStream(delayMs: number): void {
-    streamTimer = setTimeout(() => {
-      streamTimer = undefined;
-      openStreamIfWanted();
-    }, delayMs);
-  }
-
-  function afterStream(outcome: StreamOutcome): void {
     if (outcome === "gone") {
       dispatch([{ type: "streamGone" }]);
     }
+    return afterStream(gameId, outcome);
+  }
+
+  function afterStream(gameId: string, outcome: StreamOutcome): Next {
+    if (state.finishedGameId === gameId) {
+      return { step: readFinalGame, delayMs: 0 };
+    }
     if (!wantsStream(state.board)) {
-      schedulePoll(nextPollMs());
-      return;
+      return polling(nextPollMs());
     }
     if (outcome === "closed") {
       drops += 1;
-      retryStream(reconnectDelayMs(drops));
-      return;
+      return streaming(gameId, reconnectDelayMs(drops));
     }
     backOff();
-    retryStream(failureWaitMs);
+    return streaming(gameId, failureWaitMs);
+  }
+
+  function lastGameRated(): boolean {
+    const { lastGame, finishedGameId } = state;
+    return lastGame !== undefined && lastGame.head.id === finishedGameId && lastGame.head.rated;
+  }
+
+  async function readFinalGame(signal: AbortSignal): Promise<Next> {
+    const game = await readCurrentGame(signal);
+    if (signal.aborted) {
+      return polling(0);
+    }
+    if (game === undefined) {
+      backOff();
+    } else {
+      dispatch([currentGameEvent(game)]);
+    }
+    return lastGameRated() ? { step: refreshProfile, delayMs: profileRefreshDelayMs } : polling(nextPollMs());
+  }
+
+  async function refreshProfile(signal: AbortSignal): Promise<Next> {
+    const result = profileResultOf(await fetchJson(userUrl(options.username), signal));
+    if (signal.aborted) {
+      return polling(0);
+    }
+    if (result.ok) {
+      options.onProfile(result);
+    } else {
+      backOff();
+    }
+    return polling(nextPollMs());
   }
 
   function hide(): void {
     visible = false;
-    poller?.abort();
-    stream?.abort();
-    poller = undefined;
-    stream = undefined;
-    pollTimer = cancel(pollTimer);
-    streamTimer = cancel(streamTimer);
+    job?.abort();
+    job = undefined;
+    clearTimeout(timer);
+    timer = undefined;
   }
 
   return {
@@ -261,13 +274,10 @@ export function createWatcher(options: WatcherOptions): Watcher {
       hide();
       if (next) {
         visible = true;
-        void poll();
+        lastGameChecked = false;
+        schedule(polling(0));
       }
     },
-    stop() {
-      hide();
-      holdTimer = cancel(holdTimer);
-      profileTimer = cancel(profileTimer);
-    },
+    stop: hide,
   };
 }

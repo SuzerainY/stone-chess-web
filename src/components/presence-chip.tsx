@@ -1,7 +1,3 @@
-"use client";
-
-import { useLichessWatch } from "@/components/lichess-watch";
-import { SiteLink } from "@/components/site-link";
 import { lichessContent } from "@/content/lichess";
 import type { Presence } from "@/lichess/watch";
 
@@ -28,41 +24,19 @@ function ChipLabel({ presence }: { presence: Presence | undefined }) {
   );
 }
 
-function ChipContent({ presence }: { presence: Presence }) {
+export function PresenceChip({ presence }: { presence: Presence | undefined }) {
+  if (presence === undefined) {
+    return (
+      <span aria-hidden className={`${chipClass} invisible`}>
+        <span className="size-2" />
+        <ChipLabel presence={undefined} />
+      </span>
+    );
+  }
   return (
-    <>
+    <span className={`${chipClass} ${presence === "playing" ? "" : "text-muted-foreground"}`}>
       <span aria-hidden className={`size-2 rounded-full ${dotClass[presence]}`} />
       <ChipLabel presence={presence} />
-    </>
-  );
-}
-
-function ReservedChip() {
-  return (
-    <span aria-hidden className={`${chipClass} invisible`}>
-      <span className="size-2" />
-      <ChipLabel presence={undefined} />
     </span>
   );
-}
-
-export function PresenceChip() {
-  const { presence } = useLichessWatch().state;
-  switch (presence) {
-    case undefined:
-      return <ReservedChip />;
-    case "playing":
-      return (
-        <SiteLink href="#live" className={`${chipClass} hover:bg-muted`}>
-          <ChipContent presence={presence} />
-        </SiteLink>
-      );
-    case "online":
-    case "offline":
-      return (
-        <span className={`${chipClass} text-muted-foreground`}>
-          <ChipContent presence={presence} />
-        </span>
-      );
-  }
 }

@@ -2,7 +2,7 @@ import type { LichessContent } from "@/content/lichess";
 import { opposite, type Player } from "@/lichess/game";
 import type { Position } from "@/lichess/position";
 import { resultOf, type GameResult } from "@/lichess/result";
-import type { FinishedGame, LiveGame } from "@/lichess/watch";
+import type { FinishedGame, LiveGame } from "@/lichess/shown-game";
 
 type LiveCopy = LichessContent["live"];
 type SpeechCopy = LiveCopy["speech"];
@@ -16,13 +16,24 @@ export function visualRating(player: Player): string {
   return player.rating === undefined ? "" : `${player.rating}${player.provisional ? "?" : ""}`;
 }
 
-export function botVisualRating(player: Player): string {
-  return player.provisional ? "" : visualRating(player);
+export function metaLine(game: LiveGame, copy: LiveCopy): string {
+  const speed = [copy.speeds[game.head.speed], game.timeControl].filter((part) => part !== undefined).join(" ");
+  return `${speed} · ${game.head.rated ? copy.rated : copy.casual}`;
 }
 
-export function headerLine(game: LiveGame, copy: LiveCopy): string {
-  const parts = [copy.speeds[game.head.speed], game.timeControl, game.head.rated ? copy.rated : copy.casual];
-  return parts.filter((part) => part !== undefined).join(" · ");
+export function moveLine(position: Position, finished: boolean, copy: LiveCopy): string {
+  if (position.ply === 0) {
+    return copy.startingPosition;
+  }
+  return finished
+    ? copy.finalPosition(Math.ceil(position.ply / 2))
+    : copy.moveToPlay(Math.floor(position.ply / 2) + 1, copy.colors[position.turn]);
+}
+
+const playedDate = new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" });
+
+export function playedLine(createdAt: number, copy: LiveCopy): string {
+  return copy.played(playedDate.format(createdAt));
 }
 
 export function sides(game: LiveGame): { readonly bot: Player; readonly opponent: Player } {
@@ -41,11 +52,8 @@ function spokenRating(player: Player, speech: SpeechCopy): string {
   return player.rating === undefined ? speech.unrated : speech.rating(player.rating);
 }
 
-function openingSentence(position: Position, finished: boolean, speech: SpeechCopy): string {
-  if (finished) {
-    return speech.finishedGame;
-  }
-  return position.clocks === undefined ? speech.liveGame : speech.liveGameDelayed;
+function openingSentence(finished: boolean, speech: SpeechCopy): string {
+  return finished ? speech.finishedGame : speech.liveGame;
 }
 
 function moveSentence(position: Position, speech: SpeechCopy): string {
@@ -71,7 +79,7 @@ export function boardLabel(game: LiveGame, finished: boolean, copy: LiveCopy): s
   const { speech } = copy;
   const { bot, opponent } = sides(game);
   const sentences = [
-    openingSentence(game.position, finished, speech),
+    openingSentence(finished, speech),
     speech.players({
       bot: bot.name,
       botColor: copy.colors[game.head.botColor],

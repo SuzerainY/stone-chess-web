@@ -21,9 +21,9 @@ describe("statusUrl", () => {
 });
 
 describe("currentGameUrl", () => {
-  test("asks for the current game without its moves, tags, clocks, evaluations or opening", () => {
+  test("asks for the moves, clocks, opening and final position, without tags or evaluations", () => {
     expect(currentGameUrl("StoneChessGo")).toBe(
-      "https://lichess.org/api/user/StoneChessGo/current-game?moves=false&tags=false&clocks=false&evals=false&opening=false",
+      "https://lichess.org/api/user/StoneChessGo/current-game?moves=true&tags=false&clocks=true&evals=false&opening=true&lastFen=true",
     );
   });
 });

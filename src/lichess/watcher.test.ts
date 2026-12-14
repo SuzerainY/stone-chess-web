@@ -3,12 +3,12 @@ import { readFileSync } from "node:fs";
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 
 import type { ProfileResult } from "./profile";
-import { boardPly, initialWatchState, type WatchState } from "./watch";
+import type { FinishedGame } from "./shown-game";
+import { boardPly, watchStateFrom, type WatchState } from "./watch";
 import {
   createWatcher,
   failureWaitMs,
   firstReconnectMs,
-  holdMs,
   pollIntervalMs,
   profileRefreshDelayMs,
   reconnectDelayMs,
@@ -18,28 +18,71 @@ import {
 const username = "StoneChessGo";
 const finishedId = "OX0b37XU";
 const liveId = "M2DMbQxu";
+const exportedId = "EHE63YnZ";
 const newId = "NEWgame1";
 
 const encoder = new TextEncoder();
 const fixture = (name: string): Uint8Array => new Uint8Array(readFileSync(new URL(`./testdata/${name}`, import.meta.url)));
+const text = (name: string): string => readFileSync(new URL(`./testdata/${name}`, import.meta.url), "utf8");
 const finishedGame = fixture("finished-game.ndjson");
 const liveGame = fixture("live-game.ndjson");
-const userJson = readFileSync(new URL("./testdata/user.json", import.meta.url), "utf8");
+const userJson = text("user.json");
+const exportedGame = text("current-game-finished.json");
 
-type Body = { readonly chunks: readonly Uint8Array[]; readonly open: boolean };
+type Body = { readonly chunks: readonly Uint8Array[]; readonly open: boolean; readonly chunkDelayMs?: number };
 type Reply = Response | Body | Error;
 type Handler = (url: string) => Reply;
 
-function streamOf({ chunks, open }: Body, signal: AbortSignal | undefined): Response {
+const abortError = () => new DOMException("aborted", "AbortError");
+
+function wait(ms: number, signal: AbortSignal | undefined): Promise<void> {
+  return new Promise((resolve, reject) => {
+    if (signal?.aborted) {
+      reject(abortError());
+      return;
+    }
+    if (ms === 0) {
+      resolve();
+      return;
+    }
+    const timer = setTimeout(resolve, ms);
+    signal?.addEventListener("abort", () => {
+      clearTimeout(timer);
+      reject(abortError());
+    });
+  });
+}
+
+function streamOf({ chunks, open, chunkDelayMs = 0 }: Body, signal: AbortSignal | undefined, onEnd: () => void): Response {
+  let next = 0;
+  let ended = false;
+  const end = () => {
+    if (!ended) {
+      ended = true;
+      onEnd();
+    }
+  };
   const body = new ReadableStream<Uint8Array>({
-    start(controller) {
-      chunks.forEach((chunk) => controller.enqueue(chunk));
-      if (open) {
-        signal?.addEventListener("abort", () => controller.error(new DOMException("aborted", "AbortError")));
-      } else {
+    async pull(controller) {
+      try {
+        const chunk = chunks[next];
+        next += 1;
+        if (chunk !== undefined) {
+          await wait(next === 1 ? 0 : chunkDelayMs, signal);
+          controller.enqueue(chunk);
+          return;
+        }
+        if (open) {
+          await wait(Number.MAX_SAFE_INTEGER, signal);
+        }
         controller.close();
+        end();
+      } catch (error) {
+        controller.error(error);
+        end();
       }
     },
+    cancel: end,
   });
   return new Response(body);
 }
@@ -58,28 +101,50 @@ type Harness = {
   readonly states: WatchState[];
   readonly profiles: ProfileResult[];
   readonly last: () => WatchState;
-  readonly statusCalls: () => number[];
+  readonly callsTo: (path: string) => number[];
+  readonly maxInFlight: () => number;
 };
 
-function harness(handler: Handler): Harness {
+type HarnessOptions = {
+  readonly latencyMs?: (call: number) => number;
+  readonly lastGame?: FinishedGame;
+};
+
+function harness(handler: Handler, { latencyMs = () => 0, lastGame }: HarnessOptions = {}): Harness {
   const calls: Harness["calls"] = [];
   const states: WatchState[] = [];
   const profiles: ProfileResult[] = [];
   const start = Date.now();
-  const fakeFetch = (input: RequestInfo | URL, init?: RequestInit): Promise<Response> => {
+  let inFlight = 0;
+  let maxInFlight = 0;
+  const ended = () => {
+    inFlight -= 1;
+  };
+  const fakeFetch = async (input: RequestInfo | URL, init?: RequestInit): Promise<Response> => {
     const url = String(input);
     const signal = init?.signal ?? undefined;
     calls.push({ url, at: Date.now() - start, signal });
-    const reply = handler(url);
-    if (reply instanceof Error) {
-      return Promise.reject(reply);
+    inFlight += 1;
+    maxInFlight = Math.max(maxInFlight, inFlight);
+    try {
+      await wait(latencyMs(calls.length), signal);
+    } catch (error) {
+      ended();
+      throw error;
     }
-    return Promise.resolve(reply instanceof Response ? reply : streamOf(reply, signal));
+    const reply = handler(url);
+    if (reply instanceof Error || reply instanceof Response) {
+      ended();
+      return reply instanceof Error ? Promise.reject(reply) : reply;
+    }
+    return streamOf(reply, signal, ended);
   };
+  const initialState = watchStateFrom(lastGame);
   const watcher = createWatcher({
     username,
     fetch: fakeFetch,
     random: () => 0.5,
+    initialState,
     onChange: (state) => states.push(state),
     onProfile: (result) => profiles.push(result),
   });
@@ -88,8 +153,9 @@ function harness(handler: Handler): Harness {
     calls,
     states,
     profiles,
-    last: () => states.at(-1) ?? initialWatchState,
-    statusCalls: () => calls.filter((call) => call.url.includes("/api/users/status")).map((call) => call.at),
+    last: () => states.at(-1) ?? initialState,
+    callsTo: (path) => calls.filter((call) => call.url.includes(path)).map((call) => call.at),
+    maxInFlight: () => maxInFlight,
   };
 }
 
@@ -106,7 +172,7 @@ function route(routes: Routes) {
       return routes.stream?.() ?? json({}, 404);
     }
     if (url.includes("/current-game")) {
-      return routes.currentGame?.() ?? json({ error: "Not found" }, 404);
+      return routes.currentGame?.() ?? new Response(exportedGame);
     }
     if (url.includes("/api/user/")) {
       return routes.user?.() ?? new Response(userJson);
@@ -116,19 +182,31 @@ function route(routes: Routes) {
 }
 
 const unidentified = (): Response => json([{ id: "stonechessgo", name: username, online: true, playing: true }]);
-const currentGame = (status: string): Response =>
-  json({ id: liveId, variant: "standard", status, clock: { initial: 600, increment: 5 } });
-const currentGameCalls = (h: Harness): number[] =>
-  h.calls.filter((call) => call.url.includes("/current-game")).map((call) => call.at);
+const ongoing = (id = liveId, opening?: { readonly name: string; readonly ply: number }): Response =>
+  json({ id, variant: "standard", status: "started", clock: { initial: 600, increment: 5 }, opening });
+const endedExport = (id: string): Response => json({ id, variant: "standard", status: "mate" });
+
+const statusPath = "/api/users/status";
+const currentGamePath = "/current-game";
+const streamPath = "/api/stream/game/";
 
 const closed = (bytes: Uint8Array): Body => ({ chunks: [bytes], open: false });
 const open = (bytes: Uint8Array): Body => ({ chunks: [bytes], open: true });
 const settle = () => vi.advanceTimersByTimeAsync(0);
 
+function urlKinds(h: Harness): string[] {
+  const kinds: readonly (readonly [string, string])[] = [
+    [statusPath, "status"],
+    [currentGamePath, "current"],
+    [streamPath, "stream"],
+  ];
+  return h.calls.map((call) => kinds.find(([path]) => call.url.includes(path))?.[1] ?? "user");
+}
+
 let active: Watcher | undefined;
 
-function begin(handler: Handler): Harness {
-  const h = harness(handler);
+function begin(handler: Handler, options?: HarnessOptions): Harness {
+  const h = harness(handler, options);
   active = h.watcher;
   h.watcher.setVisible(true);
   return h;
@@ -150,7 +228,23 @@ describe("polling", () => {
     await settle();
     expect(h.last().presence).toBe("online");
     await vi.advanceTimersByTimeAsync(pollIntervalMs * 2);
-    expect(h.statusCalls()).toEqual([0, pollIntervalMs, pollIntervalMs * 2]);
+    expect(h.callsTo(statusPath)).toEqual([0, pollIntervalMs, pollIntervalMs * 2]);
+  });
+
+  test("checks the last game once after the first status, and again when the tab is shown again", async () => {
+    const h = begin(route({ status: () => statusReply() }));
+    await vi.advanceTimersByTimeAsync(pollIntervalMs * 2);
+    expect(urlKinds(h)).toEqual(["status", "current", "status", "status"]);
+    h.watcher.setVisible(false);
+    h.watcher.setVisible(true);
+    await settle();
+    expect(urlKinds(h).slice(4)).toEqual(["status", "current"]);
+  });
+
+  test("replaces the server's last game with the one Lichess exports", async () => {
+    const h = begin(route({ status: () => statusReply() }));
+    await settle();
+    expect(h.last().lastGame?.head.id).toBe(exportedId);
   });
 
   test("stops polling while the tab is hidden", async () => {
@@ -158,7 +252,7 @@ describe("polling", () => {
     await settle();
     h.watcher.setVisible(false);
     await vi.advanceTimersByTimeAsync(failureWaitMs * 3);
-    expect(h.statusCalls()).toEqual([0]);
+    expect(h.callsTo(statusPath)).toEqual([0]);
   });
 
   test("polls at once when the tab becomes visible again", async () => {
@@ -168,16 +262,16 @@ describe("polling", () => {
     await vi.advanceTimersByTimeAsync(3_000);
     h.watcher.setVisible(true);
     await settle();
-    expect(h.statusCalls()).toEqual([0, 3_000]);
+    expect(h.callsTo(statusPath)).toEqual([0, 3_000]);
   });
 
   test("ignores a visible signal while the tab is already visible", async () => {
-    const h = begin(route({ status: () => statusReply({ id: liveId }), stream: () => open(liveGame) }));
+    const h = begin(route({ status: () => statusReply({ id: liveId }), currentGame: () => ongoing(), stream: () => open(liveGame) }));
     await settle();
     h.watcher.setVisible(true);
     await settle();
-    expect(h.calls.map((call) => call.signal?.aborted ?? false)).toEqual([false, false]);
-    expect(h.statusCalls()).toEqual([0]);
+    expect(h.calls.map((call) => call.signal?.aborted ?? false)).toEqual([false, false, false]);
+    expect(h.callsTo(statusPath)).toEqual([0]);
   });
 
   test("keeps the full minute after a 429 when the tab is hidden and shown again", async () => {
@@ -187,9 +281,9 @@ describe("polling", () => {
     await vi.advanceTimersByTimeAsync(2_000);
     h.watcher.setVisible(true);
     await vi.advanceTimersByTimeAsync(failureWaitMs - 5_001);
-    expect(h.statusCalls()).toEqual([0]);
+    expect(h.callsTo(statusPath)).toEqual([0]);
     await vi.advanceTimersByTimeAsync(1);
-    expect(h.statusCalls()).toEqual([0, failureWaitMs]);
+    expect(h.callsTo(statusPath)).toEqual([0, failureWaitMs]);
   });
 
   test.each([
@@ -199,104 +293,145 @@ describe("polling", () => {
   ])("waits a full minute after %s", async (_, reply) => {
     const h = begin(route({ status: reply }));
     await vi.advanceTimersByTimeAsync(failureWaitMs - 1);
-    expect(h.statusCalls()).toEqual([0]);
+    expect(h.callsTo(statusPath)).toEqual([0]);
     await vi.advanceTimersByTimeAsync(1);
-    expect(h.statusCalls()).toEqual([0, failureWaitMs]);
+    expect(h.callsTo(statusPath)).toEqual([0, failureWaitMs]);
+  });
+
+  test("shows the presence when the last-game check fails, then waits a full minute and checks again", async () => {
+    const h = begin(route({ status: () => statusReply(), currentGame: () => json({ error: "Too many requests" }, 429) }));
+    await settle();
+    expect(h.last().presence).toBe("online");
+    await vi.advanceTimersByTimeAsync(failureWaitMs - 1);
+    expect(h.calls).toHaveLength(2);
+    await vi.advanceTimersByTimeAsync(1);
+    expect(h.callsTo(currentGamePath)).toEqual([0, failureWaitMs]);
   });
 });
 
 describe("a status that does not name the game", () => {
   test("looks up the current game and streams it", async () => {
-    const h = begin(route({ status: unidentified, currentGame: () => currentGame("started"), stream: () => open(liveGame) }));
+    const h = begin(route({ status: unidentified, currentGame: () => ongoing(), stream: () => open(liveGame) }));
     await settle();
-    expect(currentGameCalls(h)).toEqual([0]);
-    expect(h.calls.map((call) => call.url)).toContain(`https://lichess.org/api/stream/game/${liveId}`);
+    expect(urlKinds(h)).toEqual(["status", "current", "stream"]);
+    expect(h.calls.at(-1)?.url).toBe(`https://lichess.org/api/stream/game/${liveId}`);
     expect(h.last()).toMatchObject({ presence: "playing", board: { kind: "live" } });
   });
 
-  test("does not look up the current game when the status names it", async () => {
-    const h = begin(route({ status: () => statusReply({ id: liveId }), stream: () => open(liveGame) }));
-    await settle();
-    expect(currentGameCalls(h)).toEqual([]);
-  });
-
   test("reads the bot as online when its current game has ended", async () => {
-    const h = begin(route({ status: unidentified, currentGame: () => currentGame("mate") }));
+    const h = begin(route({ status: unidentified, currentGame: () => endedExport(liveId) }));
     await settle();
     expect(h.last()).toMatchObject({ presence: "online", board: { kind: "idle" } });
-    expect(h.calls.filter((call) => call.url.includes("/stream/"))).toEqual([]);
+    expect(urlKinds(h)).toEqual(["status", "current"]);
   });
 
   test("waits a full minute when the current-game lookup fails", async () => {
     const h = begin(route({ status: unidentified, currentGame: () => json({ error: "Too many requests" }, 429) }));
     await vi.advanceTimersByTimeAsync(failureWaitMs - 1);
-    expect(h.statusCalls()).toEqual([0]);
+    expect(h.callsTo(statusPath)).toEqual([0]);
     await vi.advanceTimersByTimeAsync(1);
-    expect(h.statusCalls()).toEqual([0, failureWaitMs]);
-    expect(currentGameCalls(h)).toEqual([0, failureWaitMs]);
+    expect(h.callsTo(statusPath)).toEqual([0, failureWaitMs]);
+    expect(h.callsTo(currentGamePath)).toEqual([0, failureWaitMs]);
   });
 });
 
 describe("streaming a game", () => {
-  test("streams the game the poll finds and freezes its final position and result", async () => {
-    const h = begin(route({ status: () => statusReply({ id: finishedId }), stream: () => closed(finishedGame) }));
+  const french = { name: "French Defense", ply: 2 };
+
+  test("looks up the game's opening once, then streams it", async () => {
+    const h = begin(
+      route({ status: () => statusReply({ id: liveId }), currentGame: () => ongoing(liveId, french), stream: () => open(liveGame) }),
+    );
     await settle();
-    expect(h.calls.map((call) => call.url)).toContain(`https://lichess.org/api/stream/game/${finishedId}`);
-    expect(h.last().board).toMatchObject({
-      kind: "over",
-      game: { status: "mate", winner: "black", timeControl: "10+5", position: { ply: 82 } },
+    expect(urlKinds(h)).toEqual(["status", "current", "stream"]);
+    expect(h.last().board).toMatchObject({ kind: "live", game: { opening: french } });
+  });
+
+  test("streams the game even when the opening lookup fails, a full minute later", async () => {
+    const h = begin(
+      route({
+        status: () => statusReply({ id: liveId }),
+        currentGame: () => json({ error: "Too many requests" }, 429),
+        stream: () => open(liveGame),
+      }),
+    );
+    await vi.advanceTimersByTimeAsync(failureWaitMs - 1);
+    expect(h.callsTo(streamPath)).toEqual([]);
+    await vi.advanceTimersByTimeAsync(1);
+    expect(h.callsTo(streamPath)).toEqual([failureWaitMs]);
+    expect(h.last().board).toMatchObject({ kind: "live", game: { opening: undefined } });
+  });
+
+  test("makes the streamed game's final position and result the last game", async () => {
+    const h = begin(
+      route({
+        status: () => statusReply({ id: finishedId }),
+        currentGame: () => endedExport(finishedId),
+        stream: () => closed(finishedGame),
+      }),
+    );
+    await settle();
+    expect(h.last()).toMatchObject({
+      board: { kind: "idle" },
+      lastGame: { head: { id: finishedId }, status: "mate", winner: "black", timeControl: "10+5", position: { ply: 82 } },
     });
   });
 
+  test("takes the finished game from Lichess's export once the stream ends", async () => {
+    let gameOn = true;
+    const h = begin(
+      route({
+        status: () => statusReply({ id: finishedId }),
+        currentGame: () => (gameOn ? ongoing(finishedId) : new Response(exportedGame)),
+        stream: () => {
+          gameOn = false;
+          return closed(finishedGame);
+        },
+      }),
+    );
+    await settle();
+    expect(urlKinds(h)).toEqual(["status", "current", "stream", "current"]);
+    expect(h.last().lastGame).toMatchObject({ head: { id: exportedId }, opening: { name: "French Defense: Knight Variation" } });
+  });
+
   test("does not poll while a stream is open", async () => {
-    const h = begin(route({ status: () => statusReply({ id: liveId }), stream: () => open(liveGame) }));
+    const h = begin(route({ status: () => statusReply({ id: liveId }), currentGame: () => ongoing(), stream: () => open(liveGame) }));
     await vi.advanceTimersByTimeAsync(pollIntervalMs * 5);
-    expect(h.statusCalls()).toEqual([0]);
+    expect(h.callsTo(statusPath)).toEqual([0]);
     expect(h.last().board.kind).toBe("live");
   });
 
-  test("holds the result for 60 s, then goes idle", async () => {
-    const h = begin(route({ status: () => statusReply({ id: finishedId }), stream: () => closed(finishedGame) }));
-    await vi.advanceTimersByTimeAsync(holdMs - 1);
-    expect(h.last().board.kind).toBe("over");
-    await vi.advanceTimersByTimeAsync(1);
-    expect(h.last().board.kind).toBe("idle");
-  });
-
-  test("resumes polling 10 s after the stream ends, without cutting the hold short", async () => {
+  test("refreshes the profile 5 s after a rated game ends, then resumes polling 10 s later", async () => {
     let playing = true;
     const h = begin(
-      route({ status: () => statusReply(playing ? { id: finishedId } : undefined), stream: () => closed(finishedGame) }),
+      route({
+        status: () => statusReply(playing ? { id: finishedId } : undefined),
+        currentGame: () => endedExport(finishedId),
+        stream: () => closed(finishedGame),
+      }),
     );
     await settle();
     playing = false;
-    await vi.advanceTimersByTimeAsync(pollIntervalMs);
-    expect(h.statusCalls()).toEqual([0, pollIntervalMs]);
-    expect(h.last()).toMatchObject({ presence: "online", board: { kind: "over" } });
-  });
-
-  test("ends the hold at once when the poll finds a new game", async () => {
-    let gameId = finishedId;
-    const h = begin(route({ status: () => statusReply({ id: gameId }), stream: () => closed(finishedGame) }));
-    await settle();
-    gameId = newId;
-    await vi.advanceTimersByTimeAsync(pollIntervalMs);
-    expect(h.last().board).toMatchObject({ kind: "connecting", gameId: newId });
-  });
-
-  test("refreshes the profile 5 s after a rated game ends", async () => {
-    const h = begin(route({ status: () => statusReply({ id: finishedId }), stream: () => closed(finishedGame) }));
     await vi.advanceTimersByTimeAsync(profileRefreshDelayMs - 1);
     expect(h.profiles).toEqual([]);
     await vi.advanceTimersByTimeAsync(1);
-    expect(h.profiles).toMatchObject([{ ok: true, profile: { gamesPlayed: 25 } }]);
+    expect(h.profiles).toMatchObject([{ ok: true }]);
+    await vi.advanceTimersByTimeAsync(pollIntervalMs);
+    expect(h.callsTo(statusPath)).toEqual([0, profileRefreshDelayMs + pollIntervalMs]);
+    expect(h.last()).toMatchObject({ presence: "online", lastGame: { head: { id: finishedId } } });
   });
 
   test("does not refresh the profile after a casual game", async () => {
     const casual = new TextDecoder().decode(finishedGame).replaceAll('"rated":true', '"rated":false');
-    const h = begin(route({ status: () => statusReply({ id: finishedId }), stream: () => closed(encoder.encode(casual)) }));
-    await vi.advanceTimersByTimeAsync(holdMs);
-    expect(h.calls.filter((call) => call.url.includes("/api/user/"))).toEqual([]);
+    const h = begin(
+      route({
+        status: () => statusReply({ id: finishedId }),
+        currentGame: () => endedExport(finishedId),
+        stream: () => closed(encoder.encode(casual)),
+      }),
+    );
+    await vi.advanceTimersByTimeAsync(failureWaitMs);
+    expect(urlKinds(h).filter((kind) => kind === "user")).toEqual([]);
   });
 
   test("waits a full minute before the next poll when the profile refresh gets a 429", async () => {
@@ -304,6 +439,7 @@ describe("streaming a game", () => {
     const h = begin(
       route({
         status: () => statusReply(playing ? { id: finishedId } : undefined),
+        currentGame: () => endedExport(finishedId),
         stream: () => closed(finishedGame),
         user: () => json({ error: "Too many requests" }, 429),
       }),
@@ -311,51 +447,88 @@ describe("streaming a game", () => {
     await settle();
     playing = false;
     await vi.advanceTimersByTimeAsync(profileRefreshDelayMs + failureWaitMs - 1);
-    expect(h.statusCalls()).toEqual([0]);
+    expect(h.callsTo(statusPath)).toEqual([0]);
     await vi.advanceTimersByTimeAsync(1);
-    expect(h.statusCalls()).toEqual([0, profileRefreshDelayMs + failureWaitMs]);
-  });
-
-  test("keeps the server's stats when the profile refresh fails", async () => {
-    const h = begin(
-      route({
-        status: () => statusReply({ id: finishedId }),
-        stream: () => closed(finishedGame),
-        user: () => json({ error: "Too many requests" }, 429),
-      }),
-    );
-    await vi.advanceTimersByTimeAsync(profileRefreshDelayMs);
+    expect(h.callsTo(statusPath)).toEqual([0, profileRefreshDelayMs + failureWaitMs]);
     expect(h.profiles).toEqual([]);
   });
 
-  test("only links to a game in another variant, without opening a stream", async () => {
+  test("connects to the next game the poll finds", async () => {
+    let gameId = finishedId;
+    const h = begin(
+      route({
+        status: () => statusReply({ id: gameId }),
+        currentGame: () => endedExport(finishedId),
+        stream: () => closed(finishedGame),
+      }),
+    );
+    await settle();
+    gameId = newId;
+    await vi.advanceTimersByTimeAsync(profileRefreshDelayMs + pollIntervalMs);
+    expect(h.last().board).toMatchObject({ kind: "connecting", gameId: newId });
+  });
+
+  test("only links to a game in another variant, without a lookup or a stream", async () => {
     const h = begin(route({ status: () => statusReply({ id: liveId, variant: "chess960" }) }));
     await vi.advanceTimersByTimeAsync(pollIntervalMs);
     expect(h.last().board).toEqual({ kind: "elsewhere", gameId: liveId });
-    expect(h.calls.filter((call) => call.url.includes("/stream/"))).toEqual([]);
+    expect(urlKinds(h)).toEqual(["status", "status"]);
   });
+});
+
+describe("one request at a time", () => {
+  const latencies = [300, 6_500, 1_200, 9_000, 4_000];
+  const minuteMs = 60_000;
+
+  test.each([0, 1, 2, 3, 4])(
+    "never has two requests in flight across a visit with games, failures and a hidden tab (latencies from %i)",
+    async (offset) => {
+    let minute = 0;
+    const statusAt = () => {
+      const phase = minute % 4;
+      return phase === 1 ? statusReply({ id: finishedId }) : statusReply();
+    };
+    const h = begin(
+      route({
+        status: statusAt,
+        currentGame: () => (minute % 3 === 2 ? json({ error: "Too many requests" }, 429) : endedExport(finishedId)),
+        stream: () => ({ chunks: [finishedGame.slice(0, 900), finishedGame.slice(900)], open: false, chunkDelayMs: 4_000 }),
+        user: () => (minute % 2 === 0 ? json({ error: "Too many requests" }, 429) : new Response(userJson)),
+      }),
+      { latencyMs: (call) => latencies[(call + offset) % latencies.length] ?? 0 },
+    );
+    for (; minute < 12; minute += 1) {
+      const hideAfterMs = 4_000 + minute * 4_300;
+      await vi.advanceTimersByTimeAsync(hideAfterMs);
+      h.watcher.setVisible(minute % 3 === 2);
+      await vi.advanceTimersByTimeAsync(minuteMs - hideAfterMs);
+      h.watcher.setVisible(true);
+    }
+    expect(urlKinds(h)).toEqual(expect.arrayContaining(["status", "current", "stream", "user"]));
+    expect(h.maxInFlight()).toBe(1);
+    },
+  );
 });
 
 describe("stream failures", () => {
   test("aborts the stream when the tab is hidden, and reconnects when the poll finds the game again", async () => {
-    const h = begin(route({ status: () => statusReply({ id: liveId }), stream: () => open(liveGame) }));
+    const h = begin(route({ status: () => statusReply({ id: liveId }), currentGame: () => ongoing(), stream: () => open(liveGame) }));
     await settle();
-    const streamCall = h.calls.find((call) => call.url.includes("/stream/"));
+    const streamCall = h.calls.find((call) => call.url.includes(streamPath));
     h.watcher.setVisible(false);
     expect(streamCall?.signal?.aborted).toBe(true);
     await vi.advanceTimersByTimeAsync(failureWaitMs * 2);
-    expect(h.calls).toHaveLength(2);
+    expect(h.calls).toHaveLength(3);
     h.watcher.setVisible(true);
     await settle();
-    expect(h.calls.map((call) => call.url.includes("/stream/"))).toEqual([false, true, false, true]);
+    expect(urlKinds(h)).toEqual(["status", "current", "stream", "status", "stream"]);
     expect(h.last().board.kind).toBe("live");
   });
 
   test("reconnects after a dropped stream, backing off from 2 s, and never moves the board back", async () => {
-    const h = begin(route({ status: () => statusReply({ id: liveId }), stream: () => closed(liveGame) }));
+    const h = begin(route({ status: () => statusReply({ id: liveId }), currentGame: () => ongoing(), stream: () => closed(liveGame) }));
     await vi.advanceTimersByTimeAsync(reconnectDelayMs(1) + reconnectDelayMs(2) + reconnectDelayMs(3));
-    const streams = h.calls.filter((call) => call.url.includes("/stream/")).map((call) => call.at);
-    expect(streams).toEqual([0, firstReconnectMs, firstReconnectMs * 3, firstReconnectMs * 7]);
+    expect(h.callsTo(streamPath)).toEqual([0, firstReconnectMs, firstReconnectMs * 3, firstReconnectMs * 7]);
     const plies = h.states.map((state) => boardPly(state.board)).filter((ply) => ply >= 0);
     expect(plies).toEqual([...plies].sort((a, b) => a - b));
   });
@@ -369,38 +542,44 @@ describe("stream failures", () => {
     ["a request that fails without a response", () => new TypeError("Failed to fetch")],
     ["a malformed line", () => closed(encoder.encode('{"id":"M2DMbQxu","speed":"warp"}\n'))],
   ])("waits a full minute before reopening a stream after %s", async (_, reply) => {
-    const h = begin(route({ status: () => statusReply({ id: liveId }), stream: reply }));
+    const h = begin(route({ status: () => statusReply({ id: liveId }), currentGame: () => ongoing(), stream: reply }));
     await vi.advanceTimersByTimeAsync(failureWaitMs - 1);
-    expect(h.calls.filter((call) => call.url.includes("/stream/"))).toHaveLength(1);
+    expect(h.callsTo(streamPath)).toHaveLength(1);
     await vi.advanceTimersByTimeAsync(1);
-    expect(h.calls.filter((call) => call.url.includes("/stream/"))).toHaveLength(2);
+    expect(h.callsTo(streamPath)).toHaveLength(2);
   });
 
   test("keeps the full minute after a failed stream when the tab is hidden and shown again", async () => {
     const h = begin(
-      route({ status: () => statusReply({ id: liveId }), stream: () => json({ error: "Too many requests" }, 429) }),
+      route({
+        status: () => statusReply({ id: liveId }),
+        currentGame: () => ongoing(),
+        stream: () => json({ error: "Too many requests" }, 429),
+      }),
     );
     await vi.advanceTimersByTimeAsync(3_000);
     h.watcher.setVisible(false);
     h.watcher.setVisible(true);
     await vi.advanceTimersByTimeAsync(failureWaitMs - 3_001);
-    expect(h.calls).toHaveLength(2);
+    expect(h.calls).toHaveLength(3);
     await vi.advanceTimersByTimeAsync(1);
-    expect(h.statusCalls()).toEqual([0, failureWaitMs]);
+    expect(h.callsTo(statusPath)).toEqual([0, failureWaitMs]);
   });
 
   test("goes idle and resumes polling when the game's stream is not found", async () => {
-    const h = begin(route({ status: () => statusReply({ id: liveId }), stream: () => json({ error: "Not found" }, 404) }));
+    const h = begin(
+      route({ status: () => statusReply({ id: liveId }), currentGame: () => ongoing(), stream: () => json({ error: "Not found" }, 404) }),
+    );
     await settle();
     expect(h.last().board.kind).toBe("idle");
     await vi.advanceTimersByTimeAsync(pollIntervalMs);
-    expect(h.statusCalls()).toEqual([0, pollIntervalMs]);
+    expect(h.callsTo(statusPath)).toEqual([0, pollIntervalMs]);
   });
 });
 
 describe("chunk boundaries", () => {
   const head =
-    '{"id":"abcdEFGH","speed":"blitz","rated":false,"players":{"white":{"user":{"id":"stonechessgo","name":"StoneChessGo","title":"BOT"},"rating":2373,"provisional":true},"black":{"user":{"id":"x","name":"Ñandú½é"},"rating":1500}}}';
+    '{"id":"abcdEFGH","createdAt":1796706850134,"speed":"blitz","rated":false,"players":{"white":{"user":{"id":"stonechessgo","name":"StoneChessGo","title":"BOT"},"rating":2373,"provisional":true},"black":{"user":{"id":"x","name":"Ñandú½é"},"rating":1500}}}';
   const lines = [
     head,
     '{"fen":"rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1","wc":180,"bc":180}',
@@ -412,20 +591,26 @@ describe("chunk boundaries", () => {
   ];
   const bytes = encoder.encode(`${lines.join("\n")}\n`);
 
-  async function finalBoard(chunks: readonly Uint8Array[]): Promise<WatchState["board"]> {
-    const h = harness(route({ status: () => statusReply({ id: "abcdEFGH" }), stream: () => ({ chunks, open: false }) }));
+  async function finalGame(chunks: readonly Uint8Array[]): Promise<FinishedGame | undefined> {
+    const h = harness(
+      route({
+        status: () => statusReply({ id: "abcdEFGH" }),
+        currentGame: () => ongoing("abcdEFGH"),
+        stream: () => ({ chunks, open: false }),
+      }),
+    );
     h.watcher.setVisible(true);
     await settle();
     h.watcher.stop();
-    return h.last().board;
+    return h.last().lastGame;
   }
 
-  test("builds the same final board wherever the stream's bytes are split", async () => {
-    const whole = await finalBoard([bytes]);
-    expect(whole).toMatchObject({ kind: "over", game: { status: "resign", position: { ply: 2 } } });
-    expect(whole.kind === "over" && whole.game.head.players.black.name).toBe("Ñandú½é");
+  test("builds the same last game wherever the stream's bytes are split", async () => {
+    const whole = await finalGame([bytes]);
+    expect(whole).toMatchObject({ status: "resign", position: { ply: 2 } });
+    expect(whole?.head.players.black.name).toBe("Ñandú½é");
     for (let at = 0; at <= bytes.length; at += 1) {
-      expect(await finalBoard([bytes.slice(0, at), bytes.slice(at)])).toEqual(whole);
+      expect(await finalGame([bytes.slice(0, at), bytes.slice(at)])).toEqual(whole);
     }
   });
 });

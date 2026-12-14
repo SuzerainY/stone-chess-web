@@ -12,7 +12,6 @@ export type PerfRating = {
 
 export type Profile = {
   readonly perfs: Readonly<Partial<Record<ShownPerf, PerfRating>>>;
-  readonly gamesPlayed: number;
 };
 
 function decodePerf(perfs: JsonObject, key: ShownPerf): PerfRating | undefined {
@@ -36,12 +35,7 @@ function decodePerfs(perfs: JsonObject): Profile["perfs"] {
 
 export function decodeProfile(json: unknown): Profile | undefined {
   const perfs = isObject(json) ? objectField(json, "perfs") : undefined;
-  const count = isObject(json) ? objectField(json, "count") : undefined;
-  const gamesPlayed = count === undefined ? undefined : numberField(count, "all");
-  if (perfs === undefined || gamesPlayed === undefined) {
-    return undefined;
-  }
-  return { perfs: decodePerfs(perfs), gamesPlayed };
+  return perfs === undefined ? undefined : { perfs: decodePerfs(perfs) };
 }
 
 export type ProfileResult = { readonly ok: true; readonly profile: Profile } | { readonly ok: false };

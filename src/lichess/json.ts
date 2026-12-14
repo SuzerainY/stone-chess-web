@@ -14,6 +14,11 @@ export function numberField(object: JsonObject, key: string): number | undefined
   return typeof value === "number" && Number.isFinite(value) ? value : undefined;
 }
 
+export function numberArrayField(object: JsonObject, key: string): readonly number[] | undefined {
+  const value = object[key];
+  return Array.isArray(value) && value.every((item) => typeof item === "number") ? value : undefined;
+}
+
 export function objectField(object: JsonObject, key: string): JsonObject | undefined {
   const value = object[key];
   return isObject(value) ? value : undefined;
