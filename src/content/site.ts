@@ -1,4 +1,4 @@
-import { lichessContent, lichessProfile } from "@/content/lichess";
+import { lichessProfile } from "@/content/lichess";
 
 export type ExternalHref = `https://${string}`;
 export type InPageHref = `#${string}`;
@@ -66,7 +66,7 @@ export type SiteContent = {
   readonly nav: readonly InPageLink[];
   readonly about: {
     readonly heading: string;
-    readonly paragraphs: readonly RichText[];
+    readonly body: RichText;
   };
   readonly status: {
     readonly heading: string;
@@ -122,20 +122,10 @@ export const site: SiteContent = {
   nav: [{ label: "Roadmap", href: roadmapAnchor }],
   about: {
     heading: "About the project",
-    paragraphs: [
-      [
-        "Stone Chess is an open source chess engine written from scratch in Go. Our goal is the top 100 of the CCRL Blitz and 40/15 lists on one CPU, making it one of the strongest Go engines ever.",
-      ],
-      [
-        "We are taking a fully self-made route. Stone's neural network will learn only from positions Stone has scored itself, and no change to its play is merged without passing engine-vs-engine tests (SPRT).",
-      ],
-      [
-        "It plays live on Lichess as ",
-        { label: lichessContent.username, href: lichessProfile.href },
-        ". One person builds it with a small team of AI agents (",
-        { label: "learn more", href: teamAnchor, ariaLabel: "Learn more about the team" },
-        ").",
-      ],
+    body: [
+      "We are taking a fully self-made route: Stone's neural network will learn only from positions it has scored itself, and no change to its play is merged without passing engine-vs-engine tests (SPRT). It is built by one person with a small team of AI agents (",
+      { label: "learn more", href: teamAnchor, ariaLabel: "Learn more about the team" },
+      ").",
     ],
   },
   status: {
