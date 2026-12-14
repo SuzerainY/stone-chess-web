@@ -158,11 +158,7 @@ export const site: SiteContent = {
       { code: "chmod +x" },
       " first. If your browser warns about the file, keep it. If Stone won't start, your processor may lack AVX2, or Windows Smart App Control may be blocking it.",
     ],
-    caveat: [
-      "Stone is still far below the strength of top engines such as Stockfish; its live rating is on ",
-      lichessProfile,
-      ".",
-    ],
+    caveat: ["Stone is still far below the strength of top engines such as Stockfish."],
   },
   roadmap: {
     heading: "Roadmap",
