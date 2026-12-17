@@ -261,7 +261,7 @@ export const site: SiteContent = {
           { label: "MultiPV for analysis", state: "pending" },
           { label: "Bot on its own machine", state: "pending" },
         ],
-        target: "~2450–2650 with the tuned hand-written evaluation (v1.0.0); ~2600–2850 with the first NNUE (v2.0.0)",
+        target: "~2550–2700 with the tuned hand-written evaluation (v1.0.0); ~2600–2850 with the first NNUE (v2.0.0)",
       },
       {
         number: 6,
