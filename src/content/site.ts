@@ -123,7 +123,7 @@ export const site: SiteContent = {
   about: {
     heading: "About the project",
     body: [
-      "We are taking a fully self-made route: Stone's neural network will learn only from positions it has scored itself, and no change to its play is merged without passing engine-vs-engine tests (SPRT). It is built by one person with a small team of AI agents (",
+      "We are taking a fully self-made route: Stone's neural network will learn only from Stone's own games and our own tools, never from other people's games or other engines' evaluations, and no change to its play is merged without passing engine-vs-engine tests (SPRT). It is built by one person with a small team of AI agents (",
       { label: "learn more", href: teamAnchor, ariaLabel: "Learn more about the team" },
       ").",
     ],
