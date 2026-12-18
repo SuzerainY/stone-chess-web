@@ -45,10 +45,14 @@ On a phone, the board is full width. Below it sit the clocks or a thin eval bar,
   - A mate in N scores 2000 − N from the mover's side, and centipawn scores are clamped to ±1500, so a sooner mate always outranks a later one. At h0 a move scores its material plus a tenth of its h1 score, so quiet moves are not tied.
   - Scores come only from completed depths, and each search is sent the full game history. Positions that end the game are scored in the site.
   - These values are starting points for calibration. The calibration wrapper runs the site's own picker, seeded once per game, and logs the seed so any game can be replayed.
-- **Opening variety at every level.** Over the first 8 plies of the game, counted from the FEN's move number, Stone scores each legal move with its own search and picks by softmax (T 20) among those within 20 centipawns of the best.
-  - Club and Strong club search each move at their node limit. Full strength searches each to depth 6, capped at 10,000 nodes, so a phone stays within the reply delay.
+- **Opening variety at every level.** Stone scores each legal move with its own search and picks by softmax (T 20) among those close to the best. Plies count from the FEN's move number, so a game set up past the opening gets none.
+  - Club and Strong club vary their first four moves, the first 8 plies of the game. Each move is searched at the level's node limit, and the pick is within 20 centipawns of the best.
+  - Full strength varies only its first move, ply 1 as White or ply 2 as Black. Each move is searched with `go depth 8 nodes 50000`, and the pick is within 10 centipawns. Later moves get its normal search.
+  - Varying later moves at Full strength would let unsound ones through at any affordable depth: after 1.e4 e5 2.Nf3, 2...Bd6 scores level with 2...Nf6 at depth 6 and at depth 8. On the first move, depth 8 within 10 centipawns kept only sound moves in every position tried.
+  - The sweep costs 290,000–490,000 nodes once a game: 0.32–0.53 s measured in a desktop browser, an estimated 1.5–2 s on a phone. The first move is free on the clock.
 - **Full strength is labelled "depends on your device".** Stone in a browser runs at about a third of its native speed, so the estimated CCRL Blitz figure for the native engine is never quoted for browser play.
 - **Clocks:** 3+2, 5+3, 10+5 and 15+10, plus Unlimited. Every clock has an increment, so a stalled browser rarely costs a game on time. Clocks pause while the tab is hidden.
+  - Each side's first move is free, as on Lichess: both clocks start after the second ply of the game, and a free move earns no increment. There is no abort.
   - Timed games send Stone both clocks and increments. Full strength then plays on the clock, with a Move Overhead of 250 ms for the worker's round trips.
   - In Unlimited, Full strength thinks a fixed 3 seconds a move (`go movetime 3000`), with no choice offered. Unlimited shows no clock, only whose move it is and a quiet "Stone is thinking".
 - **Stone's replies are paced like a person's,** the same at every level. Pacing never changes the move.
