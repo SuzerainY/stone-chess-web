@@ -130,7 +130,8 @@ export const playContent: PlayContent = {
           `with one thread and a ${desktopHashMb} MB hash (${phoneHashMb} MB on phones). ` +
           `Full strength thinks ${unlimitedSeconds} seconds a move with no clock, and manages its own time with one. ` +
           "Club and Strong club stop at a fixed amount of search, so they play the same on any device. " +
-          "Every level varies its first four moves among near-equal choices, which costs a little strength.",
+          "Club and Strong club vary their first four moves among near-equal choices, which costs a little strength; " +
+            "Full strength varies only its first move.",
       ],
     },
     controlLegend: "Clock",

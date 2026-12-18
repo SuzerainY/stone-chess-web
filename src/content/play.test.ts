@@ -14,10 +14,13 @@ describe("the strength note on /play", () => {
     expect(downloadFromPlay.href).toBe(`/${site.links.download.href}`);
   });
 
-  test("names as many varied opening moves as Club and Strong club vary plies of their own", () => {
-    const stoneMovesVaried = [levelStrengths.club, levelStrengths.strongClub].map((s) => varietyFor(s).plies / 2);
-    expect(stoneMovesVaried).toEqual([4, 4]);
-    expect(strengthText).toContain("varies its first four moves");
+  test("names as many varied opening moves as each level varies plies of its own", () => {
+    const stoneMovesVaried = [levelStrengths.club, levelStrengths.strongClub, levelStrengths.full].map(
+      (s) => varietyFor(s).plies / 2,
+    );
+    expect(stoneMovesVaried).toEqual([4, 4, 1]);
+    expect(strengthText).toContain("Club and Strong club vary their first four moves");
+    expect(strengthText).toContain("Full strength varies only its first move");
   });
 
   test("states the hash sizes and Unlimited's thinking time from the engine settings", () => {
