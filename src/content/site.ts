@@ -2,7 +2,8 @@ import { lichessProfile } from "@/content/lichess";
 
 export type ExternalHref = `https://${string}`;
 export type InPageHref = `#${string}`;
-export type Href = ExternalHref | InPageHref;
+export type RouteHref = "/" | "/play";
+export type Href = ExternalHref | InPageHref | RouteHref;
 
 export type Link<H extends Href = Href> = {
   readonly label: string;
@@ -12,6 +13,7 @@ export type Link<H extends Href = Href> = {
 
 export type ExternalLink = Link<ExternalHref>;
 export type InPageLink = Link<InPageHref>;
+export type SameTabLink = Link<InPageHref | RouteHref>;
 
 export type InlineCode = {
   readonly code: string;
@@ -63,7 +65,7 @@ export type SiteContent = {
     readonly github: ExternalLink;
     readonly lichess: ExternalLink;
   };
-  readonly nav: readonly InPageLink[];
+  readonly nav: readonly SameTabLink[];
   readonly about: {
     readonly heading: string;
     readonly body: RichText;
@@ -119,7 +121,10 @@ export const site: SiteContent = {
   tagline:
     "An open source chess engine written from scratch in Go, aiming for the top 100 of the CCRL Blitz and 40/15 lists.",
   links: { download, github, lichess: lichessProfile },
-  nav: [{ label: "Roadmap", href: roadmapAnchor }],
+  nav: [
+    { label: "Play", href: "/play" },
+    { label: "Roadmap", href: roadmapAnchor },
+  ],
   about: {
     heading: "About the project",
     body: [

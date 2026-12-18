@@ -1,10 +1,10 @@
 import { RichText } from "@/components/rich-text";
 import { SiteLink } from "@/components/site-link";
-import { site } from "@/content/site";
+import { site, type Link } from "@/content/site";
 
-export function SiteFooter() {
-  const links = [site.links.download, site.links.github, site.links.lichess];
+const homeLinks: readonly Link[] = [site.links.download, site.links.github, site.links.lichess];
 
+export function SiteFooter({ links = homeLinks }: { links?: readonly Link[] }) {
   return (
     <footer className="border-t">
       <div className="mx-auto flex max-w-5xl flex-col gap-2 px-6 py-5 text-sm text-muted-foreground sm:flex-row sm:items-center sm:justify-between">
