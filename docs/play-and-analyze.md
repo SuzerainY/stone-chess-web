@@ -1,0 +1,174 @@
+# Play and Analyze with Stone
+
+This page specifies how visitors play against Stone and analyse with it on stonechess.com. Stone runs in the visitor's browser, so neither page needs a server engine. Play ships first, on the engine as it is today. Analyze follows once the engine can be stopped mid-search in a browser.
+
+## What makes it worth using
+
+Lichess already offers free Stockfish analysis, and Stone does not try to beat it. The pages offer three things Stockfish on Lichess cannot:
+
+- **A real opponent.** Visitors play Stone at five strengths.
+- **Watching Stone think.** A live trace shows each depth's best move, score and node count, including where Stone changes its mind.
+- **Stone's own view.** Scores are labelled "Stone's view", never "best move". Later releases can be compared with earlier ones.
+
+## Pages
+
+There are two routes, `/play` and `/analyze`. They share one board component, one move tree and one engine worker. Both load their code only when opened, so the home page stays as light as it is now.
+
+```
+/play                                         /analyze
+┌──────────────────────┬───────────────┐      ┌──┬────────────────────┬────────────────────┐
+│                      │ Stone · Club  │      │▓▓│                    │ +0.8  depth 18     │
+│                      │      4:12     │      │▓▓│                    │ 2.1M nodes         │
+│        board         │───────────────│      │▓▓│       board        │ 1. Nf3 d5 2. g3 …  │
+│                      │ 1. e4  e5     │      │░░│                    │────────────────────│
+│                      │ 2. Nf3 Nc6    │      │░░│                    │ 1. e4 e5 2. Nf3    │
+│                      │───────────────│      │░░│                    │   (2. f4 exf4 …)   │
+│                      │ You    4:47   │      │  │                    │ 2… Nc6 3. Bb5      │
+├──────────────────────┴───────────────┤      ├──┴────────────────────┴────────────────────┤
+│ Takeback · Offer draw · Resign       │      │ Stone thinking: d16 Nf3 +0.6 → d18 Bb5 +0.8 │
+└──────────────────────────────────────┘      │ Paste PGN/FEN · Lichess URL · Share · Export│
+                                              └─────────────────────────────────────────────┘
+```
+
+On a phone, the board is full width. Below it sit the clocks or a thin eval bar, then one collapsed engine line and a move list that scrolls sideways. Moves are made by tap-tap or drag. No feature depends on hover.
+
+## Play
+
+- **Strengths: five levels, each set by a node limit.**
+  - The levels are Beginner ("sees a move or two ahead"), Casual, Club, Strong club, and Full strength in your browser.
+  - A node limit plays at the same strength on every device, where a time limit would make Stone weaker on a phone.
+  - A shallow search errs more like a human than random blunders do: it misses tactics beyond its horizon, but its moves still make sense. Stone never plays deliberate random blunders.
+  - The labels describe how Stone plays and never give an Elo. A short gauntlet between neighbouring levels spaces the limits evenly. It is rerun for each release and publishes no rating.
+- **Full strength is labelled "depends on your device".** Stone in a browser runs at about a third of its native speed, so the estimated CCRL Blitz figure for the native engine is never quoted for browser play.
+- **Clocks:** 3+2, 5+3, 10+5 and 15+10, plus Unlimited, where Stone thinks about 3 seconds a move. Every clock has an increment, so a stalled browser rarely costs a game on time. Clocks pause while the tab is hidden.
+- **Colour:** White, Black or Random. Random is the default.
+- **Takebacks are always allowed,** and the saved PGN records them.
+- **There are no hints.** Analysis is one click away once the game ends.
+- **Resign and draw offers.**
+  - Resigning asks for confirmation.
+  - Stone accepts a draw only when its own score, from its side of the board, is −0.3 or worse, or the position is a rule draw. It never offers one.
+  - Threefold repetition, the 50-move rule and insufficient material are claimed automatically.
+- **Promotion always shows a picker.** It never queens automatically.
+- **Play from a position:** set one up by FEN, or press "Play from here" in Analyze.
+- **No visitor rating.** A local win, draw and loss record is kept for each level. A link sends anyone who wants rated games to StoneChessGo on Lichess.
+- **The result screen** offers "Analyze this game" once Analyze exists, plus Copy PGN and "Open in Lichess analysis".
+
+## Analyze
+
+- **Eval bar and score:**
+  - Scores are always shown from White's point of view, as `+1.3`, `#5` or `#-3`. They are converted from the engine's side-to-move score once, where the worker's output is read.
+  - Rule draws show as "Draw".
+  - Once the halfmove clock passes 60, it is shown, because a winning score means nothing if the 50-move rule comes first. Without tablebases, a large score in an ending can still be a draw.
+- **Depth and nodes** are shown in small type, and only from completed depths. Scores are never smoothed. Seldepth isn't shown, because Stone doesn't report it, and adding it would touch the search's hot path.
+- **Lines:** one line until the engine has MultiPV. After that, 3 by default, at most 5. Each line is in clickable SAN that plays it into the move tree.
+- **Arrows:** the best move is drawn as an arrow. Once MultiPV exists, the second line is drawn fainter.
+- **Analysis time:**
+  - On desktop it runs until stopped.
+  - On a phone it stops after about 20 seconds, with a "Go deeper" button.
+  - It always stops when the tab is hidden.
+- **The move tree:** playing a move on the board adds a variation. Variations can be promoted or deleted, and the arrow keys step through them.
+- **What Stone is sent:** the game's starting position, the standard start or the imported FEN, plus every move since, never the current FEN alone, so repetition history and the halfmove clock survive.
+- **Win percentage and WDL wait for a net trained on game results.** Lichess's formula is fitted to Stockfish's scores and would be invented on ours.
+- **Full-game review waits for the first net.**
+  - It will show marks (?!, ?, ??) and an eval graph, labelled "Stone's view, N nodes", and no accuracy percentage.
+  - Accuracy scores swing with the engine and the depth, and visitors would set them beside Chess.com's.
+  - Before it ships, it is checked on the bot's games against our Stockfish review.
+
+## Bringing games in and out
+
+These are the imports in order of value. The first five come with the first version of Analyze.
+
+1. **Paste PGN or FEN.**
+   - Variations, NAGs and `[%clk]` comments are accepted, as are `0-0` and the SetUp/FEN tags.
+   - An illegal move stops the import there, and the message says where it is.
+   - Illegal FENs are rejected with a plain message.
+   - An en passant square is kept only where an en passant capture is legal.
+   - Chess960 games are flagged as unsupported.
+2. **A share link.**
+   - The main line goes in the query string, as `fen` and `moves`.
+   - The full tree goes in the fragment, compressed, so it never reaches server logs. It needs no server.
+3. **A finished game against Stone,** in one click.
+4. **A Lichess game URL or ID,** through Lichess's public export API. That request joins the same one-at-a-time queue as the live card.
+5. **StoneChessGo's last game,** from the Lichess card.
+6. Later: uploading a .pgn file, with a game picker.
+7. Later: a Chess.com picker of the visitor's recent games. Chess.com's public API lists games by username and month, not by game ID, so a single game can't be imported from its URL.
+
+**Export** gives:
+- PGN with Lichess-style `[%eval]` comments, and a header naming "Stone vX.Y.Z (browser)" and the depth or nodes used;
+- copy FEN;
+- copy link.
+
+Saved games are kept in the browser's own storage.
+
+## How Stone runs in the browser
+
+Stone is compiled from Go to WebAssembly (`GOOS=js GOARCH=wasm`) and runs in a Web Worker. Chad measured it on 17 December 2026, at commit 97069f0 with Go 1.27.4. An SPRT was running on the same machine, so the absolute speeds are under load. The speed ratios come from interleaved runs.
+
+| What | Result |
+|---|---|
+| Bench node count | identical to native (3182378) |
+| Speed | 1.07M nodes/s in an Edge Web Worker, 1.24M in Node, against 3.88M native: about 0.3× |
+| Download | 3.16 MB raw, 905 KB gzip, 688 KB brotli |
+| Start-up | 87–110 ms from a new worker to `uciok` (desktop, warm cache) |
+| Memory | about 41 MiB with a 16 MB hash, about 90 MiB with 64 MB |
+| `stop` during a search | never arrives without a yield; arrives in 23–28 ms with a yield every 32k nodes, at −1.2% speed |
+| SIMD for a future net | Go 1.27's archsimd (GOEXPERIMENT=simd) reaches WebAssembly SIMD: about 11× faster than scalar Go on a 1024-lane int16 add-and-subtract, the accumulator's core operation (144 ns against 1570 ns) |
+
+The approaches considered:
+- **Server-side engine: rejected.** It costs one server core per visitor, and it opens a door to abuse.
+- **WASI build: rejected.** It needs a shim and blocking input in the browser.
+- **TinyGo: deferred.** It adds a second, unpinned toolchain and has no archsimd. It is worth one measurement later.
+
+**The hash** is 64 MB on desktop and 16 MB on phones, fixed when the worker starts. Go's WebAssembly memory never shrinks, so changing the size restarts the worker.
+
+**Play needs no engine change.**
+- The unmodified build should work when the worker supplies its own `fs` read and write in place of `wasm_exec.js`'s stub.
+- Each info line then lets the browser run, so the thinking trace streams live.
+- Node-limited and timed searches end by themselves.
+- A takeback or resign during Stone's turn ends the worker and starts a new one, from a module compiled once.
+- The site's CI builds the pinned engine tag, copies the same toolchain's `wasm_exec.js`, and checks that the bench node count matches native.
+- The mechanism was measured in Node, which uses its own asynchronous fs. The shim itself has not yet been built or run in a browser.
+
+**Analyze needs one engine change.** Without it, a stop reaches the engine only at the end of a depth, and stepping through moves would restart the worker with an empty hash.
+- The search calls a `pause` hook every 32k nodes. It is a no-op natively. In the browser it yields through a MessageChannel.
+- A new entry point, `cmd/stone-wasm`, passes UCI lines in order through postMessage.
+- Both land after a rules PR that adds the entry point to the engine's AGENTS.md and layer table.
+- The evidence asked for:
+  - a neutral native `NPS:` result;
+  - a check that scripted-clock decisions are unchanged;
+  - a `go infinite` and `stop` test;
+  - a CI check that the wasm bench count equals native.
+- Releases then publish the `.wasm` and its matching `wasm_exec.js` in SHA256SUMS. The site pins a version and its hash.
+
+**Timing.** The engine change is two to three developer days. It is done while Phase 5 waits on test machines, such as during continuation-history or Texel runs. It never blocks the next Phase 5 item. It lands before the first net's data run freezes the labelling binary; otherwise it waits until that run ends.
+
+**Licences.**
+- The MIT engine ships inside the GPL site.
+- `wasm_exec.js` keeps its BSD notice.
+- chessops (GPL-3.0, from Lichess) parses PGN and FEN and generates legal moves for the board.
+
+**Accessibility.** Chessground has no ARIA support, so the SAN move list is the accessible record. Moves can be entered from the keyboard, and engine output is announced through a live region.
+
+## Build order
+
+1. **`/play`, on today's engine.** It builds the board, move tree and worker that Analyze reuses. It includes calibrating the five node levels.
+2. **The engine's browser stop,** alongside step 1: the rules PR, then the yield and `cmd/stone-wasm`, then publishing the wasm with releases.
+3. **`/analyze`:** infinite analysis with stop, paste and share, Lichess and StoneChessGo import, export, and "Analyze this game" from Play.
+4. **Later:**
+   - MultiPV where the engine roadmap has it (after the first net's data run); `searchmoves` only if Analyze shows a need;
+   - the net in the browser, with a SIMD build and a scalar fallback;
+   - full-game review;
+   - WDL after a results-trained net;
+   - .pgn upload;
+   - Chess.com;
+   - Chess960, once the engine supports it;
+   - comparing releases from the first wasm release on, starting with "Play an older Stone";
+   - a measurement of TinyGo;
+   - premoves;
+   - openings sampled from our CC0 book.
+
+Never:
+- pondering in the browser, which burns the visitor's CPU;
+- threads in the browser, which Go's WebAssembly does not have;
+- a visitor rating;
+- a server-side engine.
