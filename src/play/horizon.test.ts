@@ -10,6 +10,7 @@ import { replay } from "@/game/rules";
 import {
   drawHorizon,
   endedCp,
+  glanceCp,
   horizonGo,
   materialCp,
   pickAmongTop,
@@ -111,7 +112,27 @@ describe("move scores", () => {
     expect(materialCp(line.current, "black")).toBe(-900);
   });
 
-  test("scores a mating move at the clamp and a stalemating move as a draw, without a search", () => {
+  test("ranks quiet moves of equal material by a tenth of their h1 score, for h0", () => {
+    expect(glanceCp(0, 40)).toBe(4);
+    expect(glanceCp(0, -40)).toBe(-4);
+    expect(glanceCp(100, 0)).toBe(100);
+  });
+
+  test("still lets a capture of a defended pawn win the pick at h0", () => {
+    const start = position("4k3/8/3p4/4p3/8/5N2/8/4K3 w - - 0 1");
+    const capture = san(start, "Nxe5");
+    const quiet = san(start, "Nh4");
+    const h0 = (move: NormalMove, h1Cp: number) => ({
+      move,
+      cp: glanceCp(materialCp(replay(start, [move]).current, "white"), h1Cp),
+    });
+    const scoredAtH0: NonEmpty<ScoredMove> = [h0(quiet, 60), h0(capture, -100)];
+    for (const random of [0, 0.5, 0.999]) {
+      expect(makeUci(pickAmongTop(scoredAtH0, 1, beginner.temperatureCp, random))).toBe("f3e5");
+    }
+  });
+
+  test("scores a mating move at the mate score and a stalemating move as a draw, without a search", () => {
     const mating = position("7k/8/6K1/8/8/8/8/R7 w - - 0 1");
     expect(endedCp(replay(mating, [san(mating, "Ra8#")]), "white")).toBe(2000);
     const stalemating = position("7k/5Q2/8/6K1/8/8/8/8 w - - 0 1");
@@ -122,12 +143,21 @@ describe("move scores", () => {
   test.each([
     [{ kind: "cp", cp: -120 }, "white", -120],
     [{ kind: "cp", cp: -120 }, "black", 120],
-    [{ kind: "cp", cp: 2600 }, "white", 2000],
-    [{ kind: "mate", moves: 3 }, "white", 2000],
-    [{ kind: "mate", moves: 3 }, "black", -2000],
-    [{ kind: "mate", moves: -1 }, "black", 2000],
+    [{ kind: "cp", cp: 2600 }, "white", 1500],
+    [{ kind: "cp", cp: -2600 }, "white", -1500],
+    [{ kind: "mate", moves: 3 }, "white", 1997],
+    [{ kind: "mate", moves: 3 }, "black", -1997],
+    [{ kind: "mate", moves: -1 }, "black", 1999],
   ] as const)("turns Stone's score %o into %s's clamped score %i", (score, mover, cp) => {
     expect(searchedCp(score, mover)).toBe(cp);
+  });
+
+  test("keeps mates in order: a sooner mate outranks a later one, and any mate outranks the clamp", () => {
+    const mateIn = (moves: number) => searchedCp({ kind: "mate", moves }, "white");
+    expect(mateIn(1)).toBeGreaterThan(mateIn(6));
+    expect(mateIn(6)).toBeGreaterThan(searchedCp({ kind: "cp", cp: 5000 }, "white"));
+    expect(mateIn(-6)).toBeGreaterThan(mateIn(-1));
+    expect(mateIn(-6)).toBeLessThan(searchedCp({ kind: "cp", cp: -5000 }, "white"));
   });
 
   test("asks Stone for a completed depth, never a node cutoff", () => {

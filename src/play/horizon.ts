@@ -20,7 +20,11 @@ export type ScoredMove = { readonly move: NormalMove; readonly cp: number };
 
 type Weighted<T> = { readonly item: T; readonly weight: number };
 
-export const scoreClampCp = 2000;
+export const mateCp = 2000;
+
+export const scoreClampCp = 1500;
+
+export const glanceShareOfH1 = 0.1;
 
 const pieceCp: Readonly<ByRole<number>> = { pawn: 100, knight: 300, bishop: 300, rook: 500, queen: 900, king: 0 };
 
@@ -94,17 +98,25 @@ export function materialCp(position: Chess, side: Color): number {
   return count(side) - count(opposite(side));
 }
 
+export function glanceCp(material: number, h1Cp: number): number {
+  return material + h1Cp * glanceShareOfH1;
+}
+
 export function endedCp(afterMove: Line, mover: Color): number | undefined {
   const end = ruleEnd(afterMove);
   if (end === undefined) {
     return undefined;
   }
-  return end.winner === undefined ? 0 : end.winner === mover ? scoreClampCp : -scoreClampCp;
+  return end.winner === undefined ? 0 : end.winner === mover ? mateCp : -mateCp;
+}
+
+function mateInCp(moves: number): number {
+  return Math.sign(moves) * (mateCp - Math.abs(moves));
 }
 
 export function searchedCp(whiteScore: Score, mover: Color): number {
   const score = sideView(whiteScore, mover);
-  return score.kind === "cp" ? clampCp(score.cp) : Math.sign(score.moves) * scoreClampCp;
+  return score.kind === "cp" ? clampCp(score.cp) : mateInCp(score.moves);
 }
 
 export function horizonGo(depth: number): string {
