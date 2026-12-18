@@ -122,17 +122,16 @@ export const playContent: PlayContent = {
     strength: {
       heading: "How strong is Stone here?",
       body: [
-        "In your browser, Stone plays the same moves as the downloadable engine for the same amount of search. " +
+        "To face Stone at its absolute best, ",
+        downloadFromPlay,
+        " or challenge ",
+        { label: "StoneChessGo on Lichess", href: lichessProfile.href },
+        ". In the browser, Stone plays the same moves as the downloadable engine for the same amount of search. " +
           "It searches about a third as fast on a desktop, and slower on a phone, " +
           `with one thread and a ${desktopHashMb} MB hash (${phoneHashMb} MB on phones). ` +
           `Full strength thinks ${unlimitedSeconds} seconds a move with no clock, and manages its own time with one. ` +
           "Club and Strong club stop at a fixed amount of search, so they play the same on any device. " +
-          "Every level varies its first four moves among near-equal choices, which costs a little strength. " +
-          "For Stone at full speed, ",
-        downloadFromPlay,
-        " or challenge ",
-        { label: "StoneChessGo on Lichess", href: lichessProfile.href },
-        ".",
+          "Every level varies its first four moves among near-equal choices, which costs a little strength.",
       ],
     },
     controlLegend: "Clock",
