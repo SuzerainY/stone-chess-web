@@ -20,7 +20,7 @@ out="$root/public/engine/$tag"
 work=$(mktemp -d)
 trap 'cd "$root" && rm -rf "$work"' EXIT
 
-git clone --quiet --depth 1 --branch "$tag" "$repository" "$work/stone"
+git -c advice.detachedHead=false clone --quiet --depth 1 --branch "$tag" "$repository" "$work/stone"
 cd "$work/stone"
 GOTOOLCHAIN=$(awk '$1 == "toolchain" { print $2 }' go.mod)
 export GOTOOLCHAIN
@@ -44,4 +44,4 @@ if [ "$native_nodes" != "$expected" ] || [ "$wasm_nodes" != "$expected" ]; then
   rm -rf "$out"
   exit 1
 fi
-(cd "$out" && sha256sum stone.wasm wasm_exec.js > SHA256SUMS)
+(cd "$out" && sha256sum --binary stone.wasm wasm_exec.js > SHA256SUMS)
