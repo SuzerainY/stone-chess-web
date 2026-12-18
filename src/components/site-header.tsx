@@ -13,7 +13,7 @@ export function SiteHeader() {
       <div className="mx-auto flex h-(--header-height) max-w-5xl items-center justify-between px-6">
         <SiteLink href="#top" className="flex items-center gap-2.5 font-semibold tracking-tight">
           <Image src={crown} alt="" width={28} height={28} loading="eager" />
-          {site.name}
+          <span className="whitespace-nowrap max-[25rem]:sr-only">{site.name}</span>
         </SiteLink>
         <nav className="flex items-center gap-1">
           {site.nav.map((link) => (
