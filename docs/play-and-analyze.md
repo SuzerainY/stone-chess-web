@@ -35,16 +35,18 @@ On a phone, the board is full width. Below it sit the clocks or a thin eval bar,
 ## Play
 
 - **Strengths: three levels in v1, five from v1.1.**
-  - v1 ships Club (a low node limit), Strong club (about 20k–50k nodes) and Full strength in your browser.
+  - v1 ships Club, starting at 400 nodes, Strong club, starting at 10,000 (30,000 reached depth 7–8, too sharp tactically), and Full strength in your browser.
   - A node limit plays at the same strength on every device, where a time limit would make Stone weaker on a phone.
-  - A shallow search errs more like a human than random blunders do: it misses tactics beyond its horizon, but its moves still make sense. Stone never plays deliberate random blunders.
+  - A shallow search errs more like a human than random blunders do: it misses tactics beyond its horizon, but its moves still make sense.
   - The labels describe how Stone plays and never give an Elo. A short gauntlet between neighbouring levels spaces the limits evenly. It is rerun for each release and publishes no rating.
 - **v1.1 adds Beginner and Casual through a sampled perception horizon,** chosen in the site, not the engine.
   - Each move, the level draws a horizon: h0 counts material, h1 is `go depth 1` from the opponent's side, negated, and hD is `go depth D`. Beginner draws h0 15%, h1 50%, h2 35%; Casual draws h1 35%, h3 65%.
-  - Every legal move is scored at that horizon, and one is picked among the top K with weight exp((score − best) / T): Beginner K 6, T 80; Casual K 4, T 40. Mate scores are clamped to ±2000.
+  - Every legal move is scored at that horizon, and one is picked among the top K with weight exp((score − best) / T): Beginner K 6, T 80; Casual K 4, T 40.
+  - A mate in N scores 2000 − N from the mover's side, and centipawn scores are clamped to ±1500, so a sooner mate always outranks a later one. At h0 a move scores its material plus a tenth of its h1 score, so quiet moves are not tied.
   - Scores come only from completed depths, and each search is sent the full game history. Positions that end the game are scored in the site.
-  - Over the first 8 plies, Stone picks by the same weighting among moves within about 20 centipawns of the best, for opening variety.
-  - These values are starting points for calibration.
+  - These values are starting points for calibration. The calibration wrapper runs the site's own picker, seeded once per game, and logs the seed so any game can be replayed.
+- **Opening variety at every level.** Over the first 8 plies of the game, counted from the FEN's move number, Stone scores each legal move with its own search and picks by softmax (T 20) among those within 20 centipawns of the best.
+  - Club and Strong club search each move at their node limit. Full strength searches each to depth 6, capped at 10,000 nodes, so a phone stays within the reply delay.
 - **Full strength is labelled "depends on your device".** Stone in a browser runs at about a third of its native speed, so the estimated CCRL Blitz figure for the native engine is never quoted for browser play.
 - **Clocks:** 3+2, 5+3, 10+5 and 15+10, plus Unlimited. Every clock has an increment, so a stalled browser rarely costs a game on time. Clocks pause while the tab is hidden.
   - Timed games send Stone both clocks and increments. Full strength then plays on the clock, with a Move Overhead of 250 ms for the worker's round trips.
@@ -59,7 +61,7 @@ On a phone, the board is full width. Below it sit the clocks or a thin eval bar,
 - **There are no hints.** Analysis is one click away once the game ends.
 - **Resign and draw offers.**
   - Resigning asks for confirmation.
-  - Stone accepts a draw only when its own score, from its side of the board, is −0.3 or worse, or the position is a rule draw. It never offers one.
+  - Stone scores the offered position with a fresh 50,000-node search and accepts only when its own score, from its side of the board, is −0.3 or worse. It never offers one.
   - Threefold repetition, the 50-move rule and insufficient material are claimed automatically.
 - **Promotion always shows a picker.** It never queens automatically.
 - **Play from a position:** set one up by FEN, or press "Play from here" in Analyze.
