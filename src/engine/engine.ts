@@ -25,7 +25,7 @@ export type Engine = {
 
 export type EngineOptions = {
   readonly module: Promise<WebAssembly.Module>;
-  readonly hashMb: number;
+  readonly startup: readonly string[];
   readonly onFailure: () => void;
 };
 
@@ -43,7 +43,7 @@ export async function compileStone(): Promise<WebAssembly.Module> {
   return WebAssembly.compile(await response.arrayBuffer());
 }
 
-export function createEngine({ module, hashMb, onFailure }: EngineOptions): Engine {
+export function createEngine({ module, startup, onFailure }: EngineOptions): Engine {
   let pending: PendingSearch | undefined;
   let worker = startWorker();
 
@@ -98,7 +98,7 @@ export function createEngine({ module, hashMb, onFailure }: EngineOptions): Engi
     const isCurrent = () => next === worker;
     next.addEventListener("message", (event: MessageEvent<WorkerReply>) => isCurrent() && receive(event.data));
     next.addEventListener("error", () => isCurrent() && fail());
-    post(next, { kind: "command", line: `setoption name Hash value ${hashMb}` });
+    startup.forEach((line) => post(next, { kind: "command", line }));
     module.then(
       (compiled) => post(next, { kind: "start", module: compiled, wasmExecUrl: engineAssets.wasmExec }),
       () => isCurrent() && fail(),
