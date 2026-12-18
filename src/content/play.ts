@@ -57,7 +57,6 @@ export type PlayContent = {
     readonly you: string;
     readonly yourMove: string;
     readonly stoneThinking: string;
-    readonly unlimited: string;
     readonly movesLabel: string;
     readonly noMoves: string;
     readonly boardLabel: (toMove: string) => string;
@@ -155,7 +154,6 @@ export const playContent: PlayContent = {
     you: "You",
     yourMove: "Your move",
     stoneThinking: "Stone is thinking",
-    unlimited: "No clock",
     movesLabel: "Moves",
     noMoves: "No moves yet",
     boardLabel: (toMove) => `Board, ${toMove} to move. The move list below is the full record.`,
