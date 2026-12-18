@@ -6,6 +6,7 @@ import { stoneVersion } from "@/engine/pin";
 import { mainLinePgn, treePgn, type PgnHeaders } from "@/game/pgn";
 
 import { startFen, type GameEnd, type PlayGame } from "./game";
+import { levelStrengths, nodeLimit } from "./levels";
 import { resultToken } from "./result-text";
 import { controls, pgnTimeControl } from "./time-control";
 
@@ -50,7 +51,7 @@ function termination(end: GameEnd | undefined): string {
 
 export function playPgn(game: PlayGame, levelLabel: string, copy: PgnCopy): string {
   const headers: PgnHeaders = [
-    ["Event", copy.event(levelLabel)],
+    ["Event", copy.event(levelLabel, nodeLimit(levelStrengths[game.settings.level]))],
     ["Site", `${site.url}/play`],
     ["Date", pgnDate(game.startedAt)],
     ["Round", "-"],

@@ -43,7 +43,7 @@ describe("playPgn", () => {
     const game = resign(newGame(stoneBlack, Chess.default(), playedAt), playedAt);
     expect(playPgn(game, "Club", copy)).toBe(
       [
-        '[Event "Play Stone: Club"]',
+        '[Event "Play Stone: Club (400 nodes)"]',
         '[Site "https://stonechess.com/play"]',
         '[Date "2026.12.18"]',
         '[Round "-"]',
@@ -57,6 +57,14 @@ describe("playPgn", () => {
         "",
       ].join("\n"),
     );
+  });
+
+  test.each([
+    ["strongClub", "Strong club", "Play Stone: Strong club (10,000 nodes)"],
+    ["full", "Full strength in your browser", "Play Stone: Full strength in your browser"],
+  ] as const)("records the %s level's node limit, from the level table, in the event", (level, label, event) => {
+    const game = newGame({ ...stoneBlack, level }, Chess.default(), playedAt);
+    expect(playPgn(game, label, copy)).toContain(`[Event "${event}"]`);
   });
 
   test("adds SetUp and FEN for a game from a set-up position", () => {

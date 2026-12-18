@@ -84,7 +84,7 @@ export type PlayContent = {
     readonly newGame: string;
   };
   readonly pgn: {
-    readonly event: (level: string) => string;
+    readonly event: (level: string, nodes: number | undefined) => string;
     readonly stoneName: (version: string) => string;
     readonly visitorName: string;
     readonly takenBack: string;
@@ -96,7 +96,7 @@ export const playContent: PlayContent = {
   description: "Play Stone Chess in your browser at three strengths, with no account and nothing to install.",
   heading: "Play Stone",
   intro:
-    "Stone runs in your browser, so your games never leave this device. There are no hints: analysis is one click away once the game ends.",
+    "Stone runs in your browser, so your games stay on this device unless you copy or share them. There are no hints: analysis is one click away once the game ends.",
   home: "Stone Chess home",
   loading: "Loading Stone…",
   engineFailed: "Stone stopped unexpectedly in this browser. Start a new game to restart it.",
@@ -116,7 +116,7 @@ export const playContent: PlayContent = {
     fenLabel: "FEN",
     fenProblems: {
       format: "That is not a FEN. Paste all six fields, starting with the pieces.",
-      illegal: "That position can't arise in a game.",
+      illegal: "That position isn't legal: check the kings, the pawns and whose move it is.",
       chess960: "Chess960 castling isn't supported yet.",
       gameOver: "That game is already over.",
     },
@@ -176,7 +176,8 @@ export const playContent: PlayContent = {
     newGame: "New game",
   },
   pgn: {
-    event: (level) => `Play Stone: ${level}`,
+    event: (level, nodes) =>
+      nodes === undefined ? `Play Stone: ${level}` : `Play Stone: ${level} (${nodes.toLocaleString("en-GB")} nodes)`,
     stoneName: (version) => `Stone ${version} (browser)`,
     visitorName: "Anonymous",
     takenBack: "Taken back",
