@@ -68,6 +68,8 @@ On a phone, the board is full width. Below it sit the clocks or a thin eval bar,
   - Stone scores the offered position with a fresh 50,000-node search and accepts when it is being mated, or, from move 20 or once at least half the piece material is off (queen 4, rook 2, bishop or knight 1), when its own score, from its side of the board, is −0.3 or worse. In a level ending it also accepts at +0.2 or less. A level ending has no queens, and each side has the same pieces: one rook, or one or two bishops and knights, which count alike, with at most four pawns each. In a timed game this second rule applies only while you have at least half as much time left as Stone. It never offers a draw.
   - Threefold repetition, the 50-move rule and insufficient material are claimed automatically.
 - **Promotion always shows a picker.** It never queens automatically.
+  - As on Lichess, the board dims and the choices stand on the promotion file, from the promotion square back: queen, knight, rook, bishop.
+  - A tap anywhere else, Escape or moving focus out of the picker cancels the move. A typed move such as `e8=N` needs no picker.
 - **Play from a position:** set one up by FEN, or press "Play from here" in Analyze.
 - **No visitor rating.** A local win, draw and loss record is kept for each level. A link sends anyone who wants rated games to StoneChessGo on Lichess.
 - **The result screen** offers "Analyze this game" once Analyze exists, plus Copy PGN and "Open in Lichess analysis".
