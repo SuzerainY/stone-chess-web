@@ -85,18 +85,31 @@ describe("moves", () => {
   });
 
   test("lose on time instead of moving once the mover's time has run out", () => {
-    const afterE4 = alternate(newGame(stoneBlack, Chess.default(), 0), ["e4"], 0);
-    const late = playStoneMove(afterE4, move(afterE4, "e5"), 180_000);
+    const afterNf3 = alternate(newGame(stoneBlack, Chess.default(), 0), ["e4", "e5", "Nf3"], 0);
+    const late = playStoneMove(afterNf3, move(afterNf3, "Nc6"), 180_000);
     expect(late.end).toEqual({ reason: "timeout", winner: "white" });
-    expect(sans(late)).toEqual(["e4"]);
+    expect(sans(late)).toEqual(["e4", "e5", "Nf3"]);
+  });
+
+  test("cost nothing on each side's first move, however long it takes", () => {
+    const afterE4 = alternate(newGame(stoneBlack, Chess.default(), 0), ["e4"], 50_000);
+    const afterE5 = playStoneMove(afterE4, move(afterE4, "e5"), 500_000);
+    expect(afterE5.end).toBeUndefined();
+    expect(afterE5.clock?.remaining).toEqual({ white: 180_000, black: 180_000 });
+    expect(afterE5.clock?.running).toBe("white");
   });
 });
 
 describe("flag", () => {
   test("ends the game when the side to move runs out of time", () => {
+    const afterNf3 = alternate(newGame(stoneBlack, Chess.default(), 0), ["e4", "e5", "Nf3"], 0);
+    expect(flag(afterNf3, 179_999).end).toBeUndefined();
+    expect(flag(afterNf3, 180_000).end).toEqual({ reason: "timeout", winner: "white" });
+  });
+
+  test("never flags a side before both have made their first move", () => {
     const afterE4 = alternate(newGame(stoneBlack, Chess.default(), 0), ["e4"], 0);
-    expect(flag(afterE4, 179_999).end).toBeUndefined();
-    expect(flag(afterE4, 180_000).end).toEqual({ reason: "timeout", winner: "white" });
+    expect(flag(afterE4, 10_000_000).end).toBeUndefined();
   });
 });
 

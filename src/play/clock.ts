@@ -11,6 +11,8 @@ export type Clock = {
   readonly paused: boolean;
 };
 
+const freePlies = 2;
+
 export function startClock(control: TimedControl, now: number): Clock {
   const remaining = { white: control.initialMs, black: control.initialMs };
   return { control, remaining, running: undefined, since: now, paused: false };
@@ -29,15 +31,19 @@ function charged(clock: Clock, now: number): Clock {
   return { ...clock, remaining, since: now };
 }
 
-export function pressClock(clock: Clock, mover: Color, now: number): Clock {
+function runningAfter(pliesPlayed: number, toMove: Color): Color | undefined {
+  return pliesPlayed < freePlies ? undefined : toMove;
+}
+
+export function pressClock(clock: Clock, mover: Color, now: number, pliesPlayed: number): Clock {
   const after = charged(clock, now);
   const increment = clock.running === undefined ? 0 : clock.control.incrementMs;
   const remaining = { ...after.remaining, [mover]: after.remaining[mover] + increment };
-  return { ...after, remaining, running: opposite(mover) };
+  return { ...after, remaining, running: runningAfter(pliesPlayed, opposite(mover)) };
 }
 
-export function handOver(clock: Clock, toMove: Color, now: number): Clock {
-  return { ...charged(clock, now), running: clock.running === undefined ? undefined : toMove };
+export function handOver(clock: Clock, toMove: Color, now: number, pliesPlayed: number): Clock {
+  return { ...charged(clock, now), running: runningAfter(pliesPlayed, toMove) };
 }
 
 export function stopClock(clock: Clock, now: number): Clock {

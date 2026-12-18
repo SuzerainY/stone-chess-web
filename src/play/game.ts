@@ -99,7 +99,7 @@ function advance(game: PlayGame, move: NormalMove, now: number): PlayGame {
   const next = line.current.clone();
   next.play(move);
   const { tree, path } = playFirst(game.tree, game.path, move, makeSan(line.current, move));
-  const moved = withClock({ ...game, tree, path }, (clock) => pressClock(clock, mover, now));
+  const moved = withClock({ ...game, tree, path }, (clock) => pressClock(clock, mover, now, path.length));
   const end = ruleEnd({ positions: [...line.positions, next], current: next });
   return end === undefined ? moved : ended(moved, end, now);
 }
@@ -125,7 +125,7 @@ export function takeBack(game: PlayGame, now: number): PlayGame {
     return game;
   }
   const path = game.path.slice(0, game.path.length - plies);
-  return { ...withClock(game, (clock) => handOver(clock, playerColor(game), now)), path };
+  return { ...withClock(game, (clock) => handOver(clock, playerColor(game), now, path.length)), path };
 }
 
 export function resign(game: PlayGame, now: number): PlayGame {

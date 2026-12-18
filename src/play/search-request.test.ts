@@ -16,14 +16,14 @@ describe("goCommand", () => {
   });
 
   test("sends both clocks and increments in a timed game, as they stand when Stone starts", () => {
-    const stoneToMove = pressClock(startClock(fivePlusThree, 0), "white", 0);
+    const stoneToMove = pressClock(pressClock(startClock(fivePlusThree, 0), "black", 0, 1), "white", 0, 2);
     expect(goCommand({ kind: "nodeLimit", nodes: 30000 }, stoneToMove, 1_234.6)).toBe(
       "go wtime 300000 btime 298765 winc 3000 binc 3000 nodes 30000",
     );
   });
 
   test("never sends a negative clock", () => {
-    const late = pressClock(startClock(threePlusTwo, 0), "white", 0);
+    const late = pressClock(pressClock(startClock(threePlusTwo, 0), "black", 0, 1), "white", 0, 2);
     expect(goCommand({ kind: "full" }, late, 200_000)).toBe("go wtime 180000 btime 0 winc 2000 binc 2000");
   });
 });
