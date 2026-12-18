@@ -30,3 +30,7 @@ export function legalMoveFromText(position: Chess, text: string): NormalMove | u
   const move = moveFromText(position, text.trim());
   return move !== undefined && position.isLegal(move) ? standardMove(position, move) : undefined;
 }
+
+export function legalMoveCount(position: Chess): number {
+  return [...position.allDests().values()].reduce((count, dests) => count + dests.size(), 0);
+}

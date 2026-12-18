@@ -17,3 +17,27 @@ export const levelStrengths: Readonly<Record<LevelId, PlainStrength>> = {
 };
 
 export const defaultLevel: LevelId = "club";
+
+export type ReplyPacing = {
+  readonly minMs: number;
+  readonly maxMs: number;
+  readonly quickMs: number;
+  readonly fewMoves: number;
+  readonly manyMoves: number;
+  readonly closeGapCp: number;
+  readonly clearGapCp: number;
+  readonly complexityShare: number;
+  readonly clockFraction: number;
+};
+
+export const replyPacing: ReplyPacing = {
+  minMs: 600,
+  maxMs: 1_500,
+  quickMs: 300,
+  fewMoves: 10,
+  manyMoves: 40,
+  closeGapCp: 20,
+  clearGapCp: 100,
+  complexityShare: 0.5,
+  clockFraction: 40,
+};

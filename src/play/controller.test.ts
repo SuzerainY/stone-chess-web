@@ -1,0 +1,157 @@
+import { Chess } from "chessops/chess";
+import { INITIAL_FEN } from "chessops/fen";
+import { parseSquare } from "chessops/util";
+import { beforeEach, describe, expect, test } from "vitest";
+
+import type { Engine, SearchOutcome, SearchRequest } from "@/engine/engine";
+import { nodesAlong } from "@/game/tree";
+
+import { createPlayController, type PlayController } from "./controller";
+import { decodeRecord, type PlayRecord } from "./record";
+
+type Timer = { readonly ms: number; readonly task: () => void; cancelled: boolean };
+
+type Harness = {
+  readonly controller: PlayController;
+  readonly requests: SearchRequest[];
+  readonly timers: Timer[];
+  readonly saved: PlayRecord[];
+  readonly restarts: () => number;
+  readonly answer: (outcome: SearchOutcome) => void;
+  readonly setNow: (now: number) => void;
+};
+
+function harness(): Harness {
+  const requests: SearchRequest[] = [];
+  const timers: Timer[] = [];
+  const saved: PlayRecord[] = [];
+  const answers: ((outcome: SearchOutcome) => void)[] = [];
+  let restarts = 0;
+  let now = 1_000;
+  const engine: Engine = {
+    search(request) {
+      requests.push(request);
+      return new Promise((resolve) => answers.push(resolve));
+    },
+    newGame() {},
+    restart() {
+      restarts += 1;
+      answers.splice(0).forEach((resolve) => resolve({ kind: "cancelled" }));
+    },
+    dispose() {},
+  };
+  const controller = createPlayController({
+    now: () => now,
+    loadRecord: () => decodeRecord(null),
+    saveRecord: (record) => saved.push(record),
+    connectEngine: () => engine,
+    every: () => () => undefined,
+    after: (ms, task) => {
+      const timer: Timer = { ms, task, cancelled: false };
+      timers.push(timer);
+      return () => {
+        timer.cancelled = true;
+      };
+    },
+    random: () => 0.5,
+  });
+  controller.connect();
+  return {
+    controller,
+    requests,
+    timers,
+    saved,
+    restarts: () => restarts,
+    answer: (outcome) => answers.shift()?.(outcome),
+    setNow: (value) => {
+      now = value;
+    },
+  };
+}
+
+const flush = () => new Promise((resolve) => setTimeout(resolve, 0));
+const e2e4 = { from: parseSquare("e2"), to: parseSquare("e4") };
+const e7e5 = { from: parseSquare("e7"), to: parseSquare("e5") };
+
+function sans(controller: PlayController): string[] {
+  const game = controller.view().game;
+  return game === undefined ? [] : nodesAlong(game.tree, game.path).map((node) => node.san);
+}
+
+describe("the play controller", () => {
+  let h: Harness;
+
+  beforeEach(() => {
+    h = harness();
+    h.controller.start({ stoneColor: "black", level: "club", control: "3+2" }, Chess.default());
+  });
+
+  test("asks Stone to search after the player's move, sending the start and every move", () => {
+    h.controller.move(e2e4);
+    expect(h.requests).toEqual([
+      {
+        position: `position fen ${INITIAL_FEN} moves e2e4`,
+        go: "go wtime 180000 btime 180000 winc 2000 binc 2000 nodes 2000",
+        rootTurn: "black",
+      },
+    ]);
+  });
+
+  test("plays Stone's move after the pacing delay and announces it", async () => {
+    h.controller.move(e2e4);
+    h.answer({ kind: "move", move: e7e5, score: { kind: "cp", cp: -20 } });
+    await flush();
+    expect(sans(h.controller)).toEqual(["e4"]);
+    expect(h.timers).toHaveLength(1);
+    expect(h.timers[0]?.ms).toBeGreaterThanOrEqual(600);
+    h.timers[0]?.task();
+    expect(sans(h.controller)).toEqual(["e4", "e5"]);
+    expect(h.controller.view().announcement).toBe("Stone played e5.");
+  });
+
+  test("restarts Stone and drops its search when the player takes back while it thinks", async () => {
+    h.controller.move(e2e4);
+    h.controller.takeBack();
+    await flush();
+    expect(h.restarts()).toBe(1);
+    expect(sans(h.controller)).toEqual([]);
+    h.controller.move(e2e4);
+    expect(h.requests).toHaveLength(2);
+  });
+
+  test("cancels a paced reply when the player resigns, without restarting Stone", async () => {
+    h.controller.move(e2e4);
+    h.answer({ kind: "move", move: e7e5, score: undefined });
+    await flush();
+    h.controller.resign();
+    expect(h.timers[0]?.cancelled).toBe(true);
+    expect(h.restarts()).toBe(0);
+    h.timers[0]?.task();
+    expect(sans(h.controller)).toEqual(["e4"]);
+  });
+
+  test("records the result once, under the game's level", () => {
+    h.controller.resign();
+    h.controller.resign();
+    expect(h.saved).toHaveLength(1);
+    expect(h.saved[0]?.club).toEqual({ win: 0, draw: 0, loss: 1 });
+    expect(h.controller.view().announcement).toBe("You resigned");
+  });
+
+  test("marks Stone as failed when its move is not legal on the board", async () => {
+    h.controller.move(e2e4);
+    h.answer({ kind: "move", move: e2e4, score: undefined });
+    await flush();
+    expect(h.controller.view().engine).toBe("failed");
+  });
+
+  test("says when Stone declines a draw", async () => {
+    h.controller.move(e2e4);
+    h.answer({ kind: "move", move: e7e5, score: { kind: "cp", cp: 0 } });
+    await flush();
+    h.timers[0]?.task();
+    h.controller.offerDraw();
+    expect(h.controller.view().drawDeclined).toBe(true);
+    expect(h.controller.view().game?.end).toBeUndefined();
+  });
+});
