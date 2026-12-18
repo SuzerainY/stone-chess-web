@@ -109,7 +109,7 @@ export function PlayTable({ view, game, controller }: PlayTableProps) {
 
   return (
     <div className="grid gap-6 md:grid-cols-[minmax(0,32rem)_minmax(0,1fr)] md:gap-8">
-      <div>
+      <div className="relative isolate self-start">
         <div
           role="img"
           aria-label={copy.boardLabel(playContent.colors[position.turn])}
@@ -128,9 +128,15 @@ export function PlayTable({ view, game, controller }: PlayTableProps) {
             onMove={onBoardMove}
           />
         </div>
-        {promotion === undefined ? null : (
-          <PromotionPicker onPick={(role) => promote(promotion, role)} onCancel={cancelPromotion} />
-        )}
+        {promotion !== undefined && playerTurn ? (
+          <PromotionPicker
+            to={promotion.to}
+            color={player}
+            orientation={player}
+            onPick={(role) => promote(promotion, role)}
+            onCancel={cancelPromotion}
+          />
+        ) : null}
       </div>
       <div className="flex min-w-0 flex-col gap-4">
         <PlayerLine name={copy.stone(level)} clock={game.clock} color={stoneColor} now={view.now} />
