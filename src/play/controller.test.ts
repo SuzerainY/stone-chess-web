@@ -71,7 +71,7 @@ function harness(): Harness {
 }
 
 const flush = () => new Promise((resolve) => setTimeout(resolve, 0));
-const pastTheOpeningFen = "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 10";
+const pastTheOpeningFen = "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 20";
 const pastTheOpening = Chess.fromSetup(parseFen(pastTheOpeningFen).unwrap()).unwrap();
 const e2e4 = { from: parseSquare("e2"), to: parseSquare("e4") };
 const e7e5 = { from: parseSquare("e7"), to: parseSquare("e5") };
