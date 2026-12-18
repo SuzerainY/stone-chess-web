@@ -3,6 +3,7 @@
 import { Chess } from "chessops/chess";
 import type { Color } from "chessops/types";
 import { opposite } from "chessops/util";
+import { ChevronRightIcon } from "lucide-react";
 import { useId, useState, type FormEvent, type ReactNode } from "react";
 
 import { RichText } from "@/components/rich-text";
@@ -84,6 +85,23 @@ type PlaySetupProps = {
   readonly onStart: (settings: PlaySettings, start: Chess) => void;
 };
 
+function StrengthNote() {
+  return (
+    <details className="group/strength -mt-3 text-sm">
+      <summary className="flex w-fit cursor-pointer list-none items-center gap-x-2 rounded-sm font-medium outline-none focus-visible:ring-3 focus-visible:ring-ring/50 [&::-webkit-details-marker]:hidden">
+        {copy.strength.heading}
+        <ChevronRightIcon
+          aria-hidden
+          className="size-4 shrink-0 text-muted-foreground transition-transform group-open/strength:rotate-90 motion-reduce:transition-none"
+        />
+      </summary>
+      <p className="mt-2 max-w-prose text-muted-foreground">
+        <RichText content={copy.strength.body} />
+      </p>
+    </details>
+  );
+}
+
 export function PlaySetup({ engine, record, onStart }: PlaySetupProps) {
   const [color, setColor] = useState<ColorChoice>("random");
   const [level, setLevel] = useState<LevelId>(defaultLevel);
@@ -122,6 +140,7 @@ export function PlaySetup({ engine, record, onStart }: PlaySetupProps) {
         label={(option) => <LevelLabel level={option} record={record} />}
         columns="sm:grid-cols-3"
       />
+      <StrengthNote />
       <ChoiceGroup
         legend={copy.controlLegend}
         options={controlOrder}

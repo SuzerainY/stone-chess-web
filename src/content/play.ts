@@ -1,14 +1,15 @@
 import type { Color } from "chessops/types";
 
 import { lichessProfile } from "@/content/lichess";
-import type { RichText } from "@/content/site";
+import type { HomeAnchorHref, Link, RichText } from "@/content/site";
+import { desktopHashMb, phoneHashMb } from "@/engine/options";
 import type { PromotionRole } from "@/game/moves";
 import type { DrawRule } from "@/game/rules";
 import type { StartProblem } from "@/game/start";
 import type { DrawOfferStatus } from "@/play/draw-offer";
 import type { LevelId } from "@/play/levels";
 import type { Outcome, Tally } from "@/play/record";
-import type { ControlId } from "@/play/time-control";
+import { unlimitedMoveMs, type ControlId } from "@/play/time-control";
 
 export type ColorChoice = Color | "random";
 
@@ -39,6 +40,7 @@ export type PlayContent = {
     readonly colorChoices: Readonly<Record<ColorChoice, string>>;
     readonly levelLegend: string;
     readonly levels: Readonly<Record<LevelId, LevelCopy>>;
+    readonly strength: { readonly heading: string; readonly body: RichText };
     readonly controlLegend: string;
     readonly controls: Readonly<Record<ControlId, string>>;
     readonly fromPosition: string;
@@ -92,6 +94,12 @@ export type PlayContent = {
   };
 };
 
+const homeDownloadHref: HomeAnchorHref = "/#download";
+
+export const downloadFromPlay: Link<HomeAnchorHref> = { label: "download the engine", href: homeDownloadHref };
+
+const unlimitedSeconds = unlimitedMoveMs / 1_000;
+
 export const playContent: PlayContent = {
   title: "Play Stone",
   description: "Play Stone Chess in your browser at three strengths, with no account and nothing to install.",
@@ -109,7 +117,23 @@ export const playContent: PlayContent = {
     levels: {
       club: { label: "Club", note: undefined },
       strongClub: { label: "Strong club", note: undefined },
-      full: { label: "Full strength in your browser", note: "depends on your device" },
+      full: { label: "Full strength in your browser", note: "slower than the download; depends on your device" },
+    },
+    strength: {
+      heading: "How strong is Stone here?",
+      body: [
+        "In your browser, Stone plays the same moves as the downloadable engine for the same amount of search. " +
+          "It searches about a third as fast on a desktop, and slower on a phone, " +
+          `with one thread and a ${desktopHashMb} MB hash (${phoneHashMb} MB on phones). ` +
+          `Full strength thinks ${unlimitedSeconds} seconds a move with no clock, and manages its own time with one. ` +
+          "Club and Strong club stop at a fixed amount of search, so they play the same on any device. " +
+          "Every level varies its first four moves among near-equal choices, which costs a little strength. " +
+          "For Stone at full speed, ",
+        downloadFromPlay,
+        " or challenge ",
+        { label: "StoneChessGo on Lichess", href: lichessProfile.href },
+        ".",
+      ],
     },
     controlLegend: "Clock",
     controls: { "3+2": "3+2", "5+3": "5+3", "10+5": "10+5", "15+10": "15+10", unlimited: "Unlimited" },

@@ -3,7 +3,8 @@ import { lichessProfile } from "@/content/lichess";
 export type ExternalHref = `https://${string}`;
 export type InPageHref = `#${string}`;
 export type RouteHref = "/" | "/play";
-export type Href = ExternalHref | InPageHref | RouteHref;
+export type HomeAnchorHref = `/${InPageHref}`;
+export type Href = ExternalHref | InPageHref | RouteHref | HomeAnchorHref;
 
 export type Link<H extends Href = Href> = {
   readonly label: string;
@@ -13,7 +14,7 @@ export type Link<H extends Href = Href> = {
 
 export type ExternalLink = Link<ExternalHref>;
 export type InPageLink = Link<InPageHref>;
-export type SameTabLink = Link<InPageHref | RouteHref>;
+export type SameTabLink = Link<InPageHref | RouteHref | HomeAnchorHref>;
 
 export type InlineCode = {
   readonly code: string;
