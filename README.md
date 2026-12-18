@@ -29,6 +29,48 @@ The `SiteContent`, `LichessContent` and `PlayContent` types check every edit at 
 A link's href type sets its behaviour: an `https://` link opens in a new tab, a `#` link scrolls within the page, and a route such as `/play` opens in the same tab.
 Every link renders through `SiteLink` in [src/components/site-link.tsx](src/components/site-link.tsx), and lint rejects a bare `<a>`.
 
+## Updating Stone
+
+Each engine release gets one site PR that moves the pin:
+
+1. Set `tag` and `benchNodes` in [src/engine/pin.json](src/engine/pin.json).
+2. Run `sh scripts/build-engine.sh`, which writes `public/engine/<tag>/`.
+3. Delete the previous `public/engine/<tag>/`.
+4. Run lint, typecheck, the tests and the build.
+5. Update the status box and the roadmap results in [src/content/site.ts](src/content/site.ts). Murphy words any estimate.
+6. Run the checks below for every tier the release falls in, and give their results in the PR.
+
+A check shown without a command is run by a script that a tooling PR adds before the next engine release. fastchess, the opening book and Stockfish are passed to those scripts as arguments.
+
+**Every release**
+
+- **Bench equality.** `build-engine.sh` fails unless the native and wasm bench node counts both equal `benchNodes`. Equal counts back the copy's "the same moves as the downloadable engine".
+- **Depth at the node limits.** The median completed depth at 400 and 10,000 nodes, split into opening, middlegame and ending positions, against a v0.3.0 baseline measured once and committed as data.
+- **Drift match.** The new build at a level's current node limit against v0.3.0 at the level's original limit (400 or 10,000). v0.3.0 is built from its tag with its go.mod toolchain, never taken from a kept binary.
+  - 400 games on our book, with `-repeat`, concurrency 1 and Hash 16.
+  - |Δ| ≤ 30 Elo keeps the level, and |Δ| ≥ 70 re-sets it.
+  - Between 30 and 70, play 800 more games and decide on all 1,200: below 50 keeps the level, 50 or more re-sets it.
+- **Speed ratio.** NPS in a browser worker against native, interleaved, on a quiet machine with the bot and any SPRT stopped. The copy's "about a third as fast" holds while the ratio is 0.25–0.40. A ratio measured under Node runs higher: 0.32 there against 0.28 in Edge.
+- **Browser games.** Real games at each level on a desktop. Then a Full strength 3+2 game and a Club game on a real phone, by hand, because CDP CPU throttling does not slow the engine's worker. A time loss, a frozen reply or an unanswered draw offer blocks the bump.
+
+**When the evaluation changes (v1.0.0 and every net)**
+
+- **Score scale.** Fit v0.3.0's scores against the new build's, at 50,000 nodes on positions within ±300 cp, and pin the slope as `cpScale` beside the tag.
+  - The site multiplies Stone's centipawn scores by it once, where they feed play decisions, then clamps them at ±1500. Mate scores are never scaled.
+  - The thinking trace, Analyze and the PGN show Stone's raw score.
+  - The fit is always against v0.3.0, never from release to release. If the slopes on opening and on ending positions differ by more than 25%, stop and take it to Angela and Murphy.
+- **Re-set a drifted level.** Start from N = old × 2^(−Δ/120) and confirm it with the drift match. If Club would need fewer nodes than complete depth 2 in middlegames, stop and take it to Angela: Club then needs the horizon picker.
+- **Variety sweep.** Fixed positions, run through the site's own picker. Every move a level can pick is within 25 cp of Stockfish's best for Full strength, and within 60 cp for Club and Strong club, with Stockfish at a fixed node count on one thread. Club and Strong club admit at least two moves in most positions.
+- **Draw offers.** 20 fixed positions against a committed golden file of accepts and declines. Any change goes to Angela.
+
+**First net, or a new net architecture**
+
+- **Error profile.** The engine repo's game reviewer (`cmd/gamereview`) with the Stockfish oracle, on about 40 drift-match games per level: blunders of 200 cp or more per 40 moves, and the game phase they fall in, against the HCE reference. If the profile differs, calibrate the levels with people before the release.
+- **Full-strength depth.** Redo the first-move depth sweep over depths 5 to 8, and time the chosen depth on a real phone: 2 s or less.
+- **Phone timing.** Time Strong club's opening sweep and the 50,000-node draw check on a real phone. A sweep over the pacing cap is made smaller; the level is not.
+
+Bench equality across the native AVX2, wasm SIMD and wasm scalar builds is part of the engine's release checklist.
+
 ## Layout
 
 | Path | Contents |
