@@ -55,18 +55,18 @@ A check shown without a command is run by a script that a tooling PR adds before
 
 **When the evaluation changes (v1.0.0 and every net)**
 
-- **Score scale.** Fit v0.3.0's scores against the new build's, at 50,000 nodes on positions within ±300 cp, and pin the slope as `cpScale` beside the tag.
+- **Score scale.** Score the same fixed positions with v0.3.0 and the new build at 50,000 nodes each, keep those where both scores are within ±300 cp, and pin as `cpScale`, beside the tag, the slope through the origin that maps the new build's scores onto v0.3.0's (v0.3.0 ≈ `cpScale` × new).
   - The site multiplies Stone's centipawn scores by it once, where they feed play decisions, then clamps them at ±1500. Mate scores are never scaled.
   - The thinking trace, Analyze and the PGN show Stone's raw score.
   - The fit is always against v0.3.0, never from release to release. If the slopes on opening and on ending positions differ by more than 25%, stop and take it to Angela and Murphy.
-- **Re-set a drifted level.** Start from N = old × 2^(−Δ/120) and confirm it with the drift match. If Club would need fewer nodes than complete depth 2 in middlegames, stop and take it to Angela: Club then needs the horizon picker.
+- **Re-set a drifted level.** Δ is the new build minus v0.3.0, so positive means stronger. As a first guess, take N = current N × 2^(−Δ/120), where 120 Elo per doubling is an estimate, then confirm N with the drift match. If Club would need fewer nodes than complete depth 2 in middlegames, stop and take it to Angela: Club then needs the horizon picker.
 - **Variety sweep.** Fixed positions, run through the site's own picker. Every move a level can pick is within 25 cp of Stockfish's best for Full strength, and within 60 cp for Club and Strong club, with Stockfish at a fixed node count on one thread. Club and Strong club admit at least two moves in most positions.
 - **Draw offers.** 20 fixed positions against a committed golden file of accepts and declines. Any change goes to Angela.
 
 **First net, or a new net architecture**
 
 - **Error profile.** The engine repo's game reviewer (`cmd/gamereview`) with the Stockfish oracle, on about 40 drift-match games per level: blunders of 200 cp or more per 40 moves, and the game phase they fall in, against the HCE reference. If the profile differs, calibrate the levels with people before the release.
-- **Full-strength depth.** Redo the first-move depth sweep over depths 5 to 8, and time the chosen depth on a real phone: 2 s or less.
+- **Full-strength depth.** Redo the first-move depth sweep over depths 5 to 8. Choose the cheapest depth at which every move Full strength can pick passes the 25 cp variety rule, then time that depth on a real phone: 2 s or less.
 - **Phone timing.** Time Strong club's opening sweep and the 50,000-node draw check on a real phone. A sweep over the pacing cap is made smaller; the level is not.
 
 Bench equality across the native AVX2, wasm SIMD and wasm scalar builds is part of the engine's release checklist.
