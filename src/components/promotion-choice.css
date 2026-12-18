@@ -1,0 +1,17 @@
+/* Sizes Chessground's piece to fill its promotion choice, shrunk until the choice is hovered or focused, as on Lichess. */
+.cg-wrap .promotion-choice piece {
+  width: 100%;
+  height: 100%;
+  scale: 0.8;
+}
+
+.cg-wrap .promotion-choice:hover piece,
+.cg-wrap .promotion-choice:focus-visible piece {
+  scale: 1;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .cg-wrap .promotion-choice piece {
+    transition: scale 150ms;
+  }
+}
