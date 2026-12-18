@@ -192,6 +192,42 @@ describe("the play controller", () => {
   });
 });
 
+describe("a draw offer in a level ending on the clock", () => {
+  const rookEndingFen = "4r1k1/5pp1/7p/8/8/7P/5PP1/R5K1 w - - 0 40";
+  const rookEnding = Chess.fromSetup(parseFen(rookEndingFen).unwrap()).unwrap();
+  const startMs = 1_000;
+  const searchMs = 300;
+  let h: Harness;
+
+  beforeEach(async () => {
+    h = harness();
+    h.controller.start({ stoneColor: "black", level: "club", control: "3+2" }, rookEnding);
+    h.controller.move({ from: parseSquare("g1"), to: parseSquare("h2") });
+    h.answer({ kind: "move", move: { from: parseSquare("g8"), to: parseSquare("h7") }, score: undefined });
+    await flush();
+    h.timers[0]?.task();
+  });
+
+  async function offerWithPlayerMsLeft(playerMs: number) {
+    h.setNow(startMs + 180_000 - playerMs);
+    h.controller.offerDraw();
+    h.setNow(startMs + 180_000 - playerMs + searchMs);
+    h.answer({ kind: "move", move: e2e4, score: { kind: "cp", cp: 0 } });
+    await flush();
+  }
+
+  test("is agreed when the player's clock showed half of Stone's as they offered, though it ran on during the search", async () => {
+    await offerWithPlayerMsLeft(90_000);
+    expect(h.controller.view().game?.end).toEqual({ reason: "agreement", winner: undefined });
+  });
+
+  test("is declined when the player's clock showed less than half of Stone's as they offered", async () => {
+    await offerWithPlayerMsLeft(89_999);
+    expect(h.controller.view().drawOffer).toBe("declined");
+    expect(h.controller.view().game?.end).toBeUndefined();
+  });
+});
+
 describe("Stone's opening moves", () => {
   let h: Harness;
 
