@@ -38,9 +38,10 @@ import {
   pickOpeningMove,
   rootMoves,
   rootScoring,
-  varietyGo,
+  varietyFor,
   type RootMove,
   type RootScoring,
+  type Variety,
 } from "./opening-variety";
 import { isRecapture, replyDelayMs, type ReplyTiming } from "./pacing";
 import { seededRandom } from "./random";
@@ -255,8 +256,9 @@ export function createPlayController(deps: PlayDependencies): PlayController {
     const startedAt = deps.now();
     const current: StoneReply = { kind: "reply", search, startedAt, cancelPacing: undefined };
     job = current;
-    const choice: Promise<StoneChoice> = inOpening(lineOf(game).current)
-      ? chooseOpeningMove(engine, game, current)
+    const variety = varietyFor(levelStrengths[game.settings.level]);
+    const choice: Promise<StoneChoice> = inOpening(lineOf(game).current, variety)
+      ? chooseOpeningMove(engine, game, variety, current)
       : engine.search({
           position: positionCommand(startFen(game), movesOf(game)),
           go: goCommand(levelStrengths[game.settings.level], game.clock, startedAt),
@@ -270,6 +272,7 @@ export function createPlayController(deps: PlayDependencies): PlayController {
     game: PlayGame,
     mover: Color,
     root: RootMove,
+    variety: Variety,
     current: StoneReply,
   ): Promise<RootScoring> {
     const ended = endedCp(root.after, mover);
@@ -281,17 +284,22 @@ export function createPlayController(deps: PlayDependencies): PlayController {
     }
     const outcome = await searcher.search({
       position: positionCommand(startFen(game), [...movesOf(game), root.move]),
-      go: varietyGo(levelStrengths[game.settings.level]),
+      go: variety.go,
       rootTurn: root.after.current.turn,
     });
     return rootScoring(outcome, mover);
   }
 
-  async function chooseOpeningMove(searcher: Engine, game: PlayGame, current: StoneReply): Promise<StoneChoice> {
+  async function chooseOpeningMove(
+    searcher: Engine,
+    game: PlayGame,
+    variety: Variety,
+    current: StoneReply,
+  ): Promise<StoneChoice> {
     const line = lineOf(game);
     const scored: ScoredMove[] = [];
     for (const root of rootMoves(line)) {
-      const scoring = await scoreRootMove(searcher, game, line.current.turn, root, current);
+      const scoring = await scoreRootMove(searcher, game, line.current.turn, root, variety, current);
       if (scoring.kind !== "scored") {
         return scoring;
       }
@@ -300,7 +308,7 @@ export function createPlayController(deps: PlayDependencies): PlayController {
     if (job !== current) {
       return { kind: "cancelled" };
     }
-    const move = pickOpeningMove(scored, random());
+    const move = pickOpeningMove(scored, variety, random());
     return move === undefined ? { kind: "failed" } : { kind: "move", move };
   }
 

@@ -2,7 +2,8 @@ import { describe, expect, test } from "vitest";
 
 import { downloadFromPlay, playContent } from "@/content/play";
 import { site } from "@/content/site";
-import { varietyPlies } from "@/play/opening-variety";
+import { levelStrengths } from "@/play/levels";
+import { varietyFor } from "@/play/opening-variety";
 
 const strengthText = playContent.setup.strength.body
   .map((part) => (typeof part === "string" ? part : "label" in part ? part.label : part.code))
@@ -13,9 +14,9 @@ describe("the strength note on /play", () => {
     expect(downloadFromPlay.href).toBe(`/${site.links.download.href}`);
   });
 
-  test("names as many varied opening moves as Stone varies plies of its own", () => {
-    const stoneMovesVaried = varietyPlies / 2;
-    expect(stoneMovesVaried).toBe(4);
+  test("names as many varied opening moves as Club and Strong club vary plies of their own", () => {
+    const stoneMovesVaried = [levelStrengths.club, levelStrengths.strongClub].map((s) => varietyFor(s).plies / 2);
+    expect(stoneMovesVaried).toEqual([4, 4]);
     expect(strengthText).toContain("varies its first four moves");
   });
 

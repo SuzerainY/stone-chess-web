@@ -75,6 +75,7 @@ const pastTheOpeningFen = "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 
 const pastTheOpening = Chess.fromSetup(parseFen(pastTheOpeningFen).unwrap()).unwrap();
 const e2e4 = { from: parseSquare("e2"), to: parseSquare("e4") };
 const e7e5 = { from: parseSquare("e7"), to: parseSquare("e5") };
+const g1f3 = { from: parseSquare("g1"), to: parseSquare("f3") };
 
 function sans(controller: PlayController): string[] {
   const game = controller.view().game;
@@ -223,6 +224,24 @@ describe("Stone's opening moves", () => {
     await answerEachRootMove((position) => (position.endsWith(" e7e5") ? 0 : 100));
     h.timers[0]?.task();
     expect(sans(h.controller)).toEqual(["e4", "e5"]);
+  });
+
+  test("varies only Stone's first move at full strength, then searches normally", async () => {
+    h = harness();
+    h.controller.start({ stoneColor: "black", level: "full", control: "unlimited" }, Chess.default());
+    h.controller.move(e2e4);
+    expect(h.requests[0]?.go).toBe("go depth 8 nodes 50000");
+    await answerEachRootMove((position) => (position.endsWith(" e7e5") ? 0 : 100));
+    expect(h.requests).toHaveLength(20);
+    h.timers.at(-1)?.task();
+    expect(sans(h.controller)).toEqual(["e4", "e5"]);
+    h.controller.move(g1f3);
+    expect(h.requests).toHaveLength(21);
+    expect(h.requests[20]).toEqual({
+      position: `position fen ${INITIAL_FEN} moves e2e4 e7e5 g1f3`,
+      go: "go movetime 3000",
+      rootTurn: "black",
+    });
   });
 
   test("stops scoring and restarts Stone when the player takes back", async () => {

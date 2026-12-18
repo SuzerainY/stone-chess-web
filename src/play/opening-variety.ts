@@ -8,11 +8,19 @@ import { extend, type Line } from "@/game/rules";
 import { pickWithin, searchedCp, type ScoredMove } from "./horizon";
 import type { PlainStrength } from "./levels";
 
-export const varietyPlies = 8;
-export const varietyWindowCp = 20;
-export const varietyTemperatureCp = 20;
-export const fullVarietyDepth = 6;
-export const fullVarietyNodeCap = 10_000;
+export type Variety = {
+  readonly plies: number;
+  readonly windowCp: number;
+  readonly go: string;
+};
+
+const varietyTemperatureCp = 20;
+const nodeLimitedVarietyPlies = 8;
+const nodeLimitedVarietyWindowCp = 20;
+const firstMoveVarietyPlies = 2;
+const fullVarietyWindowCp = 10;
+const fullVarietyDepth = 8;
+const fullVarietyNodeCap = 50_000;
 
 export type RootMove = { readonly move: NormalMove; readonly after: Line };
 
@@ -25,17 +33,21 @@ export function gamePly(position: Chess): number {
   return 2 * (position.fullmoves - 1) + (position.turn === "white" ? 0 : 1);
 }
 
-export function inOpening(position: Chess): boolean {
-  return gamePly(position) < varietyPlies;
-}
-
-export function varietyGo(strength: PlainStrength): string {
+export function varietyFor(strength: PlainStrength): Variety {
   switch (strength.kind) {
     case "nodeLimit":
-      return `go nodes ${strength.nodes}`;
+      return { plies: nodeLimitedVarietyPlies, windowCp: nodeLimitedVarietyWindowCp, go: `go nodes ${strength.nodes}` };
     case "full":
-      return `go depth ${fullVarietyDepth} nodes ${fullVarietyNodeCap}`;
+      return {
+        plies: firstMoveVarietyPlies,
+        windowCp: fullVarietyWindowCp,
+        go: `go depth ${fullVarietyDepth} nodes ${fullVarietyNodeCap}`,
+      };
   }
+}
+
+export function inOpening(position: Chess, variety: Variety): boolean {
+  return gamePly(position) < variety.plies;
 }
 
 export function rootMoves(line: Line): RootMove[] {
@@ -53,7 +65,11 @@ export function rootScoring(outcome: SearchOutcome, mover: Color): RootScoring {
   }
 }
 
-export function pickOpeningMove(scored: readonly ScoredMove[], random: number): NormalMove | undefined {
+export function pickOpeningMove(
+  scored: readonly ScoredMove[],
+  variety: Variety,
+  random: number,
+): NormalMove | undefined {
   const [first, ...rest] = scored;
-  return first === undefined ? undefined : pickWithin([first, ...rest], varietyWindowCp, varietyTemperatureCp, random);
+  return first === undefined ? undefined : pickWithin([first, ...rest], variety.windowCp, varietyTemperatureCp, random);
 }
