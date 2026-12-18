@@ -5,6 +5,7 @@ import { isNormal } from "chessops/types";
 import { describe, expect, test } from "vitest";
 
 import { playContent } from "@/content/play";
+import { stoneVersion } from "@/engine/pin";
 import { playFirst } from "@/game/tree";
 
 import {
@@ -48,7 +49,7 @@ describe("playPgn", () => {
         '[Date "2026.12.18"]',
         '[Round "-"]',
         '[White "Anonymous"]',
-        '[Black "Stone v0.3.0 (browser)"]',
+        `[Black "Stone ${stoneVersion} (browser)"]`,
         '[Result "0-1"]',
         '[TimeControl "300+3"]',
         '[Termination "Normal"]',
