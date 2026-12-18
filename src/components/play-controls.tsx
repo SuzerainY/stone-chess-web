@@ -2,9 +2,10 @@
 
 import type { Chess } from "chessops/chess";
 import { CheckIcon, XIcon } from "lucide-react";
-import { useId, useRef, useState, type FormEvent, type ReactNode, type RefObject } from "react";
+import { useId, useRef, useState, type FormEvent, type KeyboardEvent, type ReactNode, type RefObject } from "react";
 import { flushSync } from "react-dom";
 
+import { resignConfirmArmed } from "@/components/resign-confirm";
 import { Button } from "@/components/ui/button";
 import { playContent } from "@/content/play";
 import { legalMoveFromText } from "@/game/moves";
@@ -28,28 +29,60 @@ function StackedState({ shown, children }: { shown: boolean; children: ReactNode
   );
 }
 
+function ignoreHeldKey(event: KeyboardEvent) {
+  if (event.repeat) {
+    event.preventDefault();
+  }
+}
+
 function ResignButton({ controller }: { controller: PlayController }) {
   const [confirming, setConfirming] = useState(false);
   const resign = useRef<HTMLButtonElement>(null);
   const confirm = useRef<HTMLButtonElement>(null);
+  const shownAt = useRef(0);
 
   function show(next: boolean, focus: RefObject<HTMLButtonElement | null>) {
     flushSync(() => setConfirming(next));
     focus.current?.focus();
   }
 
+  function open(timeStamp: number) {
+    shownAt.current = timeStamp;
+    show(true, confirm);
+  }
+
+  function confirmResign(timeStamp: number) {
+    if (resignConfirmArmed(shownAt.current, timeStamp)) {
+      controller.resign();
+    }
+  }
+
   return (
     <span className="grid">
       <StackedState shown={!confirming}>
-        <Button ref={resign} variant="outline" className="grow" onClick={() => show(true, confirm)}>
+        <Button ref={resign} variant="outline" className="grow" onClick={(event) => open(event.timeStamp)}>
           {copy.resign}
         </Button>
       </StackedState>
       <StackedState shown={confirming}>
-        <Button ref={confirm} variant="destructive" size="icon" aria-label={copy.resignConfirm} onClick={controller.resign}>
+        <Button
+          ref={confirm}
+          variant="destructive"
+          size="icon"
+          aria-label={copy.resignConfirm}
+          title={copy.resignConfirm}
+          onClick={(event) => confirmResign(event.timeStamp)}
+          onKeyDown={ignoreHeldKey}
+        >
           <CheckIcon />
         </Button>
-        <Button variant="outline" size="icon" aria-label={copy.resignCancel} onClick={() => show(false, resign)}>
+        <Button
+          variant="outline"
+          size="icon"
+          aria-label={copy.resignCancel}
+          title={copy.resignCancel}
+          onClick={() => show(false, resign)}
+        >
           <XIcon />
         </Button>
       </StackedState>
