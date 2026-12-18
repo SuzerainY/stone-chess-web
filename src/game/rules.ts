@@ -35,6 +35,11 @@ export function replay(start: Chess, moves: readonly NormalMove[]): Line {
   return { positions, current };
 }
 
+export function extend(line: Line, move: NormalMove): Line {
+  const current = played(line.current, move);
+  return { positions: [...line.positions, current], current };
+}
+
 export function repetitionKey(position: Chess): string {
   return makeFen(position.toSetup(), { epd: true });
 }

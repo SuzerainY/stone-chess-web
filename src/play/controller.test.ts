@@ -1,5 +1,5 @@
 import { Chess } from "chessops/chess";
-import { parseFen } from "chessops/fen";
+import { INITIAL_FEN, parseFen } from "chessops/fen";
 import { parseSquare } from "chessops/util";
 import { beforeEach, describe, expect, test } from "vitest";
 
@@ -54,7 +54,7 @@ function harness(): Harness {
         timer.cancelled = true;
       };
     },
-    random: () => 0.5,
+    seed: () => 1,
   });
   controller.connect();
   return {
@@ -188,5 +188,50 @@ describe("the play controller", () => {
     expect(h.restarts()).toBe(1);
     expect(h.controller.view().drawOffer).toBe("none");
     expect(h.requests[2]?.position).toBe(`position fen ${pastTheOpeningFen} moves e2e4 e7e5 g1f3`);
+  });
+});
+
+describe("Stone's opening moves", () => {
+  let h: Harness;
+
+  beforeEach(() => {
+    h = harness();
+    h.controller.start({ stoneColor: "black", level: "club", control: "3+2" }, Chess.default());
+    h.controller.move(e2e4);
+  });
+
+  async function answerEachRootMove(whiteCp: (position: string) => number) {
+    for (let answered = 0; answered < h.requests.length; answered++) {
+      const position = h.requests[answered]?.position ?? "";
+      h.answer({ kind: "move", move: e2e4, score: { kind: "cp", cp: whiteCp(position) } });
+      await flush();
+    }
+  }
+
+  test("scores each legal reply with its own search at the level's node limit", async () => {
+    expect(h.requests[0]?.go).toBe("go nodes 400");
+    expect(h.requests[0]?.rootTurn).toBe("white");
+    await answerEachRootMove(() => 0);
+    expect(h.requests).toHaveLength(20);
+    expect(new Set(h.requests.map((request) => request.position)).size).toBe(20);
+    expect(h.requests.every((request) => request.position.startsWith(`position fen ${INITIAL_FEN} moves e2e4 `))).toBe(
+      true,
+    );
+  });
+
+  test("plays only a reply within the window of the best, from Stone's side of the board", async () => {
+    await answerEachRootMove((position) => (position.endsWith(" e7e5") ? 0 : 100));
+    h.timers[0]?.task();
+    expect(sans(h.controller)).toEqual(["e4", "e5"]);
+  });
+
+  test("stops scoring and restarts Stone when the player takes back", async () => {
+    h.answer({ kind: "move", move: e2e4, score: { kind: "cp", cp: 0 } });
+    await flush();
+    h.controller.takeBack();
+    await flush();
+    expect(h.restarts()).toBe(1);
+    expect(h.requests).toHaveLength(2);
+    expect(sans(h.controller)).toEqual([]);
   });
 });

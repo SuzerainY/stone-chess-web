@@ -4,7 +4,7 @@ import { parseSan } from "chessops/san";
 import { isNormal, type NormalMove } from "chessops/types";
 import { describe, expect, test } from "vitest";
 
-import { repetitionKey, replay, ruleEnd, timeoutEnd, type Line } from "./rules";
+import { extend, repetitionKey, replay, ruleEnd, timeoutEnd, type Line } from "./rules";
 
 function position(fen: string): Chess {
   return Chess.fromSetup(parseFen(fen).unwrap()).unwrap();
@@ -35,6 +35,22 @@ describe("replay", () => {
     expect(start.fullmoves).toBe(1);
     expect(line.current).toBe(line.positions[3]);
     expect(line.current.turn).toBe("black");
+  });
+});
+
+describe("extend", () => {
+  test("adds one move to a line, leaving the line it extends untouched", () => {
+    const line = lineOf(Chess.default(), ["e4", "e5"]);
+    const [move] = sanMoves(line.current, ["Nf3"]);
+    if (move === undefined) {
+      throw new Error("no test move");
+    }
+    const extended = extend(line, move);
+    expect(extended.positions).toHaveLength(4);
+    expect(extended.positions.slice(0, 3)).toEqual(line.positions);
+    expect(line.positions).toHaveLength(3);
+    expect(line.current.turn).toBe("white");
+    expect(extended.current.turn).toBe("black");
   });
 });
 

@@ -3,7 +3,7 @@ import { parseFen } from "chessops/fen";
 import { makeUci } from "chessops/util";
 import { describe, expect, test } from "vitest";
 
-import { boardMove, legalMoveFromText, needsPromotion } from "./moves";
+import { boardMove, legalMoveFromText, legalMoves, needsPromotion } from "./moves";
 
 function position(fen: string): Chess {
   return Chess.fromSetup(parseFen(fen).unwrap()).unwrap();
@@ -25,6 +25,24 @@ describe("boardMove", () => {
 
   test("carries the promotion the player picked", () => {
     expect(makeUci(boardMove(promoting, "e7", "e8", "knight"))).toBe("e7e8n");
+  });
+});
+
+describe("legalMoves", () => {
+  test("lists the twenty moves of the start position", () => {
+    expect(legalMoves(Chess.default())).toHaveLength(20);
+  });
+
+  test("writes castling as Stone does, king to its castled square", () => {
+    const ucis = legalMoves(castling).map(makeUci);
+    expect(ucis).toEqual(expect.arrayContaining(["e1g1", "e1c1"]));
+    expect(ucis).not.toEqual(expect.arrayContaining(["e1h1"]));
+  });
+
+  test("lists each promotion piece as its own move", () => {
+    const ucis = legalMoves(promoting).map(makeUci);
+    expect(ucis).toEqual(expect.arrayContaining(["e7e8q", "e7e8r", "e7e8b", "e7e8n"]));
+    expect(ucis).not.toContain("e7e8");
   });
 });
 

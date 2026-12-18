@@ -3,6 +3,7 @@ import { useEffect, useState, useSyncExternalStore } from "react";
 import { compileStone, createEngine } from "@/engine/engine";
 import { hashMbFor, startupCommands } from "@/engine/options";
 import { createPlayController, type PlayController, type PlayDependencies, type PlayView } from "@/play/controller";
+import { randomSeed } from "@/play/random";
 import { decodeRecord, encodeRecord, recordStorageKey } from "@/play/record";
 
 function storage(): Storage | undefined {
@@ -39,7 +40,7 @@ function browserDependencies(): PlayDependencies {
       const id = window.setTimeout(task, ms);
       return () => window.clearTimeout(id);
     },
-    random: () => Math.random(),
+    seed: () => randomSeed(Math.random),
   };
 }
 

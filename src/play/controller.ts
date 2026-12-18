@@ -1,6 +1,6 @@
 import type { Chess } from "chessops/chess";
 import { makeSan } from "chessops/san";
-import type { NormalMove } from "chessops/types";
+import type { Color, NormalMove } from "chessops/types";
 
 import { playContent } from "@/content/play";
 import type { Engine, SearchOutcome } from "@/engine/engine";
@@ -9,6 +9,8 @@ import { legalMoveCount } from "@/game/moves";
 import type { Line } from "@/game/rules";
 import { nodesAlong, type Path } from "@/game/tree";
 
+import { remainingMs } from "./clock";
+import { drawCheckGo, type DrawOfferStatus } from "./draw-offer";
 import {
   answerDrawOffer,
   canOfferDraw,
@@ -29,10 +31,19 @@ import {
   type PlayGame,
   type PlaySettings,
 } from "./game";
-import { remainingMs } from "./clock";
-import { drawCheckGo, type DrawOfferStatus } from "./draw-offer";
+import { endedCp, type ScoredMove } from "./horizon";
 import { levelStrengths } from "./levels";
+import {
+  inOpening,
+  pickOpeningMove,
+  rootMoves,
+  rootScoring,
+  varietyGo,
+  type RootMove,
+  type RootScoring,
+} from "./opening-variety";
 import { isRecapture, replyDelayMs, type ReplyTiming } from "./pacing";
+import { seededRandom } from "./random";
 import { outcomeFor, withOutcome, type PlayRecord } from "./record";
 import { endSentence } from "./result-text";
 import { goCommand } from "./search-request";
@@ -55,7 +66,7 @@ export type PlayDependencies = {
   readonly connectEngine: (onStatus: (status: EngineStatus) => void) => Engine;
   readonly every: (ms: number, task: () => void) => () => void;
   readonly after: (ms: number, task: () => void) => () => void;
-  readonly random: () => number;
+  readonly seed: () => number;
 };
 
 export type PlayController = {
@@ -93,6 +104,11 @@ type DrawCheck = {
 
 type EngineJob = StoneReply | DrawCheck;
 
+type StoneChoice =
+  | { readonly kind: "move"; readonly move: NormalMove }
+  | { readonly kind: "cancelled" }
+  | { readonly kind: "failed" };
+
 function outlives(job: EngineJob, next: PlayGame): boolean {
   switch (job.kind) {
     case "reply":
@@ -119,6 +135,7 @@ export function createPlayController(deps: PlayDependencies): PlayController {
   let engine: Engine | undefined;
   let searches = 0;
   let job: EngineJob | undefined;
+  let random = seededRandom(deps.seed());
 
   function update(changes: Partial<PlayView>) {
     view = { ...view, ...changes };
@@ -202,7 +219,7 @@ export function createPlayController(deps: PlayDependencies): PlayController {
       recapture: isRecapture(line, lastMove, move),
       scoreGapCp: undefined,
     };
-    const delay = replyDelayMs(facts, replyTiming(game, current, deps.now()), deps.random());
+    const delay = replyDelayMs(facts, replyTiming(game, current, deps.now()), random());
     current.cancelPacing = deps.after(delay, () => {
       if (job === current && view.game !== undefined) {
         job = undefined;
@@ -211,7 +228,7 @@ export function createPlayController(deps: PlayDependencies): PlayController {
     });
   }
 
-  function receive(outcome: SearchOutcome, search: number) {
+  function receive(outcome: StoneChoice, search: number) {
     const current = job;
     if (current?.kind !== "reply" || current.search !== search) {
       return;
@@ -236,14 +253,55 @@ export function createPlayController(deps: PlayDependencies): PlayController {
     }
     const search = nextSearch();
     const startedAt = deps.now();
-    job = { kind: "reply", search, startedAt, cancelPacing: undefined };
-    engine
-      .search({
-        position: positionCommand(startFen(game), movesOf(game)),
-        go: goCommand(levelStrengths[game.settings.level], game.clock, startedAt),
-        rootTurn: game.settings.stoneColor,
-      })
-      .then((outcome) => receive(outcome, search));
+    const current: StoneReply = { kind: "reply", search, startedAt, cancelPacing: undefined };
+    job = current;
+    const choice: Promise<StoneChoice> = inOpening(lineOf(game).current)
+      ? chooseOpeningMove(engine, game, current)
+      : engine.search({
+          position: positionCommand(startFen(game), movesOf(game)),
+          go: goCommand(levelStrengths[game.settings.level], game.clock, startedAt),
+          rootTurn: game.settings.stoneColor,
+        });
+    choice.then((outcome) => receive(outcome, search));
+  }
+
+  async function scoreRootMove(
+    searcher: Engine,
+    game: PlayGame,
+    mover: Color,
+    root: RootMove,
+    current: StoneReply,
+  ): Promise<RootScoring> {
+    const ended = endedCp(root.after, mover);
+    if (ended !== undefined) {
+      return { kind: "scored", cp: ended };
+    }
+    if (job !== current) {
+      return { kind: "cancelled" };
+    }
+    const outcome = await searcher.search({
+      position: positionCommand(startFen(game), [...movesOf(game), root.move]),
+      go: varietyGo(levelStrengths[game.settings.level]),
+      rootTurn: root.after.current.turn,
+    });
+    return rootScoring(outcome, mover);
+  }
+
+  async function chooseOpeningMove(searcher: Engine, game: PlayGame, current: StoneReply): Promise<StoneChoice> {
+    const line = lineOf(game);
+    const scored: ScoredMove[] = [];
+    for (const root of rootMoves(line)) {
+      const scoring = await scoreRootMove(searcher, game, line.current.turn, root, current);
+      if (scoring.kind !== "scored") {
+        return scoring;
+      }
+      scored.push({ move: root.move, cp: scoring.cp });
+    }
+    if (job !== current) {
+      return { kind: "cancelled" };
+    }
+    const move = pickOpeningMove(scored, random());
+    return move === undefined ? { kind: "failed" } : { kind: "move", move };
   }
 
   function answerDraw(outcome: SearchOutcome, search: number) {
@@ -333,6 +391,7 @@ export function createPlayController(deps: PlayDependencies): PlayController {
     },
     start(settings, start) {
       abandonJob();
+      random = seededRandom(deps.seed());
       restartFailedEngine();
       engine?.newGame();
       const now = deps.now();
