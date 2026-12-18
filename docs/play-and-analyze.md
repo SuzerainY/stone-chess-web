@@ -34,13 +34,26 @@ On a phone, the board is full width. Below it sit the clocks or a thin eval bar,
 
 ## Play
 
-- **Strengths: five levels, each set by a node limit.**
-  - The levels are Beginner ("sees a move or two ahead"), Casual, Club, Strong club, and Full strength in your browser.
+- **Strengths: three levels in v1, five from v1.1.**
+  - v1 ships Club (a low node limit), Strong club (about 20k–50k nodes) and Full strength in your browser.
   - A node limit plays at the same strength on every device, where a time limit would make Stone weaker on a phone.
   - A shallow search errs more like a human than random blunders do: it misses tactics beyond its horizon, but its moves still make sense. Stone never plays deliberate random blunders.
   - The labels describe how Stone plays and never give an Elo. A short gauntlet between neighbouring levels spaces the limits evenly. It is rerun for each release and publishes no rating.
+- **v1.1 adds Beginner and Casual through a sampled perception horizon,** chosen in the site, not the engine.
+  - Each move, the level draws a horizon: h0 counts material, h1 is `go depth 1` from the opponent's side, negated, and hD is `go depth D`. Beginner draws h0 15%, h1 50%, h2 35%; Casual draws h1 35%, h3 65%.
+  - Every legal move is scored at that horizon, and one is picked among the top K with weight exp((score − best) / T): Beginner K 6, T 80; Casual K 4, T 40. Mate scores are clamped to ±2000.
+  - Scores come only from completed depths, and each search is sent the full game history. Positions that end the game are scored in the site.
+  - Over the first 8 plies, Stone picks by the same weighting among moves within about 20 centipawns of the best, for opening variety.
+  - These values are starting points for calibration.
 - **Full strength is labelled "depends on your device".** Stone in a browser runs at about a third of its native speed, so the estimated CCRL Blitz figure for the native engine is never quoted for browser play.
-- **Clocks:** 3+2, 5+3, 10+5 and 15+10, plus Unlimited, where Stone thinks about 3 seconds a move. Every clock has an increment, so a stalled browser rarely costs a game on time. Clocks pause while the tab is hidden.
+- **Clocks:** 3+2, 5+3, 10+5 and 15+10, plus Unlimited. Every clock has an increment, so a stalled browser rarely costs a game on time. Clocks pause while the tab is hidden.
+  - Timed games send Stone both clocks and increments. Full strength then plays on the clock, with a Move Overhead of 250 ms for the worker's round trips.
+  - In Unlimited, Full strength thinks a fixed 3 seconds a move (`go movetime 3000`), with no choice offered. Unlimited shows no clock, only whose move it is and a quiet "Stone is thinking".
+- **Stone's replies are paced like a person's,** the same at every level. Pacing never changes the move.
+  - Before each reply shows, Stone waits 0.6–1.5 s, at random, longer when there are more legal moves or the top scores are close.
+  - An only move, a recapture or a clear standout shows after about 0.3 s.
+  - Search time counts towards the wait. In timed games the wait runs on Stone's clock and is capped at its remaining time divided by 40.
+  - At Full strength in a timed game, the wait only tops a quick reply up to the 0.6 s minimum.
 - **Colour:** White, Black or Random. Random is the default.
 - **Takebacks are always allowed,** and the saved PGN records them.
 - **There are no hints.** Analysis is one click away once the game ends.
@@ -126,7 +139,7 @@ The approaches considered:
 - Each info line then lets the browser run, so the thinking trace streams live.
 - Node-limited and timed searches end by themselves.
 - A takeback or resign during Stone's turn ends the worker and starts a new one, from a module compiled once.
-- The site's CI builds the pinned engine tag, copies the same toolchain's `wasm_exec.js`, and checks that the bench node count matches native.
+- `scripts/build-engine.sh` builds the tag pinned in `src/engine/pin.json`, copies the same toolchain's `wasm_exec.js`, and checks that the wasm and native bench node counts both match the pin. Its output in `public/engine/<tag>/` is committed.
 - The mechanism was measured in Node, which uses its own asynchronous fs. The shim itself has not yet been built or run in a browser.
 
 **Analyze needs one engine change.** Without it, a stop reaches the engine only at the end of a depth, and stepping through moves would restart the worker with an empty hash.
@@ -151,7 +164,7 @@ The approaches considered:
 
 ## Build order
 
-1. **`/play`, on today's engine.** It builds the board, move tree and worker that Analyze reuses. It includes calibrating the five node levels.
+1. **`/play`, on today's engine.** It builds the board, move tree and worker that Analyze reuses. It includes calibrating the three v1 levels; Beginner and Casual follow in v1.1.
 2. **The engine's browser stop,** alongside step 1: the rules PR, then the yield and `cmd/stone-wasm`, then publishing the wasm with releases.
 3. **`/analyze`:** infinite analysis with stop, paste and share, Lichess and StoneChessGo import, export, and "Analyze this game" from Play.
 4. **Later:**
