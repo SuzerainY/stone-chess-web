@@ -2,3 +2,5 @@
 src/lichess/testdata/** text eol=lf
 # Shell scripts keep LF so sh runs them on Windows too.
 scripts/*.sh text eol=lf
+# The engine build is served byte for byte as built, so its SHA256SUMS hold in every checkout.
+public/engine/** -text
