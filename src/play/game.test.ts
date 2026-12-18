@@ -9,6 +9,7 @@ import { nodesAlong } from "@/game/tree";
 import {
   answerDrawOffer,
   canOfferDraw,
+  clockReading,
   flag,
   isPlayerTurn,
   isStoneTurn,
@@ -26,6 +27,7 @@ import {
 
 const stoneBlack: PlaySettings = { stoneColor: "black", level: "club", control: "3+2" };
 const stoneWhite: PlaySettings = { stoneColor: "white", level: "full", control: "unlimited" };
+const rookEnding = Chess.fromSetup(parseFen("4r1k1/5pp1/7p/8/8/7P/5PP1/R5K1 w - - 0 40").unwrap()).unwrap();
 
 function move(game: PlayGame, san: string): NormalMove {
   const parsed = parseSan(lineOf(game).current, san);
@@ -153,17 +155,33 @@ describe("resign", () => {
 describe("draw offers", () => {
   test("are accepted when Stone's own score of the offered position is -0.3 or worse", () => {
     const offered = alternate(newGame(stoneBlack, Chess.default(), 0), ["e4", "f6"]);
-    expect(answerDrawOffer(offered, { kind: "cp", cp: 45 }, 0).end).toEqual({ reason: "agreement", winner: undefined });
+    const answered = answerDrawOffer(offered, { kind: "cp", cp: 45 }, clockReading(offered, 0), 0);
+    expect(answered.end).toEqual({ reason: "agreement", winner: undefined });
   });
 
   test("are declined otherwise, and can be made again only after another move", () => {
     const level = alternate(newGame(stoneBlack, Chess.default(), 0), ["e4", "e5"]);
-    const declined = answerDrawOffer(level, { kind: "cp", cp: 10 }, 0);
+    const declined = answerDrawOffer(level, { kind: "cp", cp: 10 }, clockReading(level, 0), 0);
     expect(declined.end).toBeUndefined();
     expect(canOfferDraw(level, lineOf(level))).toBe(true);
     expect(canOfferDraw(declined, lineOf(declined))).toBe(false);
     const later = alternate(declined, ["Nf3", "Nc6"]);
     expect(canOfferDraw(later, lineOf(later))).toBe(true);
+  });
+
+  test("in a level ending, are accepted at +0.2 or less while the player's clock shows half of Stone's", () => {
+    const started = alternate(newGame(stoneBlack, rookEnding, 0), ["Kh2", "Kh7"]);
+    const halfGoneMs = 90_000;
+    const atHalf = answerDrawOffer(started, { kind: "cp", cp: 0 }, clockReading(started, halfGoneMs), halfGoneMs);
+    expect(atHalf.end).toEqual({ reason: "agreement", winner: undefined });
+    const underHalf = answerDrawOffer(started, { kind: "cp", cp: 0 }, clockReading(started, halfGoneMs + 1), 0);
+    expect(underHalf.end).toBeUndefined();
+  });
+
+  test("read each side's remaining time at the moment of the offer, and no clock when Unlimited", () => {
+    const started = alternate(newGame(stoneBlack, rookEnding, 0), ["Kh2", "Kh7"]);
+    expect(clockReading(started, 90_000)).toEqual({ white: 90_000, black: 180_000 });
+    expect(clockReading(newGame(stoneWhite, rookEnding, 0), 90_000)).toBeUndefined();
   });
 
   test("cannot be made while Stone is thinking", () => {

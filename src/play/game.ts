@@ -1,7 +1,7 @@
 import type { Chess } from "chessops/chess";
 import { makeFen } from "chessops/fen";
 import { makeSan } from "chessops/san";
-import type { Color, NormalMove } from "chessops/types";
+import type { ByColor, Color, NormalMove } from "chessops/types";
 import { opposite } from "chessops/util";
 
 import type { Score } from "@/engine/score";
@@ -13,6 +13,7 @@ import {
   handOver,
   pauseClock,
   pressClock,
+  readClock,
   resumeClock,
   startClock,
   stopClock,
@@ -136,8 +137,18 @@ export function canOfferDraw(game: PlayGame, line: Line): boolean {
   return isPlayerTurn(game, line) && game.drawOfferedAtPly !== game.path.length;
 }
 
-export function answerDrawOffer(game: PlayGame, whiteScore: Score | undefined, now: number): PlayGame {
-  return acceptsDraw(whiteScore, game.settings.stoneColor)
+export function clockReading(game: PlayGame, now: number): ByColor<number> | undefined {
+  return game.clock === undefined ? undefined : readClock(game.clock, now);
+}
+
+export function answerDrawOffer(
+  game: PlayGame,
+  whiteScore: Score | undefined,
+  offeredClockMs: ByColor<number> | undefined,
+  now: number,
+): PlayGame {
+  const offer = { board: lineOf(game).current.board, stoneColor: game.settings.stoneColor, clockMs: offeredClockMs };
+  return acceptsDraw(whiteScore, offer)
     ? ended(game, { reason: "agreement", winner: undefined }, now)
     : { ...game, drawOfferedAtPly: game.path.length };
 }

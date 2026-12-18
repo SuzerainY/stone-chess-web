@@ -26,9 +26,12 @@ export function remainingMs(clock: Clock, color: Color, now: number): number {
   return clock.remaining[color] - (color === clock.running ? elapsed(clock, now) : 0);
 }
 
+export function readClock(clock: Clock, now: number): ByColor<number> {
+  return { white: remainingMs(clock, "white", now), black: remainingMs(clock, "black", now) };
+}
+
 function charged(clock: Clock, now: number): Clock {
-  const remaining = { white: remainingMs(clock, "white", now), black: remainingMs(clock, "black", now) };
-  return { ...clock, remaining, since: now };
+  return { ...clock, remaining: readClock(clock, now), since: now };
 }
 
 function runningAfter(pliesPlayed: number, toMove: Color): Color | undefined {

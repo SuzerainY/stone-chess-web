@@ -1,6 +1,6 @@
 import type { Chess } from "chessops/chess";
 import { makeSan } from "chessops/san";
-import type { Color, NormalMove } from "chessops/types";
+import type { ByColor, Color, NormalMove } from "chessops/types";
 
 import { playContent } from "@/content/play";
 import type { Engine, SearchOutcome } from "@/engine/engine";
@@ -14,6 +14,7 @@ import { drawCheckGo, type DrawOfferStatus } from "./draw-offer";
 import {
   answerDrawOffer,
   canOfferDraw,
+  clockReading,
   flag,
   isPlayerTurn,
   isStoneTurn,
@@ -101,6 +102,7 @@ type DrawCheck = {
   readonly kind: "drawCheck";
   readonly search: number;
   readonly path: Path;
+  readonly clockMs: ByColor<number> | undefined;
 };
 
 type EngineJob = StoneReply | DrawCheck;
@@ -321,7 +323,7 @@ export function createPlayController(deps: PlayDependencies): PlayController {
     switch (outcome.kind) {
       case "move":
         withGame((game, now) => {
-          const answered = answerDrawOffer(game, outcome.score, now);
+          const answered = answerDrawOffer(game, outcome.score, current.clockMs, now);
           commit(answered, now, { drawDeclined: answered.end === undefined });
         });
         return;
@@ -333,13 +335,13 @@ export function createPlayController(deps: PlayDependencies): PlayController {
     }
   }
 
-  function checkDrawOffer(game: PlayGame) {
+  function checkDrawOffer(game: PlayGame, now: number) {
     const line = lineOf(game);
     if (engine === undefined || job !== undefined || view.engine === "failed" || !canOfferDraw(game, line)) {
       return;
     }
     const search = nextSearch();
-    job = { kind: "drawCheck", search, path: game.path };
+    job = { kind: "drawCheck", search, path: game.path, clockMs: clockReading(game, now) };
     update({ drawOffer: "considering" });
     engine
       .search({ position: positionCommand(startFen(game), movesOf(game)), go: drawCheckGo, rootTurn: line.current.turn })
