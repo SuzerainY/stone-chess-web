@@ -65,7 +65,7 @@ On a phone, the board is full width. Below it sit the clocks or a thin eval bar,
 - **There are no hints.** Analysis is one click away once the game ends.
 - **Resign and draw offers.**
   - Resigning asks for confirmation.
-  - Stone scores the offered position with a fresh 50,000-node search and accepts only when its own score, from its side of the board, is −0.3 or worse. It never offers one.
+  - Stone scores the offered position with a fresh 50,000-node search and accepts when its own score, from its side of the board, is −0.3 or worse. In a level ending it also accepts at +0.2 or less. A level ending has no queens, and each side has the same pieces: one rook, or one or two bishops and knights, which count alike, with at most four pawns each. In a timed game this second rule applies only while your clock shows at least half of Stone's. It never offers a draw.
   - Threefold repetition, the 50-move rule and insufficient material are claimed automatically.
 - **Promotion always shows a picker.** It never queens automatically.
 - **Play from a position:** set one up by FEN, or press "Play from here" in Analyze.
