@@ -2,7 +2,7 @@ import { describe, expect, test } from "vitest";
 
 import type { Score } from "@/engine/score";
 
-import { acceptsDraw } from "./draw-offer";
+import { acceptsDraw, drawCheckGo } from "./draw-offer";
 
 const cp = (value: number): Score => ({ kind: "cp", cp: value });
 const mate = (moves: number): Score => ({ kind: "mate", moves });
@@ -30,7 +30,11 @@ describe("acceptsDraw", () => {
     expect(acceptsDraw(score, "black")).toBe(accepts);
   });
 
-  test("declines while Stone has no score of its own yet", () => {
+  test("scores the offered position with a short node-limited search, the same on every clock", () => {
+    expect(drawCheckGo).toMatch(/^go nodes \d+$/);
+  });
+
+  test("declines when the search gave no score", () => {
     expect(acceptsDraw(undefined, "white")).toBe(false);
   });
 });

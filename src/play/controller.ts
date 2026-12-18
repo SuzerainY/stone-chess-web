@@ -4,19 +4,19 @@ import type { NormalMove } from "chessops/types";
 
 import { playContent } from "@/content/play";
 import type { Engine, SearchOutcome } from "@/engine/engine";
-import type { Score } from "@/engine/score";
 import { positionCommand } from "@/engine/uci";
 import { legalMoveCount } from "@/game/moves";
 import type { Line } from "@/game/rules";
-import { nodesAlong } from "@/game/tree";
+import { nodesAlong, type Path } from "@/game/tree";
 
 import {
+  answerDrawOffer,
+  canOfferDraw,
   flag,
   isPlayerTurn,
   isStoneTurn,
   lineOf,
   newGame,
-  offerDraw,
   pause,
   playerColor,
   playPlayerMove,
@@ -30,6 +30,7 @@ import {
   type PlaySettings,
 } from "./game";
 import { remainingMs } from "./clock";
+import { drawCheckGo, type DrawOfferStatus } from "./draw-offer";
 import { levelStrengths } from "./levels";
 import { isRecapture, replyDelayMs, type ReplyTiming } from "./pacing";
 import { outcomeFor, withOutcome, type PlayRecord } from "./record";
@@ -44,7 +45,7 @@ export type PlayView = {
   readonly engine: EngineStatus;
   readonly record: PlayRecord;
   readonly announcement: string;
-  readonly drawDeclined: boolean;
+  readonly drawOffer: DrawOfferStatus;
 };
 
 export type PlayDependencies = {
@@ -78,10 +79,32 @@ type Commit = {
 };
 
 type StoneReply = {
+  readonly kind: "reply";
   readonly search: number;
   readonly startedAt: number;
   cancelPacing: (() => void) | undefined;
 };
+
+type DrawCheck = {
+  readonly kind: "drawCheck";
+  readonly search: number;
+  readonly path: Path;
+};
+
+type EngineJob = StoneReply | DrawCheck;
+
+function outlives(job: EngineJob, next: PlayGame): boolean {
+  switch (job.kind) {
+    case "reply":
+      return isStoneTurn(next, lineOf(next));
+    case "drawCheck":
+      return next.end === undefined && next.path === job.path;
+  }
+}
+
+function movesOf(game: PlayGame): NormalMove[] {
+  return nodesAlong(game.tree, game.path).map((node) => node.move);
+}
 
 export function createPlayController(deps: PlayDependencies): PlayController {
   const listeners = new Set<() => void>();
@@ -91,11 +114,11 @@ export function createPlayController(deps: PlayDependencies): PlayController {
     engine: "loading",
     record: deps.loadRecord(),
     announcement: "",
-    drawDeclined: false,
+    drawOffer: "none",
   };
   let engine: Engine | undefined;
   let searches = 0;
-  let reply: StoneReply | undefined;
+  let job: EngineJob | undefined;
 
   function update(changes: Partial<PlayView>) {
     view = { ...view, ...changes };
@@ -108,17 +131,29 @@ export function createPlayController(deps: PlayDependencies): PlayController {
     return record;
   }
 
-  function abandonSearch() {
-    const abandoned = reply;
-    reply = undefined;
+  function nextSearch(): number {
+    searches += 1;
+    return searches;
+  }
+
+  function abandonJob() {
+    const abandoned = job;
+    job = undefined;
     if (abandoned === undefined) {
       return;
     }
-    if (abandoned.cancelPacing === undefined) {
-      engine?.restart();
+    if (abandoned.kind === "reply" && abandoned.cancelPacing !== undefined) {
+      abandoned.cancelPacing();
       return;
     }
-    abandoned.cancelPacing();
+    engine?.restart();
+  }
+
+  function drawOfferStatus(declined: boolean): DrawOfferStatus {
+    if (job?.kind === "drawCheck") {
+      return "considering";
+    }
+    return declined ? "declined" : "none";
   }
 
   function commit(next: PlayGame, now: number, { spoken, drawDeclined = false }: Commit = {}) {
@@ -130,16 +165,16 @@ export function createPlayController(deps: PlayDependencies): PlayController {
     const ending = finished ? endSentence(end, playerColor(next), playContent.result.ends) : undefined;
     const announcement = [spoken, ending].filter((part) => part !== undefined);
     const record = finished ? recorded(next, end) : view.record;
-    if (!isStoneTurn(next, lineOf(next))) {
-      abandonSearch();
+    if (job !== undefined && !outlives(job, next)) {
+      abandonJob();
     }
-    update({ game: next, now, record, announcement: announcement.join(" "), drawDeclined });
+    update({ game: next, now, record, announcement: announcement.join(" "), drawOffer: drawOfferStatus(drawDeclined) });
     requestStoneMove(next);
   }
 
-  function playStone(game: PlayGame, line: Line, move: NormalMove, score: Score | undefined) {
+  function playStone(game: PlayGame, line: Line, move: NormalMove) {
     const now = deps.now();
-    commit(playStoneMove(game, move, score, now), now, {
+    commit(playStoneMove(game, move, now), now, {
       spoken: playContent.game.stonePlayed(makeSan(line.current, move)),
     });
   }
@@ -153,11 +188,11 @@ export function createPlayController(deps: PlayDependencies): PlayController {
     };
   }
 
-  function pace(current: StoneReply, move: NormalMove, score: Score | undefined) {
+  function pace(current: StoneReply, move: NormalMove) {
     const game = view.game;
     const line = game === undefined ? undefined : lineOf(game);
     if (game === undefined || line === undefined || !isStoneTurn(game, line) || !line.current.isLegal(move)) {
-      reply = undefined;
+      job = undefined;
       update({ engine: "failed" });
       return;
     }
@@ -169,48 +204,80 @@ export function createPlayController(deps: PlayDependencies): PlayController {
     };
     const delay = replyDelayMs(facts, replyTiming(game, current, deps.now()), deps.random());
     current.cancelPacing = deps.after(delay, () => {
-      if (reply === current && view.game !== undefined) {
-        reply = undefined;
-        playStone(view.game, lineOf(view.game), move, score);
+      if (job === current && view.game !== undefined) {
+        job = undefined;
+        playStone(view.game, lineOf(view.game), move);
       }
     });
   }
 
   function receive(outcome: SearchOutcome, search: number) {
-    const current = reply;
-    if (current === undefined || current.search !== search) {
+    const current = job;
+    if (current?.kind !== "reply" || current.search !== search) {
       return;
     }
     switch (outcome.kind) {
       case "move":
-        pace(current, outcome.move, outcome.score);
+        pace(current, outcome.move);
         return;
       case "failed":
-        reply = undefined;
+        job = undefined;
         update({ engine: "failed" });
         return;
       case "cancelled":
-        reply = undefined;
+        job = undefined;
         return;
     }
   }
 
   function requestStoneMove(game: PlayGame) {
-    if (engine === undefined || reply !== undefined || !isStoneTurn(game, lineOf(game))) {
+    if (engine === undefined || job !== undefined || !isStoneTurn(game, lineOf(game))) {
       return;
     }
-    searches += 1;
-    const search = searches;
+    const search = nextSearch();
     const startedAt = deps.now();
-    reply = { search, startedAt, cancelPacing: undefined };
-    const moves = nodesAlong(game.tree, game.path).map((node) => node.move);
+    job = { kind: "reply", search, startedAt, cancelPacing: undefined };
     engine
       .search({
-        position: positionCommand(startFen(game), moves),
+        position: positionCommand(startFen(game), movesOf(game)),
         go: goCommand(levelStrengths[game.settings.level], game.clock, startedAt),
         rootTurn: game.settings.stoneColor,
       })
       .then((outcome) => receive(outcome, search));
+  }
+
+  function answerDraw(outcome: SearchOutcome, search: number) {
+    const current = job;
+    if (current?.kind !== "drawCheck" || current.search !== search) {
+      return;
+    }
+    job = undefined;
+    switch (outcome.kind) {
+      case "move":
+        withGame((game, now) => {
+          const answered = answerDrawOffer(game, outcome.score, now);
+          commit(answered, now, { drawDeclined: answered.end === undefined });
+        });
+        return;
+      case "failed":
+        update({ engine: "failed", drawOffer: "none" });
+        return;
+      case "cancelled":
+        return;
+    }
+  }
+
+  function checkDrawOffer(game: PlayGame) {
+    const line = lineOf(game);
+    if (engine === undefined || job !== undefined || view.engine === "failed" || !canOfferDraw(game, line)) {
+      return;
+    }
+    const search = nextSearch();
+    job = { kind: "drawCheck", search, path: game.path };
+    update({ drawOffer: "considering" });
+    engine
+      .search({ position: positionCommand(startFen(game), movesOf(game)), go: drawCheckGo, rootTurn: line.current.turn })
+      .then((outcome) => answerDraw(outcome, search));
   }
 
   function withGame(change: (game: PlayGame, now: number) => void) {
@@ -256,14 +323,16 @@ export function createPlayController(deps: PlayDependencies): PlayController {
       }
       return () => {
         stopTicking();
-        reply?.cancelPacing?.();
-        reply = undefined;
+        if (job?.kind === "reply") {
+          job.cancelPacing?.();
+        }
+        job = undefined;
         connected.dispose();
         engine = undefined;
       };
     },
     start(settings, start) {
-      abandonSearch();
+      abandonJob();
       restartFailedEngine();
       engine?.newGame();
       const now = deps.now();
@@ -280,17 +349,14 @@ export function createPlayController(deps: PlayDependencies): PlayController {
       withGame((game, now) => commit(takeBack(game, now), now));
     },
     offerDraw() {
-      withGame((game, now) => {
-        const answered = offerDraw(game, now);
-        commit(answered, now, { drawDeclined: answered.end === undefined });
-      });
+      withGame(checkDrawOffer);
     },
     resign() {
       withGame((game, now) => commit(resign(game, now), now));
     },
     leave() {
-      abandonSearch();
-      update({ game: undefined, announcement: "", drawDeclined: false });
+      abandonJob();
+      update({ game: undefined, announcement: "", drawOffer: "none" });
     },
     setVisible(visible) {
       withGame((game, now) => commit(visible ? resume(game, now) : pause(game, now), now));

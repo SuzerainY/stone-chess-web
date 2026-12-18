@@ -40,7 +40,6 @@ export type PlayGame = {
   readonly tree: MoveTree;
   readonly path: Path;
   readonly clock: Clock | undefined;
-  readonly stoneScore: Score | undefined;
   readonly drawOfferedAtPly: number | undefined;
   readonly end: GameEnd | undefined;
 };
@@ -53,7 +52,6 @@ export function newGame(settings: PlaySettings, start: Chess, now: number): Play
     tree: emptyTree(start),
     path: [],
     clock: control === undefined ? undefined : startClock(control, now),
-    stoneScore: undefined,
     drawOfferedAtPly: undefined,
     end: undefined,
   };
@@ -111,9 +109,9 @@ export function playPlayerMove(game: PlayGame, move: NormalMove, now: number): P
   return current.end === undefined ? advance(current, move, now) : current;
 }
 
-export function playStoneMove(game: PlayGame, move: NormalMove, score: Score | undefined, now: number): PlayGame {
+export function playStoneMove(game: PlayGame, move: NormalMove, now: number): PlayGame {
   const current = flag(game, now);
-  return current.end === undefined ? advance({ ...current, stoneScore: score }, move, now) : current;
+  return current.end === undefined ? advance(current, move, now) : current;
 }
 
 export function takebackPlies(game: PlayGame, line: Line): number {
@@ -127,7 +125,7 @@ export function takeBack(game: PlayGame, now: number): PlayGame {
     return game;
   }
   const path = game.path.slice(0, game.path.length - plies);
-  return { ...withClock(game, (clock) => handOver(clock, playerColor(game), now)), path, stoneScore: undefined };
+  return { ...withClock(game, (clock) => handOver(clock, playerColor(game), now)), path };
 }
 
 export function resign(game: PlayGame, now: number): PlayGame {
@@ -138,8 +136,8 @@ export function canOfferDraw(game: PlayGame, line: Line): boolean {
   return isPlayerTurn(game, line) && game.drawOfferedAtPly !== game.path.length;
 }
 
-export function offerDraw(game: PlayGame, now: number): PlayGame {
-  return acceptsDraw(game.stoneScore, game.settings.stoneColor)
+export function answerDrawOffer(game: PlayGame, whiteScore: Score | undefined, now: number): PlayGame {
+  return acceptsDraw(whiteScore, game.settings.stoneColor)
     ? ended(game, { reason: "agreement", winner: undefined }, now)
     : { ...game, drawOfferedAtPly: game.path.length };
 }

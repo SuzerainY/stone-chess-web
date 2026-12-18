@@ -1,5 +1,5 @@
 import { Chess } from "chessops/chess";
-import { INITIAL_FEN } from "chessops/fen";
+import { parseFen } from "chessops/fen";
 import { parseSquare } from "chessops/util";
 import { beforeEach, describe, expect, test } from "vitest";
 
@@ -7,6 +7,7 @@ import type { Engine, SearchOutcome, SearchRequest } from "@/engine/engine";
 import { nodesAlong } from "@/game/tree";
 
 import { createPlayController, type PlayController } from "./controller";
+import { drawCheckGo } from "./draw-offer";
 import { decodeRecord, type PlayRecord } from "./record";
 
 type Timer = { readonly ms: number; readonly task: () => void; cancelled: boolean };
@@ -70,6 +71,8 @@ function harness(): Harness {
 }
 
 const flush = () => new Promise((resolve) => setTimeout(resolve, 0));
+const pastTheOpeningFen = "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 10";
+const pastTheOpening = Chess.fromSetup(parseFen(pastTheOpeningFen).unwrap()).unwrap();
 const e2e4 = { from: parseSquare("e2"), to: parseSquare("e4") };
 const e7e5 = { from: parseSquare("e7"), to: parseSquare("e5") };
 
@@ -83,14 +86,14 @@ describe("the play controller", () => {
 
   beforeEach(() => {
     h = harness();
-    h.controller.start({ stoneColor: "black", level: "club", control: "3+2" }, Chess.default());
+    h.controller.start({ stoneColor: "black", level: "club", control: "3+2" }, pastTheOpening);
   });
 
   test("asks Stone to search after the player's move, sending the start and every move", () => {
     h.controller.move(e2e4);
     expect(h.requests).toEqual([
       {
-        position: `position fen ${INITIAL_FEN} moves e2e4`,
+        position: `position fen ${pastTheOpeningFen} moves e2e4`,
         go: "go wtime 180000 btime 180000 winc 2000 binc 2000 nodes 400",
         rootTurn: "black",
       },
@@ -145,13 +148,45 @@ describe("the play controller", () => {
     expect(h.controller.view().engine).toBe("failed");
   });
 
-  test("says when Stone declines a draw", async () => {
+  async function offerAfterE4E5() {
     h.controller.move(e2e4);
-    h.answer({ kind: "move", move: e7e5, score: { kind: "cp", cp: 0 } });
+    h.answer({ kind: "move", move: e7e5, score: undefined });
     await flush();
     h.timers[0]?.task();
     h.controller.offerDraw();
-    expect(h.controller.view().drawDeclined).toBe(true);
+  }
+
+  test("scores the offered position with a fresh short search from the player's side", async () => {
+    await offerAfterE4E5();
+    expect(h.requests[1]).toEqual({
+      position: `position fen ${pastTheOpeningFen} moves e2e4 e7e5`,
+      go: drawCheckGo,
+      rootTurn: "white",
+    });
+    expect(h.controller.view().drawOffer).toBe("considering");
+  });
+
+  test("says when Stone declines a draw", async () => {
+    await offerAfterE4E5();
+    h.answer({ kind: "move", move: e2e4, score: { kind: "cp", cp: 0 } });
+    await flush();
+    expect(h.controller.view().drawOffer).toBe("declined");
     expect(h.controller.view().game?.end).toBeUndefined();
+  });
+
+  test("agrees a draw when its own score of the offered position is -0.3 or worse", async () => {
+    await offerAfterE4E5();
+    h.answer({ kind: "move", move: e2e4, score: { kind: "cp", cp: 45 } });
+    await flush();
+    expect(h.controller.view().game?.end).toEqual({ reason: "agreement", winner: undefined });
+  });
+
+  test("drops the draw check and answers the move when the player moves while Stone considers", async () => {
+    await offerAfterE4E5();
+    h.controller.move({ from: parseSquare("g1"), to: parseSquare("f3") });
+    await flush();
+    expect(h.restarts()).toBe(1);
+    expect(h.controller.view().drawOffer).toBe("none");
+    expect(h.requests[2]?.position).toBe(`position fen ${pastTheOpeningFen} moves e2e4 e7e5 g1f3`);
   });
 });

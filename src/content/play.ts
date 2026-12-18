@@ -5,6 +5,7 @@ import type { RichText } from "@/content/site";
 import type { PromotionRole } from "@/game/moves";
 import type { DrawRule } from "@/game/rules";
 import type { StartProblem } from "@/game/start";
+import type { DrawOfferStatus } from "@/play/draw-offer";
 import type { LevelId } from "@/play/levels";
 import type { Outcome, Tally } from "@/play/record";
 import type { ControlId } from "@/play/time-control";
@@ -64,7 +65,7 @@ export type PlayContent = {
     readonly illegalMove: (text: string) => string;
     readonly takeback: string;
     readonly offerDraw: string;
-    readonly drawDeclined: string;
+    readonly drawOffer: Readonly<Record<DrawOfferStatus, string>>;
     readonly resign: string;
     readonly resignConfirm: string;
     readonly resignCancel: string;
@@ -141,7 +142,7 @@ export const playContent: PlayContent = {
     illegalMove: (text) => `${text} is not a legal move here.`,
     takeback: "Take back",
     offerDraw: "Offer draw",
-    drawDeclined: "Stone declined the draw.",
+    drawOffer: { none: "", considering: "Stone is considering your draw offer.", declined: "Stone declined the draw." },
     resign: "Resign",
     resignConfirm: "Resign this game",
     resignCancel: "Keep playing",

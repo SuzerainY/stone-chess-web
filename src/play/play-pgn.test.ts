@@ -33,7 +33,7 @@ function moves(game: PlayGame, sans: readonly string[]): PlayGame {
       throw new Error(`illegal test move ${san}`);
     }
     return isStoneTurn(current, line)
-      ? playStoneMove(current, move, undefined, playedAt)
+      ? playStoneMove(current, move, playedAt)
       : playPlayerMove(current, move, playedAt);
   }, game);
 }

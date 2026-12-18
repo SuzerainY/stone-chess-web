@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/button";
 import { playContent } from "@/content/play";
 import { legalMoveFromText } from "@/game/moves";
 import type { PlayController } from "@/play/controller";
+import type { DrawOfferStatus } from "@/play/draw-offer";
 
 const copy = playContent.game;
 
@@ -14,7 +15,7 @@ type GameControlsProps = {
   readonly controller: PlayController;
   readonly canTakeBack: boolean;
   readonly canOfferDraw: boolean;
-  readonly drawDeclined: boolean;
+  readonly drawOffer: DrawOfferStatus;
 };
 
 function ResignButton({ controller }: { controller: PlayController }) {
@@ -38,7 +39,7 @@ function ResignButton({ controller }: { controller: PlayController }) {
   );
 }
 
-export function GameControls({ controller, canTakeBack, canOfferDraw, drawDeclined }: GameControlsProps) {
+export function GameControls({ controller, canTakeBack, canOfferDraw, drawOffer }: GameControlsProps) {
   return (
     <div className="flex flex-col gap-2">
       <div className="flex flex-wrap gap-2">
@@ -51,7 +52,7 @@ export function GameControls({ controller, canTakeBack, canOfferDraw, drawDeclin
         <ResignButton controller={controller} />
       </div>
       <p role="status" className="min-h-5 text-sm text-muted-foreground">
-        {drawDeclined ? copy.drawDeclined : ""}
+        {copy.drawOffer[drawOffer]}
       </p>
     </div>
   );

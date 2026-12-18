@@ -147,8 +147,8 @@ export function PlayTable({ view, game, controller }: PlayTableProps) {
             <GameControls
               controller={controller}
               canTakeBack={takebackPlies(game, line) > 0}
-              canOfferDraw={canOfferDraw(game, line)}
-              drawDeclined={view.drawDeclined}
+              canOfferDraw={canOfferDraw(game, line) && view.drawOffer !== "considering" && view.engine !== "failed"}
+              drawOffer={view.drawOffer}
             />
             <MoveInput position={position} enabled={playerTurn} controller={controller} />
           </>

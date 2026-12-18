@@ -7,13 +7,13 @@ import { describe, expect, test } from "vitest";
 import { nodesAlong } from "@/game/tree";
 
 import {
+  answerDrawOffer,
   canOfferDraw,
   flag,
   isPlayerTurn,
   isStoneTurn,
   lineOf,
   newGame,
-  offerDraw,
   playPlayerMove,
   playStoneMove,
   resign,
@@ -39,7 +39,7 @@ function alternate(game: PlayGame, moves: readonly string[], now = 0): PlayGame 
   return moves.reduce((current, san) => {
     const played = move(current, san);
     return isStoneTurn(current, lineOf(current))
-      ? playStoneMove(current, played, { kind: "cp", cp: 0 }, now)
+      ? playStoneMove(current, played, now)
       : playPlayerMove(current, played, now);
   }, game);
 }
@@ -64,11 +64,10 @@ describe("a new game", () => {
 });
 
 describe("moves", () => {
-  test("record each move in SAN and keep Stone's latest score", () => {
-    const afterE4 = playPlayerMove(newGame(stoneBlack, Chess.default(), 0), move(newGame(stoneBlack, Chess.default(), 0), "e4"), 0);
-    const game = playStoneMove(afterE4, move(afterE4, "c5"), { kind: "cp", cp: -25 }, 1_000);
+  test("record each move in SAN", () => {
+    const afterE4 = alternate(newGame(stoneBlack, Chess.default(), 0), ["e4"]);
+    const game = playStoneMove(afterE4, move(afterE4, "c5"), 1_000);
     expect(sans(game)).toEqual(["e4", "c5"]);
-    expect(game.stoneScore).toEqual({ kind: "cp", cp: -25 });
   });
 
   test("end the game at checkmate and stop the clock", () => {
@@ -87,7 +86,7 @@ describe("moves", () => {
 
   test("lose on time instead of moving once the mover's time has run out", () => {
     const afterE4 = alternate(newGame(stoneBlack, Chess.default(), 0), ["e4"], 0);
-    const late = playStoneMove(afterE4, move(afterE4, "e5"), undefined, 180_000);
+    const late = playStoneMove(afterE4, move(afterE4, "e5"), 180_000);
     expect(late.end).toEqual({ reason: "timeout", winner: "white" });
     expect(sans(late)).toEqual(["e4"]);
   });
@@ -120,11 +119,6 @@ describe("takebacks", () => {
     expect(replayed.tree.children[0]?.children[0]?.children.map((node) => node.san)).toEqual(["Bc4", "Nf3"]);
   });
 
-  test("forget Stone's score, which belonged to a position no longer on the board", () => {
-    const game = alternate(newGame(stoneBlack, Chess.default(), 0), ["e4", "e5"]);
-    expect(takeBack(game, 0).stoneScore).toBeUndefined();
-  });
-
   test("are not offered before the player has moved", () => {
     const stoneFirst = alternate(newGame(stoneWhite, Chess.default(), 0), ["e4"]);
     expect(takebackPlies(stoneFirst, lineOf(stoneFirst))).toBe(0);
@@ -144,16 +138,14 @@ describe("resign", () => {
 });
 
 describe("draw offers", () => {
-  test("are accepted when Stone's own score is -0.3 or worse", () => {
-    const afterE4 = alternate(newGame(stoneBlack, Chess.default(), 0), ["e4"]);
-    const stoneWorse = playStoneMove(afterE4, move(afterE4, "f6"), { kind: "cp", cp: 45 }, 0);
-    expect(offerDraw(stoneWorse, 0).end).toEqual({ reason: "agreement", winner: undefined });
+  test("are accepted when Stone's own score of the offered position is -0.3 or worse", () => {
+    const offered = alternate(newGame(stoneBlack, Chess.default(), 0), ["e4", "f6"]);
+    expect(answerDrawOffer(offered, { kind: "cp", cp: 45 }, 0).end).toEqual({ reason: "agreement", winner: undefined });
   });
 
   test("are declined otherwise, and can be made again only after another move", () => {
-    const afterE4 = alternate(newGame(stoneBlack, Chess.default(), 0), ["e4"]);
-    const level = playStoneMove(afterE4, move(afterE4, "e5"), { kind: "cp", cp: -10 }, 0);
-    const declined = offerDraw(level, 0);
+    const level = alternate(newGame(stoneBlack, Chess.default(), 0), ["e4", "e5"]);
+    const declined = answerDrawOffer(level, { kind: "cp", cp: 10 }, 0);
     expect(declined.end).toBeUndefined();
     expect(canOfferDraw(level, lineOf(level))).toBe(true);
     expect(canOfferDraw(declined, lineOf(declined))).toBe(false);
