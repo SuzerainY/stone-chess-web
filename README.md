@@ -29,6 +29,16 @@ The `SiteContent`, `LichessContent` and `PlayContent` types check every edit at 
 A link's href type sets its behaviour: an `https://` link opens in a new tab, a `#` link scrolls within the page, and a route such as `/play` opens in the same tab.
 Every link renders through `SiteLink` in [src/components/site-link.tsx](src/components/site-link.tsx), and lint rejects a bare `<a>`.
 
+## Releasing the site
+
+stonechess.com is deployed from the `production` branch: DigitalOcean rebuilds and redeploys the site on every change to it.
+Pull requests merge into `main`, which deploys nothing, so several changes go live together.
+
+1. Open a pull request from `main` into `production` that lists the changes going live.
+2. Merge it with a merge commit, never a squash, so every commit on `main` stays in `production`'s history and the next release shows only new changes.
+
+`production` changes only through these pull requests. To undo a change, revert it in a pull request into `main`, then release.
+
 ## Updating Stone
 
 Each engine release gets one site PR that moves the pin:
@@ -96,5 +106,5 @@ Bench equality across the native AVX2, wasm SIMD and wasm scalar builds is part 
 Copyright (C) 2026 Ryan White.
 
 This site is free software: you can redistribute it and modify it under the terms of the GNU General Public License, version 3 or (at your option) any later version, as published by the Free Software Foundation. See [LICENSE](LICENSE).
-The source of the deployed site is the `main` branch of this repository.
+The source of the deployed site is the `production` branch of this repository.
 The Stone Chess engine itself is a separate project under the MIT License; its WebAssembly build in `public/engine/` keeps that licence, and Go's `wasm_exec.js` keeps its BSD licence.
