@@ -15,11 +15,15 @@ function position(fen: string): Chess {
   return Chess.fromSetup(parseFen(fen).unwrap()).unwrap();
 }
 
-function openingOffer(stoneColor: Color): DrawOffer {
-  return { board: Chess.default().board, stoneColor, clockMs: undefined };
+function fullMaterialAtMove(fullmove: number): Chess {
+  return position(`rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 ${fullmove}`);
 }
 
-describe("acceptsDraw outside a level ending", () => {
+function middlegameOffer(stoneColor: Color): DrawOffer {
+  return { position: fullMaterialAtMove(20), stoneColor, clockMs: undefined };
+}
+
+describe("acceptsDraw after the opening, outside a level ending", () => {
   test.each([
     [cp(-30), "white", true],
     [cp(-29), "white", false],
@@ -29,7 +33,7 @@ describe("acceptsDraw outside a level ending", () => {
     [mate(-3), "white", true],
     [mate(5), "white", false],
   ] as const)("as White, Stone answers a score of %o from White's view with %s", (score, color, accepts) => {
-    expect(acceptsDraw(score, openingOffer(color))).toBe(accepts);
+    expect(acceptsDraw(score, middlegameOffer(color))).toBe(accepts);
   });
 
   test.each([
@@ -39,7 +43,7 @@ describe("acceptsDraw outside a level ending", () => {
     [mate(4), true],
     [mate(-2), false],
   ] as const)("as Black, Stone reads White's %o from its own side, accepting: %s", (score, accepts) => {
-    expect(acceptsDraw(score, openingOffer("black"))).toBe(accepts);
+    expect(acceptsDraw(score, middlegameOffer("black"))).toBe(accepts);
   });
 
   test("scores the offered position with a short node-limited search, the same on every clock", () => {
@@ -47,7 +51,37 @@ describe("acceptsDraw outside a level ending", () => {
   });
 
   test("declines when the search gave no score", () => {
-    expect(acceptsDraw(undefined, openingOffer("white"))).toBe(false);
+    expect(acceptsDraw(undefined, middlegameOffer("white"))).toBe(false);
+  });
+});
+
+const queenAndRookEach = "3qr1k1/5ppp/8/8/8/8/5PPP/3QR1K1 w - - 0 1";
+const queenAndRookAgainstQueenRookAndKnight = "3qr1k1/5ppp/2n5/8/8/8/5PPP/3QR1K1 w - - 0 1";
+const queenAndRookAgainstQueenRookAndBishop = "3qr1k1/5ppp/2b5/8/8/8/5PPP/3QR1K1 w - - 0 1";
+
+describe("acceptsDraw in the opening", () => {
+  test.each([
+    ["the start position at -0.3", Chess.default(), cp(-30), false],
+    ["the start position at -2.5", Chess.default(), cp(-250), false],
+    ["full material at move 19 at -0.3", fullMaterialAtMove(19), cp(-30), false],
+    ["full material at move 20 at -0.3", fullMaterialAtMove(20), cp(-30), true],
+    ["a set-up position at move 1 with material weight 12 at -0.3", position(queenAndRookEach), cp(-30), true],
+    [
+      "a set-up position at move 1 with material weight 13 at -0.3",
+      position(queenAndRookAgainstQueenRookAndKnight),
+      cp(-30),
+      false,
+    ],
+    [
+      "a set-up position at move 1 with material weight 13, a bishop extra, at -0.3",
+      position(queenAndRookAgainstQueenRookAndBishop),
+      cp(-30),
+      false,
+    ],
+    ["the start position when Stone is being mated", Chess.default(), mate(-3), true],
+  ] as const)("as Black, Stone answers %s with %s", (_name, start, own, accepts) => {
+    const offer = { position: start, stoneColor: "black", clockMs: undefined } as const;
+    expect(acceptsDraw(whiteView(own, "black"), offer)).toBe(accepts);
   });
 });
 
@@ -139,7 +173,7 @@ function clockMs(stone: Color, clocks: Clocks | undefined): ByColor<number> | un
 
 describe("acceptsDraw in a level ending", () => {
   test.each(levelEndingCases)("case $id: accepts $accepts", ({ fen, stone, own, clocks, accepts }) => {
-    const offer = { board: position(fen).board, stoneColor: stone, clockMs: clockMs(stone, clocks) };
+    const offer = { position: position(fen), stoneColor: stone, clockMs: clockMs(stone, clocks) };
     expect(acceptsDraw(whiteView(own, stone), offer)).toBe(accepts);
   });
 
