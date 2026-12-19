@@ -108,7 +108,7 @@ export function PlayTable({ view, game, controller }: PlayTableProps) {
   }
 
   return (
-    <div className="grid gap-6 md:grid-cols-[minmax(0,32rem)_minmax(0,1fr)] md:gap-8">
+    <div className="grid gap-6 md:grid-cols-[minmax(0,32rem)_minmax(17rem,1fr)] md:gap-8">
       <div className="relative isolate self-start">
         <div
           role="img"
