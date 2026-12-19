@@ -2,7 +2,17 @@
 
 import type { Chess } from "chessops/chess";
 import { CheckIcon, XIcon } from "lucide-react";
-import { useId, useRef, useState, type FormEvent, type KeyboardEvent, type ReactNode, type RefObject } from "react";
+import {
+  useEffect,
+  useEffectEvent,
+  useId,
+  useRef,
+  useState,
+  type FormEvent,
+  type KeyboardEvent,
+  type ReactNode,
+  type RefObject,
+} from "react";
 import { flushSync } from "react-dom";
 
 import { resignConfirmArmed } from "@/components/resign-confirm";
@@ -35,11 +45,30 @@ function ignoreHeldKey(event: KeyboardEvent) {
   }
 }
 
+function useEscapeCloses(open: boolean, onClose: () => void) {
+  const close = useEffectEvent(onClose);
+
+  useEffect(() => {
+    if (!open) {
+      return;
+    }
+    function closeOnEscape(event: globalThis.KeyboardEvent) {
+      if (event.key === "Escape") {
+        event.preventDefault();
+        close();
+      }
+    }
+    document.addEventListener("keydown", closeOnEscape, true);
+    return () => document.removeEventListener("keydown", closeOnEscape, true);
+  }, [open]);
+}
+
 function ResignButton({ controller }: { controller: PlayController }) {
   const [confirming, setConfirming] = useState(false);
   const resign = useRef<HTMLButtonElement>(null);
   const confirm = useRef<HTMLButtonElement>(null);
   const shownAt = useRef(0);
+  useEscapeCloses(confirming, () => show(false, resign));
 
   function show(next: boolean, focus: RefObject<HTMLButtonElement | null>) {
     flushSync(() => setConfirming(next));

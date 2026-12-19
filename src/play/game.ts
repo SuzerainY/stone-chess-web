@@ -147,7 +147,7 @@ export function answerDrawOffer(
   offeredClockMs: ByColor<number> | undefined,
   now: number,
 ): PlayGame {
-  const offer = { board: lineOf(game).current.board, stoneColor: game.settings.stoneColor, clockMs: offeredClockMs };
+  const offer = { position: lineOf(game).current, stoneColor: game.settings.stoneColor, clockMs: offeredClockMs };
   return acceptsDraw(whiteScore, offer)
     ? ended(game, { reason: "agreement", winner: undefined }, now)
     : { ...game, drawOfferedAtPly: game.path.length };

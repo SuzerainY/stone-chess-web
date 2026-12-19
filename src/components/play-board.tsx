@@ -9,10 +9,22 @@ import { Chessground } from "@lichess-org/chessground";
 import type { Api } from "@lichess-org/chessground/api";
 import type { Dests, Key } from "@lichess-org/chessground/types";
 import type { Color } from "chessops/types";
-import { useEffect, useRef } from "react";
+import { useEffect, useImperativeHandle, useLayoutEffect, useRef, type Ref, type RefObject } from "react";
 
 import { animatesMove } from "@/components/board-animation";
+import { clearsPremove, premoveAction, type PremoveAction } from "@/components/premove";
 import { useReducedMotion } from "@/components/use-reduced-motion";
+
+export type BoardEvents = {
+  readonly onMove: (from: Key, to: Key) => void;
+  readonly onPremove: (from: Key, to: Key) => void;
+  readonly onPremoveSet: (from: Key, to: Key) => void;
+  readonly onPremoveUnset: () => void;
+};
+
+export type PlayBoardHandle = {
+  readonly cancelPremove: () => void;
+};
 
 type PlayBoardProps = {
   readonly fen: string;
@@ -24,8 +36,58 @@ type PlayBoardProps = {
   readonly lastMove: Key[] | undefined;
   readonly check: boolean;
   readonly revision: number;
-  readonly onMove: (from: Key, to: Key) => void;
+  readonly events: BoardEvents;
+  readonly ref: Ref<PlayBoardHandle>;
 };
+
+function playPremove(api: Api, events: BoardEvents) {
+  const premove = api.state.premovable.current;
+  if (premove !== undefined && api.playPremove()) {
+    events.onPremove(premove[0], premove[1]);
+  }
+}
+
+const premoveSteps: Readonly<Record<PremoveAction, (api: Api, events: BoardEvents) => void>> = {
+  play: playPremove,
+  cancel: (api) => api.cancelPremove(),
+  keep: () => undefined,
+};
+
+function useEscapeClearsPremove(board: RefObject<Api | undefined>) {
+  useEffect(() => {
+    function clearOnEscape(event: KeyboardEvent) {
+      if (clearsPremove(event.key, event.defaultPrevented)) {
+        board.current?.cancelPremove();
+      }
+    }
+    document.addEventListener("keydown", clearOnEscape);
+    return () => document.removeEventListener("keydown", clearOnEscape);
+  }, [board]);
+}
+
+function mountBoard(element: HTMLElement, events: RefObject<BoardEvents>): Api {
+  return Chessground(element, {
+    coordinates: true,
+    premovable: {
+      enabled: true,
+      events: {
+        set: (from, to) => events.current.onPremoveSet(from, to),
+        unset: () => events.current.onPremoveUnset(),
+      },
+    },
+    movable: {
+      free: false,
+      showDests: true,
+      events: {
+        after: (from, to, metadata) => {
+          if (!metadata.premove) {
+            events.current.onMove(from, to);
+          }
+        },
+      },
+    },
+  });
+}
 
 export function PlayBoard({
   fen,
@@ -37,31 +99,27 @@ export function PlayBoard({
   lastMove,
   check,
   revision,
-  onMove,
+  events,
+  ref,
 }: PlayBoardProps) {
   const element = useRef<HTMLDivElement>(null);
   const board = useRef<Api>(undefined);
   const shownPly = useRef<number>(undefined);
-  const latestOnMove = useRef(onMove);
+  const latestEvents = useRef(events);
   const reducedMotion = useReducedMotion();
 
-  useEffect(() => {
-    latestOnMove.current = onMove;
-  }, [onMove]);
+  useImperativeHandle(ref, () => ({ cancelPremove: () => board.current?.cancelPremove() }), []);
+  useEscapeClearsPremove(board);
 
-  useEffect(() => {
+  useLayoutEffect(() => {
+    latestEvents.current = events;
+  }, [events]);
+
+  useLayoutEffect(() => {
     if (element.current === null) {
       return;
     }
-    const api = Chessground(element.current, {
-      coordinates: true,
-      premovable: { enabled: false },
-      movable: {
-        free: false,
-        showDests: true,
-        events: { after: (from, to) => latestOnMove.current(from, to) },
-      },
-    });
+    const api = mountBoard(element.current, latestEvents);
     board.current = api;
     shownPly.current = undefined;
     return () => {
@@ -70,8 +128,12 @@ export function PlayBoard({
     };
   }, []);
 
-  useEffect(() => {
-    board.current?.set({
+  useLayoutEffect(() => {
+    const api = board.current;
+    if (api === undefined) {
+      return;
+    }
+    api.set({
       fen,
       orientation,
       turnColor,
@@ -80,7 +142,9 @@ export function PlayBoard({
       movable: { color: movable, dests },
       animation: { enabled: animatesMove(shownPly.current, ply, reducedMotion) },
     });
+    const action = premoveAction(shownPly.current, ply, turnColor, movable);
     shownPly.current = ply;
+    premoveSteps[action](api, latestEvents.current);
   }, [fen, ply, orientation, turnColor, movable, dests, lastMove, check, revision, reducedMotion]);
 
   return <div ref={element} className="size-full" />;

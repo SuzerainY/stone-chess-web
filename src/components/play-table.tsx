@@ -3,15 +3,23 @@
 import type { Dests, Key } from "@lichess-org/chessground/types";
 import { makeFen } from "chessops/fen";
 import { chessgroundDests, chessgroundMove } from "chessops/compat";
-import type { Color, SquareName } from "chessops/types";
-import { useMemo, useState } from "react";
+import type { Color, NormalMove, SquareName } from "chessops/types";
+import { useMemo, useRef, useState } from "react";
 
 import { formatClock } from "@/components/live-text";
-import { PlayBoard } from "@/components/play-board";
+import { PlayBoard, type BoardEvents, type PlayBoardHandle } from "@/components/play-board";
 import { GameControls, MoveInput } from "@/components/play-controls";
 import { MoveList } from "@/components/play-moves";
 import { PromotionPicker } from "@/components/play-promotion";
 import { ResultPanel } from "@/components/play-result";
+import {
+  boardMoveStep,
+  noPick,
+  picked,
+  premoveCleared,
+  premoveSet,
+  type PromotionPick,
+} from "@/components/promotion-pick";
 import { playContent } from "@/content/play";
 import { boardMove, needsPromotion, type PromotionRole } from "@/game/moves";
 import { nodesAlong } from "@/game/tree";
@@ -29,8 +37,6 @@ import {
 
 const copy = playContent.game;
 const noDests: Dests = new Map();
-
-type PendingPromotion = { readonly from: SquareName; readonly to: SquareName };
 
 function isSquare(key: Key): key is SquareName {
   return key !== "a0";
@@ -59,6 +65,17 @@ function PlayerLine({ name, clock, color, now }: PlayerLineProps) {
   );
 }
 
+type Picking = Extract<PromotionPick, { readonly kind: "picking" }>;
+
+function showsPicker(pick: PromotionPick, playerTurn: boolean): pick is Picking {
+  return pick.kind === "picking" && (pick.premove || playerTurn);
+}
+
+function visitorPieces(game: PlayGame, pick: PromotionPick): Color | undefined {
+  const picksNormalMove = pick.kind === "picking" && !pick.premove;
+  return game.end === undefined && !picksNormalMove ? playerColor(game) : undefined;
+}
+
 function statusText(playerTurn: boolean, stoneTurn: boolean): string {
   if (playerTurn) {
     return copy.yourMove;
@@ -73,8 +90,9 @@ type PlayTableProps = {
 };
 
 export function PlayTable({ view, game, controller }: PlayTableProps) {
-  const [promotion, setPromotion] = useState<PendingPromotion>();
+  const [pick, setPick] = useState<PromotionPick>(noPick);
   const [revision, setRevision] = useState(0);
+  const board = useRef<PlayBoardHandle>(null);
   const line = useMemo(() => lineOf(game), [game]);
   const nodes = useMemo(() => nodesAlong(game.tree, game.path), [game.tree, game.path]);
   const position = line.current;
@@ -86,29 +104,45 @@ export function PlayTable({ view, game, controller }: PlayTableProps) {
   const lastMove = useMemo(() => (lastNode === undefined ? undefined : chessgroundMove(lastNode.move)), [lastNode]);
   const level = playContent.setup.levels[game.settings.level].label;
 
-  function onBoardMove(from: Key, to: Key) {
+  function playBoardMove(from: Key, to: Key, play: (move: NormalMove) => void) {
     if (!isSquare(from) || !isSquare(to)) {
       return;
     }
-    if (needsPromotion(position, from, to)) {
-      setPromotion({ from, to });
+    const step = boardMoveStep(pick, from, to, needsPromotion(position, from, to));
+    if (step.kind === "pick") {
+      setPick(step.pick);
       return;
     }
-    controller.move(boardMove(position, from, to));
+    setPick(noPick);
+    play(boardMove(position, from, to, step.role));
   }
 
-  function promote(pending: PendingPromotion, role: PromotionRole) {
-    setPromotion(undefined);
-    controller.move(boardMove(position, pending.from, pending.to, role));
+  const events: BoardEvents = {
+    onMove: (from, to) => playBoardMove(from, to, controller.move),
+    onPremove: (from, to) => playBoardMove(from, to, controller.premove),
+    onPremoveSet: (from, to) => {
+      if (isSquare(from) && isSquare(to)) {
+        setPick(premoveSet(from, to, needsPromotion(position, from, to)));
+      }
+    },
+    onPremoveUnset: () => setPick(premoveCleared),
+  };
+
+  function promote(role: PromotionRole) {
+    setPick(picked(pick, role));
+    if (pick.kind === "picking" && !pick.premove) {
+      controller.move(boardMove(position, pick.from, pick.to, role));
+    }
   }
 
   function cancelPromotion() {
-    setPromotion(undefined);
+    setPick(noPick);
+    board.current?.cancelPremove();
     setRevision((count) => count + 1);
   }
 
   return (
-    <div className="grid gap-6 md:grid-cols-[minmax(0,32rem)_minmax(0,1fr)] md:gap-8">
+    <div className="grid gap-6 md:grid-cols-[minmax(0,32rem)_minmax(17rem,1fr)] md:gap-8">
       <div className="relative isolate self-start">
         <div
           role="img"
@@ -120,20 +154,21 @@ export function PlayTable({ view, game, controller }: PlayTableProps) {
             ply={nodes.length}
             orientation={player}
             turnColor={position.turn}
-            movable={playerTurn && promotion === undefined ? player : undefined}
+            movable={visitorPieces(game, pick)}
             dests={dests}
             lastMove={lastMove}
             check={position.isCheck()}
             revision={revision}
-            onMove={onBoardMove}
+            events={events}
+            ref={board}
           />
         </div>
-        {promotion !== undefined && playerTurn ? (
+        {showsPicker(pick, playerTurn) ? (
           <PromotionPicker
-            to={promotion.to}
+            to={pick.to}
             color={player}
             orientation={player}
-            onPick={(role) => promote(promotion, role)}
+            onPick={promote}
             onCancel={cancelPromotion}
           />
         ) : null}

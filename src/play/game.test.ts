@@ -27,6 +27,7 @@ import {
 
 const stoneBlack: PlaySettings = { stoneColor: "black", level: "club", control: "3+2" };
 const stoneWhite: PlaySettings = { stoneColor: "white", level: "full", control: "unlimited" };
+const moveTwenty = Chess.fromSetup(parseFen("rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 20").unwrap()).unwrap();
 const rookEnding = Chess.fromSetup(parseFen("4r1k1/5pp1/7p/8/8/7P/5PP1/R5K1 w - - 0 40").unwrap()).unwrap();
 
 function move(game: PlayGame, san: string): NormalMove {
@@ -153,10 +154,18 @@ describe("resign", () => {
 });
 
 describe("draw offers", () => {
-  test("are accepted when Stone's own score of the offered position is -0.3 or worse", () => {
-    const offered = alternate(newGame(stoneBlack, Chess.default(), 0), ["e4", "f6"]);
+  test("are accepted from move 20 when Stone's own score of the offered position is -0.3 or worse", () => {
+    const offered = alternate(newGame(stoneBlack, moveTwenty, 0), ["e4", "f6"]);
     const answered = answerDrawOffer(offered, { kind: "cp", cp: 45 }, clockReading(offered, 0), 0);
     expect(answered.end).toEqual({ reason: "agreement", winner: undefined });
+  });
+
+  test("are accepted before move 20, with most pieces on, only when Stone is being mated", () => {
+    const offered = alternate(newGame(stoneBlack, Chess.default(), 0), ["e4", "f6"]);
+    const losing = answerDrawOffer(offered, { kind: "cp", cp: 250 }, clockReading(offered, 0), 0);
+    expect(losing.end).toBeUndefined();
+    const mated = answerDrawOffer(offered, { kind: "mate", moves: 2 }, clockReading(offered, 0), 0);
+    expect(mated.end).toEqual({ reason: "agreement", winner: undefined });
   });
 
   test("are declined otherwise, and can be made again only after another move", () => {

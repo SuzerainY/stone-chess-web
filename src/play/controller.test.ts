@@ -1,6 +1,7 @@
 import { Chess } from "chessops/chess";
 import { INITIAL_FEN, parseFen } from "chessops/fen";
-import { parseSquare } from "chessops/util";
+import { isNormal, type NormalMove } from "chessops/types";
+import { parseSquare, parseUci } from "chessops/util";
 import { beforeEach, describe, expect, test } from "vitest";
 
 import type { Engine, SearchOutcome, SearchRequest } from "@/engine/engine";
@@ -71,7 +72,7 @@ function harness(): Harness {
 }
 
 const flush = () => new Promise((resolve) => setTimeout(resolve, 0));
-const pastTheOpeningFen = "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 10";
+const pastTheOpeningFen = "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 20";
 const pastTheOpening = Chess.fromSetup(parseFen(pastTheOpeningFen).unwrap()).unwrap();
 const e2e4 = { from: parseSquare("e2"), to: parseSquare("e4") };
 const e7e5 = { from: parseSquare("e7"), to: parseSquare("e5") };
@@ -288,5 +289,143 @@ describe("Stone's opening moves", () => {
     expect(h.restarts()).toBe(1);
     expect(h.requests).toHaveLength(2);
     expect(sans(h.controller)).toEqual([]);
+  });
+});
+
+describe("the visitor's premove", () => {
+  const stoneMovesAt = 5_000;
+  let h: Harness;
+
+  beforeEach(async () => {
+    h = harness();
+    h.controller.start({ stoneColor: "black", level: "club", control: "3+2" }, pastTheOpening);
+    h.controller.move(e2e4);
+    h.answer({ kind: "move", move: e7e5, score: undefined });
+    await flush();
+  });
+
+  function stoneMoves() {
+    h.setNow(stoneMovesAt);
+    h.timers[0]?.task();
+  }
+
+  test("is charged only the time from Stone's move to the premove, and earns the increment", () => {
+    stoneMoves();
+    h.setNow(stoneMovesAt + 4);
+    h.controller.premove(g1f3);
+    expect(sans(h.controller)).toEqual(["e4", "e5", "Nf3"]);
+    expect(h.controller.view().game?.clock?.remaining.white).toBe(180_000 - 4 + 2_000);
+  });
+
+  test("keeps Stone's move announced, since it plays in the moment that move shows", () => {
+    stoneMoves();
+    h.controller.premove(g1f3);
+    expect(h.controller.view().announcement).toBe("Stone played e5.");
+  });
+
+  test("shows Stone's move and starts the visitor's clock in one update", () => {
+    const shown: (number | undefined)[] = [];
+    h.controller.subscribe(() => shown.push(h.controller.view().game?.path.length));
+    stoneMoves();
+    expect(shown).toEqual([2]);
+    expect(h.controller.view().game?.clock).toMatchObject({ running: "white", since: stoneMovesAt });
+  });
+
+  test.each([
+    ["a move whose piece has gone", { from: parseSquare("e2"), to: parseSquare("e4") }],
+    ["a move onto a square its own side holds", { from: parseSquare("d1"), to: parseSquare("d2") }],
+  ])("drops %s without playing it or asking Stone", (_, move) => {
+    stoneMoves();
+    h.controller.premove(move);
+    h.controller.move(move);
+    expect(sans(h.controller)).toEqual(["e4", "e5"]);
+    expect(h.requests).toHaveLength(1);
+    expect(h.controller.view().game?.clock?.running).toBe("white");
+  });
+});
+
+describe("a premove made before Stone's first move", () => {
+  test("is free like any first move: it earns no increment and the clocks start after it", async () => {
+    const h = harness();
+    h.controller.start({ stoneColor: "white", level: "club", control: "3+2" }, pastTheOpening);
+    h.answer({ kind: "move", move: e2e4, score: undefined });
+    await flush();
+    h.setNow(3_000);
+    h.timers[0]?.task();
+    h.setNow(3_004);
+    h.controller.premove(e7e5);
+    expect(h.controller.view().game?.clock).toMatchObject({
+      remaining: { white: 180_000, black: 180_000 },
+      running: "white",
+      since: 3_004,
+    });
+  });
+});
+
+function uciMove(uci: string): NormalMove {
+  const move = parseUci(uci);
+  if (move === undefined || !isNormal(move)) {
+    throw new Error(`not a normal move: ${uci}`);
+  }
+  return move;
+}
+
+describe("a premove when Stone's move ends the game", () => {
+  test.each([
+    ["checkmate", "rnbqkbnr/pppp1ppp/8/4p3/6P1/5P2/PPPPP2P/RNBQKBNR b KQkq - 0 10", "d8h4", "e2e4"],
+    ["stalemate", "7k/8/8/8/8/8/5q2/7K b - - 0 60", "f2g3", "h1g1"],
+    ["fiftyMoves", "7k/8/8/8/8/8/8/R6K b - - 99 80", "h8g7", "a1a7"],
+    ["insufficientMaterial", "7k/8/8/8/8/5n2/8/6NK b - - 0 60", "f3g1", "h1g2"],
+  ] as const)(
+    "is never played after %s, and the visitor's clock never starts",
+    async (reason, fen, stoneMove, premove) => {
+      const h = harness();
+      const start = Chess.fromSetup(parseFen(fen).unwrap()).unwrap();
+      h.controller.start({ stoneColor: "black", level: "club", control: "3+2" }, start);
+      h.answer({ kind: "move", move: uciMove(stoneMove), score: undefined });
+      await flush();
+      h.timers[0]?.task();
+      h.controller.premove(uciMove(premove));
+      const game = h.controller.view().game;
+      expect(game?.path).toHaveLength(1);
+      expect(game?.end?.reason).toBe(reason);
+      expect(game?.clock?.running).toBeUndefined();
+    },
+  );
+});
+
+describe("a premove when Stone's move repeats the position a third time", () => {
+  test("is never played, and the visitor's clock never starts", async () => {
+    const h = harness();
+    h.controller.start({ stoneColor: "black", level: "club", control: "3+2" }, pastTheOpening);
+    const shuffle = [
+      ["g1f3", "g8f6"],
+      ["f3g1", "f6g8"],
+      ["g1f3", "g8f6"],
+      ["f3g1", "f6g8"],
+    ] as const;
+    for (const [visitor, stone] of shuffle) {
+      h.controller.move(uciMove(visitor));
+      h.answer({ kind: "move", move: uciMove(stone), score: undefined });
+      await flush();
+      h.timers.at(-1)?.task();
+    }
+    h.controller.premove(g1f3);
+    const game = h.controller.view().game;
+    expect(game?.path).toHaveLength(8);
+    expect(game?.end?.reason).toBe("threefold");
+    expect(game?.clock?.running).toBeUndefined();
+  });
+});
+
+describe("a move made while Stone is to move", () => {
+  test("is not played, even when it is legal for Stone", () => {
+    const h = harness();
+    h.controller.start({ stoneColor: "black", level: "club", control: "3+2" }, pastTheOpening);
+    h.controller.move(e2e4);
+    h.controller.premove(e7e5);
+    h.controller.move(e7e5);
+    expect(sans(h.controller)).toEqual(["e4"]);
+    expect(h.requests).toHaveLength(1);
   });
 });
