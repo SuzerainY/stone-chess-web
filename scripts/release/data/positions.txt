@@ -61,10 +61,12 @@ opening startpos moves d2d4 e7e5 d4e5 b8c6 g1f3 d8e7 d1d5 f7f6 e5f6 g8f6 d5b3 d7
 # UNBALANCED: Sicilian Wing Gambit, Black a pawn up (15 plies)
 opening startpos moves e2e4 c7c5 b2b4 c5b4 a2a3 d7d5 e4d5 d8d5 g1f3 e7e5 a3b4 f8b4 c2c3 b4e7 d2d4
 # Middlegame and ending: scripts/release/sample-positions.ts with seed 20261218, from held-out.txt
-# (sha256 741479457fb40250abab033946d3af474068ae1cc7e7478c0ddc3d9cd26bd54f, 199236 lines), 524 scored.
+# (sha256 741479457fb40250abab033946d3af474068ae1cc7e7478c0ddc3d9cd26bd54f, 199236 lines).
 # Ending: material weight 8 or less. Middlegame: more, from game ply 24.
-# Banded by Stockfish 19 at 1000000 nodes, Threads 1, Hash 16, after ucinewgame;
-# halfmove clocks set to 0.
+# Only positions 250 cp or less from level for Stone 0.3.0 at 50000 nodes, with the site's
+# desktop options, after ucinewgame: 596 scored.
+# Banded by Stockfish 19 at 1000000 nodes, Threads 1, Hash 16, after ucinewgame: 313 scored.
+# Halfmove clocks set to 0.
 # middlegame, |score| 0-59 cp
 middlegame fen r1bq1rk1/1p5p/4pnp1/p2p1n2/Pb1P4/N2BPN2/RP1B1PP1/3QK2R w K - 0 14
 middlegame fen 3r1rk1/2p3pp/1pnq4/pQ1b4/P2Pp3/2B1P2P/1P2B1P1/3RR1K1 w - - 0 25
@@ -111,21 +113,21 @@ ending fen 8/5k2/5P2/4K3/3B4/8/4b3/8 b - - 0 123
 ending fen 8/5k2/6p1/5p1p/5P1P/2Q3P1/3K4/6q1 b - - 0 69
 # ending, |score| 60-149 cp
 ending fen 8/3bk3/1R6/1p2P3/pK6/8/8/8 w - - 0 64
-ending fen 5R2/2kp2p1/4r1P1/6P1/6K1/8/1P6/8 w - - 0 48
 ending fen 8/2p2k2/p7/P7/4KP2/2N3r1/1P1r4/R7 w - - 0 42
 ending fen 8/2k1p3/3rP1B1/p1p2p1p/P4b2/2P4P/1PK4P/4R3 w - - 0 31
 ending fen r7/5k1p/1R4pP/p7/5P2/4P3/4K1P1/8 w - - 0 37
+ending fen 3R4/2p2p2/6b1/3Pb2p/2k1N1p1/4K1P1/7P/8 w - - 0 55
 ending fen 7r/p1p2k1p/6p1/4nb2/R5P1/1PK5/7P/5R2 b - - 0 28
 ending fen 3r2k1/1p5p/4p3/8/2Pp4/PK1P2P1/8/R7 b - - 0 35
 ending fen 4b3/8/3k4/2p1bp2/3p1N2/3P2P1/3PK3/2B5 b - - 0 58
 ending fen 6k1/p1p1b1pp/2B1P3/2p1R3/P5P1/3P4/1PK5/r7 b - - 0 39
-ending fen r7/3R4/4p2P/2k1P1P1/4b3/p3N3/K7/8 b - - 0 53
+ending fen 8/p4k2/1pp1r3/7p/3PBn2/2P3K1/7P/4R3 b - - 0 41
 # ending, |score| 150-280 cp
 ending fen 8/8/2k5/4R3/p1r4p/7P/5PK1/8 w - - 0 42
-ending fen 8/7p/2p5/3bBkP1/1P3P2/3r2PK/8/1R6 w - - 0 43
 ending fen 8/3Q2p1/5p1k/4p2p/2r5/4K1P1/7P/8 w - - 0 59
 ending fen 8/p1b5/P4k2/2p5/3p2P1/3PpK2/4N3/8 w - - 0 71
 ending fen 8/2k5/3r2p1/4Np1p/p4P1P/RbK1P3/8/8 w - - 0 66
+ending fen 2R5/8/1p1b3r/p3k2P/P5P1/1P3K2/8/8 w - - 0 50
 ending fen r4b2/2p4k/p1n5/1p2p1B1/P3N2P/1PP2P2/8/4K2R b K - 0 26
 ending fen 2r3k1/pp1nppb1/7p/6p1/2P1P1P1/B4P2/P2N3P/5RK1 b - - 0 22
 ending fen 6r1/3R4/4p1p1/1pk1N2p/1n2PP1P/1P3KP1/8/8 b - - 0 34

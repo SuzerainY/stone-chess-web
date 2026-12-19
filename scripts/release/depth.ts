@@ -31,9 +31,9 @@ export const depthNodeLimits: readonly number[] = [400, 10_000];
 
 export const fewestLegalMoves = 6;
 
-export const clubNodeLimit = 400;
+export const clubFloorDepth = 2;
 
-export const clubMiddlegameDepthFloor = 2;
+export const clubFloorPositions = 8;
 
 const completedPattern = /^info depth (\d+) .*\bscore (cp|mate) -?\d+\b/;
 
@@ -54,13 +54,22 @@ export function completedDepth(info: readonly string[]): DepthResult | undefined
   return last[2] === "mate" ? { kind: "mate" } : { kind: "depth", depth: Number(last[1]) };
 }
 
+export function measuredLimits(clubNodes: number): readonly number[] {
+  return [...new Set([...depthNodeLimits, clubNodes])].sort((a, b) => a - b);
+}
+
+export function baselineRows(rows: readonly DepthRow[]): readonly DepthRow[] {
+  return rows.filter((row) => depthNodeLimits.includes(row.nodes));
+}
+
 export async function measureDepths(
   engine: UciEngine,
   positions: readonly SetPosition[],
+  limits: readonly number[],
 ): Promise<readonly DepthRow[]> {
   const rows: DepthRow[] = [];
   for (const position of positions) {
-    for (const nodes of depthNodeLimits) {
+    for (const nodes of limits) {
       await engine.newGame();
       const search = await engine.search(searchPosition(position), `go nodes ${nodes}`);
       const result = completedDepth(search.info);
@@ -162,22 +171,22 @@ function phaseDepths(
   };
 }
 
-export function depthsByPhase(reference: readonly DepthRow[], candidate: readonly DepthRow[]): readonly PhaseDepths[] {
+export function depthsByPhase(
+  reference: readonly DepthRow[],
+  candidate: readonly DepthRow[],
+  limits: readonly number[],
+): readonly PhaseDepths[] {
   const candidateRows = new Map(candidate.map((row) => [rowKey(row), row]));
-  return phases.flatMap((phase) =>
-    depthNodeLimits.map((nodes) => phaseDepths(phase, nodes, reference, candidateRows)),
-  );
+  return phases.flatMap((phase) => limits.map((nodes) => phaseDepths(phase, nodes, reference, candidateRows)));
 }
 
-export function depthVerdict(summary: readonly PhaseDepths[]): DepthVerdict {
-  const depth = summary.find((row) => row.phase === "middlegame" && row.nodes === clubNodeLimit)?.candidate;
-  if (depth === undefined) {
-    return { pass: false, reason: `no middlegame position has a depth at ${clubNodeLimit} nodes` };
-  }
-  const measured = `the median middlegame depth at ${clubNodeLimit} nodes is ${depth}`;
-  return depth < clubMiddlegameDepthFloor
-    ? { pass: false, reason: `${measured}, below ${clubMiddlegameDepthFloor}: Club needs the horizon picker` }
-    : { pass: true, reason: measured };
+export function depthVerdict(candidate: readonly DepthRow[], clubNodes: number): DepthVerdict {
+  const middlegames = candidate.filter((row) => row.phase === "middlegame" && row.nodes === clubNodes);
+  const deep = middlegames.filter((row) => (depthOf(row) ?? 0) >= clubFloorDepth).length;
+  const measured = `${deep} of ${middlegames.length} middlegame positions complete depth ${clubFloorDepth} at Club's ${clubNodes} nodes`;
+  return deep < clubFloorPositions
+    ? { pass: false, reason: `${measured}, fewer than ${clubFloorPositions}: Club needs the horizon picker` }
+    : { pass: true, reason: `${measured}, at least ${clubFloorPositions}` };
 }
 
 function cell(value: number | undefined): string {

@@ -3,14 +3,18 @@ import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { parseArgs } from "node:util";
 
+import { levelStrengths, nodeLimit } from "@/play/levels";
+
 import {
   baselineDifferences,
+  baselineRows,
   depthProblem,
   depthsByPhase,
   depthVerdict,
   formatDepthRows,
   formatDepthSummary,
   measureDepths,
+  measuredLimits,
   parseDepthRows,
   type DepthRow,
 } from "./depth";
@@ -38,10 +42,15 @@ async function readPositions(): Promise<readonly SetPosition[]> {
   return parsed.positions;
 }
 
-async function measure(release: Release, workDir: string, positions: readonly SetPosition[]) {
+async function measure(
+  release: Release,
+  workDir: string,
+  positions: readonly SetPosition[],
+  limits: readonly number[],
+) {
   const engine = await startStone(release, await buildStone(release, workDir));
   try {
-    return await measureDepths(engine, positions);
+    return await measureDepths(engine, positions, limits);
   } finally {
     await engine.close();
   }
@@ -55,23 +64,34 @@ async function readBaseline(): Promise<readonly DepthRow[]> {
   return rows;
 }
 
+function clubNodeLimit(): number {
+  const nodes = nodeLimit(levelStrengths.club);
+  if (nodes === undefined) {
+    throw new Error("Club has no node limit");
+  }
+  return nodes;
+}
+
 async function check(workDir: string, writeBaseline: boolean): Promise<number> {
   const positions = await readPositions();
-  const reference = await measure(referenceRelease, workDir, positions);
+  const clubNodes = clubNodeLimit();
+  const limits = measuredLimits(clubNodes);
+  const reference = await measure(referenceRelease, workDir, positions, limits);
   if (writeBaseline) {
-    await writeFile(baselineFile, formatDepthRows(reference));
-    console.log(`wrote ${baselineFile}: ${reference.length} searches`);
+    const rows = baselineRows(reference);
+    await writeFile(baselineFile, formatDepthRows(rows));
+    console.log(`wrote ${baselineFile}: ${rows.length} searches`);
     return exitCodes.pass;
   }
-  const differences = baselineDifferences(await readBaseline(), reference);
+  const differences = baselineDifferences(await readBaseline(), baselineRows(reference));
   if (differences.length > 0) {
     throw new Error(`${referenceRelease.tag} no longer gives its baseline:\n${differences.join("\n")}`);
   }
-  const candidate = await measure(pinnedRelease, workDir, positions);
+  const candidate = await measure(pinnedRelease, workDir, positions, limits);
   const rowsFile = join(workDir, `depth-${pinnedRelease.tag}.tsv`);
   await writeFile(rowsFile, formatDepthRows(candidate));
-  const summary = depthsByPhase(reference, candidate);
-  const verdict = depthVerdict(summary);
+  const summary = depthsByPhase(reference, candidate, limits);
+  const verdict = depthVerdict(candidate, clubNodes);
   console.log(formatDepthSummary(summary, referenceRelease.tag, pinnedRelease.tag));
   console.log(`every search: ${rowsFile}`);
   console.log(`${verdict.pass ? "PASS" : "FAIL"}: ${verdict.reason}`);

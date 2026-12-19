@@ -4,6 +4,7 @@ import { describe, expect, test } from "vitest";
 
 import {
   baselineDifferences,
+  baselineRows,
   completedDepth,
   depthProblem,
   depthsByPhase,
@@ -12,6 +13,7 @@ import {
   formatDepthSummary,
   lowerMedian,
   measureDepths,
+  measuredLimits,
   parseDepthRows,
   type DepthRow,
   type PhaseDepths,
@@ -123,7 +125,7 @@ describe("depthsByPhase", () => {
       row("middlegame", 400, "c", 4),
       row("middlegame", 10_000, "a", 8),
     ];
-    const summary = depthsByPhase(reference, candidate);
+    const summary = depthsByPhase(reference, candidate, [400, 10_000]);
     expect(summary.filter((entry) => entry.phase === "middlegame")).toEqual([
       { phase: "middlegame", nodes: 400, positions: 1, mates: 2, reference: 2, candidate: 1 },
       { phase: "middlegame", nodes: 10_000, positions: 1, mates: 0, reference: 7, candidate: 8 },
@@ -139,28 +141,60 @@ describe("depthsByPhase", () => {
   });
 });
 
-describe("depthVerdict", () => {
-  function club(candidate: number | undefined): readonly PhaseDepths[] {
+describe("measuredLimits and baselineRows", () => {
+  test.each([
+    [400, [400, 10_000]],
+    [10_000, [400, 10_000]],
+    [700, [400, 700, 10_000]],
+  ])("with Club at %i nodes, measures at %o", (club, limits) => {
+    expect(measuredLimits(club)).toEqual(limits);
+  });
+
+  test("keeps only the 400 and 10,000 node rows for the baseline", () => {
+    const rows = [row("opening", 400, "a", 2), row("opening", 700, "a", 2), row("opening", 10_000, "a", 5)];
+    expect(baselineRows(rows).map((entry) => entry.nodes)).toEqual([400, 10_000]);
+  });
+});
+
+describe("depthVerdict, Club's floor", () => {
+  function middlegames(deep: number, nodes = 400): readonly DepthRow[] {
+    const depths = Array.from({ length: 30 }, (_, index) => (index < deep ? 2 : 1));
     return [
-      { phase: "opening", nodes: 400, positions: 30, mates: 0, reference: 1, candidate: 1 },
-      { phase: "middlegame", nodes: 400, positions: 30, mates: 0, reference: 2, candidate },
+      ...depths.map((depth, index) => row("middlegame", nodes, `m${index}`, depth)),
+      ...Array.from({ length: 30 }, (_, index) => row("ending", nodes, `e${index}`, 3)),
     ];
   }
 
   test.each([
-    [3, true],
-    [2, true],
-    [1, false],
-    [undefined, false],
-  ])("with a median middlegame depth of %s at 400 nodes, passes: %s", (depth, pass) => {
-    expect(depthVerdict(club(depth)).pass).toBe(pass);
+    [13, true],
+    [8, true],
+    [7, false],
+    [0, false],
+  ])("with %i of 30 middlegame positions at depth 2, passes: %s", (deep, pass) => {
+    expect(depthVerdict(middlegames(deep), 400).pass).toBe(pass);
+  });
+
+  test("counts depth 2 or more, but not a mate, at Club's own node limit", () => {
+    const rows = [
+      ...middlegames(7, 700),
+      row("middlegame", 700, "deeper", 5),
+      row("middlegame", 700, "mated", "mate"),
+      ...middlegames(30, 400),
+    ];
+    expect(depthVerdict(rows, 700)).toEqual({
+      pass: true,
+      reason: "8 of 32 middlegame positions complete depth 2 at Club's 700 nodes, at least 8",
+    });
   });
 
   test("prints the summary as a table with both tags", () => {
-    expect(formatDepthSummary(club(1), "v0.3.0", "v1.0.0")).toBe(
-      "phase\tnodes\tpositions\tmates dropped\tv0.3.0\tv1.0.0\nopening\t400\t30\t0\t1\t1\nmiddlegame\t400\t30\t0\t2\t1",
+    const summary: readonly PhaseDepths[] = [
+      { phase: "opening", nodes: 400, positions: 30, mates: 0, reference: 1, candidate: 1 },
+      { phase: "middlegame", nodes: 400, positions: 29, mates: 1, reference: 2, candidate: undefined },
+    ];
+    expect(formatDepthSummary(summary, "v0.3.0", "v1.0.0")).toBe(
+      "phase\tnodes\tpositions\tmates dropped\tv0.3.0\tv1.0.0\nopening\t400\t30\t0\t1\t1\nmiddlegame\t400\t29\t1\t2\t-",
     );
-    expect(formatDepthSummary(club(undefined), "a", "b").split("\n").at(-1)).toBe("middlegame\t400\t30\t0\t2\t-");
   });
 });
 
@@ -171,7 +205,7 @@ describe("measureDepths", () => {
       setPosition("opening startpos moves e2e4 e7e5"),
       setPosition("ending fen 6k1/5ppp/8/8/8/8/5PPP/R5K1 w - - 0 40"),
     ];
-    const rows = await measureDepths(engine, positions);
+    const rows = await measureDepths(engine, positions, [400, 10_000]);
     await engine.close();
     expect(rows.map((entry) => [entry.phase, entry.nodes, entry.result])).toEqual([
       ["opening", 400, { kind: "mate" }],

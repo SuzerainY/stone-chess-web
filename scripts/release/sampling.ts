@@ -22,7 +22,9 @@ export type Sampled = Candidate & { readonly band: number; readonly cp: number }
 
 export type ScoreFen = (fen: string) => Promise<Score | undefined>;
 
-export type Sample = { readonly chosen: readonly Sampled[]; readonly scored: number };
+export type Scorers = { readonly reference: ScoreFen; readonly band: ScoreFen };
+
+export type Sample = { readonly chosen: readonly Sampled[]; readonly referenceScored: number; readonly bandScored: number };
 
 export const sampledPhases: readonly SampledPhase[] = ["middlegame", "ending"];
 
@@ -33,6 +35,8 @@ export const middlegameFirstPly = 24;
 export const bandBelowCp: readonly number[] = [60, 150, 281];
 
 export const positionsPerCell = 5;
+
+export const referenceLimitCp = 250;
 
 const sides: readonly Color[] = ["white", "black"];
 
@@ -51,6 +55,10 @@ export function bandOf(score: Score): number | undefined {
   }
   const band = bandBelowCp.findIndex((bound) => Math.abs(score.cp) < bound);
   return band < 0 ? undefined : band;
+}
+
+export function withinReferenceLimit(score: Score | undefined): boolean {
+  return score?.kind === "cp" && Math.abs(score.cp) <= referenceLimitCp;
 }
 
 export function candidateFrom(line: string): Candidate | undefined {
@@ -85,14 +93,15 @@ function cellOrder(entry: Sampled): number {
 export async function samplePositions(
   lines: readonly string[],
   random: () => number,
-  score: ScoreFen,
+  scorers: Scorers,
 ): Promise<Sample> {
   const filled = new Map<string, number>();
   const wanted = sampledPhases.length * sides.length * bandBelowCp.length * positionsPerCell;
   const isFull = (phase: SampledPhase, side: Color, band: number) =>
     (filled.get(cellKey(phase, side, band)) ?? 0) >= positionsPerCell;
   const chosen: Sampled[] = [];
-  let scored = 0;
+  let referenceScored = 0;
+  let bandScored = 0;
   for (const line of shuffled(lines, random)) {
     if (chosen.length === wanted) {
       break;
@@ -104,8 +113,12 @@ export async function samplePositions(
     if (bandBelowCp.every((_bound, band) => isFull(candidate.phase, candidate.side, band))) {
       continue;
     }
-    const result = await score(candidate.fen);
-    scored += 1;
+    referenceScored += 1;
+    if (!withinReferenceLimit(await scorers.reference(candidate.fen))) {
+      continue;
+    }
+    const result = await scorers.band(candidate.fen);
+    bandScored += 1;
     const band = result === undefined ? undefined : bandOf(result);
     if (result?.kind !== "cp" || band === undefined || isFull(candidate.phase, candidate.side, band)) {
       continue;
@@ -114,7 +127,7 @@ export async function samplePositions(
     filled.set(key, (filled.get(key) ?? 0) + 1);
     chosen.push({ ...candidate, band, cp: result.cp });
   }
-  return { chosen: [...chosen].sort((a, b) => cellOrder(a) - cellOrder(b)), scored };
+  return { chosen: [...chosen].sort((a, b) => cellOrder(a) - cellOrder(b)), referenceScored, bandScored };
 }
 
 function bandName(band: number): string {

@@ -5,7 +5,15 @@ import { describe, expect, test } from "vitest";
 import type { Score } from "@/engine/score";
 import { seededRandom } from "@/play/random";
 
-import { bandOf, candidateFrom, formatSample, sampledPhase, samplePositions, shuffled } from "./sampling";
+import {
+  bandOf,
+  candidateFrom,
+  formatSample,
+  sampledPhase,
+  samplePositions,
+  shuffled,
+  withinReferenceLimit,
+} from "./sampling";
 
 function position(fen: string): Chess {
   return Chess.fromSetup(parseFen(fen).unwrap()).unwrap();
@@ -81,8 +89,11 @@ describe("samplePositions", () => {
   test("fills each band at most five deep, skips mates, and orders by phase, band and side", async () => {
     const lines = Array.from({ length: 20 }, (_, index) => middlegame(20 + index));
     const scores = new Map(lines.map((line, index) => [candidateFrom(line)?.fen, index === 0 ? undefined : cp(index * 15)]));
-    const sample = await samplePositions(lines, seededRandom(1), async (fen) => scores.get(fen));
-    expect(sample.scored).toBe(20);
+    const sample = await samplePositions(lines, seededRandom(1), {
+      reference: async () => cp(0),
+      band: async (fen) => scores.get(fen),
+    });
+    expect(sample.bandScored).toBe(20);
     expect(sample.chosen.map((entry) => entry.band)).toEqual([0, 0, 0, 1, 1, 1, 1, 1, 2, 2, 2, 2, 2]);
     expect(sample.chosen.every((entry) => entry.phase === "middlegame" && entry.side === "white")).toBe(true);
   });
@@ -92,14 +103,52 @@ describe("samplePositions", () => {
     const lines = [...white, middlegame(50, "b")];
     const bandScores = [10, 100, 200];
     let calls = 0;
-    const sample = await samplePositions(lines, seededRandom(3), async (fen) => {
-      calls += 1;
-      return cp(bandScores[Number(fen.split(" ")[5]) % 3] ?? 0);
+    const sample = await samplePositions(lines, seededRandom(3), {
+      reference: async () => cp(0),
+      band: async (fen) => {
+        calls += 1;
+        return cp(bandScores[Number(fen.split(" ")[5]) % 3] ?? 0);
+      },
     });
     expect(sample.chosen.filter((entry) => entry.side === "white")).toHaveLength(15);
     expect(sample.chosen.filter((entry) => entry.side === "black")).toHaveLength(1);
-    expect(sample.scored).toBe(calls);
+    expect(sample.bandScored).toBe(calls);
+    expect(sample.referenceScored).toBe(calls);
     expect(calls).toBeLessThan(lines.length);
+  });
+
+  test("replaces a position v0.3.0 scores beyond 250 cp with the next one of its band, unscored by Stockfish", async () => {
+    const lines = Array.from({ length: 12 }, (_, index) => middlegame(20 + index));
+    const seed = 5;
+    const band = async () => cp(30);
+    const unscreened = await samplePositions(lines, seededRandom(seed), { reference: async () => cp(0), band });
+    const dropped = unscreened.chosen[1]?.fen;
+    let bandCalls = 0;
+    const screened = await samplePositions(lines, seededRandom(seed), {
+      reference: async (fen) => (fen === dropped ? cp(-251) : cp(250)),
+      band: async () => {
+        bandCalls += 1;
+        return band();
+      },
+    });
+    const kept = unscreened.chosen.filter((entry) => entry.fen !== dropped).map((entry) => entry.fen);
+    expect(screened.chosen.map((entry) => entry.fen).slice(0, 4)).toEqual(kept);
+    expect(screened.chosen).toHaveLength(5);
+    expect(screened.chosen[4]?.fen).not.toBe(dropped);
+    expect(bandCalls).toBe(screened.referenceScored - 1);
+  });
+});
+
+describe("withinReferenceLimit", () => {
+  test.each([
+    [cp(250), true],
+    [cp(-250), true],
+    [cp(251), false],
+    [cp(-251), false],
+    [{ kind: "mate", moves: 9 } as const, false],
+    [undefined, false],
+  ])("keeps v0.3.0's score %o: %s", (score, within) => {
+    expect(withinReferenceLimit(score)).toBe(within);
   });
 });
 
