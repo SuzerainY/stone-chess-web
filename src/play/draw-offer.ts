@@ -66,7 +66,7 @@ const materialWeight: Readonly<Record<Role, number>> = {
   king: 0,
 };
 
-function materialOnBoard(board: Board): number {
+export function materialOnBoard(board: Board): number {
   return ROLES.reduce((total, role) => total + materialWeight[role] * board[role].size(), 0);
 }
 

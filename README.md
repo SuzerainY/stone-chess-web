@@ -6,7 +6,7 @@ It is a [Next.js](https://nextjs.org) site (App Router, TypeScript, Tailwind CSS
 ## Requirements
 
 Node.js 20.9 or later and npm. Adding shadcn/ui components with the CLI needs Node.js 20.18.1 or later.
-Building the engine for the browser needs git, Go and a POSIX shell; the script fetches the Go toolchain the pinned engine names.
+Building the engine for the browser needs git, Go and a POSIX shell; the script fetches the Go toolchain the pinned engine names. The release checks need the same.
 
 ## Commands
 
@@ -20,6 +20,7 @@ Building the engine for the browser needs git, Go and a POSIX shell; the script 
 | Production build | `npm run build` |
 | Serve the production build | `npm run start` |
 | Build the pinned engine to WebAssembly and check its bench node count | `sh scripts/build-engine.sh` |
+| Run a release check (see [Updating Stone](#updating-stone)) | `npm run check:<name> -- <args>` |
 
 ## Editing the copy
 
@@ -55,7 +56,12 @@ A check shown without a command is run by a script that a tooling PR adds before
 **Every release**
 
 - **Bench equality.** `build-engine.sh` fails unless the native and wasm bench node counts both equal `benchNodes`. Equal counts back the copy's "the same moves as the downloadable engine".
-- **Depth at the node limits.** The median completed depth at 400 and 10,000 nodes, split into opening, middlegame and ending positions, against a v0.3.0 baseline measured once and committed as data.
+- **Depth at the node limits.** `npm run check:depth -- <work-dir>`. The median completed depth at 400 and 10,000 nodes, split into opening, middlegame and ending positions, against a v0.3.0 baseline measured once and committed as data.
+  - The check builds v0.3.0 and the pinned tag natively into `<work-dir>`, a folder outside the repository that keeps the builds for the next run, and checks each build's bench node count and UCI name every time.
+  - Both search each position in [scripts/release/data/positions.txt](scripts/release/data/positions.txt) from `ucinewgame` with the site's desktop options. A position's depth is that of the last scored `info` line. A position where either build reports a mate at a limit is left out of both medians there.
+  - v0.3.0 must reproduce [its baseline](scripts/release/data/depth-v0.3.0.tsv) exactly, or the run is invalid (exit code 2). The check fails (exit code 1) if the new build's median middlegame depth at 400 nodes is below 2: Club then needs the horizon picker.
+  - `--write-baseline` rewrites the baseline, only when the position set changes.
+  - The set's notes say where its positions come from. The middlegame and ending positions were drawn from held-out self-play positions by `npm run sample:positions -- <held-out.txt> <stockfish> <seed> <out-file>`, banded by Stockfish's score so that neither build's score chooses them.
 - **Drift match.** The new build at a level's current node limit against v0.3.0 at the level's original limit (400 or 10,000). v0.3.0 is built from its tag with its go.mod toolchain, never taken from a kept binary.
   - 400 games on our book, with `-repeat`, concurrency 1 and Hash 16.
   - |Δ| ≤ 30 Elo keeps the level, and |Δ| ≥ 70 re-sets it.
@@ -97,7 +103,8 @@ Bench equality across the native AVX2, wasm SIMD and wasm scalar builds is part 
 | `src/play/` | The Play game model: levels, clocks, search requests, pacing, draw offers, the local record and the controller |
 | `src/engine/` | Stone in a Web Worker: the pinned version, the `fs` shim, UCI parsing and engine options |
 | `public/engine/` | The pinned engine's WebAssembly build, `wasm_exec.js`, licences and checksums, written by `scripts/build-engine.sh` |
-| `scripts/` | Shell scripts, such as the engine build |
+| `scripts/` | Shell scripts: the engine build, and the native build of any tag for the release checks |
+| `scripts/release/` | The release checks, run by `vite-node` with the site's own code; their tests, and the position sets and baselines in `data/` |
 | `docs/` | Design documents, such as the Play and Analyze spec |
 | `src/assets/` | The logo used in the header and hero |
 
