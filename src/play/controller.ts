@@ -77,6 +77,7 @@ export type PlayController = {
   readonly connect: () => () => void;
   readonly start: (settings: PlaySettings, start: Chess) => void;
   readonly move: (move: NormalMove) => void;
+  readonly premove: (move: NormalMove) => void;
   readonly takeBack: () => void;
   readonly offerDraw: () => void;
   readonly resign: () => void;
@@ -369,6 +370,15 @@ export function createPlayController(deps: PlayDependencies): PlayController {
     });
   }
 
+  function playPlayer(move: NormalMove, spoken: string | undefined) {
+    withGame((game, now) => {
+      const line = lineOf(game);
+      if (isPlayerTurn(game, line) && line.current.isLegal(move)) {
+        commit(playPlayerMove(game, move, now), now, { spoken });
+      }
+    });
+  }
+
   function restartFailedEngine() {
     if (view.engine === "failed") {
       engine?.restart();
@@ -408,11 +418,10 @@ export function createPlayController(deps: PlayDependencies): PlayController {
       commit(newGame(settings, start, now), now);
     },
     move(move) {
-      withGame((game, now) => {
-        if (isPlayerTurn(game, lineOf(game))) {
-          commit(playPlayerMove(game, move, now), now);
-        }
-      });
+      playPlayer(move, undefined);
+    },
+    premove(move) {
+      playPlayer(move, view.announcement);
     },
     takeBack() {
       withGame((game, now) => commit(takeBack(game, now), now));
