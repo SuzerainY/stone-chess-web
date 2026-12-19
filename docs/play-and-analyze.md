@@ -70,6 +70,7 @@ On a phone, the board is full width. Below it sit the clocks or a thin eval bar,
 - **Promotion always shows a picker.** It never queens automatically.
   - As on Lichess, the board dims and the choices stand on the promotion file, from the promotion square back: queen, knight, rook, bishop.
   - A tap anywhere else, Escape or moving focus out of the picker cancels the move. A typed move such as `e8=N` needs no picker.
+- **Premoves,** as on Lichess: one at a time, at every level and clock. A premove plays the moment Stone's move shows, if it is still legal; otherwise it is dropped. It costs the time it takes, about none, and earns the increment. A premove to the last rank opens the picker when it is made. The end of the game, a takeback, a new game, a click on an empty square, a right-click or Escape clears it.
 - **Play from a position:** set one up by FEN, or press "Play from here" in Analyze.
 - **No visitor rating.** A local win, draw and loss record is kept for each level. A link sends anyone who wants rated games to StoneChessGo on Lichess.
 - **The result screen** offers "Analyze this game" once Analyze exists, plus Copy PGN and "Open in Lichess analysis".
@@ -185,7 +186,6 @@ The approaches considered:
    - Chess960, once the engine supports it;
    - comparing releases from the first wasm release on, starting with "Play an older Stone";
    - a measurement of TinyGo;
-   - premoves;
    - openings sampled from our CC0 book.
 
 Never:
