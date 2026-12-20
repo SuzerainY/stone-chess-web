@@ -2,7 +2,15 @@ import { fileURLToPath } from "node:url";
 
 import { describe, expect, test } from "vitest";
 
-import { advertisedOptions, engineName, finalScore, optionProblem, startUci, type UciEngine } from "./stone-process";
+import {
+  advertisedOptions,
+  engineName,
+  finalScore,
+  optionProblem,
+  siteScore,
+  startUci,
+  type UciEngine,
+} from "./stone-process";
 
 const fakeEngine = fileURLToPath(new URL("./testdata/fake-uci.mjs", import.meta.url));
 
@@ -98,5 +106,15 @@ describe("finalScore", () => {
     [["info string nothing"], undefined],
   ])("keeps the side to move's last exact score in %o", (info, score) => {
     expect(finalScore(info)).toEqual(score);
+  });
+});
+
+describe("siteScore", () => {
+  test("keeps the last scored info line from White's view, as the site's engine does", () => {
+    const info = ["info depth 9 score cp 31 nodes 5", "info depth 10 score cp -12 nodes 9", "info string x"];
+    expect(siteScore(info, "white")).toEqual({ kind: "cp", cp: -12 });
+    expect(siteScore(info, "black")).toEqual({ kind: "cp", cp: 12 });
+    expect(siteScore(["info depth 3 score mate 2 nodes 9"], "black")).toEqual({ kind: "mate", moves: -2 });
+    expect(siteScore(["info string nothing"], "white")).toBeUndefined();
   });
 });

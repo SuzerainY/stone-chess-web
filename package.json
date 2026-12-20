@@ -11,6 +11,7 @@
     "typecheck": "next typegen && tsc --noEmit",
     "test": "vitest run",
     "check:depth": "vite-node -c vitest.config.ts scripts/release/check-depth.ts --",
+    "check:draws": "vite-node -c vitest.config.ts scripts/release/check-draws.ts --",
     "sample:positions": "vite-node -c vitest.config.ts scripts/release/sample-positions.ts --"
   },
   "dependencies": {

@@ -67,6 +67,11 @@ A check shown without a command is run by a script that a tooling PR adds before
   - 400 games on our book, with `-repeat`, concurrency 1 and Hash 16.
   - |Δ| ≤ 30 Elo keeps the level, and |Δ| ≥ 70 re-sets it.
   - Between 30 and 70, play 800 more games and decide on all 1,200: below 50 keeps the level, 50 or more re-sets it.
+- **Draw offers.** `npm run check:draws -- <work-dir>`. 20 fixed positions in [scripts/release/data/draw-offers.txt](scripts/release/data/draw-offers.txt), each with the visitor to move, run through the site's own rule in [src/play/draw-offer.ts](src/play/draw-offer.ts) after a `go nodes 50000` search from `ucinewgame`, against the golden file's accepts and declines. A search-only change can flip a verdict, so this runs for every release.
+  - v0.3.0 must reproduce every golden score exactly, or the run is invalid (exit code 2). The check refuses a golden file whose scores do not give its verdicts, or that puts a score within 50 cp of the acceptance line, −30, outside the level endings, the sentinels and the opening.
+  - The two sentinels at halfmove clock 80 are expected to flip under v1.0.0's 50-move scaling: a flip is reported and passes, and so is a sentinel that holds.
+  - The colour-flipped pairs must score within 25 cp of each other from Stone's side; a sign error moves a score 350 cp or more.
+  - Any other changed verdict fails the check (exit code 1) and goes to Angela.
 - **Speed ratio.** NPS in a browser worker against native, interleaved, on a quiet machine with the bot and any SPRT stopped. The copy's "about a third as fast" holds while the ratio is 0.25–0.40. A ratio measured under Node runs higher: 0.32 there against 0.28 in Edge.
 - **Browser games.** Real games at each level on a desktop. Then a Full strength 3+2 game and a Club game on a real phone, by hand, because CDP CPU throttling does not slow the engine's worker. A time loss, a frozen reply or an unanswered draw offer blocks the bump.
 
@@ -78,7 +83,6 @@ A check shown without a command is run by a script that a tooling PR adds before
   - The fit is always against v0.3.0, never from release to release. If the slopes on opening and on ending positions differ by more than 25%, stop and take it to Angela and Murphy.
 - **Re-set a drifted level.** Δ is the new build minus v0.3.0, so positive means stronger. As a first guess, take N = current N × 2^(−Δ/120), where 120 Elo per doubling is an estimate, then confirm N with the drift match. Club's new N must also pass Club's floor in the depth check.
 - **Variety sweep.** Fixed positions, run through the site's own picker. Every move a level can pick is within 25 cp of Stockfish's best for Full strength, and within 60 cp for Club and Strong club, with Stockfish at a fixed node count on one thread. Club and Strong club admit at least two moves in most positions.
-- **Draw offers.** 20 fixed positions against a committed golden file of accepts and declines. Any change goes to Angela.
 
 **First net, or a new net architecture**
 
