@@ -1,6 +1,6 @@
 import type { Chess } from "chessops/chess";
 import { makeSan } from "chessops/san";
-import type { ByColor, Color, NormalMove } from "chessops/types";
+import type { ByColor, NormalMove } from "chessops/types";
 
 import { playContent } from "@/content/play";
 import type { Engine, SearchOutcome } from "@/engine/engine";
@@ -32,18 +32,8 @@ import {
   type PlayGame,
   type PlaySettings,
 } from "./game";
-import { endedCp, type ScoredMove } from "./horizon";
 import { levelStrengths } from "./levels";
-import {
-  inOpening,
-  pickOpeningMove,
-  rootMoves,
-  rootScoring,
-  varietyFor,
-  type RootMove,
-  type RootScoring,
-  type Variety,
-} from "./opening-variety";
+import { inOpening, pickOpeningMove, scoreRootMoves, varietyFor, type Variety } from "./opening-variety";
 import { isRecapture, replyDelayMs, type ReplyTiming } from "./pacing";
 import { seededRandom } from "./random";
 import { outcomeFor, withOutcome, type PlayRecord } from "./record";
@@ -270,48 +260,25 @@ export function createPlayController(deps: PlayDependencies): PlayController {
     choice.then((outcome) => receive(outcome, search));
   }
 
-  async function scoreRootMove(
-    searcher: Engine,
-    game: PlayGame,
-    mover: Color,
-    root: RootMove,
-    variety: Variety,
-    current: StoneReply,
-  ): Promise<RootScoring> {
-    const ended = endedCp(root.after, mover);
-    if (ended !== undefined) {
-      return { kind: "scored", cp: ended };
-    }
-    if (job !== current) {
-      return { kind: "cancelled" };
-    }
-    const outcome = await searcher.search({
-      position: positionCommand(startFen(game), [...movesOf(game), root.move]),
-      go: variety.go,
-      rootTurn: root.after.current.turn,
-    });
-    return rootScoring(outcome, mover);
-  }
-
   async function chooseOpeningMove(
     searcher: Engine,
     game: PlayGame,
     variety: Variety,
     current: StoneReply,
   ): Promise<StoneChoice> {
-    const line = lineOf(game);
-    const scored: ScoredMove[] = [];
-    for (const root of rootMoves(line)) {
-      const scoring = await scoreRootMove(searcher, game, line.current.turn, root, variety, current);
-      if (scoring.kind !== "scored") {
-        return scoring;
-      }
-      scored.push({ move: root.move, cp: scoring.cp });
+    const scored = await scoreRootMoves(
+      (request) => searcher.search(request),
+      { fen: startFen(game), moves: movesOf(game), line: lineOf(game) },
+      variety,
+      () => job === current,
+    );
+    if (scored.kind !== "scored") {
+      return scored;
     }
     if (job !== current) {
       return { kind: "cancelled" };
     }
-    const move = pickOpeningMove(scored, variety, random());
+    const move = pickOpeningMove(scored.moves, variety, random());
     return move === undefined ? { kind: "failed" } : { kind: "move", move };
   }
 

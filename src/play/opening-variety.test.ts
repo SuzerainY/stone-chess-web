@@ -1,17 +1,23 @@
 import { Chess } from "chessops/chess";
-import { parseFen } from "chessops/fen";
+import { INITIAL_FEN, parseFen } from "chessops/fen";
+import type { NormalMove } from "chessops/types";
 import { makeUci, parseSquare } from "chessops/util";
 import { describe, expect, test } from "vitest";
 
+import type { SearchOutcome, SearchRequest } from "@/engine/engine";
+import { positionCommand } from "@/engine/uci";
 import { replay } from "@/game/rules";
 
+import { mateCp } from "./horizon";
 import {
   gamePly,
   inOpening,
   pickOpeningMove,
   rootMoves,
   rootScoring,
+  scoreRootMoves,
   varietyFor,
+  type ScoredGame,
 } from "./opening-variety";
 
 function position(fen: string): Chess {
@@ -84,6 +90,78 @@ describe("rootScoring", () => {
     expect(rootScoring({ kind: "cancelled" }, "white")).toEqual({ kind: "cancelled" });
     expect(rootScoring({ kind: "failed" }, "white")).toEqual({ kind: "failed" });
     expect(rootScoring({ kind: "move", move: e2e4, score: undefined }, "white")).toEqual({ kind: "failed" });
+  });
+});
+
+const foolsMateMoves: readonly NormalMove[] = [
+  { from: parseSquare("f2"), to: parseSquare("f3") },
+  { from: parseSquare("e7"), to: parseSquare("e5") },
+  { from: parseSquare("g2"), to: parseSquare("g4") },
+];
+const foolsMate: ScoredGame = {
+  fen: INITIAL_FEN,
+  moves: foolsMateMoves,
+  line: replay(Chess.default(), foolsMateMoves),
+};
+
+function fixedCp(position: string): number {
+  const last = position.slice(-4);
+  const square = (at: number) => parseSquare(last.slice(at, at + 2)) ?? 0;
+  return ((square(0) * 64 + square(2)) % 61) - 30;
+}
+
+type FakeSearch = {
+  readonly requests: SearchRequest[];
+  readonly search: (request: SearchRequest) => Promise<SearchOutcome>;
+};
+
+function fakeSearch(outcome: (request: SearchRequest, index: number) => SearchOutcome): FakeSearch {
+  const requests: SearchRequest[] = [];
+  return {
+    requests,
+    search: (request) => {
+      requests.push(request);
+      return Promise.resolve(outcome(request, requests.length - 1));
+    },
+  };
+}
+
+function scoredWhite(request: SearchRequest): SearchOutcome {
+  return { kind: "move", move: e2e4, score: { kind: "cp", cp: fixedCp(request.position) } };
+}
+
+describe("scoreRootMoves", () => {
+  test("scores every legal move in legal-move order, searching all but a move that ends the game", async () => {
+    const fake = fakeSearch(scoredWhite);
+    const roots = rootMoves(foolsMate.line);
+    const scores = await scoreRootMoves(fake.search, foolsMate, clubVariety, () => true);
+    const searched = roots.filter((root) => makeUci(root.move) !== "d8h4");
+    expect(scores).toEqual({
+      kind: "scored",
+      moves: roots.map((root) => ({
+        move: root.move,
+        cp: makeUci(root.move) === "d8h4" ? mateCp : 0 - fixedCp(makeUci(root.move)),
+      })),
+    });
+    expect(fake.requests).toEqual(
+      searched.map((root) => ({
+        position: positionCommand(INITIAL_FEN, [...foolsMateMoves, root.move]),
+        go: "go nodes 400",
+        rootTurn: "white",
+      })),
+    );
+  });
+
+  test("stops at the first search that fails and passes the failure on", async () => {
+    const fake = fakeSearch((request, index) => (index === 2 ? { kind: "failed" } : scoredWhite(request)));
+    expect(await scoreRootMoves(fake.search, foolsMate, clubVariety, () => true)).toEqual({ kind: "failed" });
+    expect(fake.requests).toHaveLength(3);
+  });
+
+  test("searches nothing once the reply is no longer wanted", async () => {
+    const fake = fakeSearch(scoredWhite);
+    expect(await scoreRootMoves(fake.search, foolsMate, clubVariety, () => false)).toEqual({ kind: "cancelled" });
+    expect(fake.requests).toHaveLength(0);
   });
 });
 

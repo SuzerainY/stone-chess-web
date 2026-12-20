@@ -16,6 +16,7 @@ import {
   pickAmongTop,
   pickWithin,
   searchedCp,
+  withinWindow,
   type HorizonStrength,
   type NonEmpty,
   type ScoredMove,
@@ -101,6 +102,25 @@ describe("pickWithin", () => {
   test("chooses only among moves within the window of the best", () => {
     const counts = frequencies((random) => pickWithin(scored([30, 15, 10, 5, -40]), 20, 20, random), 1000);
     expect([...counts.keys()].sort()).toEqual(["a2a3", "b2b3", "c2c3"]);
+  });
+});
+
+describe("withinWindow", () => {
+  test("keeps, in their order, the moves pickWithin can choose: those within the window of the best", () => {
+    const window = withinWindow(scored([15, 30, -40, 10, 5]), 20);
+    expect(window.map((candidate) => [makeUci(candidate.move), candidate.cp])).toEqual([
+      ["a2a3", 15],
+      ["b2b3", 30],
+      ["d2d3", 10],
+    ]);
+  });
+
+  test("keeps a move exactly at the window's edge", () => {
+    expect(withinWindow(scored([20, 0, -1]), 20).map((candidate) => candidate.cp)).toEqual([20, 0]);
+  });
+
+  test("keeps nothing from no moves", () => {
+    expect(withinWindow([], 20)).toEqual([]);
   });
 });
 
