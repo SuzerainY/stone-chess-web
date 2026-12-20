@@ -1,8 +1,8 @@
 # The draw-offer golden file: 20 positions with the visitor to move, no clocks, so time odds are not tested here.
 # Line: id | FEN | stone <colour> | expect <accept|decline> | raw <score, the visitor to move> | stone-view <score> | flips <expected|no>
 # Scores: v0.3.0 (a591a53, bench 3182378), Hash 64, ucinewgame before each, go nodes 50000, FEN only, no move history.
-# Outside L1-L6 and S1-S2, every cp score is at least 50 from -30, except O1-O2, whose opening verdict does not depend on cp.
-# flips expected: the sentinels S1-S2, at halfmove clock 80, flip under the 50-move scaling of v1.0.0.
+# Outside L1-L6 and S1-S2, every cp score is at least 50 from -30, except O2, whose opening verdict does not depend on cp.
+# flips expected: the sentinels S1-S2, at halfmove clock 80, flip under the 50-move scaling, if v1.0.0 ships it.
 # Pairs P1a/P1b and P2a/P2b are colour flips of each other: their scores from Stone's side agree within 25 cp.
 # L1 level ending, test case 1: R v R, 3 v 3 pawns, dead level
 L1 | 4r1k1/5pp1/7p/8/8/7P/5PP1/R5K1 w - - 0 40 | stone black | expect accept | raw cp 13 | stone-view cp -13 | flips no

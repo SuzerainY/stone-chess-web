@@ -69,7 +69,7 @@ A check shown without a command is run by a script that a tooling PR adds before
   - Between 30 and 70, play 800 more games and decide on all 1,200: below 50 keeps the level, 50 or more re-sets it.
 - **Draw offers.** `npm run check:draws -- <work-dir>`. 20 fixed positions in [scripts/release/data/draw-offers.txt](scripts/release/data/draw-offers.txt), each with the visitor to move, run through the site's own rule in [src/play/draw-offer.ts](src/play/draw-offer.ts) after a `go nodes 50000` search from `ucinewgame`, against the golden file's accepts and declines. A search-only change can flip a verdict, so this runs for every release.
   - v0.3.0 must reproduce every golden score exactly, or the run is invalid (exit code 2). The check refuses a golden file whose scores do not give its verdicts, or that puts a score within 50 cp of the acceptance line, −30, outside the level endings, the sentinels and the opening.
-  - The two sentinels at halfmove clock 80 are expected to flip under v1.0.0's 50-move scaling: a flip is reported and passes, and so is a sentinel that holds.
+  - The two sentinels at halfmove clock 80 are expected to flip under the 50-move scaling, if v1.0.0 ships it: a flip is reported and passes, and so is a sentinel that holds.
   - The colour-flipped pairs must score within 25 cp of each other from Stone's side; a sign error moves a score 350 cp or more.
   - Any other changed verdict fails the check (exit code 1) and goes to Angela.
 - **Speed ratio.** NPS in a browser worker against native, interleaved, on a quiet machine with the bot and any SPRT stopped. The copy's "about a third as fast" holds while the ratio is 0.25–0.40. A ratio measured under Node runs higher: 0.32 there against 0.28 in Edge.
