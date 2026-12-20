@@ -12,7 +12,15 @@ import {
   parseGolden,
   type GoldenOffer,
 } from "./draw-golden";
-import { buildStone, pinnedRelease, referenceRelease, startStone, type Release } from "./releases";
+import {
+  absolutePath,
+  buildStone,
+  invocationDir,
+  pinnedRelease,
+  referenceRelease,
+  startStone,
+  type Release,
+} from "./releases";
 
 const usage = "usage: npm run check:draws -- <work-dir>";
 const goldenFile = fileURLToPath(new URL("./data/draw-offers.txt", import.meta.url));
@@ -61,7 +69,7 @@ async function main(): Promise<number> {
     console.error(usage);
     return exitCodes.invalid;
   }
-  return check(workDir);
+  return check(absolutePath(workDir, invocationDir()));
 }
 
 main().then(

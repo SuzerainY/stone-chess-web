@@ -9,6 +9,13 @@ fi
 tag=$1
 expected=$2
 work=$3
+case $work in
+  /* | [A-Za-z]:*) ;;
+  *)
+    echo "build-stone: the work folder must be an absolute path, not $work" >&2
+    exit 2
+    ;;
+esac
 
 root=$(cd "$(dirname "$0")/.." && pwd)
 . "$root/scripts/stone-release.sh"
