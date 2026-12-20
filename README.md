@@ -6,7 +6,7 @@ It is a [Next.js](https://nextjs.org) site (App Router, TypeScript, Tailwind CSS
 ## Requirements
 
 Node.js 20.9 or later and npm. Adding shadcn/ui components with the CLI needs Node.js 20.18.1 or later.
-Building the engine for the browser needs git, Go and a POSIX shell; the script fetches the Go toolchain the pinned engine names.
+Building the engine for the browser needs git, Go and a POSIX shell; the script fetches the Go toolchain the pinned engine names. The release checks need the same.
 
 ## Commands
 
@@ -20,6 +20,7 @@ Building the engine for the browser needs git, Go and a POSIX shell; the script 
 | Production build | `npm run build` |
 | Serve the production build | `npm run start` |
 | Build the pinned engine to WebAssembly and check its bench node count | `sh scripts/build-engine.sh` |
+| Run a release check (see [Updating Stone](#updating-stone)) | `npm run check:<name> -- <args>` |
 
 ## Editing the copy
 
@@ -55,11 +56,26 @@ A check shown without a command is run by a script that a tooling PR adds before
 **Every release**
 
 - **Bench equality.** `build-engine.sh` fails unless the native and wasm bench node counts both equal `benchNodes`. Equal counts back the copy's "the same moves as the downloadable engine".
-- **Depth at the node limits.** The median completed depth at 400 and 10,000 nodes, split into opening, middlegame and ending positions, against a v0.3.0 baseline measured once and committed as data.
-- **Drift match.** The new build at a level's current node limit against v0.3.0 at the level's original limit (400 or 10,000). v0.3.0 is built from its tag with its go.mod toolchain, never taken from a kept binary.
-  - 400 games on our book, with `-repeat`, concurrency 1 and Hash 16.
+- **Depth at the node limits.** `npm run check:depth -- <work-dir>`. The median completed depth at 400 and 10,000 nodes, split into opening, middlegame and ending positions, against a v0.3.0 baseline measured once and committed as data.
+  - The check builds v0.3.0 and the pinned tag natively into `<work-dir>`, a folder outside the repository that keeps the builds for the next run, and checks each build's bench node count and UCI name every time.
+  - Both search each position in [scripts/release/data/positions.txt](scripts/release/data/positions.txt) from `ucinewgame` with the site's desktop options, also at Club's node limit in [src/play/levels.ts](src/play/levels.ts) when that is neither 400 nor 10,000. A position's depth is that of the last scored `info` line. A position where either build reports a mate at a limit is left out of both medians there.
+  - v0.3.0 must reproduce [its baseline](scripts/release/data/depth-v0.3.0.tsv) exactly, or the run is invalid (exit code 2). The check fails (exit code 1) when the new build is below Club's floor.
+  - **Club's floor.** At the node limit Club would ship with, at least 8 of the 30 middlegame positions complete depth 2 (v0.3.0: 13). Below that, fewer nodes cannot weaken Club further, since depth 1 always completes: stop and take it to Angela, because Club then needs the horizon picker.
+  - `--write-baseline` rewrites the baseline, only when the position set changes.
+  - The set's notes say where its positions come from. The middlegame and ending positions were drawn from held-out self-play positions by `npm run sample:positions -- <held-out.txt> <stockfish> <work-dir> <seed> <out-file>`, banded by Stockfish's score so that neither build's score chooses them, and kept only within ±250 cp by v0.3.0, so that the score scale's ±300 filter drops a position only because of the new build.
+- **Drift match.** `npm run check:drift -- <work-dir> <fastchess> <book> <out-dir>`. The new build at a level's current node limit against v0.3.0 at the level's original limit (400 or 10,000), for Club and then Strong club. v0.3.0 is built from its tag with its go.mod toolchain, never taken from a kept binary.
+  - 400 games on our book, with `-repeat`, concurrency 1 and Hash 16. Each engine plays with `nodes=N` and no clock, so fastchess sends `go nodes N`.
+  - The book is a `.pgn` or `.epd` file with at least 600 openings, played in order: the first 400 games use openings 1 to 200 and the extension uses 201 to 600, so no opening repeats. `<out-dir>` must be new; each level's games, events and fastchess log go in a folder of their own.
+  - Δ is the new build minus v0.3.0, computed from the game results as 400 × log10(s / (1 − s)) with s the new build's score, and printed with a 95% interval from the scores of the opening pairs.
   - |Δ| ≤ 30 Elo keeps the level, and |Δ| ≥ 70 re-sets it.
   - Between 30 and 70, play 800 more games and decide on all 1,200: below 50 keeps the level, 50 or more re-sets it.
+  - An illegal move, a time forfeit, a disconnect, a crash or a missing game makes the run invalid (exit code 2). A level to re-set ends the check with exit code 1, after printing the first guess for N (see re-setting below), which another drift run then confirms, with Club's floor too for Club.
+  - `--smoke <pairs>` plays that many pairs a level to test the setup, and decides nothing.
+- **Draw offers.** `npm run check:draws -- <work-dir>`. 20 fixed positions in [scripts/release/data/draw-offers.txt](scripts/release/data/draw-offers.txt), each with the visitor to move, run through the site's own rule in [src/play/draw-offer.ts](src/play/draw-offer.ts) after a `go nodes 50000` search from `ucinewgame`, against the golden file's accepts and declines. A search-only change can flip a verdict, so this runs for every release.
+  - v0.3.0 must reproduce every golden score exactly, or the run is invalid (exit code 2). The check refuses a golden file whose scores do not give its verdicts, or that puts a score within 50 cp of the acceptance line, −30, outside the level endings, the sentinels and the opening.
+  - The two sentinels at halfmove clock 80 are expected to flip under the 50-move scaling, if v1.0.0 ships it: a flip is reported and passes, and so is a sentinel that holds.
+  - The colour-flipped pairs must score within 25 cp of each other from Stone's side; a sign error moves a score 350 cp or more.
+  - Any other changed verdict fails the check (exit code 1) and goes to Angela.
 - **Speed ratio.** NPS in a browser worker against native, interleaved, on a quiet machine with the bot and any SPRT stopped. The copy's "about a third as fast" holds while the ratio is 0.25–0.40. A ratio measured under Node runs higher: 0.32 there against 0.28 in Edge.
 - **Browser games.** Real games at each level on a desktop. Then a Full strength 3+2 game and a Club game on a real phone, by hand, because CDP CPU throttling does not slow the engine's worker. A time loss, a frozen reply or an unanswered draw offer blocks the bump.
 
@@ -69,9 +85,8 @@ A check shown without a command is run by a script that a tooling PR adds before
   - The site multiplies Stone's centipawn scores by it once, where they feed play decisions, then clamps them at ±1500. Mate scores are never scaled.
   - The thinking trace, Analyze and the PGN show Stone's raw score.
   - The fit is always against v0.3.0, never from release to release. If the slopes on opening and on ending positions differ by more than 25%, stop and take it to Angela and Murphy.
-- **Re-set a drifted level.** Δ is the new build minus v0.3.0, so positive means stronger. As a first guess, take N = current N × 2^(−Δ/120), where 120 Elo per doubling is an estimate, then confirm N with the drift match. If Club would need fewer nodes than complete depth 2 in middlegames, stop and take it to Angela: Club then needs the horizon picker.
+- **Re-set a drifted level.** Δ is the new build minus v0.3.0, so positive means stronger. As a first guess, take N = current N × 2^(−Δ/120), where 120 Elo per doubling is an estimate, then confirm N with the drift match. Club's new N must also pass Club's floor in the depth check.
 - **Variety sweep.** Fixed positions, run through the site's own picker. Every move a level can pick is within 25 cp of Stockfish's best for Full strength, and within 60 cp for Club and Strong club, with Stockfish at a fixed node count on one thread. Club and Strong club admit at least two moves in most positions.
-- **Draw offers.** 20 fixed positions against a committed golden file of accepts and declines. Any change goes to Angela.
 
 **First net, or a new net architecture**
 
@@ -97,7 +112,8 @@ Bench equality across the native AVX2, wasm SIMD and wasm scalar builds is part 
 | `src/play/` | The Play game model: levels, clocks, search requests, pacing, draw offers, the local record and the controller |
 | `src/engine/` | Stone in a Web Worker: the pinned version, the `fs` shim, UCI parsing and engine options |
 | `public/engine/` | The pinned engine's WebAssembly build, `wasm_exec.js`, licences and checksums, written by `scripts/build-engine.sh` |
-| `scripts/` | Shell scripts, such as the engine build |
+| `scripts/` | Shell scripts: the engine build, and the native build of any tag for the release checks |
+| `scripts/release/` | The release checks, run by `vite-node` with the site's own code; their tests, and the position sets and baselines in `data/` |
 | `docs/` | Design documents, such as the Play and Analyze spec |
 | `src/assets/` | The logo used in the header and hero |
 

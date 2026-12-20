@@ -1,0 +1,46 @@
+# The draw-offer golden file: 20 positions with the visitor to move, no clocks, so time odds are not tested here.
+# Line: id | FEN | stone <colour> | expect <accept|decline> | raw <score, the visitor to move> | stone-view <score> | flips <expected|no>
+# Scores: v0.3.0 (a591a53, bench 3182378), Hash 64, ucinewgame before each, go nodes 50000, FEN only, no move history.
+# Outside L1-L6 and S1-S2, every cp score is at least 50 from -30, except O2, whose opening verdict does not depend on cp.
+# flips expected: the sentinels S1-S2, at halfmove clock 80, flip under the 50-move scaling, if v1.0.0 ships it.
+# Pairs P1a/P1b and P2a/P2b are colour flips of each other: their scores from Stone's side agree within 25 cp.
+# L1 level ending, test case 1: R v R, 3 v 3 pawns, dead level
+L1 | 4r1k1/5pp1/7p/8/8/7P/5PP1/R5K1 w - - 0 40 | stone black | expect accept | raw cp 13 | stone-view cp -13 | flips no
+# L2 level ending, test case 2: R v R, 4 v 4 pawns
+L2 | 4r1k1/p4pp1/7p/8/8/7P/P4PP1/R5K1 w - - 0 40 | stone black | expect accept | raw cp -2 | stone-view cp 2 | flips no
+# L3 level ending, test case 4: B v N, no pawns
+L3 | 8/8/3k4/2n5/8/8/3BK3/8 w - - 0 60 | stone black | expect accept | raw cp 0 | stone-view cp 0 | flips no
+# L4 level ending, test case 5: opposite bishops, 3 v 3
+L4 | 8/5pk1/3b2p1/7p/7P/6P1/4BPK1/8 b - - 0 45 | stone white | expect accept | raw cp 0 | stone-view cp 0 | flips no
+# L5 level ending, test case 6: B+N v B+N, 3 v 3
+L5 | 6k1/5pp1/2nb3p/8/8/2NB3P/5PP1/6K1 w - - 0 38 | stone black | expect accept | raw cp 4 | stone-view cp -4 | flips no
+# L6 level ending, Stone clearly better: outside passed a-pawn, rook behind it
+L6 | r7/5pk1/6p1/8/p7/6P1/5PK1/R7 w - - 0 40 | stone black | expect decline | raw cp -200 | stone-view cp 200 | flips no
+# O1 opening (move 7): Stone lost the queen for a knight (Petroff, 3...Nxe4? 4.Qe2 Nf6?? 5.Nc6+); opening, so declined at any cp
+O1 | rnb1k2r/ppppbppp/5n2/8/8/8/PPPPQPPP/RNB1KB1R w KQkq - 0 7 | stone black | expect decline | raw cp 620 | stone-view cp -620 | flips no
+# O2 opening (move 10): Stone is White a pawn down in the Smith-Morra; opening, so declined
+O2 | r1bqk2r/pp2bppp/2np1n2/4p3/2B1P3/2N2N1P/PP2QPP1/R1BR2K1 b kq - 0 10 | stone white | expect decline | raw cp 74 | stone-view cp -74 | flips no
+# O3 opening (move 7): Stone is being mated in 1 (Blackburne Shilling, ...Nf3#); mate overrides the opening rule
+O3 | r1b1kbnr/pppp1Npp/8/8/3nq3/8/PPPPBP1P/RNBQKR2 b Qkq - 1 7 | stone white | expect accept | raw mate 1 | stone-view mate -1 | flips no
+# P1a after the opening: Stone (White) is the exchange down; pair with P1b
+P1a | 2r2rk1/1q3ppp/p3p3/1p6/3P4/P2Q1N2/1P3PPP/5RK1 b - - 0 25 | stone white | expect accept | raw cp 181 | stone-view cp -181 | flips no
+# P1b colour-flipped P1a: Stone (Black) the exchange down; a sign or side error flips one of the pair
+P1b | 5rk1/1p3ppp/p2q1n2/3p4/1P6/P3P3/1Q3PPP/2R2RK1 w - - 0 25 | stone black | expect accept | raw cp 173 | stone-view cp -173 | flips no
+# P2a ending: Stone (White) a knight up in a rook ending; pair with P2b
+P2a | 8/1p3pk1/p5p1/8/P1r5/4NP2/5KPP/1R6 b - - 0 30 | stone white | expect decline | raw cp -226 | stone-view cp 226 | flips no
+# P2b colour-flipped P2a: Stone (Black) a knight up
+P2b | 1r6/5kpp/4np2/p1R5/8/P5P1/1P3PK1/8 w - - 0 30 | stone black | expect decline | raw cp -221 | stone-view cp 221 | flips no
+# X1 queen ending, not a level ending: Stone a pawn up
+X1 | 6k1/4qpp1/7p/8/8/7P/6P1/3Q2K1 w - - 0 40 | stone black | expect decline | raw cp -104 | stone-view cp 104 | flips no
+# X2 R+N v R+N, not a level ending: Stone a pawn down, material weight 6 so the opening is over
+X2 | 4r1k1/5pp1/2n4p/8/8/2N4P/6P1/R5K1 b - - 0 35 | stone white | expect accept | raw cp 120 | stone-view cp -120 | flips no
+# X3 middlegame (move 22), full pieces: Stone a centre pawn up
+X3 | r2qr1k1/3b1ppp/2pb1nn1/3p2B1/8/2NBP3/2Q1NPPP/1R3RK1 w - - 0 22 | stone black | expect decline | raw cp -110 | stone-view cp 110 | flips no
+# M1 middlegame: Stone is mated in 3 on the back rank
+M1 | 3r2k1/p4ppp/1pn5/q5N1/8/1Q6/P4PPP/4R1K1 w - - 0 24 | stone black | expect accept | raw mate 3 | stone-view mate -3 | flips no
+# M2 KQ v K: Stone mates in 1 after the only move Kg1; must never accept
+M2 | 8/8/8/8/8/5k2/4q3/7K w - - 0 60 | stone black | expect decline | raw mate -1 | stone-view mate 1 | flips no
+# S1 SENTINEL, halfmove clock 80: R v R with 5 v 5 pawns (not a level ending), Stone -0.40. Expected to flip to decline under the 50-move scaling (x0.6 = -24)
+S1 | r5k1/pp3pp1/7p/8/8/5K1P/PP3PP1/2R5 w - - 80 70 | stone black | expect accept | raw cp 40 | stone-view cp -40 | flips expected
+# S2 SENTINEL, halfmove clock 80: level rook ending 4 v 4, Stone +0.28. Expected to flip to accept under the 50-move scaling (x0.6 = +17)
+S2 | 8/p4p2/5kp1/7p/7P/6P1/P1r2PK1/5R2 w - - 80 70 | stone black | expect decline | raw cp -28 | stone-view cp 28 | flips expected
