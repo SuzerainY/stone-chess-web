@@ -139,7 +139,7 @@ export const site: SiteContent = {
     body: [
       "Stone is in ",
       { label: "Phase 5 of the roadmap", href: roadmapAnchor },
-      ". A gauntlet against CCRL-rated engines puts its latest release, v0.3.0, at about 2490, estimated CCRL Blitz (about 300 Elo above v0.2.0).",
+      ". A gauntlet against CCRL-rated engines puts its latest release, v0.4.0, at about 2690\u00A0±\u00A032, estimated CCRL Blitz (about 190 Elo above v0.3.0), mostly from an evaluation now fitted to its own self-play games.",
     ],
   },
   download: {
@@ -259,9 +259,10 @@ export const site: SiteContent = {
         status: "current",
         features: [
           { label: "Bot on its own machine", state: "pending" },
-          { label: "Staged move picker", state: "pending" },
-          { label: "Continuation history", state: "pending" },
-          { label: "Texel-tuned hand-written evaluation", state: "pending" },
+          { label: "Staged move picker", state: "done" },
+          { label: "Losing captures searched after the quiet moves", state: "done" },
+          { label: "Evaluation weights fitted to Stone's own self-play games (Texel tuning)", state: "done" },
+          { label: "Mobility, king safety and pawn-structure terms, fitted the same way", state: "pending" },
           { label: "Draw scaling near the 50-move rule", state: "pending" },
           { label: "Our own opening book, published under CC0", state: "pending" },
           { label: "Training data scored by Stone", state: "pending" },
@@ -269,7 +270,9 @@ export const site: SiteContent = {
           { label: "Chess960 support, on Lichess too", state: "pending" },
           { label: "MultiPV for analysis", state: "pending" },
         ],
-        target: "~2550–2700 with the tuned hand-written evaluation (v1.0.0); ~2650–2850 with the first NNUE (v2.0.0)",
+        result:
+          "v0.4.0: 2690\u00A0±\u00A020, estimated CCRL Blitz (1,250 games against five CCRL-rated engines; about ±\u00A032 allowing for how far the anchors disagree with each other)",
+        target: "~2750–2850 with the finished hand-written evaluation (v1.0.0); ~2850–3000 with the first NNUE (v2.0.0)",
       },
       {
         number: 6,
@@ -280,7 +283,7 @@ export const site: SiteContent = {
           "More and better training data",
           "Faster net inference (AVX2)",
           "Singular extensions with multicut",
-          "Capture and correction histories",
+          "Continuation, capture and correction histories",
           "SPSA tuning",
         ],
         target: "~3200 CCRL Blitz, passing 3000 on the way",
