@@ -1,0 +1,71 @@
+# The variety sweep's lines: each is its level group, full or club, then a position as in positions.txt. Club lines run at Club and Strong club.
+# The comment above a line is its note, printed when the line fails. A note starting with TRAP marks a trap line, left out of the club breadth count.
+# Variety-sweep lines: 10 Full strength (plies 0-1), then 24 Club and Strong club (plies 0-7)
+# Full: start position, White's first move
+full startpos
+# Full: Black's reply to 1.e4
+full startpos moves e2e4
+# Full: Black's reply to 1.d4
+full startpos moves d2d4
+# Full: Black's reply to 1.c4
+full startpos moves c2c4
+# Full: Black's reply to 1.Nf3
+full startpos moves g1f3
+# Full: Black's reply to 1.g3
+full startpos moves g2g3
+# Full: Black's reply to 1.b3
+full startpos moves b2b3
+# Full: Black's reply to 1.f4 (From's Gambit 1...e5 must not be admitted unless sound)
+full startpos moves f2f4
+# Full: Black's reply to 1.Nc3
+full startpos moves b1c3
+# Full: Black's reply to 1.b4 (b4 hangs to ...e5 and ...Bxb4)
+full startpos moves b2b4
+# Club: start position, ply 0
+club startpos
+# Club: Black after 1.e4, ply 1
+club startpos moves e2e4
+# Club: Black after 1.d4, ply 1 (1...e5 Englund must not be admitted at 60 cp)
+club startpos moves d2d4
+# Club: White after 1.e4 e5, ply 2
+club startpos moves e2e4 e7e5
+# Club: White after 1.d4 d5, ply 2
+club startpos moves d2d4 d7d5
+# Club: White after 1.e4 c5, ply 2
+club startpos moves e2e4 c7c5
+# Club: Black after 1.e4 e5 2.Nf3, ply 3 (2...f6 Damiano and 2...d5?! should fall outside)
+club startpos moves e2e4 e7e5 g1f3
+# Club: Black after 1.e4 c5 2.Nf3, ply 3
+club startpos moves e2e4 c7c5 g1f3
+# Club: Black after 1.d4 Nf6 2.c4, ply 3
+club startpos moves d2d4 g8f6 c2c4
+# Club: Black after 1.e4 e6 2.d4, ply 3
+club startpos moves e2e4 e7e6 d2d4
+# Club: Black after 1.e4 e5 2.Qh5, ply 3 (Parham: 2...g6?? and 2...Ke7 lose; 2...Nc6 is sound)
+club startpos moves e2e4 e7e5 d1h5
+# Club: White after 1.e4 e5 2.Nf3 Nc6, ply 4
+club startpos moves e2e4 e7e5 g1f3 b8c6
+# Club: White after 1.d4 d5 2.c4 e6, ply 4
+club startpos moves d2d4 d7d5 c2c4 e7e6
+# Club: White after 1.e4 c6 2.d4 d5, ply 4
+club startpos moves e2e4 c7c6 d2d4 d7d5
+# Club: Black after 3.Bb5, ply 5
+club startpos moves e2e4 e7e5 g1f3 b8c6 f1b5
+# Club: Black after 3.d4 in the Open Sicilian, ply 5
+club startpos moves e2e4 c7c5 g1f3 d7d6 d2d4
+# TRAP Scholar: Black after 3.Qh5, ply 5; only ...g6, ...Qe7, ...Qf6 hold f7, so one or few moves admitted
+club startpos moves e2e4 e7e5 f1c4 b8c6 d1h5
+# TRAP Damiano: Black after 3.Nxe5, ply 5; 3...fxe5?? 4.Qh5+ loses, 3...Qe7 is the move, so one move admitted
+club startpos moves e2e4 e7e5 g1f3 f7f6 f3e5
+# TRAP Englund: Black after 3.Nf3, ply 5; 3...Qe7 is the dubious trap move, 3...d6/...Nge7 are the sounder tries
+club startpos moves d2d4 e7e5 d4e5 b8c6 g1f3
+# Club: White after 3...Bb4 in the Nimzo-Indian, ply 6
+club startpos moves d2d4 g8f6 c2c4 e7e6 b1c3 f8b4
+# Club: White after 3...Qa5 in the Scandinavian, ply 6
+club startpos moves e2e4 d7d5 e4d5 d8d5 b1c3 d5a5
+# TRAP Fried Liver setup: Black after 4.Ng5, ply 7; 4...d5 or 4...Bc5, anything else drops f7
+club startpos moves e2e4 e7e5 g1f3 b8c6 f1c4 g8f6 f3g5
+# Club: Black after 4.c3 in the Giuoco Piano, ply 7
+club startpos moves e2e4 e7e5 g1f3 b8c6 f1c4 f8c5 c2c3
+# Club: Black after 4.Nc3 with Legal's trap set, ply 7; 4...g6?? 5.Nxe5 must not be admitted
+club startpos moves e2e4 e7e5 g1f3 d7d6 f1c4 c8g4 b1c3

@@ -3,7 +3,7 @@ import { parseFen } from "chessops/fen";
 import { makeUci } from "chessops/util";
 import { describe, expect, test } from "vitest";
 
-import { boardMove, legalMoveFromText, legalMoves, needsPromotion } from "./moves";
+import { boardMove, legalMoveFromText, legalMoves, legalUciMove, legalUciMoves, needsPromotion } from "./moves";
 
 function position(fen: string): Chess {
   return Chess.fromSetup(parseFen(fen).unwrap()).unwrap();
@@ -83,4 +83,45 @@ describe("legalMoveFromText", () => {
   ] as const)("rejects a move that is not legal or not a move: %#, %j", (start, text) => {
     expect(legalMoveFromText(start, text)).toBeUndefined();
   });
+});
+
+describe("legalUciMove", () => {
+  test.each([
+    [Chess.default(), "g1f3"],
+    [castling, "e1g1"],
+    [castling, "e1c1"],
+    [promoting, "e7e8n"],
+  ] as const)("reads a legal move written as Stone writes it: %#, %j", (start, text) => {
+    const move = legalUciMove(start, text);
+    expect(move === undefined ? undefined : makeUci(move)).toBe(text);
+  });
+
+  test.each([
+    [Chess.default(), "Nf3"],
+    [Chess.default(), "G1F3"],
+    [Chess.default(), " g1f3"],
+    [Chess.default(), "e2e5"],
+    [castling, "e1h1"],
+    [promoting, "e7e8"],
+    [Chess.default(), "P@e4"],
+  ] as const)("refuses anything but one legal move in Stone's own spelling: %#, %j", (start, text) => {
+    expect(legalUciMove(start, text)).toBeUndefined();
+  });
+});
+
+describe("legalUciMoves", () => {
+  test("reads a line of moves, each legal where it is played, without changing the start", () => {
+    const start = Chess.default();
+    const moves = legalUciMoves(start, ["e2e4", "e7e5", "g1f3"]);
+    expect(moves?.map(makeUci)).toEqual(["e2e4", "e7e5", "g1f3"]);
+    expect(start.fullmoves).toBe(1);
+    expect(start.turn).toBe("white");
+  });
+
+  test.each([[["e2e4", "e2e4"]], [["e2e4", "e7e5", "e1g1"]], [["Nf3"]]])(
+    "refuses a line with any move that is not legal: %j",
+    (tokens) => {
+      expect(legalUciMoves(Chess.default(), tokens)).toBeUndefined();
+    },
+  );
 });

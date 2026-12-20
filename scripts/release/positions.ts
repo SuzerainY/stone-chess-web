@@ -3,12 +3,11 @@ import { fileURLToPath } from "node:url";
 
 import type { Chess } from "chessops/chess";
 import { INITIAL_FEN, makeFen } from "chessops/fen";
-import { isNormal, type NormalMove } from "chessops/types";
-import { makeUci, parseUci } from "chessops/util";
+import type { NormalMove } from "chessops/types";
 
 import { positionCommand } from "@/engine/uci";
-import { standardMove } from "@/game/moves";
-import { replay, repetitionKey, ruleEnd } from "@/game/rules";
+import { legalUciMoves } from "@/game/moves";
+import { replay, repetitionKey, ruleEnd, type Line } from "@/game/rules";
 import { parseStartPosition } from "@/game/start";
 import { isKeyOf } from "@/lichess/json";
 
@@ -30,6 +29,17 @@ export type SetProblem = "phase" | "start" | "fen" | "move" | "gameOver" | "dupl
 export type ParsedSet =
   | { readonly kind: "ok"; readonly positions: readonly SetPosition[] }
   | { readonly kind: "error"; readonly line: number; readonly problem: SetProblem };
+
+export type SetGame = {
+  readonly start: string;
+  readonly fen: string;
+  readonly moves: readonly NormalMove[];
+  readonly line: Line;
+};
+
+export type ParsedGame =
+  | { readonly kind: "ok"; readonly game: SetGame }
+  | { readonly kind: "error"; readonly problem: SetProblem };
 
 type ParsedLine =
   | { readonly kind: "ok"; readonly position: SetPosition }
@@ -72,49 +82,36 @@ function startOf(tokens: readonly string[]): Start {
   return isKeyOf(starts, kind) ? starts[kind](rest) : undefined;
 }
 
-function uciMove(position: Chess, token: string): NormalMove | undefined {
-  const parsed = parseUci(token);
-  if (parsed === undefined || !isNormal(parsed) || !position.isLegal(parsed)) {
-    return undefined;
-  }
-  const move = standardMove(position, parsed);
-  return makeUci(move) === token ? move : undefined;
-}
-
-function playedMoves(start: Chess, moveTokens: readonly string[]): readonly NormalMove[] | undefined {
-  const moves: NormalMove[] = [];
-  let position = start;
-  for (const token of moveTokens) {
-    const move = uciMove(position, token);
-    if (move === undefined) {
-      return undefined;
-    }
-    moves.push(move);
-    position = replay(position, [move]).current;
-  }
-  return moves;
-}
-
 function failed(problem: SetProblem): ParsedLine {
   return { kind: "error", problem };
 }
 
-function parsedFrom(line: number, phase: Phase, start: NonNullable<Start>): ParsedLine {
+function gameFailed(problem: SetProblem): ParsedGame {
+  return { kind: "error", problem };
+}
+
+export function gameAfter(start: Chess, moves: readonly NormalMove[]): SetGame {
+  const fen = makeFen(start.toSetup());
+  const startText = positionCommand(fen, moves).replace(/^position /, "");
+  return { start: startText, fen, moves, line: replay(start, moves) };
+}
+
+function gameFrom(start: NonNullable<Start>): ParsedGame {
   const parsed = parseStartPosition(start.fen);
   if (parsed.kind === "error") {
-    return failed("fen");
+    return gameFailed("fen");
   }
-  const moves = playedMoves(parsed.position, start.moveTokens);
+  const moves = legalUciMoves(parsed.position, start.moveTokens);
   if (moves === undefined) {
-    return failed("move");
+    return gameFailed("move");
   }
-  const played = replay(parsed.position, moves);
-  if (ruleEnd(played) !== undefined) {
-    return failed("gameOver");
-  }
-  const fen = makeFen(parsed.position.toSetup());
-  const startText = positionCommand(fen, moves).replace(/^position /, "");
-  return { kind: "ok", position: { line, phase, start: startText, fen, moves, position: played.current } };
+  const game = gameAfter(parsed.position, moves);
+  return ruleEnd(game.line) === undefined ? { kind: "ok", game } : gameFailed("gameOver");
+}
+
+export function parseGameTokens(tokens: readonly string[]): ParsedGame {
+  const start = startOf(tokens);
+  return start === undefined ? gameFailed("start") : gameFrom(start);
 }
 
 export function parsePositionLine(line: number, source: string): ParsedLine {
@@ -122,11 +119,15 @@ export function parsePositionLine(line: number, source: string): ParsedLine {
   if (!isPhase(phase)) {
     return failed("phase");
   }
-  const start = startOf(rest);
-  return start === undefined ? failed("start") : parsedFrom(line, phase, start);
+  const parsed = parseGameTokens(rest);
+  if (parsed.kind === "error") {
+    return parsed;
+  }
+  const { start, fen, moves, line: played } = parsed.game;
+  return { kind: "ok", position: { line, phase, start, fen, moves, position: played.current } };
 }
 
-function lines(text: string): readonly string[] {
+export function setLines(text: string): readonly string[] {
   const all = text.split(/\r?\n/);
   return all.at(-1) === "" ? all.slice(0, -1) : all;
 }
@@ -134,7 +135,7 @@ function lines(text: string): readonly string[] {
 export function parsePositionSet(text: string): ParsedSet {
   const positions: SetPosition[] = [];
   const seen = new Set<string>();
-  for (const [index, source] of lines(text).entries()) {
+  for (const [index, source] of setLines(text).entries()) {
     const line = index + 1;
     if (source.startsWith(noteMark)) {
       continue;
