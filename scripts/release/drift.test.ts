@@ -14,6 +14,7 @@ import {
   firstGuessNodes,
   matchScore,
   readMatch,
+  resetText,
   type GameRecord,
 } from "./drift";
 
@@ -155,6 +156,31 @@ describe("the decision table", () => {
     [400, Infinity, undefined],
   ])("re-sets %i nodes at a delta of %f Elo to a first guess of %s", (nodes, delta, guess) => {
     expect(firstGuessNodes(nodes, delta)).toBe(guess);
+  });
+
+  test.each([
+    [
+      "club" as const,
+      400,
+      120,
+      "club: RE-SET 400 nodes. First guess: 200 nodes. " +
+        "Confirm it with another drift run, and with Club's floor in the depth check.",
+    ],
+    [
+      "strongClub" as const,
+      10_000,
+      -240,
+      "strongClub: RE-SET 10000 nodes. First guess: 40000 nodes. Confirm it with another drift run.",
+    ],
+    [
+      "strongClub" as const,
+      10_000,
+      Infinity,
+      "strongClub: RE-SET 10000 nodes. Delta is infinite, so there is no first guess. " +
+        "Confirm it with another drift run.",
+    ],
+  ])("re-setting %s at %i nodes and a delta of %f Elo names its own confirmations", (level, nodes, delta, text) => {
+    expect(resetText(level, nodes, delta)).toBe(text);
   });
 });
 

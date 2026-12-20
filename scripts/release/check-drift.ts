@@ -18,11 +18,11 @@ import {
   fastchessArgs,
   fewestOpenings,
   firstDecision,
-  firstGuessNodes,
   firstPairs,
   matchScore,
   readMatch,
   referenceNodeLimits,
+  resetText,
   type BookFormat,
   type Decision,
   type DriftLevel,
@@ -131,12 +131,7 @@ function report(level: DriftLevel, decision: Decision, delta: number): void {
     console.log(`${level}: KEEP ${nodes} nodes`);
     return;
   }
-  const guess = firstGuessNodes(nodes, delta);
-  console.log(
-    `${level}: RE-SET ${nodes} nodes. ` +
-      (guess === undefined ? "Delta is infinite, so there is no first guess. " : `First guess: ${guess} nodes. `) +
-      "Confirm it with another drift run, and with Club's floor in the depth check.",
-  );
+  console.log(resetText(level, nodes, delta));
 }
 
 async function checkLevel(setup: Setup, level: DriftLevel): Promise<Decision> {

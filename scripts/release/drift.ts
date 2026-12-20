@@ -234,6 +234,18 @@ export function firstGuessNodes(nodes: number, delta: number): number | undefine
   return Number.isFinite(delta) ? Math.round(nodes * 2 ** (-delta / eloPerDoubling)) : undefined;
 }
 
+const resetConfirmations: Readonly<Record<DriftLevel, string>> = {
+  club: "Confirm it with another drift run, and with Club's floor in the depth check.",
+  strongClub: "Confirm it with another drift run.",
+};
+
+export function resetText(level: DriftLevel, nodes: number, delta: number): string {
+  const guess = firstGuessNodes(nodes, delta);
+  const guessText =
+    guess === undefined ? "Delta is infinite, so there is no first guess." : `First guess: ${guess} nodes.`;
+  return `${level}: RE-SET ${nodes} nodes. ${guessText} ${resetConfirmations[level]}`;
+}
+
 export function eloText(elo: number): string {
   return Number.isFinite(elo) ? `${elo >= 0 ? "+" : ""}${elo.toFixed(1)}` : elo > 0 ? "+inf" : "-inf";
 }
