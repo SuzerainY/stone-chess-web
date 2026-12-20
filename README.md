@@ -93,7 +93,7 @@ A check shown without a command is run by a script that a tooling PR adds before
   - The fit is always against v0.3.0, never from release to release. If the slopes on opening and on ending positions differ by more than 25%, the larger above 1.25 times the smaller, the check fails (exit code 1): stop and take it to Angela and Murphy.
 - **Re-set a drifted level.** Δ is the new build minus v0.3.0, so positive means stronger. As a first guess, take N = current N × 2^(−Δ/120), where 120 Elo per doubling is an estimate, then confirm N with the drift match. Club's new N must also pass Club's floor in the depth check.
 
-**When the opening table is rebuilt, the limits change, or Stockfish is upgraded.** A new Stone release does not need a rebuild, but may have one.
+**Run it whenever the opening table changes (a rebuild or any edit), the limits change, or Stockfish is upgraded.** A new Stone release does not require a rebuild; if it gets one, run this check on the new table.
 
 - **Opening table.** Stone proposes and Stockfish vetoes the opening moves in [src/play/opening-table.json](src/play/opening-table.json): the start position and the position after each of White's 20 first moves, each keyed by its repetition key.
   - `npm run build:opening-table -- <work-dir> <stockfish>` builds the table's proposing release, set in [scripts/release/opening-table-builder.ts](scripts/release/opening-table-builder.ts), into `<work-dir>`. At each node it searches every root move with `go nodes 1000000` from `ucinewgame` with the site's desktop options, reads Stone's last exact score, and proposes Stone's top five.
