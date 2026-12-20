@@ -1,5 +1,7 @@
 import { spawn } from "node:child_process";
 
+import type { Color } from "chessops/types";
+
 import type { Score } from "@/engine/score";
 import { parseEngineLine, type EngineLine } from "@/engine/uci";
 import { appendChunk } from "@/lichess/ndjson";
@@ -73,6 +75,10 @@ function isScored(line: EngineLine): line is ScoredLine {
 export function finalScore(info: readonly string[]): Score | undefined {
   const exact = info.filter((line) => !boundPattern.test(line)).map((line) => parseEngineLine(line, "white"));
   return exact.findLast(isScored)?.score;
+}
+
+export function siteScore(info: readonly string[], rootTurn: Color): Score | undefined {
+  return info.map((line) => parseEngineLine(line, rootTurn)).findLast(isScored)?.score;
 }
 
 export function engineName(lines: readonly string[]): string | undefined {
