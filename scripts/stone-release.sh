@@ -9,7 +9,9 @@ bench_nodes() {
 }
 
 clone_stone() {
-  git -c advice.detachedHead=false clone --quiet --depth 1 --branch "$2" "$1" "$3"
+  git init --quiet "$3"
+  git -C "$3" fetch --quiet --depth 1 "$1" "refs/tags/$2:refs/tags/$2"
+  git -C "$3" -c advice.detachedHead=false checkout --quiet "$2"
   GOTOOLCHAIN=$(awk '$1 == "toolchain" { print $2 }' "$3/go.mod")
   export GOTOOLCHAIN
 }
