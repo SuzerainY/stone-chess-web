@@ -18,7 +18,7 @@ import {
   parseDepthRows,
   type DepthRow,
 } from "./depth";
-import { parsePositionSet, type SetPosition } from "./positions";
+import { positionSetFile, readPositionSet, type SetPosition } from "./positions";
 import {
   absolutePath,
   buildStone,
@@ -30,24 +30,20 @@ import {
 } from "./releases";
 
 const usage = "usage: npm run check:depth -- [--write-baseline] <work-dir>";
-const positionsFile = fileURLToPath(new URL("./data/positions.txt", import.meta.url));
 const baselineFile = fileURLToPath(new URL(`./data/depth-${referenceRelease.tag}.tsv`, import.meta.url));
 
 const exitCodes = { pass: 0, fail: 1, invalid: 2 } as const;
 
 async function readPositions(): Promise<readonly SetPosition[]> {
-  const parsed = parsePositionSet(await readFile(positionsFile, "utf8"));
-  if (parsed.kind === "error") {
-    throw new Error(`${positionsFile} line ${parsed.line}: ${parsed.problem}`);
-  }
-  const unfit = parsed.positions.flatMap((position) => {
+  const positions = await readPositionSet();
+  const unfit = positions.flatMap((position) => {
     const problem = depthProblem(position.position);
     return problem === undefined ? [] : [`line ${position.line}: ${problem}`];
   });
   if (unfit.length > 0) {
-    throw new Error(`${positionsFile} has positions the depth check excludes: ${unfit.join(", ")}`);
+    throw new Error(`${positionSetFile} has positions the depth check excludes: ${unfit.join(", ")}`);
   }
-  return parsed.positions;
+  return positions;
 }
 
 async function measure(

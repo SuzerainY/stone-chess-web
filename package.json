@@ -12,6 +12,7 @@
     "test": "vitest run",
     "check:depth": "vite-node -c vitest.config.ts scripts/release/check-depth.ts --",
     "check:drift": "vite-node -c vitest.config.ts scripts/release/check-drift.ts --",
+    "check:scale": "vite-node -c vitest.config.ts scripts/release/check-scale.ts --",
     "check:draws": "vite-node -c vitest.config.ts scripts/release/check-draws.ts --",
     "sample:positions": "vite-node -c vitest.config.ts scripts/release/sample-positions.ts --"
   },

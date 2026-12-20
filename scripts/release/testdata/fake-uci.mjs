@@ -4,6 +4,7 @@ const script = {
   name: "Fake 1.0",
   options: ["option name Hash type spin default 16 min 1 max 1024", "option name Ponder type check default false"],
   mateWhen: "no-such-position",
+  scores: [],
   exitOn: "no-such-command",
   silentOn: "no-such-command",
   chatter: false,
@@ -20,9 +21,16 @@ function depthFor(nodes) {
   return Math.max(1, String(nodes).length - 1);
 }
 
+function scoreFor(line) {
+  if (line.includes(script.mateWhen)) {
+    return "mate 2";
+  }
+  return script.scores.find(([fragment]) => line.includes(fragment))?.[1] ?? "cp 17";
+}
+
 function search(go) {
   const nodes = Number(/nodes (\d+)/.exec(go)?.[1] ?? "1000");
-  const score = position.includes(script.mateWhen) ? "mate 2" : "cp 17";
+  const score = scoreFor(position);
   for (let depth = 1; depth <= depthFor(nodes); depth += 1) {
     write(`info depth ${depth} score ${score} nodes ${depth * 10} nps 1000 time 1 pv e2e4`);
   }
