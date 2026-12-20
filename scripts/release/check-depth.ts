@@ -19,7 +19,15 @@ import {
   type DepthRow,
 } from "./depth";
 import { parsePositionSet, type SetPosition } from "./positions";
-import { buildStone, pinnedRelease, referenceRelease, startStone, type Release } from "./releases";
+import {
+  absolutePath,
+  buildStone,
+  invocationDir,
+  pinnedRelease,
+  referenceRelease,
+  startStone,
+  type Release,
+} from "./releases";
 
 const usage = "usage: npm run check:depth -- [--write-baseline] <work-dir>";
 const positionsFile = fileURLToPath(new URL("./data/positions.txt", import.meta.url));
@@ -108,7 +116,7 @@ async function main(): Promise<number> {
     console.error(usage);
     return exitCodes.invalid;
   }
-  return check(workDir, values["write-baseline"]);
+  return check(absolutePath(workDir, invocationDir()), values["write-baseline"]);
 }
 
 main().then(

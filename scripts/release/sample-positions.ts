@@ -5,7 +5,7 @@ import { parseArgs } from "node:util";
 
 import { seededRandom } from "@/play/random";
 
-import { buildStone, referenceRelease, startStone } from "./releases";
+import { absolutePath, buildStone, invocationDir, referenceRelease, startStone } from "./releases";
 import {
   endingMaxWeight,
   formatSample,
@@ -84,7 +84,8 @@ async function main(): Promise<number> {
     console.error(usage);
     return 2;
   }
-  await sample(heldOut, stockfish, workDir, Number(seed), outFile);
+  const path = (argument: string) => absolutePath(argument, invocationDir());
+  await sample(path(heldOut), path(stockfish), path(workDir), Number(seed), path(outFile));
   return 0;
 }
 
