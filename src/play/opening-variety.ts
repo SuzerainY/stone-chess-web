@@ -1,11 +1,12 @@
 import type { Chess } from "chessops/chess";
 import type { Color, NormalMove } from "chessops/types";
 
-import type { SearchOutcome } from "@/engine/engine";
+import type { SearchOutcome, SearchRequest } from "@/engine/engine";
+import { positionCommand } from "@/engine/uci";
 import { legalMoves } from "@/game/moves";
 import { extend, type Line } from "@/game/rules";
 
-import { pickWithin, searchedCp, type ScoredMove } from "./horizon";
+import { endedCp, pickWithin, searchedCp, type ScoredMove } from "./horizon";
 import type { PlainStrength } from "./levels";
 
 export type Variety = {
@@ -28,6 +29,15 @@ export type RootScoring =
   | { readonly kind: "scored"; readonly cp: number }
   | { readonly kind: "cancelled" }
   | { readonly kind: "failed" };
+
+export type RootScores =
+  | { readonly kind: "scored"; readonly moves: readonly ScoredMove[] }
+  | { readonly kind: "cancelled" }
+  | { readonly kind: "failed" };
+
+export type RootSearch = (request: SearchRequest) => Promise<SearchOutcome>;
+
+export type ScoredGame = { readonly fen: string; readonly moves: readonly NormalMove[]; readonly line: Line };
 
 export function gamePly(position: Chess): number {
   return 2 * (position.fullmoves - 1) + (position.turn === "white" ? 0 : 1);
@@ -63,6 +73,46 @@ export function rootScoring(outcome: SearchOutcome, mover: Color): RootScoring {
     case "failed":
       return outcome;
   }
+}
+
+export async function scoreRootMove(
+  search: RootSearch,
+  game: ScoredGame,
+  root: RootMove,
+  variety: Variety,
+  isCurrent: () => boolean,
+): Promise<RootScoring> {
+  const mover = game.line.current.turn;
+  const ended = endedCp(root.after, mover);
+  if (ended !== undefined) {
+    return { kind: "scored", cp: ended };
+  }
+  if (!isCurrent()) {
+    return { kind: "cancelled" };
+  }
+  const outcome = await search({
+    position: positionCommand(game.fen, [...game.moves, root.move]),
+    go: variety.go,
+    rootTurn: root.after.current.turn,
+  });
+  return rootScoring(outcome, mover);
+}
+
+export async function scoreRootMoves(
+  search: RootSearch,
+  game: ScoredGame,
+  variety: Variety,
+  isCurrent: () => boolean,
+): Promise<RootScores> {
+  const scored: ScoredMove[] = [];
+  for (const root of rootMoves(game.line)) {
+    const scoring = await scoreRootMove(search, game, root, variety, isCurrent);
+    if (scoring.kind !== "scored") {
+      return scoring;
+    }
+    scored.push({ move: root.move, cp: scoring.cp });
+  }
+  return { kind: "scored", moves: scored };
 }
 
 export function pickOpeningMove(
