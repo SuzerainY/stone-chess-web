@@ -6,8 +6,10 @@ import { readPositionSet, type SetPosition } from "./positions";
 import { absolutePath, buildStone, invocationDir, pinnedRelease, referenceRelease, startStone } from "./releases";
 import {
   formatFits,
+  formatOffsets,
   formatScoreRows,
   scaleFits,
+  scaleOffsets,
   scaleVerdict,
   scorePositions,
   unscoredWarning,
@@ -17,7 +19,7 @@ import {
 
 const usage = "usage: npm run check:scale -- <work-dir>";
 
-const exitCodes: Readonly<Record<ScaleVerdict["kind"], number>> = { pass: 0, diverged: 1, invalid: 2 };
+const exitCodes: Readonly<Record<ScaleVerdict["kind"], number>> = { pass: 0, fail: 1, invalid: 2 };
 
 async function scoreBoth(workDir: string, positions: readonly SetPosition[]) {
   const reference = await startStone(referenceRelease, await buildStone(referenceRelease, workDir));
@@ -40,6 +42,7 @@ async function check(workDir: string): Promise<number> {
   const fits = scaleFits(rows);
   const verdict = scaleVerdict(fits);
   console.log(formatFits(fits));
+  console.log(formatOffsets(scaleOffsets(fits)));
   console.log(`every score, in White's view: ${rowsFile}`);
   const warning = unscoredWarning(rows);
   if (warning !== undefined) {
