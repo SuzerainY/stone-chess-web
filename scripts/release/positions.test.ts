@@ -3,11 +3,19 @@ import { describe, expect, test } from "vitest";
 
 import { seededRandom } from "@/play/random";
 
-import { parsePositionLine, parsePositionSet, searchPosition, setLine } from "./positions";
+import { parsePositionLine, parsePositionSet, phases, readPositionSet, searchPosition, setLine } from "./positions";
 
 const italian = "opening startpos moves e2e4 e7e5 g1f3 b8c6 f1c4";
 const rookEnding = "ending fen 6k1/5ppp/8/8/8/8/5PPP/R5K1 w - - 0 40";
 const castled = "middlegame fen r3k2r/pppq1ppp/2n1bn2/3pp3/3PP3/2N1BN2/PPPQ1PPP/R3K2R w KQkq - 0 9 moves e1g1 e8c8";
+
+describe("readPositionSet", () => {
+  test("reads the committed set: 30 positions in each phase", async () => {
+    const positions = await readPositionSet();
+    const counts = phases.map((phase) => positions.filter((position) => position.phase === phase).length);
+    expect(counts).toEqual([30, 30, 30]);
+  });
+});
 
 describe("parsePositionLine", () => {
   test("reads a line of moves from the standard start, keeping its phase, moves and final position", () => {

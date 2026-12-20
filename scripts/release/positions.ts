@@ -1,3 +1,6 @@
+import { readFile } from "node:fs/promises";
+import { fileURLToPath } from "node:url";
+
 import type { Chess } from "chessops/chess";
 import { INITIAL_FEN, makeFen } from "chessops/fen";
 import { isNormal, type NormalMove } from "chessops/types";
@@ -148,6 +151,16 @@ export function parsePositionSet(text: string): ParsedSet {
     positions.push(parsed.position);
   }
   return { kind: "ok", positions };
+}
+
+export const positionSetFile = fileURLToPath(new URL("./data/positions.txt", import.meta.url));
+
+export async function readPositionSet(): Promise<readonly SetPosition[]> {
+  const parsed = parsePositionSet(await readFile(positionSetFile, "utf8"));
+  if (parsed.kind === "error") {
+    throw new Error(`${positionSetFile} line ${parsed.line}: ${parsed.problem}`);
+  }
+  return parsed.positions;
 }
 
 export function searchPosition(position: SetPosition): string {
