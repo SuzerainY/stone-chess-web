@@ -3,15 +3,7 @@
 set -eu
 
 root=$(cd "$(dirname "$0")/.." && pwd)
-pin="$root/src/engine/pin.json"
-
-pinned() {
-  node -e 'process.stdout.write(String(require(process.argv[1])[process.argv[2]]))' "$pin" "$1"
-}
-
-bench_nodes() {
-  awk '/ nodes / { n = $1 } END { print n }'
-}
+. "$root/scripts/stone-release.sh"
 
 repository=$(pinned repository)
 tag=$(pinned tag)
@@ -20,14 +12,12 @@ out="$root/public/engine/$tag"
 work=$(mktemp -d)
 trap 'cd "$root" && rm -rf "$work"' EXIT
 
-git -c advice.detachedHead=false clone --quiet --depth 1 --branch "$tag" "$repository" "$work/stone"
+clone_stone "$repository" "$tag" "$work/stone"
 cd "$work/stone"
-GOTOOLCHAIN=$(awk '$1 == "toolchain" { print $2 }' go.mod)
-export GOTOOLCHAIN
 goroot=$(go env GOROOT)
 native="$work/stone-native$(go env GOEXE)"
 
-go build -trimpath -o "$native" ./cmd/stone
+build_native "$work/stone" "$native"
 native_nodes=$("$native" bench | bench_nodes)
 
 rm -rf "$out"
