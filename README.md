@@ -51,13 +51,11 @@ Each engine release gets one site PR that moves the pin:
 5. Update the status box and the roadmap results in [src/content/site.ts](src/content/site.ts). Murphy words any estimate.
 6. Run the checks below for every tier the release falls in, and give their results in the PR.
 
-A release that `/play` does not move to makes the strength note's "The browser runs vX, the same release as the download" false: check that sentence in [src/content/play.ts](src/content/play.ts) and reword it in a PR of its own.
-
 A check shown without a command is run by a script that a tooling PR adds before the next engine release. fastchess, the opening book and Stockfish are passed to those scripts as arguments.
 
 **Every release**
 
-- **Bench equality and the release's bytes.** `build-engine.sh` builds the tag with `goToolchain` and fails unless the native and wasm bench node counts of `cmd/stone` both equal `benchNodes`, and unless its `cmd/stone-wasm` build and `wasm_exec.js` hash to the release's assets. Equal counts and bytes back the copy's "the same moves as the download".
+- **Bench equality and the release's bytes.** `build-engine.sh` builds the tag with `goToolchain` and fails unless the native and wasm bench node counts of `cmd/stone` both equal `benchNodes`, and unless its `cmd/stone-wasm` build and `wasm_exec.js` hash to the release's assets. Equal counts and bytes make the browser engine the release itself.
 - **Depth at the node limits.** `npm run check:depth -- <work-dir>`. The median completed depth at 400 and 10,000 nodes, split into opening, middlegame and ending positions, against a v0.3.0 baseline measured once and committed as data.
   - The check builds v0.3.0 and the pinned tag natively into `<work-dir>`, a folder outside the repository that keeps the builds for the next run, and checks each build's bench node count and UCI name every time.
   - Both search each position in [scripts/release/data/positions.txt](scripts/release/data/positions.txt) from `ucinewgame` with the site's desktop options, also at Club's node limit in [src/play/levels.ts](src/play/levels.ts) when that is neither 400 nor 10,000. A position's depth is that of the last scored `info` line. A position where either build reports a mate at a limit is left out of both medians there.
@@ -79,7 +77,6 @@ A check shown without a command is run by a script that a tooling PR adds before
   - The two sentinels at halfmove clock 80 are expected to flip under the 50-move scaling, if v1.0.0 ships it: a flip is reported and passes, and so is a sentinel that holds.
   - The colour-flipped pairs must score within 25 cp of each other from Stone's side; a sign error moves a score 350 cp or more.
   - Any other changed verdict fails the check (exit code 1) and goes to Angela.
-- **Speed ratio.** NPS in a browser worker against native, interleaved, on a quiet machine with the bot and any SPRT stopped. The copy's "about a third as fast" holds while the ratio is 0.25–0.40. A ratio measured under Node runs higher: 0.32 there against 0.28 in Edge.
 - **Browser games.** Real games at each level on a desktop. Then a Full strength 3+2 game and a Club game on a real phone, by hand, because CDP CPU throttling does not slow the engine's worker. A time loss, a frozen reply or an unanswered draw offer blocks the bump.
 
 **When the evaluation changes (v0.4.0's Texel-tuned evaluation, v1.0.0, and every net).** The person moving the pin decides this and says so in the PR. It applies when the engine's release notes, or `git diff <pinned tag> <new tag> -- internal/eval`, show any change to the evaluation, including retuned weights and the 50-move scaling. When in doubt, run the tier.
