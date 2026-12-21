@@ -19,7 +19,7 @@ Building the engine for the browser needs git, Go and a POSIX shell; the script 
 | Unit tests (Vitest; each `*.test.ts` sits beside its code) | `npm test` |
 | Production build | `npm run build` |
 | Serve the production build | `npm run start` |
-| Build the pinned engine to WebAssembly and check its bench node count | `sh scripts/build-engine.sh` |
+| Build the pinned engine to WebAssembly and check its bench node count and the release's hashes | `sh scripts/build-engine.sh` |
 | Run a release check (see [Updating Stone](#updating-stone)) | `npm run check:<name> -- <args>` |
 
 ## Editing the copy
@@ -44,7 +44,7 @@ Pull requests merge into `main`, which deploys nothing, so several changes go li
 
 Each engine release gets one site PR that moves the pin:
 
-1. Set `tag` and `benchNodes` in [src/engine/pin.json](src/engine/pin.json).
+1. Set `tag` and `benchNodes` in [src/engine/pin.json](src/engine/pin.json), with `wasmSha256` and `wasmExecSha256` from the release's `SHA256SUMS` for `stone-wasm-<tag>-js-wasm.wasm` and `stone-wasm-<tag>-wasm_exec.js`, and `goToolchain`, the Go that built them: `grep -a -o -m1 'go1\.[0-9]*\.[0-9]*' stone-wasm-<tag>-js-wasm.wasm`.
 2. Run `sh scripts/build-engine.sh`, which writes `public/engine/<tag>/`.
 3. Delete the previous `public/engine/<tag>/`.
 4. Run lint, typecheck, the tests and the build.
@@ -55,7 +55,7 @@ A check shown without a command is run by a script that a tooling PR adds before
 
 **Every release**
 
-- **Bench equality.** `build-engine.sh` fails unless the native and wasm bench node counts both equal `benchNodes`. Equal counts back the copy's "the same moves as the downloadable engine".
+- **Bench equality and the release's bytes.** `build-engine.sh` builds the tag with `goToolchain` and fails unless the native and wasm bench node counts of `cmd/stone` both equal `benchNodes`, and unless its `cmd/stone-wasm` build and `wasm_exec.js` hash to the release's assets. Equal counts and bytes back the copy's "the same moves as the download".
 - **Depth at the node limits.** `npm run check:depth -- <work-dir>`. The median completed depth at 400 and 10,000 nodes, split into opening, middlegame and ending positions, against a v0.3.0 baseline measured once and committed as data.
   - The check builds v0.3.0 and the pinned tag natively into `<work-dir>`, a folder outside the repository that keeps the builds for the next run, and checks each build's bench node count and UCI name every time.
   - Both search each position in [scripts/release/data/positions.txt](scripts/release/data/positions.txt) from `ucinewgame` with the site's desktop options, also at Club's node limit in [src/play/levels.ts](src/play/levels.ts) when that is neither 400 nor 10,000. A position's depth is that of the last scored `info` line. A position where either build reports a mate at a limit is left out of both medians there.
