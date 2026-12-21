@@ -105,6 +105,8 @@ A check shown without a command is run by a script that a tooling PR adds before
   - `npm run fit:drift -- <points.tsv>...` refits points from earlier runs without playing a game. It refuses points from different levels or reference limits, and a confirmation that shares openings with the bracket (exit code 2).
   - With `--level` and `--nodes`, `--smoke <pairs>` plays that many pairs a point, writes no points and decides nothing.
   - Club's new N must also pass Club's floor in the depth check.
+  - On v0.4.0, Club is 260 nodes, at its floor: 8 of the 30 middlegame positions complete depth 2 there. Its bracket crosses 0 at about 213 nodes, below the floor, so Club takes the lowest N that passes it. The next evaluation change is expected to push Club below its floor, and then Club needs the horizon picker.
+  - On v0.4.0, Strong club is 6,000 nodes, the fit's 5,978 rounded within the crossing's 95% interval, 5,755 to 6,210.
 
 **Run it whenever the opening table changes (a rebuild or any edit), the limits change, or Stockfish is upgraded.** A new Stone release does not require a rebuild; if it gets one, run this check on the new table.
 

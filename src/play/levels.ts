@@ -2,7 +2,7 @@ export type LevelId = "club" | "strongClub" | "full";
 
 export type PlainStrength = { readonly kind: "nodeLimit"; readonly nodes: number } | { readonly kind: "full" };
 
-const levelNodeLimits = { club: 400, strongClub: 5_978 } as const;
+const levelNodeLimits = { club: 260, strongClub: 6_000 } as const;
 
 export function byLevel<T>(value: (level: LevelId) => T): Readonly<Record<LevelId, T>> {
   return { club: value("club"), strongClub: value("strongClub"), full: value("full") };
