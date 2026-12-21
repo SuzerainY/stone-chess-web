@@ -19,7 +19,7 @@ Building the engine for the browser needs git, Go and a POSIX shell; the script 
 | Unit tests (Vitest; each `*.test.ts` sits beside its code) | `npm test` |
 | Production build | `npm run build` |
 | Serve the production build | `npm run start` |
-| Build the pinned engine to WebAssembly and check its bench node count | `sh scripts/build-engine.sh` |
+| Build the pinned engine to WebAssembly and check its bench node count and the release's hashes | `sh scripts/build-engine.sh` |
 | Run a release check (see [Updating Stone](#updating-stone)) | `npm run check:<name> -- <args>` |
 
 ## Editing the copy
@@ -44,18 +44,20 @@ Pull requests merge into `main`, which deploys nothing, so several changes go li
 
 Each engine release gets one site PR that moves the pin:
 
-1. Set `tag` and `benchNodes` in [src/engine/pin.json](src/engine/pin.json).
+1. Set `tag` and `benchNodes` in [src/engine/pin.json](src/engine/pin.json), with `wasmSha256` and `wasmExecSha256` from the release's `SHA256SUMS` for `stone-wasm-<tag>-js-wasm.wasm` and `stone-wasm-<tag>-wasm_exec.js`, and `goToolchain`, the Go that built them: `grep -a -o -m1 'go1\.[0-9]*\.[0-9]*' stone-wasm-<tag>-js-wasm.wasm`.
 2. Run `sh scripts/build-engine.sh`, which writes `public/engine/<tag>/`.
 3. Delete the previous `public/engine/<tag>/`.
 4. Run lint, typecheck, the tests and the build.
 5. Update the status box and the roadmap results in [src/content/site.ts](src/content/site.ts). Murphy words any estimate.
 6. Run the checks below for every tier the release falls in, and give their results in the PR.
 
+A release that `/play` does not move to makes the strength note's "The browser runs vX, the same release as the download" false: check that sentence in [src/content/play.ts](src/content/play.ts) and reword it in a PR of its own.
+
 A check shown without a command is run by a script that a tooling PR adds before the next engine release. fastchess, the opening book and Stockfish are passed to those scripts as arguments.
 
 **Every release**
 
-- **Bench equality.** `build-engine.sh` fails unless the native and wasm bench node counts both equal `benchNodes`. Equal counts back the copy's "the same moves as the downloadable engine".
+- **Bench equality and the release's bytes.** `build-engine.sh` builds the tag with `goToolchain` and fails unless the native and wasm bench node counts of `cmd/stone` both equal `benchNodes`, and unless its `cmd/stone-wasm` build and `wasm_exec.js` hash to the release's assets. Equal counts and bytes back the copy's "the same moves as the download".
 - **Depth at the node limits.** `npm run check:depth -- <work-dir>`. The median completed depth at 400 and 10,000 nodes, split into opening, middlegame and ending positions, against a v0.3.0 baseline measured once and committed as data.
   - The check builds v0.3.0 and the pinned tag natively into `<work-dir>`, a folder outside the repository that keeps the builds for the next run, and checks each build's bench node count and UCI name every time.
   - Both search each position in [scripts/release/data/positions.txt](scripts/release/data/positions.txt) from `ucinewgame` with the site's desktop options, also at Club's node limit in [src/play/levels.ts](src/play/levels.ts) when that is neither 400 nor 10,000. A position's depth is that of the last scored `info` line. A position where either build reports a mate at a limit is left out of both medians there.
@@ -82,14 +84,14 @@ A check shown without a command is run by a script that a tooling PR adds before
 
 **When the evaluation changes (v0.4.0's Texel-tuned evaluation, v1.0.0, and every net).** The person moving the pin decides this and says so in the PR. It applies when the engine's release notes, or `git diff <pinned tag> <new tag> -- internal/eval`, show any change to the evaluation, including retuned weights and the 50-move scaling. When in doubt, run the tier.
 
-- **Score scale.** `npm run check:scale -- <work-dir>`. Score the 90 positions in [scripts/release/data/positions.txt](scripts/release/data/positions.txt) with v0.3.0 and the new build at 50,000 nodes each, keep those where both scores are within ±300 cp, and pin as `cpScale`, beside the tag, the ratio of the spreads of the two builds' scores over the kept positions: sd(v0.3.0) / sd(new), each a population SD about that build's own mean (the reduced-major-axis slope).
+- **Score scale.** `npm run check:scale -- <work-dir>`. Score the 90 positions in [scripts/release/data/positions.txt](scripts/release/data/positions.txt) with v0.3.0 and the new build at 50,000 nodes each, keep those where both scores are within ±300 cp, and give as `cpScale`, in the PR that moves the pin, the ratio of the spreads of the two builds' scores over the kept positions: sd(v0.3.0) / sd(new), each a population SD about that build's own mean (the reduced-major-axis slope).
   - The spread ratio treats both builds alike and ignores a constant offset, because the site compares moves within one position. A fit of one build's scores on the other's would shrink the slope wherever the builds disagree.
   - Both builds search each position from `ucinewgame` with the site's desktop options, sent as the FEN of its final position with halfmove clock 0, opening lines included. A score is the search's last exact one, read from White's view; a bound is a limit, not a value.
   - For each phase and for all kept positions, the check prints the drops, Pearson's r, the slope and its 95% interval, exp(ln(slope) ± 1.96·√((1 − r²)/n)), then `cpScale` from all kept positions. Every score goes to `<work-dir>/scale-<tag>.tsv`.
   - It also prints the mean offset, new build minus v0.3.0, over all kept positions and split by White and Black to move. This is information only and never fails the check.
   - A position where either build's search gives no exact score is skipped, and counted per phase under "no exact score". The run stays valid, but the check warns when more than 1% of the 180 searches are skipped: look into why. A phase that keeps fewer than 20 of its 30 positions after every drop makes the run invalid (exit code 2).
   - A phase with r below 0.5 fails the check (exit code 1): the builds rank its positions too differently for one scale, so add positions or take it to Angela and Murphy. An r from 0.5 to below 0.7 passes with a warning.
-  - The site multiplies Stone's centipawn scores by it once, where they feed play decisions, then clamps them at ±1500. Mate scores are never scaled.
+  - No play decision reads `cpScale` today: the levels choose moves by search alone, and the draw-offer rule compares Stone's raw score with fixed lines, −30 cp, and +20 cp in a level ending. It is recorded so that a rule comparing Stone's scores across releases has it; such a rule would multiply centipawn scores by it once, clamp them at ±1500, and never scale mate scores. Those fixed lines are in the current release's raw scores, so a release whose `cpScale` is far from 1, as a first net's may be, moves where they fall; `check:draws` shows whether any verdict flips.
   - The thinking trace, Analyze and the PGN show Stone's raw score.
   - The fit is always against v0.3.0, never from release to release. If the slopes on opening and on ending positions differ by more than 25%, the larger above 1.25 times the smaller, the check fails (exit code 1): stop and take it to Angela and Murphy.
 - **Re-set a drifted level.** Δ is the new build minus v0.3.0, so positive means stronger. The drift match's first guess, N = current N × 2^(−Δ/120), with 120 Elo per doubling an estimate, only sets one end of a bracket of node limits: 120 Elo per doubling is likely too small at these limits, so the guess overshoots, and the other points go between it and the current N; a fit through the bracket picks N, and a confirmation on unused openings accepts it.
@@ -103,6 +105,8 @@ A check shown without a command is run by a script that a tooling PR adds before
   - `npm run fit:drift -- <points.tsv>...` refits points from earlier runs without playing a game. It refuses points from different levels or reference limits, and a confirmation that shares openings with the bracket (exit code 2).
   - With `--level` and `--nodes`, `--smoke <pairs>` plays that many pairs a point, writes no points and decides nothing.
   - Club's new N must also pass Club's floor in the depth check.
+  - On v0.4.0, Club is 260 nodes, at its floor: 8 of the 30 middlegame positions complete depth 2 there. Its bracket crosses 0 at about 213 nodes, below the floor, so Club takes the lowest N that passes it. The next evaluation change is expected to push Club below its floor, and then Club needs the horizon picker.
+  - On v0.4.0, Strong club is 6,000 nodes, the fit's 5,978 rounded within the crossing's 95% interval, 5,755 to 6,210.
 
 **Run it whenever the opening table changes (a rebuild or any edit), the limits change, or Stockfish is upgraded.** A new Stone release does not require a rebuild; if it gets one, run this check on the new table.
 
@@ -135,7 +139,7 @@ Bench equality across the native AVX2, wasm SIMD and wasm scalar builds is part 
 | `src/lichess/` | Lichess API URLs, the decoders that check every response at the boundary, and the live-game watcher; recorded responses in `testdata/` |
 | `src/game/` | The move tree, legal moves, game-ending rules, start positions and PGN, shared by Play and Analyze |
 | `src/play/` | The Play game model: levels, clocks, search requests, pacing, draw offers, the local record and the controller |
-| `src/engine/` | Stone in a Web Worker: the pinned version, the `fs` shim, UCI parsing and engine options |
+| `src/engine/` | Stone in a Web Worker: the pinned version, the host for stone-wasm's message contract, UCI parsing and engine options |
 | `public/engine/` | The pinned engine's WebAssembly build, `wasm_exec.js`, licences and checksums, written by `scripts/build-engine.sh` |
 | `scripts/` | Shell scripts: the engine build, and the native build of any tag for the release checks |
 | `scripts/release/` | The release checks, run by `vite-node` with the site's own code; their tests, and the position sets and baselines in `data/` |

@@ -2,7 +2,7 @@ export type LevelId = "club" | "strongClub" | "full";
 
 export type PlainStrength = { readonly kind: "nodeLimit"; readonly nodes: number } | { readonly kind: "full" };
 
-const uncalibratedNodeLimits = { club: 400, strongClub: 10_000 } as const;
+const levelNodeLimits = { club: 260, strongClub: 6_000 } as const;
 
 export function byLevel<T>(value: (level: LevelId) => T): Readonly<Record<LevelId, T>> {
   return { club: value("club"), strongClub: value("strongClub"), full: value("full") };
@@ -11,8 +11,8 @@ export function byLevel<T>(value: (level: LevelId) => T): Readonly<Record<LevelI
 export const levelOrder: readonly LevelId[] = ["club", "strongClub", "full"];
 
 export const levelStrengths: Readonly<Record<LevelId, PlainStrength>> = {
-  club: { kind: "nodeLimit", nodes: uncalibratedNodeLimits.club },
-  strongClub: { kind: "nodeLimit", nodes: uncalibratedNodeLimits.strongClub },
+  club: { kind: "nodeLimit", nodes: levelNodeLimits.club },
+  strongClub: { kind: "nodeLimit", nodes: levelNodeLimits.strongClub },
   full: { kind: "full" },
 };
 
