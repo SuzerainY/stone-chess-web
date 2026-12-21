@@ -25,3 +25,20 @@ describe("roadmap phases", () => {
     expect(new Set(labels).size).toBe(labels.length);
   });
 });
+
+describe("where it stands today", () => {
+  const statusText = site.status.body
+    .map((part) => (typeof part === "string" ? part : "label" in part ? part.label : part.code))
+    .join("");
+  const current = phases.find((phase) => phase.status === "current");
+
+  test("names the phase in progress", () => {
+    expect(statusText).toContain(`Stone is in Phase ${current?.number} of the roadmap.`);
+  });
+
+  test("names the latest release and rating that the current phase's result gives", () => {
+    const [, version, rating] = /^(v\d+\.\d+\.\d+): (\d+)/.exec(current?.result ?? "") ?? [];
+    expect(version).toBeDefined();
+    expect(statusText).toContain(`Its latest release, ${version}, plays at about ${rating} on the CCRL Blitz scale`);
+  });
+});
