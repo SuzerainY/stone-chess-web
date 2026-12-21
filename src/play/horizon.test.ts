@@ -110,6 +110,13 @@ describe("move scores", () => {
     expect(glanceCp(100, 0)).toBe(100);
   });
 
+  test("clamps a glance like a searched score, so a mate outranks any material", () => {
+    const mating = position("7k/8/6K1/8/8/8/8/R7 w - - 0 1");
+    expect(glanceCp(3_900, 100)).toBe(1500);
+    expect(glanceCp(-3_900, 0)).toBe(-1500);
+    expect(endedCp(replay(mating, [san(mating, "Ra8#")]), "white")).toBeGreaterThan(glanceCp(3_900, 1500));
+  });
+
   test("still lets a capture of a defended pawn win the pick at h0", () => {
     const start = position("4k3/8/3p4/4p3/8/5N2/8/4K3 w - - 0 1");
     const capture = san(start, "Nxe5");

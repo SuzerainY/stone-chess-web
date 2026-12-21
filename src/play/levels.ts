@@ -1,6 +1,12 @@
+import type { HorizonStrength } from "./horizon";
+
 export type LevelId = "club" | "strongClub" | "full";
 
 export type PlainStrength = { readonly kind: "nodeLimit"; readonly nodes: number } | { readonly kind: "full" };
+
+export type Strength = PlainStrength | HorizonStrength;
+
+export type HorizonLevelId = "beginner" | "casual";
 
 const levelNodeLimits = { club: 260, strongClub: 6_000 } as const;
 
@@ -14,6 +20,28 @@ export const levelStrengths: Readonly<Record<LevelId, PlainStrength>> = {
   club: { kind: "nodeLimit", nodes: levelNodeLimits.club },
   strongClub: { kind: "nodeLimit", nodes: levelNodeLimits.strongClub },
   full: { kind: "full" },
+};
+
+export const horizonStrengths: Readonly<Record<HorizonLevelId, HorizonStrength>> = {
+  beginner: {
+    kind: "horizon",
+    shares: [
+      { horizon: 0, share: 0.15 },
+      { horizon: 1, share: 0.5 },
+      { horizon: 2, share: 0.35 },
+    ],
+    topMoves: 6,
+    temperatureCp: 80,
+  },
+  casual: {
+    kind: "horizon",
+    shares: [
+      { horizon: 1, share: 0.35 },
+      { horizon: 3, share: 0.65 },
+    ],
+    topMoves: 4,
+    temperatureCp: 40,
+  },
 };
 
 export const defaultLevel: LevelId = "club";
