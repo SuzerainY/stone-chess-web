@@ -2,8 +2,7 @@ import { describe, expect, test } from "vitest";
 
 import { downloadFromPlay, playContent } from "@/content/play";
 import { site } from "@/content/site";
-import { levelStrengths } from "@/play/levels";
-import { varietyFor } from "@/play/opening-variety";
+import { tableWindowCp } from "@/play/opening-table";
 
 const strengthText = playContent.setup.strength.body
   .map((part) => (typeof part === "string" ? part : "label" in part ? part.label : part.code))
@@ -14,13 +13,15 @@ describe("the strength note on /play", () => {
     expect(downloadFromPlay.href).toBe(`/${site.links.download.href}`);
   });
 
-  test("names as many varied opening moves as each level varies plies of its own", () => {
-    const stoneMovesVaried = [levelStrengths.club, levelStrengths.strongClub, levelStrengths.full].map(
-      (s) => varietyFor(s).plies / 2,
+  test("states Murphy's sentence on the first move, with the table's windows in pawns", () => {
+    expect(strengthText).toContain(
+      "Every level picks its first move at random from a short list that Stone proposes and Stockfish vets: " +
+        "within 0.15 pawns of Stockfish's best move for Full strength, " +
+        "and within 0.4 pawns for Club and Strong club, " +
+        "which costs a little strength. After that, each level plays its own moves.",
     );
-    expect(stoneMovesVaried).toEqual([4, 4, 1]);
-    expect(strengthText).toContain("Club and Strong club vary their first four moves");
-    expect(strengthText).toContain("Full strength varies only its first move");
+    const pawns = [tableWindowCp.full, tableWindowCp.club, tableWindowCp.strongClub].map((cp) => cp / 100);
+    expect(pawns).toEqual([0.15, 0.4, 0.4]);
   });
 
   test("states the hash sizes and Unlimited's thinking time from the engine settings", () => {

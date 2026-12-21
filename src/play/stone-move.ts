@@ -1,0 +1,35 @@
+import type { NormalMove } from "chessops/types";
+
+import type { SearchOutcome, SearchRequest } from "@/engine/engine";
+import { positionCommand } from "@/engine/uci";
+
+import { lineOf, movesOf, startFen, type PlayGame } from "./game";
+import { levelStrengths } from "./levels";
+import { openingMove, tableCandidates, type TablePositions } from "./opening-variety";
+import { goCommand } from "./search-request";
+
+export type StoneChoice =
+  | { readonly kind: "move"; readonly move: NormalMove }
+  | { readonly kind: "cancelled" }
+  | { readonly kind: "failed" };
+
+export type StoneSearch = (request: SearchRequest) => Promise<SearchOutcome>;
+
+export function chooseStoneMove(
+  game: PlayGame,
+  positions: TablePositions,
+  search: StoneSearch,
+  random: () => number,
+  now: number,
+): Promise<StoneChoice> {
+  const level = game.settings.level;
+  const opening = openingMove(tableCandidates(positions, lineOf(game).current, level), random);
+  if (opening !== undefined) {
+    return Promise.resolve({ kind: "move", move: opening });
+  }
+  return search({
+    position: positionCommand(startFen(game), movesOf(game)),
+    go: goCommand(levelStrengths[level], game.clock, now),
+    rootTurn: game.settings.stoneColor,
+  });
+}

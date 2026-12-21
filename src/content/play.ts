@@ -130,8 +130,10 @@ export const playContent: PlayContent = {
           `with one thread and a ${desktopHashMb} MB hash (${phoneHashMb} MB on phones). ` +
           `Full strength thinks ${unlimitedSeconds} seconds a move with no clock, and manages its own time with one. ` +
           "Club and Strong club stop at a fixed amount of search, so they play the same on any device. " +
-          "Club and Strong club vary their first four moves among near-equal choices, which costs a little strength; " +
-            "Full strength varies only its first move.",
+          "Every level picks its first move at random from a short list that Stone proposes and Stockfish vets: " +
+            "within 0.15 pawns of Stockfish's best move for Full strength, " +
+            "and within 0.4 pawns for Club and Strong club, " +
+            "which costs a little strength. After that, each level plays its own moves.",
       ],
     },
     controlLegend: "Clock",

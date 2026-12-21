@@ -1,5 +1,5 @@
-# The variety sweep's lines: each is its level group, full or club, then a position as in positions.txt. Club lines run at Club and Strong club.
-# The comment above a line is its note, printed when the line fails. A note starting with TRAP marks a trap line, left out of the club breadth count.
+# Murphy's opening lines for /play's integration test: each is its level group, full or club, then a position as in positions.txt. Club lines run at Club and Strong club.
+# The comment above a line is its note, printed when the line fails. A note starting with TRAP marks a trap line.
 # Variety-sweep lines: 10 Full strength (plies 0-1), then 24 Club and Strong club (plies 0-7)
 # Full: start position, White's first move
 full startpos

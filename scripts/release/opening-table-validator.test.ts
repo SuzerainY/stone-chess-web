@@ -1,3 +1,4 @@
+import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 
 import type { NormalMove } from "chessops/types";
@@ -6,9 +7,10 @@ import { describe, expect, test } from "vitest";
 
 import type { Score } from "@/engine/score";
 import { legalMoves } from "@/game/moves";
-import { nodeKey, type OpeningTable, type TableMove, type TableNode } from "@/play/opening-table";
+import { parseJson } from "@/lichess/json";
+import { nodeKey, parseOpeningTable, type OpeningTable, type TableMove, type TableNode } from "@/play/opening-table";
 
-import { tableGames } from "./opening-table-builder";
+import { openingTableFile, tableGames } from "./opening-table-builder";
 import {
   breadthFailures,
   coverageFailures,
@@ -59,6 +61,16 @@ function tableWith(losses: (path: readonly NormalMove[], index: number) => reado
 }
 
 const broad = tableWith(() => [0, 10]);
+
+describe("the committed opening table", () => {
+  test("parses, holds exactly the 21 nodes of its tree, and meets the breadth rules", () => {
+    const parsed = parseOpeningTable(parseJson(readFileSync(openingTableFile, "utf8")));
+    expect(parsed.kind).toBe("ok");
+    const table = parsed.kind === "ok" ? parsed.table : { source, positions: new Map() };
+    expect(table.positions.size).toBe(21);
+    expect(structuralFailures(table)).toEqual([]);
+  });
+});
 
 describe("coverageFailures", () => {
   test("passes a table that holds exactly the start position and the 20 first moves", () => {
