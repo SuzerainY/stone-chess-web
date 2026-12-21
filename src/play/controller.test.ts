@@ -1,7 +1,7 @@
 import { Chess } from "chessops/chess";
 import { INITIAL_FEN, parseFen } from "chessops/fen";
 import { isNormal, type NormalMove } from "chessops/types";
-import { parseSquare, parseUci } from "chessops/util";
+import { makeUci, parseSquare, parseUci } from "chessops/util";
 import { beforeEach, describe, expect, test } from "vitest";
 
 import type { Engine, SearchOutcome, SearchRequest } from "@/engine/engine";
@@ -9,6 +9,9 @@ import { nodesAlong } from "@/game/tree";
 
 import { createPlayController, type PlayController } from "./controller";
 import { drawCheckGo } from "./draw-offer";
+import { replyPacing, type LevelId } from "./levels";
+import { nodeKey, tableMoves } from "./opening-table";
+import { openingPositions } from "./opening-variety";
 import { decodeRecord, type PlayRecord } from "./record";
 
 type Timer = { readonly ms: number; readonly task: () => void; cancelled: boolean };
@@ -230,64 +233,62 @@ describe("a draw offer in a level ending on the clock", () => {
 });
 
 describe("Stone's opening moves", () => {
-  let h: Harness;
-
-  beforeEach(() => {
-    h = harness();
-    h.controller.start({ stoneColor: "black", level: "club", control: "3+2" }, Chess.default());
-    h.controller.move(e2e4);
-  });
-
-  async function answerEachRootMove(whiteCp: (position: string) => number) {
-    for (let answered = 0; answered < h.requests.length; answered++) {
-      const position = h.requests[answered]?.position ?? "";
-      h.answer({ kind: "move", move: e2e4, score: { kind: "cp", cp: whiteCp(position) } });
-      await flush();
-    }
+  function tableUcis(path: readonly NormalMove[], level: LevelId): string[] {
+    const node = openingPositions.get(nodeKey(path));
+    return node === undefined ? [] : tableMoves(node, level).map((entry) => makeUci(entry.move));
   }
 
-  test("scores each legal reply with its own search at the level's node limit", async () => {
-    expect(h.requests[0]?.go).toBe("go nodes 400");
-    expect(h.requests[0]?.rootTurn).toBe("white");
-    await answerEachRootMove(() => 0);
-    expect(h.requests).toHaveLength(20);
-    expect(new Set(h.requests.map((request) => request.position)).size).toBe(20);
-    expect(h.requests.every((request) => request.position.startsWith(`position fen ${INITIAL_FEN} moves e2e4 `))).toBe(
-      true,
-    );
-  });
+  function lastUci(controller: PlayController): string | undefined {
+    const game = controller.view().game;
+    const last = game === undefined ? undefined : nodesAlong(game.tree, game.path).at(-1)?.move;
+    return last === undefined ? undefined : makeUci(last);
+  }
 
-  test("plays only a reply within the window of the best, from Stone's side of the board", async () => {
-    await answerEachRootMove((position) => (position.endsWith(" e7e5") ? 0 : 100));
+  test.each(["club", "strongClub", "full"] as const)(
+    "plays %s's reply to 1.e4 from the opening table, without a search, after the usual pacing",
+    async (level) => {
+      const h = harness();
+      h.controller.start({ stoneColor: "black", level, control: "3+2" }, Chess.default());
+      h.controller.move(e2e4);
+      await flush();
+      expect(h.requests).toEqual([]);
+      expect(h.timers).toHaveLength(1);
+      expect(h.timers[0]?.ms).toBeGreaterThanOrEqual(replyPacing.minMs);
+      h.timers[0]?.task();
+      expect(tableUcis([e2e4], level)).toContain(lastUci(h.controller));
+    },
+  );
+
+  test("plays White's first move from the opening table as soon as the game starts", async () => {
+    const h = harness();
+    h.controller.start({ stoneColor: "white", level: "club", control: "unlimited" }, Chess.default());
+    await flush();
+    expect(h.requests).toEqual([]);
     h.timers[0]?.task();
-    expect(sans(h.controller)).toEqual(["e4", "e5"]);
+    expect(tableUcis([], "club")).toContain(lastUci(h.controller));
   });
 
-  test("varies only Stone's first move at full strength, then searches normally", async () => {
-    h = harness();
+  test("varies only Stone's first move: the next one is the level's own search", async () => {
+    const h = harness();
     h.controller.start({ stoneColor: "black", level: "full", control: "unlimited" }, Chess.default());
     h.controller.move(e2e4);
-    expect(h.requests[0]?.go).toBe("go depth 8 nodes 50000");
-    await answerEachRootMove((position) => (position.endsWith(" e7e5") ? 0 : 100));
-    expect(h.requests).toHaveLength(20);
-    h.timers.at(-1)?.task();
-    expect(sans(h.controller)).toEqual(["e4", "e5"]);
+    await flush();
+    h.timers[0]?.task();
+    const reply = lastUci(h.controller);
     h.controller.move(g1f3);
-    expect(h.requests).toHaveLength(21);
-    expect(h.requests[20]).toEqual({
-      position: `position fen ${INITIAL_FEN} moves e2e4 e7e5 g1f3`,
-      go: "go movetime 3000",
-      rootTurn: "black",
-    });
+    expect(h.requests).toEqual([
+      { position: `position fen ${INITIAL_FEN} moves e2e4 ${reply} g1f3`, go: "go movetime 3000", rootTurn: "black" },
+    ]);
   });
 
-  test("stops scoring and restarts Stone when the player takes back", async () => {
-    h.answer({ kind: "move", move: e2e4, score: { kind: "cp", cp: 0 } });
+  test("drops a paced table move when the player takes back", async () => {
+    const h = harness();
+    h.controller.start({ stoneColor: "black", level: "club", control: "3+2" }, Chess.default());
+    h.controller.move(e2e4);
     await flush();
     h.controller.takeBack();
-    await flush();
-    expect(h.restarts()).toBe(1);
-    expect(h.requests).toHaveLength(2);
+    expect(h.timers[0]?.cancelled).toBe(true);
+    expect(h.restarts()).toBe(0);
     expect(sans(h.controller)).toEqual([]);
   });
 });

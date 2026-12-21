@@ -1,6 +1,3 @@
-import { levelStrengths, type LevelId } from "@/play/levels";
-import { inOpening, varietyFor } from "@/play/opening-variety";
-
 import { noteMark, parseGameTokens, setLines, type SetGame, type SetProblem } from "./positions";
 
 export type VarietyGroup = "full" | "club";
@@ -12,25 +9,16 @@ export type VarietyLine = {
   readonly game: SetGame;
 };
 
-export type VarietyProblem = SetProblem | "group" | "note" | "notOpening";
+export type VarietyProblem = SetProblem | "group" | "note";
 
 export type ParsedVariety =
   | { readonly kind: "ok"; readonly lines: readonly VarietyLine[] }
   | { readonly kind: "error"; readonly line: number; readonly problem: VarietyProblem };
 
-export const groupLevels: Readonly<Record<VarietyGroup, readonly LevelId[]>> = {
-  full: ["full"],
-  club: ["club", "strongClub"],
-};
-
 const notePrefix = `${noteMark} `;
 
 function isGroup(value: string | undefined): value is VarietyGroup {
   return value === "full" || value === "club";
-}
-
-function opensEveryLevel(group: VarietyGroup, game: SetGame): boolean {
-  return groupLevels[group].every((level) => inOpening(game.line.current, varietyFor(levelStrengths[level])));
 }
 
 type ParsedVarietyLine =
@@ -46,13 +34,7 @@ export function parseVarietyLine(line: number, source: string, note: string | un
     return { kind: "error", problem: "note" };
   }
   const parsed = parseGameTokens(rest);
-  if (parsed.kind === "error") {
-    return parsed;
-  }
-  if (!opensEveryLevel(group, parsed.game)) {
-    return { kind: "error", problem: "notOpening" };
-  }
-  return { kind: "ok", line: { line, group, note, game: parsed.game } };
+  return parsed.kind === "error" ? parsed : { kind: "ok", line: { line, group, note, game: parsed.game } };
 }
 
 export function parseVariety(text: string): ParsedVariety {

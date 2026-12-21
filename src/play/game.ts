@@ -58,11 +58,12 @@ export function newGame(settings: PlaySettings, start: Chess, now: number): Play
   };
 }
 
+export function movesOf(game: PlayGame): NormalMove[] {
+  return nodesAlong(game.tree, game.path).map((node) => node.move);
+}
+
 export function lineOf(game: PlayGame): Line {
-  return replay(
-    game.tree.start,
-    nodesAlong(game.tree, game.path).map((node) => node.move),
-  );
+  return replay(game.tree.start, movesOf(game));
 }
 
 export function startFen(game: PlayGame): string {

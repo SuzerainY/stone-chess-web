@@ -1,11 +1,32 @@
 import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 
+import { Chess } from "chessops/chess";
+import type { Color } from "chessops/types";
+import { makeUci } from "chessops/util";
 import { describe, expect, test } from "vitest";
+
+import { legalMoves } from "@/game/moves";
+import { lineOf, newGame, playPlayerMove, playStoneMove, type PlayGame } from "@/play/game";
+import { levelOrder, type LevelId } from "@/play/levels";
+import { nodeKey, tableMoves } from "@/play/opening-table";
+import { openingPositions } from "@/play/opening-variety";
+import { seededRandom } from "@/play/random";
+import { chooseStoneMove, type StoneSearch } from "@/play/stone-move";
 
 import { parseVariety, type VarietyLine } from "./variety";
 
 const varietyText = readFileSync(fileURLToPath(new URL("./data/variety.txt", import.meta.url)), "utf8");
+
+const levelGo: Readonly<Record<LevelId, string>> = {
+  club: "go movetime 3000 nodes 400",
+  strongClub: "go movetime 3000 nodes 10000",
+  full: "go movetime 3000",
+};
+
+const draws = 100;
+
+const stoneFirstMovePlies = 2;
 
 function varietyLines(): readonly VarietyLine[] {
   const parsed = parseVariety(varietyText);
@@ -14,6 +35,66 @@ function varietyLines(): readonly VarietyLine[] {
   }
   return parsed.lines;
 }
+
+function gameAt(line: VarietyLine, level: LevelId): PlayGame {
+  const stoneColor = line.game.line.current.turn;
+  const start = newGame({ stoneColor, level, control: "unlimited" }, Chess.default(), 0);
+  return line.game.moves.reduce((game, move) => {
+    const play = lineOf(game).current.turn === stoneColor ? playStoneMove : playPlayerMove;
+    return play(game, move, 0);
+  }, start);
+}
+
+type Picks = { readonly moves: ReadonlySet<string>; readonly gos: ReadonlySet<string>; readonly own: string };
+
+async function picksOf(game: PlayGame): Promise<Picks> {
+  const own = legalMoves(lineOf(game).current).at(-1);
+  const moves = new Set<string>();
+  const gos = new Set<string>();
+  const search: StoneSearch = (request) => {
+    gos.add(request.go);
+    return Promise.resolve(own === undefined ? { kind: "failed" } : { kind: "move", move: own, score: undefined });
+  };
+  for (let seed = 0; seed < draws; seed += 1) {
+    const choice = await chooseStoneMove(game, openingPositions, search, seededRandom(seed), 0);
+    moves.add(choice.kind === "move" ? makeUci(choice.move) : choice.kind);
+  }
+  return { moves, gos, own: own === undefined ? "none" : makeUci(own) };
+}
+
+function tableUcis(line: VarietyLine, level: LevelId): readonly string[] {
+  const first = line.game.moves.length < stoneFirstMovePlies;
+  const node = first ? openingPositions.get(nodeKey(line.game.moves)) : undefined;
+  return node === undefined ? [] : tableMoves(node, level).map((entry) => makeUci(entry.move));
+}
+
+describe("/play's opening moves on Murphy's lines", () => {
+  test("come from the table at Stone's first move, and are the level's own search move everywhere else", async () => {
+    const covered = new Set<string>();
+    for (const line of varietyLines()) {
+      for (const level of levelOrder) {
+        const game = gameAt(line, level);
+        const table = tableUcis(line, level);
+        const picked = await picksOf(game);
+        const colour: Color = game.settings.stoneColor;
+        const where = `line ${line.line} at ${level} (${line.note})`;
+        if (table.length > 0) {
+          expect([...picked.moves].sort(), where).toEqual([...table].sort());
+          expect(picked.gos, where).toEqual(new Set());
+        } else {
+          expect(picked.moves, where).toEqual(new Set([picked.own]));
+          expect(picked.gos, where).toEqual(new Set([levelGo[level]]));
+        }
+        covered.add(`${level} ${colour} ${table.length > 0 ? "table" : "search"}`);
+      }
+    }
+    expect([...covered].sort()).toEqual(
+      levelOrder.flatMap((level) =>
+        (["black", "white"] as const).flatMap((colour) => [`${level} ${colour} search`, `${level} ${colour} table`]),
+      ).sort(),
+    );
+  });
+});
 
 describe("parseVariety", () => {
   test("reads the committed lines: 10 full and 24 club, each with Murphy's note, four of them traps", () => {
@@ -26,14 +107,11 @@ describe("parseVariety", () => {
       "TRAP Englund",
       "TRAP Fried Liver setup",
     ]);
-    expect(lines.every((line) => line.note.length > 0)).toBe(true);
   });
 
   test.each([
     ["# a note\nmiddle startpos\n", 2, "group"],
     ["full startpos\n", 1, "note"],
-    ["# a note\nfull startpos moves e2e4 e7e5\n", 2, "notOpening"],
-    ["# a note\nclub startpos moves e2e4 e7e5 g1f3 b8c6 f1b5 a7a6 b5a4 g8f6\n", 2, "notOpening"],
     ["# a note\nclub startpos moves e2e5\n", 2, "move"],
   ])("refuses %j at line %i: %s", (text, line, problem) => {
     expect(parseVariety(text)).toEqual({ kind: "error", line, problem });
