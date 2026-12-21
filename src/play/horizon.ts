@@ -79,15 +79,6 @@ export function pickAmongTop(
   return softmaxDraw(scored, (candidate) => better(candidate) < topMoves, temperatureCp, random);
 }
 
-export function pickWithin(
-  scored: NonEmpty<ScoredMove>,
-  windowCp: number,
-  temperatureCp: number,
-  random: number,
-): NormalMove {
-  return softmaxDraw(scored, (candidate, best) => candidate.cp >= best - windowCp, temperatureCp, random);
-}
-
 function clampCp(cp: number): number {
   return Math.min(scoreClampCp, Math.max(-scoreClampCp, cp));
 }

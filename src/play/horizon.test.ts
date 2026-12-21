@@ -14,7 +14,6 @@ import {
   horizonGo,
   materialCp,
   pickAmongTop,
-  pickWithin,
   searchedCp,
   type HorizonStrength,
   type NonEmpty,
@@ -94,13 +93,6 @@ describe("pickAmongTop", () => {
   test("keeps every move tied at the K-th score", () => {
     const counts = frequencies((random) => pickAmongTop(scored([100, 0, 0, 0]), 2, 1000, random), 1000);
     expect(counts.size).toBe(4);
-  });
-});
-
-describe("pickWithin", () => {
-  test("chooses only among moves within the window of the best", () => {
-    const counts = frequencies((random) => pickWithin(scored([30, 15, 10, 5, -40]), 20, 20, random), 1000);
-    expect([...counts.keys()].sort()).toEqual(["a2a3", "b2b3", "c2c3"]);
   });
 });
 

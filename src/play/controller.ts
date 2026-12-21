@@ -1,6 +1,6 @@
 import type { Chess } from "chessops/chess";
 import { makeSan } from "chessops/san";
-import type { ByColor, Color, NormalMove } from "chessops/types";
+import type { ByColor, NormalMove } from "chessops/types";
 
 import { playContent } from "@/content/play";
 import type { Engine, SearchOutcome } from "@/engine/engine";
@@ -19,6 +19,7 @@ import {
   isPlayerTurn,
   isStoneTurn,
   lineOf,
+  movesOf,
   newGame,
   pause,
   playerColor,
@@ -32,23 +33,13 @@ import {
   type PlayGame,
   type PlaySettings,
 } from "./game";
-import { endedCp, type ScoredMove } from "./horizon";
 import { levelStrengths } from "./levels";
-import {
-  inOpening,
-  pickOpeningMove,
-  rootMoves,
-  rootScoring,
-  varietyFor,
-  type RootMove,
-  type RootScoring,
-  type Variety,
-} from "./opening-variety";
+import { openingPositions } from "./opening-variety";
 import { isRecapture, replyDelayMs, type ReplyTiming } from "./pacing";
 import { seededRandom } from "./random";
 import { outcomeFor, withOutcome, type PlayRecord } from "./record";
 import { endSentence } from "./result-text";
-import { goCommand } from "./search-request";
+import { chooseStoneMove, type StoneChoice } from "./stone-move";
 
 export type EngineStatus = "loading" | "ready" | "failed";
 
@@ -108,11 +99,6 @@ type DrawCheck = {
 
 type EngineJob = StoneReply | DrawCheck;
 
-type StoneChoice =
-  | { readonly kind: "move"; readonly move: NormalMove }
-  | { readonly kind: "cancelled" }
-  | { readonly kind: "failed" };
-
 function outlives(job: EngineJob, next: PlayGame): boolean {
   switch (job.kind) {
     case "reply":
@@ -120,10 +106,6 @@ function outlives(job: EngineJob, next: PlayGame): boolean {
     case "drawCheck":
       return next.end === undefined && next.path === job.path;
   }
-}
-
-function movesOf(game: PlayGame): NormalMove[] {
-  return nodesAlong(game.tree, game.path).map((node) => node.move);
 }
 
 export function createPlayController(deps: PlayDependencies): PlayController {
@@ -259,60 +241,10 @@ export function createPlayController(deps: PlayDependencies): PlayController {
     const startedAt = deps.now();
     const current: StoneReply = { kind: "reply", search, startedAt, cancelPacing: undefined };
     job = current;
-    const variety = varietyFor(levelStrengths[game.settings.level]);
-    const choice: Promise<StoneChoice> = inOpening(lineOf(game).current, variety)
-      ? chooseOpeningMove(engine, game, variety, current)
-      : engine.search({
-          position: positionCommand(startFen(game), movesOf(game)),
-          go: goCommand(levelStrengths[game.settings.level], game.clock, startedAt),
-          rootTurn: game.settings.stoneColor,
-        });
-    choice.then((outcome) => receive(outcome, search));
-  }
-
-  async function scoreRootMove(
-    searcher: Engine,
-    game: PlayGame,
-    mover: Color,
-    root: RootMove,
-    variety: Variety,
-    current: StoneReply,
-  ): Promise<RootScoring> {
-    const ended = endedCp(root.after, mover);
-    if (ended !== undefined) {
-      return { kind: "scored", cp: ended };
-    }
-    if (job !== current) {
-      return { kind: "cancelled" };
-    }
-    const outcome = await searcher.search({
-      position: positionCommand(startFen(game), [...movesOf(game), root.move]),
-      go: variety.go,
-      rootTurn: root.after.current.turn,
-    });
-    return rootScoring(outcome, mover);
-  }
-
-  async function chooseOpeningMove(
-    searcher: Engine,
-    game: PlayGame,
-    variety: Variety,
-    current: StoneReply,
-  ): Promise<StoneChoice> {
-    const line = lineOf(game);
-    const scored: ScoredMove[] = [];
-    for (const root of rootMoves(line)) {
-      const scoring = await scoreRootMove(searcher, game, line.current.turn, root, variety, current);
-      if (scoring.kind !== "scored") {
-        return scoring;
-      }
-      scored.push({ move: root.move, cp: scoring.cp });
-    }
-    if (job !== current) {
-      return { kind: "cancelled" };
-    }
-    const move = pickOpeningMove(scored, variety, random());
-    return move === undefined ? { kind: "failed" } : { kind: "move", move };
+    const searcher = engine;
+    chooseStoneMove(game, openingPositions, (request) => searcher.search(request), random, startedAt).then((outcome) =>
+      receive(outcome, search),
+    );
   }
 
   function answerDraw(outcome: SearchOutcome, search: number) {

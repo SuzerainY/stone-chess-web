@@ -1,0 +1,729 @@
+{
+  "stone": {
+    "tag": "v0.4.0",
+    "benchNodes": 2964556,
+    "nodes": 1000000,
+    "proposals": 5
+  },
+  "stockfish": {
+    "name": "Stockfish 19",
+    "nodes": 1000000
+  },
+  "positions": {
+    "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq -": {
+      "path": [],
+      "moves": [
+        {
+          "move": "b1c3",
+          "loss": 27,
+          "stoneCp": 22,
+          "nodes": 1000000
+        },
+        {
+          "move": "g1f3",
+          "loss": 2,
+          "stoneCp": 17,
+          "nodes": 4000000
+        },
+        {
+          "move": "d2d4",
+          "loss": 1,
+          "stoneCp": 17,
+          "nodes": 1000000
+        },
+        {
+          "move": "e2e4",
+          "loss": -6,
+          "stoneCp": 12,
+          "nodes": 4000000
+        },
+        {
+          "move": "e2e3",
+          "loss": 10,
+          "stoneCp": 2,
+          "nodes": 4000000
+        }
+      ]
+    },
+    "rnbqkbnr/pppppppp/8/8/8/N7/PPPPPPPP/R1BQKBNR b KQkq -": {
+      "path": [
+        "b1a3"
+      ],
+      "moves": [
+        {
+          "move": "e7e5",
+          "loss": 0,
+          "stoneCp": 31,
+          "nodes": 1000000
+        },
+        {
+          "move": "d7d5",
+          "loss": 33,
+          "stoneCp": 11,
+          "nodes": 4000000
+        },
+        {
+          "move": "g8f6",
+          "loss": 38,
+          "stoneCp": 8,
+          "nodes": 4000000
+        },
+        {
+          "move": "e7e6",
+          "loss": 39,
+          "stoneCp": -2,
+          "nodes": 4000000
+        }
+      ]
+    },
+    "rnbqkbnr/pppppppp/8/8/8/2N5/PPPPPPPP/R1BQKBNR b KQkq -": {
+      "path": [
+        "b1c3"
+      ],
+      "moves": [
+        {
+          "move": "e7e5",
+          "loss": 22,
+          "stoneCp": -12,
+          "nodes": 4000000
+        },
+        {
+          "move": "d7d5",
+          "loss": -2,
+          "stoneCp": -14,
+          "nodes": 1000000
+        },
+        {
+          "move": "g8f6",
+          "loss": 2,
+          "stoneCp": -18,
+          "nodes": 1000000
+        },
+        {
+          "move": "b8c6",
+          "loss": 25,
+          "stoneCp": -22,
+          "nodes": 4000000
+        },
+        {
+          "move": "e7e6",
+          "loss": 36,
+          "stoneCp": -30,
+          "nodes": 4000000
+        }
+      ]
+    },
+    "rnbqkbnr/pppppppp/8/8/8/5N2/PPPPPPPP/RNBQKB1R b KQkq -": {
+      "path": [
+        "g1f3"
+      ],
+      "moves": [
+        {
+          "move": "g8f6",
+          "loss": 0,
+          "stoneCp": -17,
+          "nodes": 1000000
+        },
+        {
+          "move": "b8c6",
+          "loss": 27,
+          "stoneCp": -25,
+          "nodes": 1000000
+        },
+        {
+          "move": "d7d5",
+          "loss": -9,
+          "stoneCp": -26,
+          "nodes": 1000000
+        },
+        {
+          "move": "e7e6",
+          "loss": 2,
+          "stoneCp": -51,
+          "nodes": 1000000
+        },
+        {
+          "move": "f7f5",
+          "loss": 27,
+          "stoneCp": -52,
+          "nodes": 1000000
+        }
+      ]
+    },
+    "rnbqkbnr/pppppppp/8/8/8/7N/PPPPPPPP/RNBQKB1R b KQkq -": {
+      "path": [
+        "g1h3"
+      ],
+      "moves": [
+        {
+          "move": "b8c6",
+          "loss": 16,
+          "stoneCp": 22,
+          "nodes": 4000000
+        },
+        {
+          "move": "g8f6",
+          "loss": -1,
+          "stoneCp": 22,
+          "nodes": 1000000
+        },
+        {
+          "move": "d7d5",
+          "loss": -1,
+          "stoneCp": 20,
+          "nodes": 1000000
+        },
+        {
+          "move": "e7e5",
+          "loss": 18,
+          "stoneCp": 2,
+          "nodes": 4000000
+        }
+      ]
+    },
+    "rnbqkbnr/pppppppp/8/8/8/P7/1PPPPPPP/RNBQKBNR b KQkq -": {
+      "path": [
+        "a2a3"
+      ],
+      "moves": [
+        {
+          "move": "e7e5",
+          "loss": -1,
+          "stoneCp": 26,
+          "nodes": 1000000
+        },
+        {
+          "move": "g8f6",
+          "loss": 0,
+          "stoneCp": 17,
+          "nodes": 1000000
+        },
+        {
+          "move": "d7d5",
+          "loss": 14,
+          "stoneCp": 9,
+          "nodes": 4000000
+        },
+        {
+          "move": "e7e6",
+          "loss": 8,
+          "stoneCp": -11,
+          "nodes": 4000000
+        }
+      ]
+    },
+    "rnbqkbnr/pppppppp/8/8/P7/8/1PPPPPPP/RNBQKBNR b KQkq -": {
+      "path": [
+        "a2a4"
+      ],
+      "moves": [
+        {
+          "move": "d7d5",
+          "loss": 4,
+          "stoneCp": 10,
+          "nodes": 4000000
+        },
+        {
+          "move": "g8f6",
+          "loss": 4,
+          "stoneCp": 7,
+          "nodes": 1000000
+        },
+        {
+          "move": "e7e5",
+          "loss": 3,
+          "stoneCp": 2,
+          "nodes": 1000000
+        },
+        {
+          "move": "b8c6",
+          "loss": 21,
+          "stoneCp": 2,
+          "nodes": 4000000
+        },
+        {
+          "move": "e7e6",
+          "loss": 1,
+          "stoneCp": -6,
+          "nodes": 1000000
+        }
+      ]
+    },
+    "rnbqkbnr/pppppppp/8/8/8/1P6/P1PPPPPP/RNBQKBNR b KQkq -": {
+      "path": [
+        "b2b3"
+      ],
+      "moves": [
+        {
+          "move": "g8f6",
+          "loss": 0,
+          "stoneCp": 38,
+          "nodes": 4000000
+        },
+        {
+          "move": "b8c6",
+          "loss": 15,
+          "stoneCp": 20,
+          "nodes": 4000000
+        },
+        {
+          "move": "e7e5",
+          "loss": 2,
+          "stoneCp": 15,
+          "nodes": 4000000
+        },
+        {
+          "move": "d7d5",
+          "loss": 3,
+          "stoneCp": 9,
+          "nodes": 4000000
+        },
+        {
+          "move": "e7e6",
+          "loss": 10,
+          "stoneCp": 6,
+          "nodes": 4000000
+        }
+      ]
+    },
+    "rnbqkbnr/pppppppp/8/8/1P6/8/P1PPPPPP/RNBQKBNR b KQkq -": {
+      "path": [
+        "b2b4"
+      ],
+      "moves": [
+        {
+          "move": "e7e5",
+          "loss": 28,
+          "stoneCp": 57,
+          "nodes": 1000000
+        },
+        {
+          "move": "e7e6",
+          "loss": 9,
+          "stoneCp": 47,
+          "nodes": 4000000
+        },
+        {
+          "move": "d7d5",
+          "loss": 12,
+          "stoneCp": 43,
+          "nodes": 4000000
+        },
+        {
+          "move": "g8f6",
+          "loss": 10,
+          "stoneCp": 43,
+          "nodes": 4000000
+        }
+      ]
+    },
+    "rnbqkbnr/pppppppp/8/8/8/2P5/PP1PPPPP/RNBQKBNR b KQkq -": {
+      "path": [
+        "c2c3"
+      ],
+      "moves": [
+        {
+          "move": "e7e5",
+          "loss": -4,
+          "stoneCp": 26,
+          "nodes": 1000000
+        },
+        {
+          "move": "b8c6",
+          "loss": 17,
+          "stoneCp": 20,
+          "nodes": 4000000
+        },
+        {
+          "move": "d7d5",
+          "loss": 2,
+          "stoneCp": 18,
+          "nodes": 1000000
+        },
+        {
+          "move": "g8f6",
+          "loss": 10,
+          "stoneCp": 18,
+          "nodes": 4000000
+        },
+        {
+          "move": "c7c5",
+          "loss": 13,
+          "stoneCp": -18,
+          "nodes": 4000000
+        }
+      ]
+    },
+    "rnbqkbnr/pppppppp/8/8/2P5/8/PP1PPPPP/RNBQKBNR b KQkq -": {
+      "path": [
+        "c2c4"
+      ],
+      "moves": [
+        {
+          "move": "e7e5",
+          "loss": 3,
+          "stoneCp": 9,
+          "nodes": 1000000
+        },
+        {
+          "move": "e7e6",
+          "loss": 9,
+          "stoneCp": -3,
+          "nodes": 4000000
+        },
+        {
+          "move": "b8c6",
+          "loss": 38,
+          "stoneCp": -7,
+          "nodes": 4000000
+        },
+        {
+          "move": "c7c5",
+          "loss": 4,
+          "stoneCp": -8,
+          "nodes": 1000000
+        },
+        {
+          "move": "g8f6",
+          "loss": 3,
+          "stoneCp": -10,
+          "nodes": 4000000
+        }
+      ]
+    },
+    "rnbqkbnr/pppppppp/8/8/8/3P4/PPP1PPPP/RNBQKBNR b KQkq -": {
+      "path": [
+        "d2d3"
+      ],
+      "moves": [
+        {
+          "move": "g8f6",
+          "loss": 2,
+          "stoneCp": 17,
+          "nodes": 1000000
+        },
+        {
+          "move": "b8c6",
+          "loss": -2,
+          "stoneCp": 13,
+          "nodes": 1000000
+        },
+        {
+          "move": "e7e5",
+          "loss": 11,
+          "stoneCp": 2,
+          "nodes": 4000000
+        },
+        {
+          "move": "d7d5",
+          "loss": -4,
+          "stoneCp": -1,
+          "nodes": 1000000
+        },
+        {
+          "move": "e7e6",
+          "loss": 8,
+          "stoneCp": -2,
+          "nodes": 4000000
+        }
+      ]
+    },
+    "rnbqkbnr/pppppppp/8/8/3P4/8/PPP1PPPP/RNBQKBNR b KQkq -": {
+      "path": [
+        "d2d4"
+      ],
+      "moves": [
+        {
+          "move": "d7d5",
+          "loss": -8,
+          "stoneCp": -22,
+          "nodes": 1000000
+        },
+        {
+          "move": "g8f6",
+          "loss": 0,
+          "stoneCp": -26,
+          "nodes": 1000000
+        },
+        {
+          "move": "e7e6",
+          "loss": -1,
+          "stoneCp": -32,
+          "nodes": 1000000
+        },
+        {
+          "move": "b8c6",
+          "loss": 40,
+          "stoneCp": -58,
+          "nodes": 4000000
+        }
+      ]
+    },
+    "rnbqkbnr/pppppppp/8/8/8/4P3/PPPP1PPP/RNBQKBNR b KQkq -": {
+      "path": [
+        "e2e3"
+      ],
+      "moves": [
+        {
+          "move": "e7e5",
+          "loss": 7,
+          "stoneCp": 0,
+          "nodes": 4000000
+        },
+        {
+          "move": "e7e6",
+          "loss": -1,
+          "stoneCp": -10,
+          "nodes": 1000000
+        },
+        {
+          "move": "d7d5",
+          "loss": 4,
+          "stoneCp": -14,
+          "nodes": 1000000
+        },
+        {
+          "move": "g8f6",
+          "loss": 2,
+          "stoneCp": -16,
+          "nodes": 1000000
+        },
+        {
+          "move": "b8c6",
+          "loss": 32,
+          "stoneCp": -19,
+          "nodes": 4000000
+        }
+      ]
+    },
+    "rnbqkbnr/pppppppp/8/8/4P3/8/PPPP1PPP/RNBQKBNR b KQkq -": {
+      "path": [
+        "e2e4"
+      ],
+      "moves": [
+        {
+          "move": "e7e5",
+          "loss": -3,
+          "stoneCp": -13,
+          "nodes": 1000000
+        },
+        {
+          "move": "d7d5",
+          "loss": 39,
+          "stoneCp": -35,
+          "nodes": 4000000
+        },
+        {
+          "move": "e7e6",
+          "loss": 18,
+          "stoneCp": -37,
+          "nodes": 4000000
+        },
+        {
+          "move": "b8c6",
+          "loss": 23,
+          "stoneCp": -47,
+          "nodes": 4000000
+        },
+        {
+          "move": "c7c5",
+          "loss": 13,
+          "stoneCp": -48,
+          "nodes": 4000000
+        }
+      ]
+    },
+    "rnbqkbnr/pppppppp/8/8/8/5P2/PPPPP1PP/RNBQKBNR b KQkq -": {
+      "path": [
+        "f2f3"
+      ],
+      "moves": [
+        {
+          "move": "e7e5",
+          "loss": -1,
+          "stoneCp": 50,
+          "nodes": 1000000
+        },
+        {
+          "move": "d7d5",
+          "loss": 9,
+          "stoneCp": 47,
+          "nodes": 4000000
+        },
+        {
+          "move": "e7e6",
+          "loss": 23,
+          "stoneCp": 43,
+          "nodes": 4000000
+        },
+        {
+          "move": "b8c6",
+          "loss": 36,
+          "stoneCp": 43,
+          "nodes": 4000000
+        },
+        {
+          "move": "c7c5",
+          "loss": 32,
+          "stoneCp": 24,
+          "nodes": 4000000
+        }
+      ]
+    },
+    "rnbqkbnr/pppppppp/8/8/5P2/8/PPPPP1PP/RNBQKBNR b KQkq -": {
+      "path": [
+        "f2f4"
+      ],
+      "moves": [
+        {
+          "move": "d7d5",
+          "loss": -4,
+          "stoneCp": 19,
+          "nodes": 1000000
+        },
+        {
+          "move": "b8c6",
+          "loss": 27,
+          "stoneCp": 18,
+          "nodes": 4000000
+        },
+        {
+          "move": "g8f6",
+          "loss": -3,
+          "stoneCp": 16,
+          "nodes": 1000000
+        },
+        {
+          "move": "e7e6",
+          "loss": 3,
+          "stoneCp": 12,
+          "nodes": 1000000
+        },
+        {
+          "move": "c7c5",
+          "loss": 13,
+          "stoneCp": -9,
+          "nodes": 4000000
+        }
+      ]
+    },
+    "rnbqkbnr/pppppppp/8/8/8/6P1/PPPPPP1P/RNBQKBNR b KQkq -": {
+      "path": [
+        "g2g3"
+      ],
+      "moves": [
+        {
+          "move": "e7e5",
+          "loss": -5,
+          "stoneCp": 14,
+          "nodes": 1000000
+        },
+        {
+          "move": "d7d5",
+          "loss": 3,
+          "stoneCp": 1,
+          "nodes": 1000000
+        },
+        {
+          "move": "e7e6",
+          "loss": -2,
+          "stoneCp": -2,
+          "nodes": 4000000
+        },
+        {
+          "move": "b8c6",
+          "loss": 19,
+          "stoneCp": -8,
+          "nodes": 4000000
+        },
+        {
+          "move": "g8f6",
+          "loss": -1,
+          "stoneCp": -9,
+          "nodes": 1000000
+        }
+      ]
+    },
+    "rnbqkbnr/pppppppp/8/8/6P1/8/PPPPPP1P/RNBQKBNR b KQkq -": {
+      "path": [
+        "g2g4"
+      ],
+      "moves": [
+        {
+          "move": "d7d5",
+          "loss": -3,
+          "stoneCp": 60,
+          "nodes": 1000000
+        }
+      ]
+    },
+    "rnbqkbnr/pppppppp/8/8/8/7P/PPPPPPP1/RNBQKBNR b KQkq -": {
+      "path": [
+        "h2h3"
+      ],
+      "moves": [
+        {
+          "move": "g8f6",
+          "loss": 6,
+          "stoneCp": 15,
+          "nodes": 4000000
+        },
+        {
+          "move": "d7d5",
+          "loss": 9,
+          "stoneCp": 13,
+          "nodes": 4000000
+        },
+        {
+          "move": "e7e5",
+          "loss": 1,
+          "stoneCp": 8,
+          "nodes": 1000000
+        },
+        {
+          "move": "e7e6",
+          "loss": 18,
+          "stoneCp": 8,
+          "nodes": 4000000
+        },
+        {
+          "move": "b8c6",
+          "loss": 28,
+          "stoneCp": 5,
+          "nodes": 4000000
+        }
+      ]
+    },
+    "rnbqkbnr/pppppppp/8/8/7P/8/PPPPPPP1/RNBQKBNR b KQkq -": {
+      "path": [
+        "h2h4"
+      ],
+      "moves": [
+        {
+          "move": "g8f6",
+          "loss": 16,
+          "stoneCp": 22,
+          "nodes": 4000000
+        },
+        {
+          "move": "e7e6",
+          "loss": 29,
+          "stoneCp": 14,
+          "nodes": 1000000
+        },
+        {
+          "move": "d7d5",
+          "loss": 15,
+          "stoneCp": 13,
+          "nodes": 4000000
+        },
+        {
+          "move": "e7e5",
+          "loss": -3,
+          "stoneCp": 13,
+          "nodes": 1000000
+        }
+      ]
+    }
+  }
+}

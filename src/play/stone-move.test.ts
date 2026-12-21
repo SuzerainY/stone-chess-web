@@ -1,0 +1,58 @@
+import { Chess } from "chessops/chess";
+import { INITIAL_FEN } from "chessops/fen";
+import { parseSquare } from "chessops/util";
+import { describe, expect, test } from "vitest";
+
+import type { SearchOutcome, SearchRequest } from "@/engine/engine";
+
+import { newGame, playPlayerMove, type PlayGame } from "./game";
+import { nodeKey, tableMoves } from "./opening-table";
+import { openingPositions } from "./opening-variety";
+import { chooseStoneMove, type StoneSearch } from "./stone-move";
+
+const e2e4 = { from: parseSquare("e2"), to: parseSquare("e4") };
+const e7e5 = { from: parseSquare("e7"), to: parseSquare("e5") };
+const g1f3 = { from: parseSquare("g1"), to: parseSquare("f3") };
+
+function recording(answer: SearchOutcome): { readonly search: StoneSearch; readonly requests: SearchRequest[] } {
+  const requests: SearchRequest[] = [];
+  return {
+    requests,
+    search: (request) => {
+      requests.push(request);
+      return Promise.resolve(answer);
+    },
+  };
+}
+
+function blackAfterE4(level: "club" | "full"): PlayGame {
+  return playPlayerMove(newGame({ stoneColor: "black", level, control: "unlimited" }, Chess.default(), 0), e2e4, 0);
+}
+
+describe("chooseStoneMove", () => {
+  test("takes Stone's first move from the table, without a search", async () => {
+    const { search, requests } = recording({ kind: "failed" });
+    const choice = await chooseStoneMove(blackAfterE4("club"), openingPositions, search, () => 0, 0);
+    const node = openingPositions.get(nodeKey([e2e4]));
+    expect(requests).toEqual([]);
+    expect(choice).toEqual({ kind: "move", move: node === undefined ? undefined : tableMoves(node, "club")[0]?.move });
+  });
+
+  test("searches as the level always does off the table", async () => {
+    const { search, requests } = recording({ kind: "move", move: g1f3, score: undefined });
+    const start = newGame({ stoneColor: "white", level: "full", control: "unlimited" }, Chess.default(), 0);
+    const game = playPlayerMove(playPlayerMove(start, e2e4, 0), e7e5, 0);
+    const choice = await chooseStoneMove(game, openingPositions, search, () => 0, 0);
+    expect(choice).toEqual({ kind: "move", move: g1f3, score: undefined });
+    expect(requests).toEqual([
+      { position: `position fen ${INITIAL_FEN} moves e2e4 e7e5`, go: "go movetime 3000", rootTurn: "white" },
+    ]);
+  });
+
+  test("passes on a cancelled or failed search", async () => {
+    const game = newGame({ stoneColor: "white", level: "club", control: "unlimited" }, Chess.default(), 0);
+    expect(await chooseStoneMove(game, new Map(), recording({ kind: "cancelled" }).search, () => 0, 0)).toEqual({
+      kind: "cancelled",
+    });
+  });
+});

@@ -1,75 +1,38 @@
 import type { Chess } from "chessops/chess";
-import type { Color, NormalMove } from "chessops/types";
+import type { NormalMove } from "chessops/types";
 
-import type { SearchOutcome } from "@/engine/engine";
-import { legalMoves } from "@/game/moves";
-import { extend, type Line } from "@/game/rules";
+import { repetitionKey } from "@/game/rules";
 
-import { pickWithin, searchedCp, type ScoredMove } from "./horizon";
-import type { PlainStrength } from "./levels";
+import type { NonEmpty } from "./horizon";
+import type { LevelId } from "./levels";
+import { parseOpeningTable, tableMoves, type TableNode } from "./opening-table";
+import tableData from "./opening-table.json";
 
-export type Variety = {
-  readonly plies: number;
-  readonly windowCp: number;
-  readonly go: string;
-};
+export type TablePositions = ReadonlyMap<string, TableNode>;
 
-const varietyTemperatureCp = 20;
-const nodeLimitedVarietyPlies = 8;
-const nodeLimitedVarietyWindowCp = 20;
-const firstMoveVarietyPlies = 2;
-const fullVarietyWindowCp = 10;
-const fullVarietyDepth = 8;
-const fullVarietyNodeCap = 50_000;
+export const tablePlies = 2;
 
-export type RootMove = { readonly move: NormalMove; readonly after: Line };
+function shippedPositions(): TablePositions {
+  const parsed = parseOpeningTable(tableData);
+  return parsed.kind === "ok" ? parsed.table.positions : new Map();
+}
 
-export type RootScoring =
-  | { readonly kind: "scored"; readonly cp: number }
-  | { readonly kind: "cancelled" }
-  | { readonly kind: "failed" };
+export const openingPositions: TablePositions = shippedPositions();
 
 export function gamePly(position: Chess): number {
   return 2 * (position.fullmoves - 1) + (position.turn === "white" ? 0 : 1);
 }
 
-export function varietyFor(strength: PlainStrength): Variety {
-  switch (strength.kind) {
-    case "nodeLimit":
-      return { plies: nodeLimitedVarietyPlies, windowCp: nodeLimitedVarietyWindowCp, go: `go nodes ${strength.nodes}` };
-    case "full":
-      return {
-        plies: firstMoveVarietyPlies,
-        windowCp: fullVarietyWindowCp,
-        go: `go depth ${fullVarietyDepth} nodes ${fullVarietyNodeCap}`,
-      };
-  }
+export function tableCandidates(positions: TablePositions, position: Chess, level: LevelId): readonly NormalMove[] {
+  const node = gamePly(position) < tablePlies ? positions.get(repetitionKey(position)) : undefined;
+  return node === undefined ? [] : tableMoves(node, level).map((entry) => entry.move);
 }
 
-export function inOpening(position: Chess, variety: Variety): boolean {
-  return gamePly(position) < variety.plies;
+export function pickUniform<T>(items: NonEmpty<T>, random: number): T {
+  return items[Math.floor(random * items.length)] ?? items[0];
 }
 
-export function rootMoves(line: Line): RootMove[] {
-  return legalMoves(line.current).map((move) => ({ move, after: extend(line, move) }));
-}
-
-export function rootScoring(outcome: SearchOutcome, mover: Color): RootScoring {
-  switch (outcome.kind) {
-    case "move":
-      return outcome.score === undefined ? { kind: "failed" } : { kind: "scored", cp: searchedCp(outcome.score, mover) };
-    case "cancelled":
-      return outcome;
-    case "failed":
-      return outcome;
-  }
-}
-
-export function pickOpeningMove(
-  scored: readonly ScoredMove[],
-  variety: Variety,
-  random: number,
-): NormalMove | undefined {
-  const [first, ...rest] = scored;
-  return first === undefined ? undefined : pickWithin([first, ...rest], variety.windowCp, varietyTemperatureCp, random);
+export function openingMove(candidates: readonly NormalMove[], random: () => number): NormalMove | undefined {
+  const [first, ...rest] = candidates;
+  return first === undefined ? undefined : pickUniform([first, ...rest], random());
 }

@@ -14,15 +14,14 @@ import {
   samplePositions,
   type ScoreFen,
 } from "./sampling";
-import { finalScore, startUci, type UciEngine } from "./stone-process";
+import { startStockfish } from "./stockfish";
+import { finalScore, type UciEngine } from "./stone-process";
 
 const usage = "usage: npm run sample:positions -- <held-out.txt> <stockfish> <work-dir> <seed> <out-file>";
 
 const bandingNodes = 1_000_000;
 
 const referenceNodes = 50_000;
-
-const stockfishOptions = ["setoption name Threads value 1", "setoption name Hash value 16"];
 
 const seedPattern = /^\d+$/;
 
@@ -32,14 +31,6 @@ function scorer(engine: UciEngine, nodes: number): ScoreFen {
     const search = await engine.search(`position fen ${fen}`, `go nodes ${nodes}`);
     return finalScore(search.info);
   };
-}
-
-async function startStockfish(path: string): Promise<UciEngine> {
-  const stockfish = await startUci(path, []);
-  for (const option of stockfishOptions) {
-    await stockfish.setOption(option);
-  }
-  return stockfish;
 }
 
 async function sample(heldOut: string, stockfishPath: string, workDir: string, seed: number, outFile: string) {
