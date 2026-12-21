@@ -20,7 +20,7 @@ const varietyText = readFileSync(fileURLToPath(new URL("./data/variety.txt", imp
 
 const levelGo: Readonly<Record<LevelId, string>> = {
   club: "go movetime 3000 nodes 400",
-  strongClub: "go movetime 3000 nodes 10000",
+  strongClub: "go movetime 3000 nodes 5978",
   full: "go movetime 3000",
 };
 
