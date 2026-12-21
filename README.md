@@ -137,7 +137,7 @@ Bench equality across the native AVX2, wasm SIMD and wasm scalar builds is part 
 | `src/lichess/` | Lichess API URLs, the decoders that check every response at the boundary, and the live-game watcher; recorded responses in `testdata/` |
 | `src/game/` | The move tree, legal moves, game-ending rules, start positions and PGN, shared by Play and Analyze |
 | `src/play/` | The Play game model: levels, clocks, search requests, pacing, draw offers, the local record and the controller |
-| `src/engine/` | Stone in a Web Worker: the pinned version, the `fs` shim, UCI parsing and engine options |
+| `src/engine/` | Stone in a Web Worker: the pinned version, the host for stone-wasm's message contract, UCI parsing and engine options |
 | `public/engine/` | The pinned engine's WebAssembly build, `wasm_exec.js`, licences and checksums, written by `scripts/build-engine.sh` |
 | `scripts/` | Shell scripts: the engine build, and the native build of any tag for the release checks |
 | `scripts/release/` | The release checks, run by `vite-node` with the site's own code; their tests, and the position sets and baselines in `data/` |
