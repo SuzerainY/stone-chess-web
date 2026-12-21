@@ -291,7 +291,7 @@ export const site: SiteContent = {
         title: "A full-time Lichess bot",
         status: "planned",
         features: [
-          "Perfect endgame play from tablebases (Syzygy), read by Stone itself",
+          "Perfect play once few pieces are left, from tablebases (Syzygy) read by Stone itself",
           "Our own opening book as the bot's book",
           "Thinking on the opponent's time (pondering)",
           "Several processor cores for rapid games on Lichess",
