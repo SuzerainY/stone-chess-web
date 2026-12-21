@@ -9,7 +9,6 @@ export type Href = ExternalHref | InPageHref | RouteHref | HomeAnchorHref;
 export type Link<H extends Href = Href> = {
   readonly label: string;
   readonly href: H;
-  readonly ariaLabel?: string;
 };
 
 export type ExternalLink = Link<ExternalHref>;
@@ -129,9 +128,11 @@ export const site: SiteContent = {
   about: {
     heading: "About the project",
     body: [
-      "We are taking a fully self-made route: Stone's neural network will learn only from Stone's own games and our own tools, never from other people's games or other engines' evaluations, and no change to its play is merged without passing engine-vs-engine tests (SPRT). It is built by one person with a small team of AI agents (",
-      { label: "learn more", href: teamAnchor, ariaLabel: "Learn more about the team" },
-      ").",
+      "Stone is written from scratch and learns only from its own games, never from people's games or other engines' judgement. " +
+        "A change to how it plays is kept only if it passes a test match against the previous version. " +
+        "It is built by one person with ",
+      { label: "a small team of AI agents", href: teamAnchor },
+      ".",
     ],
   },
   status: {
@@ -139,7 +140,7 @@ export const site: SiteContent = {
     body: [
       "Stone is in ",
       { label: "Phase 5 of the roadmap", href: roadmapAnchor },
-      ". A gauntlet against CCRL-rated engines puts its latest release, v0.4.0, at about 2690\u00A0±\u00A032, estimated CCRL Blitz (about 190 Elo above v0.3.0), mostly from an evaluation now fitted to its own self-play games.",
+      ". Its latest release, v0.4.0, plays at about 2690 on the CCRL Blitz scale by our own estimate, about 190 points stronger than v0.3.0.",
     ],
   },
   download: {
@@ -160,7 +161,7 @@ export const site: SiteContent = {
       ["Add the downloaded file as an engine in it, then play or analyse. Stone has no window of its own."],
     ],
     note: [
-      "Needs a 64-bit Intel or AMD processor with AVX2; no Mac build yet. On Linux, make the file executable with ",
+      "Needs a 64-bit Intel or AMD processor with AVX2, which most from the last ten years have; no Mac build yet. On Linux, make the file executable with ",
       { code: "chmod +x" },
       " first. If your browser warns about the file, keep it. If Stone won't start, your processor may lack AVX2, or Windows Smart App Control may be blocking it.",
     ],
@@ -169,7 +170,7 @@ export const site: SiteContent = {
   roadmap: {
     heading: "Roadmap",
     intro:
-      "Targets are what each phase sets out to reach, not forecasts. Ratings are CCRL Blitz unless marked, not Lichess ratings. Stone is not on the CCRL lists yet: its results are our own estimates from gauntlets against CCRL-rated engines, and each ± is a 95% interval covering the games and the anchors' rating errors, not systematic error such as how our time control maps to CCRL's.",
+      "Targets are goals, not forecasts. Ratings are our own estimates on the CCRL Blitz scale, from matches against engines CCRL has rated; Stone isn't on the CCRL lists yet, and these aren't Lichess ratings. Each ± is a 95% statistical margin.",
     phaseLabel: "Phase",
     targetLabel: "Target:",
     statusLabels: {
@@ -230,8 +231,7 @@ export const site: SiteContent = {
           "Automated game review by a reference engine",
           "Regression position suite",
         ],
-        result:
-          "v0.1.0: 1732\u00A0±\u00A023, estimated CCRL Blitz (first gauntlet: 1,000 games against four CCRL-rated engines)",
+        result: "v0.1.0: 1732\u00A0±\u00A023, estimated CCRL Blitz, from 1,000 games against four CCRL-rated engines",
       },
       {
         number: 4,
@@ -249,70 +249,68 @@ export const site: SiteContent = {
           "Aspiration windows",
           "More thinking time in games with an increment",
         ],
-        result:
-          "v0.3.0: 2491\u00A0±\u00A017, estimated CCRL Blitz (2,000 games against five CCRL-rated engines; about ±\u00A031 allowing for how far the anchors disagree with each other)",
+        result: "v0.3.0: 2491\u00A0±\u00A031, estimated CCRL Blitz, from 2,000 games against five CCRL-rated engines",
         target: "~2300–2500 CCRL Blitz",
       },
       {
         number: 5,
-        title: "Evaluation, first NNUE, dedicated bot host",
+        title: "Better judgement, first neural network, the bot's own machine",
         status: "current",
         features: [
           { label: "Bot on its own machine", state: "pending" },
-          { label: "Staged move picker", state: "done" },
-          { label: "Losing captures searched after the quiet moves", state: "done" },
-          { label: "Evaluation weights fitted to Stone's own self-play games (Texel tuning)", state: "done" },
-          { label: "Mobility, king safety and pawn-structure terms, fitted the same way", state: "pending" },
-          { label: "Draw scaling near the 50-move rule", state: "pending" },
-          { label: "Our own opening book, published under CC0", state: "pending" },
-          { label: "Training data scored by Stone", state: "pending" },
-          { label: "First NNUE", state: "pending" },
+          { label: "Moves tried in stages, the most promising first", state: "done" },
+          { label: "Captures that lose material tried last", state: "done" },
+          { label: "Its judgement of positions tuned on its own games (Texel tuning)", state: "done" },
+          { label: "Piece activity, king safety and pawn structure, tuned the same way", state: "pending" },
+          { label: "Scores that fade towards a draw as the 50-move rule nears", state: "pending" },
+          { label: "Our own opening book, free for anyone to use (CC0)", state: "pending" },
+          { label: "Training positions from Stone's own games, scored by Stone", state: "pending" },
+          { label: "First neural network (NNUE)", state: "pending" },
           { label: "Chess960 support, on Lichess too", state: "pending" },
-          { label: "MultiPV for analysis", state: "pending" },
+          { label: "Several best lines at once, for analysis (MultiPV)", state: "pending" },
         ],
-        result:
-          "v0.4.0: 2690\u00A0±\u00A020, estimated CCRL Blitz (1,250 games against five CCRL-rated engines; about ±\u00A032 allowing for how far the anchors disagree with each other)",
-        target: "~2750–2850 with the finished hand-written evaluation (v1.0.0); ~2850–3000 with the first NNUE (v2.0.0)",
+        result: "v0.4.0: 2690\u00A0±\u00A032, estimated CCRL Blitz, from 1,250 games against five CCRL-rated engines",
+        target: "~2750–2850 with the finished hand-written evaluation (v1.0.0); ~2850–3000 with the first neural network (v2.0.0)",
       },
       {
         number: 6,
-        title: "Strength scaling",
+        title: "Scaling up",
         status: "planned",
         features: [
-          "Bigger nets with king and output buckets",
+          "Bigger neural networks",
           "More and better training data",
-          "Faster net inference (AVX2)",
-          "Singular extensions with multicut",
-          "Continuation, capture and correction histories",
-          "SPSA tuning",
+          "A faster neural network on modern processors",
+          "Looking deeper at moves that stand out (singular extensions)",
+          "Better move ordering from what earlier searches learned (histories)",
+          "Automatic tuning of search settings (SPSA)",
         ],
         target: "~3200 CCRL Blitz, passing 3000 on the way",
       },
       {
         number: 7,
-        title: "Production on Lichess",
+        title: "A full-time Lichess bot",
         status: "planned",
         features: [
-          "Syzygy tablebases, probed by Stone itself",
+          "Perfect endgame play from tablebases (Syzygy), read by Stone itself",
           "Our own opening book as the bot's book",
-          "Pondering",
-          "Multi-threaded search (Lazy SMP) for rapid on Lichess",
-          "Move overhead tuned per time control",
-          "Monitoring",
+          "Thinking on the opponent's time (pondering)",
+          "Several processor cores for rapid games on Lichess",
+          "Allowing for network lag at each time control",
+          "Monitoring the bot",
           "A place on the Lichess bot leaderboard",
         ],
       },
       {
         number: 8,
-        title: "Top 100 on CCRL",
+        title: "Top 100 on the CCRL lists",
         status: "planned",
         features: [
-          "Larger multi-layer nets",
-          "Assembly kernels and speed work",
+          "Larger, deeper neural networks",
+          "Speed work, including hand-written assembly",
           "Billions of Stone's own training positions",
-          "Multiple extensions and history pruning",
-          "Node-based time management",
-          "Broad SPSA tuning",
+          "Further search refinements (multiple extensions, history pruning)",
+          "Smarter use of the clock",
+          "Automatic tuning of many more settings",
           "v3.0.0, offered to the CCRL testers",
         ],
         target: "≥ 3550 CCRL Blitz and ≥ 3480 CCRL 40/15, one CPU",
