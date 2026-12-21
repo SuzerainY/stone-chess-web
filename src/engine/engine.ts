@@ -23,10 +23,13 @@ export type Engine = {
   readonly dispose: () => void;
 };
 
+export type StoneWorker = Pick<Worker, "postMessage" | "addEventListener" | "terminate">;
+
 export type EngineOptions = {
   readonly module: Promise<WebAssembly.Module>;
   readonly startup: readonly string[];
   readonly onFailure: () => void;
+  readonly spawnWorker: () => StoneWorker;
 };
 
 type PendingSearch = {
@@ -43,22 +46,38 @@ export async function compileStone(): Promise<WebAssembly.Module> {
   return WebAssembly.compile(await response.arrayBuffer());
 }
 
-export function createEngine({ module, startup, onFailure }: EngineOptions): Engine {
+export function spawnStoneWorker(): StoneWorker {
+  return new Worker(new URL("./stone-worker.ts", import.meta.url), { type: "module" });
+}
+
+function isBestMove(line: string): boolean {
+  return parseEngineLine(line, "white").kind === "bestmove";
+}
+
+export function createEngine({ module, startup, onFailure, spawnWorker }: EngineOptions): Engine {
   let pending: PendingSearch | undefined;
+  let superseded = 0;
   let worker = startWorker();
 
-  function post(target: Worker, request: WorkerRequest) {
+  function post(target: StoneWorker, request: WorkerRequest) {
     target.postMessage(request);
   }
 
   function send(line: string) {
-    post(worker, { kind: "command", line });
+    post(worker, line);
   }
 
   function settle(outcome: SearchOutcome) {
     const search = pending;
     pending = undefined;
     search?.resolve(outcome);
+  }
+
+  function supersede() {
+    if (pending !== undefined) {
+      settle({ kind: "cancelled" });
+      superseded += 1;
+    }
   }
 
   function fail() {
@@ -80,25 +99,32 @@ export function createEngine({ module, startup, onFailure }: EngineOptions): Eng
     }
   }
 
-  function receive(reply: WorkerReply) {
-    switch (reply.kind) {
-      case "line":
-        if (pending !== undefined) {
-          readLine(pending, reply.line);
-        }
-        return;
-      case "stopped":
-        fail();
-        return;
+  function receiveLine(line: string) {
+    if (superseded > 0) {
+      if (isBestMove(line)) {
+        superseded -= 1;
+      }
+      return;
+    }
+    if (pending !== undefined) {
+      readLine(pending, line);
     }
   }
 
-  function startWorker(): Worker {
-    const next = new Worker(new URL("./stone-worker.ts", import.meta.url), { type: "module" });
+  function receive(reply: WorkerReply) {
+    if (typeof reply === "string") {
+      receiveLine(reply);
+      return;
+    }
+    fail();
+  }
+
+  function startWorker(): StoneWorker {
+    const next = spawnWorker();
     const isCurrent = () => next === worker;
     next.addEventListener("message", (event: MessageEvent<WorkerReply>) => isCurrent() && receive(event.data));
     next.addEventListener("error", () => isCurrent() && fail());
-    startup.forEach((line) => post(next, { kind: "command", line }));
+    startup.forEach((line) => post(next, line));
     module.then(
       (compiled) => post(next, { kind: "start", module: compiled, wasmExecUrl: engineAssets.wasmExec }),
       () => isCurrent() && fail(),
@@ -108,11 +134,13 @@ export function createEngine({ module, startup, onFailure }: EngineOptions): Eng
 
   function stopWorker() {
     settle({ kind: "cancelled" });
+    superseded = 0;
     worker.terminate();
   }
 
   return {
     search(request) {
+      supersede();
       return new Promise((resolve) => {
         pending = { rootTurn: request.rootTurn, resolve, score: undefined };
         send(request.position);
@@ -120,6 +148,7 @@ export function createEngine({ module, startup, onFailure }: EngineOptions): Eng
       });
     },
     newGame() {
+      supersede();
       send("ucinewgame");
     },
     restart() {
