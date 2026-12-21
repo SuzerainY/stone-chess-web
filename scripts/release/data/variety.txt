@@ -1,6 +1,6 @@
 # Murphy's opening lines for /play's integration test: each is its level group, full or club, then a position as in positions.txt. Club lines run at Club and Strong club.
 # The comment above a line is its note, printed when the line fails. A note starting with TRAP marks a trap line.
-# Variety-sweep lines: 10 Full strength (plies 0-1), then 24 Club and Strong club (plies 0-7)
+# 10 Full strength lines (plies 0-1), then 24 Club and Strong club lines (plies 0-7). From ply 2 on, every level should admit only its own move.
 # Full: start position, White's first move
 full startpos
 # Full: Black's reply to 1.e4

@@ -46,9 +46,9 @@ On a phone, the board is full width. Below it sit the clocks or a thin eval bar,
   - Scores come only from completed depths, and each search is sent the full game history. Positions that end the game are scored in the site.
   - These values are starting points for calibration. The calibration wrapper runs the site's own picker, seeded once per game, and logs the seed so any game can be replayed.
 - **Opening variety at every level.** Stone's first move, as White or as Black, comes from [an opening table](../src/play/opening-table.json) that Stone proposes and Stockfish vets. The level picks uniformly at random among the table's moves within its window: 15 centipawns of Stockfish's best for Full strength, 40 for Club and Strong club.
-  - A position is looked up by its repetition key, and plies count from the FEN's move number, so only the start position and the positions after White's first move can be in the table.
+  - A position is looked up by its repetition key, and only at plies 0 and 1, counted from the FEN's move number. A game set up past move 1, or the start position reached again later (1.Nf3 Nf6 2.Ng1 Ng8), never uses the table.
   - Off the table, at a node that keeps no move for the level, and from Stone's second move on, every level plays its own search move.
-  - Stone's own scores no longer choose: at the site's limits they let through moves Stockfish scores more than 60 centipawns worse for the clubs, and more than 25 worse for Full strength.
+  - Stone's own scores no longer choose: at the site's limits, v0.3.0's scores let through moves Stockfish scores more than 60 centipawns worse for the clubs, and more than 25 worse for Full strength.
   - A table move needs no search, so it shows after Stone's usual pacing.
 - **Full strength is labelled "depends on your device".** Stone in a browser runs at about a third of its native speed, so the estimated CCRL Blitz figure for the native engine is never quoted for browser play.
 - **Clocks:** 3+2, 5+3, 10+5 and 15+10, plus Unlimited. Every clock has an increment, so a stalled browser rarely costs a game on time. Clocks pause while the tab is hidden.

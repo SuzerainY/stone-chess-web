@@ -20,6 +20,7 @@ describe("the strength note on /play", () => {
         "and within 0.4 pawns for Club and Strong club, " +
         "which costs a little strength. After that, each level plays its own moves.",
     );
+    expect(strengthText).toContain("and, after its first move, plays the same moves as v0.3.0's download");
     const pawns = [tableWindowCp.full, tableWindowCp.club, tableWindowCp.strongClub].map((cp) => cp / 100);
     expect(pawns).toEqual([0.15, 0.4, 0.4]);
   });

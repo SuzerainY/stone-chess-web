@@ -125,7 +125,8 @@ export const playContent: PlayContent = {
         downloadFromPlay,
         " or challenge ",
         { label: "StoneChessGo on Lichess", href: lichessProfile.href },
-        ". For now the browser runs v0.3.0, one release behind the download and the Lichess bot, and plays the same moves as v0.3.0's download for the same amount of search. " +
+        ". For now the browser runs v0.3.0, one release behind the download and the Lichess bot, " +
+          "and, after its first move, plays the same moves as v0.3.0's download for the same amount of search. " +
           "It searches about a third as fast on a desktop, and slower on a phone, " +
           `with one thread and a ${desktopHashMb} MB hash (${phoneHashMb} MB on phones). ` +
           `Full strength thinks ${unlimitedSeconds} seconds a move with no clock, and manages its own time with one. ` +

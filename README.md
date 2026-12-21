@@ -106,7 +106,7 @@ A check shown without a command is run by a script that a tooling PR adds before
 **First net, or a new net architecture**
 
 - **Error profile.** The engine repo's game reviewer (`cmd/gamereview`) with the Stockfish oracle, on about 40 drift-match games per level: blunders of 200 cp or more per 40 moves, and the game phase they fall in, against the HCE reference. If the profile differs, calibrate the levels with people before the release.
-- **Phone timing.** Time the 50,000-node draw check on a real phone.
+- **Phone timing.** On a real phone, in a timed game, time five draw offers in different positions, from the offer to Stone's answer. The visitor's clock runs while Stone considers, so the slowest must be within 1.5 s, the pacing cap. A check over the cap gets fewer nodes and a redone draw-offer golden file; the acceptance rule is not changed.
 
 Bench equality across the native AVX2, wasm SIMD and wasm scalar builds is part of the engine's release checklist.
 
