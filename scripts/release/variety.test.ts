@@ -19,8 +19,8 @@ import { parseVariety, type VarietyLine } from "./variety";
 const varietyText = readFileSync(fileURLToPath(new URL("./data/variety.txt", import.meta.url)), "utf8");
 
 const levelGo: Readonly<Record<LevelId, string>> = {
-  club: "go movetime 3000 nodes 400",
-  strongClub: "go movetime 3000 nodes 10000",
+  club: "go movetime 3000 nodes 260",
+  strongClub: "go movetime 3000 nodes 6000",
   full: "go movetime 3000",
 };
 

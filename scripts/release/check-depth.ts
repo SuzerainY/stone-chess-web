@@ -5,6 +5,7 @@ import { parseArgs } from "node:util";
 
 import { levelStrengths, nodeLimit } from "@/play/levels";
 
+import { parseCount } from "./bracket";
 import {
   baselineDifferences,
   baselineRows,
@@ -29,7 +30,7 @@ import {
   type Release,
 } from "./releases";
 
-const usage = "usage: npm run check:depth -- [--write-baseline] <work-dir>";
+const usage = "usage: npm run check:depth -- [--write-baseline | --club-nodes <N>] <work-dir>";
 const baselineFile = fileURLToPath(new URL(`./data/depth-${referenceRelease.tag}.tsv`, import.meta.url));
 
 const exitCodes = { pass: 0, fail: 1, invalid: 2 } as const;
@@ -76,9 +77,8 @@ function clubNodeLimit(): number {
   return nodes;
 }
 
-async function check(workDir: string, writeBaseline: boolean): Promise<number> {
+async function check(workDir: string, writeBaseline: boolean, clubNodes: number): Promise<number> {
   const positions = await readPositions();
-  const clubNodes = clubNodeLimit();
   const limits = measuredLimits(clubNodes);
   const reference = await measure(referenceRelease, workDir, positions, limits);
   if (writeBaseline) {
@@ -104,15 +104,18 @@ async function check(workDir: string, writeBaseline: boolean): Promise<number> {
 
 async function main(): Promise<number> {
   const { values, positionals } = parseArgs({
-    options: { "write-baseline": { type: "boolean", default: false } },
+    options: { "write-baseline": { type: "boolean", default: false }, "club-nodes": { type: "string" } },
     allowPositionals: true,
   });
   const [workDir, ...extra] = positionals;
-  if (workDir === undefined || extra.length > 0) {
+  const clubNodesArg = values["club-nodes"];
+  const clubNodes = clubNodesArg === undefined ? clubNodeLimit() : parseCount(clubNodesArg);
+  const bothModes = values["write-baseline"] && clubNodesArg !== undefined;
+  if (workDir === undefined || extra.length > 0 || clubNodes === undefined || bothModes) {
     console.error(usage);
     return exitCodes.invalid;
   }
-  return check(absolutePath(workDir, invocationDir()), values["write-baseline"]);
+  return check(absolutePath(workDir, invocationDir()), values["write-baseline"], clubNodes);
 }
 
 main().then(

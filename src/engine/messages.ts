@@ -1,5 +1,9 @@
-export type WorkerRequest =
-  | { readonly kind: "start"; readonly module: WebAssembly.Module; readonly wasmExecUrl: string }
-  | { readonly kind: "command"; readonly line: string };
+export type StartRequest = {
+  readonly kind: "start";
+  readonly module: WebAssembly.Module;
+  readonly wasmExecUrl: string;
+};
 
-export type WorkerReply = { readonly kind: "line"; readonly line: string } | { readonly kind: "stopped" };
+export type WorkerRequest = StartRequest | string;
+
+export type WorkerReply = string | { readonly kind: "stopped" };

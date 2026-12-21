@@ -2,14 +2,13 @@ import type { Color } from "chessops/types";
 
 import { lichessProfile } from "@/content/lichess";
 import type { HomeAnchorHref, Link, RichText } from "@/content/site";
-import { desktopHashMb, phoneHashMb } from "@/engine/options";
 import type { PromotionRole } from "@/game/moves";
 import type { DrawRule } from "@/game/rules";
 import type { StartProblem } from "@/game/start";
 import type { DrawOfferStatus } from "@/play/draw-offer";
 import type { LevelId } from "@/play/levels";
 import type { Outcome, Tally } from "@/play/record";
-import { unlimitedMoveMs, type ControlId } from "@/play/time-control";
+import type { ControlId } from "@/play/time-control";
 
 export type ColorChoice = Color | "random";
 
@@ -95,16 +94,15 @@ export type PlayContent = {
 
 const homeDownloadHref: HomeAnchorHref = "/#download";
 
-export const downloadFromPlay: Link<HomeAnchorHref> = { label: "download the engine", href: homeDownloadHref };
-
-const unlimitedSeconds = unlimitedMoveMs / 1_000;
+export const downloadFromPlay: Link<HomeAnchorHref> = { label: "download the latest release", href: homeDownloadHref };
 
 export const playContent: PlayContent = {
   title: "Play Stone",
   description: "Play Stone Chess in your browser at three strengths, with no account and nothing to install.",
   heading: "Play Stone",
   intro:
-    "Stone runs in your browser, so your games stay on this device unless you copy or share them. There are no hints: analysis is one click away once the game ends.",
+    "Stone runs in your browser, so your games stay on this device unless you copy or share them. There are no hints: analysis is one click away once the game ends. " +
+      "From the starting position, Stone's first move is picked at random from a short list, so games vary.",
   home: "Stone Chess home",
   loading: "Loading Stone…",
   engineFailed: "Stone stopped unexpectedly in this browser. Start a new game to restart it.",
@@ -119,28 +117,19 @@ export const playContent: PlayContent = {
       full: { label: "Full strength in your browser", note: "slower than the download; depends on your device" },
     },
     strength: {
-      heading: "How strong is Stone here?",
+      heading: "Stone at full speed",
       body: [
-        "To face Stone at its absolute best, ",
+        "To face Stone at full speed, ",
         downloadFromPlay,
         " or challenge ",
         { label: "StoneChessGo on Lichess", href: lichessProfile.href },
-        ". For now the browser runs v0.3.0, one release behind the download and the Lichess bot, " +
-          "and, after its first move, plays the same moves as v0.3.0's download for the same amount of search. " +
-          "It searches about a third as fast on a desktop, and slower on a phone, " +
-          `with one thread and a ${desktopHashMb} MB hash (${phoneHashMb} MB on phones). ` +
-          `Full strength thinks ${unlimitedSeconds} seconds a move with no clock, and manages its own time with one. ` +
-          "Club and Strong club stop at a fixed amount of search, so they play the same on any device. " +
-          "Every level picks its first move at random from a short list that Stone proposes and Stockfish vets: " +
-            "within 0.15 pawns of Stockfish's best move for Full strength, " +
-            "and within 0.4 pawns for Club and Strong club, " +
-            "which costs a little strength. After that, each level plays its own moves.",
+        ".",
       ],
     },
     controlLegend: "Clock",
     controls: { "3+2": "3+2", "5+3": "5+3", "10+5": "10+5", "15+10": "15+10", unlimited: "Unlimited" },
     fromPosition: "Play from a position",
-    fenLabel: "FEN",
+    fenLabel: "Position (FEN)",
     fenProblems: {
       format: "That is not a FEN. Paste all six fields, starting with the pieces.",
       illegal: "That position isn't legal: check the kings, the pawns and whose move it is.",

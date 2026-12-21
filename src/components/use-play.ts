@@ -1,6 +1,6 @@
 import { useEffect, useState, useSyncExternalStore } from "react";
 
-import { compileStone, createEngine } from "@/engine/engine";
+import { compileStone, createEngine, spawnStoneWorker } from "@/engine/engine";
 import { hashMbFor, startupCommands } from "@/engine/options";
 import { createPlayController, type PlayController, type PlayDependencies, type PlayView } from "@/play/controller";
 import { randomSeed } from "@/play/random";
@@ -30,6 +30,7 @@ function browserDependencies(): PlayDependencies {
         module: compiled,
         startup: startupCommands(hashMbFor(window.matchMedia("(pointer: coarse)").matches)),
         onFailure: () => onStatus("failed"),
+        spawnWorker: spawnStoneWorker,
       });
     },
     every: (ms, task) => {

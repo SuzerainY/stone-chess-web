@@ -99,7 +99,7 @@ describe("the play controller", () => {
     expect(h.requests).toEqual([
       {
         position: `position fen ${pastTheOpeningFen} moves e2e4`,
-        go: "go wtime 180000 btime 180000 winc 2000 binc 2000 nodes 400",
+        go: "go wtime 180000 btime 180000 winc 2000 binc 2000 nodes 260",
         rootTurn: "black",
       },
     ]);
