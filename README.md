@@ -51,6 +51,8 @@ Each engine release gets one site PR that moves the pin:
 5. Update the status box and the roadmap results in [src/content/site.ts](src/content/site.ts). Murphy words any estimate.
 6. Run the checks below for every tier the release falls in, and give their results in the PR.
 
+A release that `/play` does not move to makes the strength note's "The browser runs vX, the same release as the download" false: check that sentence in [src/content/play.ts](src/content/play.ts) and reword it in a PR of its own.
+
 A check shown without a command is run by a script that a tooling PR adds before the next engine release. fastchess, the opening book and Stockfish are passed to those scripts as arguments.
 
 **Every release**
@@ -89,7 +91,7 @@ A check shown without a command is run by a script that a tooling PR adds before
   - It also prints the mean offset, new build minus v0.3.0, over all kept positions and split by White and Black to move. This is information only and never fails the check.
   - A position where either build's search gives no exact score is skipped, and counted per phase under "no exact score". The run stays valid, but the check warns when more than 1% of the 180 searches are skipped: look into why. A phase that keeps fewer than 20 of its 30 positions after every drop makes the run invalid (exit code 2).
   - A phase with r below 0.5 fails the check (exit code 1): the builds rank its positions too differently for one scale, so add positions or take it to Angela and Murphy. An r from 0.5 to below 0.7 passes with a warning.
-  - No play decision reads `cpScale` today: the levels choose moves by search alone, and the draw-offer rule compares Stone's own score with −30 cp. It is recorded so that a rule comparing Stone's scores across releases has it; such a rule would multiply centipawn scores by it once, clamp them at ±1500, and never scale mate scores.
+  - No play decision reads `cpScale` today: the levels choose moves by search alone, and the draw-offer rule compares Stone's raw score with fixed lines, −30 cp, and +20 cp in a level ending. It is recorded so that a rule comparing Stone's scores across releases has it; such a rule would multiply centipawn scores by it once, clamp them at ±1500, and never scale mate scores. Those fixed lines are in the current release's raw scores, so a release whose `cpScale` is far from 1, as a first net's may be, moves where they fall; `check:draws` shows whether any verdict flips.
   - The thinking trace, Analyze and the PGN show Stone's raw score.
   - The fit is always against v0.3.0, never from release to release. If the slopes on opening and on ending positions differ by more than 25%, the larger above 1.25 times the smaller, the check fails (exit code 1): stop and take it to Angela and Murphy.
 - **Re-set a drifted level.** Δ is the new build minus v0.3.0, so positive means stronger. The drift match's first guess, N = current N × 2^(−Δ/120), with 120 Elo per doubling an estimate, only sets one end of a bracket of node limits: 120 Elo per doubling is likely too small at these limits, so the guess overshoots, and the other points go between it and the current N; a fit through the bracket picks N, and a confirmation on unused openings accepts it.

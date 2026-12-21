@@ -10,6 +10,12 @@ const strengthText = playContent.setup.strength.body
   .join("");
 
 describe("the strength note on /play", () => {
+  test("opens with Murphy's sentence on where Stone plays at full speed", () => {
+    expect(strengthText).toContain(
+      "To face Stone at full speed, download the latest release or challenge StoneChessGo on Lichess. ",
+    );
+  });
+
   test("links to the home page's download section, not an anchor on /play", () => {
     expect(downloadFromPlay.href).toBe(`/${site.links.download.href}`);
   });
@@ -23,7 +29,8 @@ describe("the strength note on /play", () => {
     );
     expect(strengthText).toContain(
       `The browser runs ${stoneVersion}, the same release as the download, ` +
-        "and, after its first move, plays the same moves as the download for the same amount of search.",
+        "and, after its first move, plays the same moves as the download would " +
+        "with the same settings and the same amount of search.",
     );
     const pawns = [tableWindowCp.full, tableWindowCp.club, tableWindowCp.strongClub].map((cp) => cp / 100);
     expect(pawns).toEqual([0.15, 0.4, 0.4]);

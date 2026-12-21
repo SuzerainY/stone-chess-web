@@ -96,7 +96,7 @@ export type PlayContent = {
 
 const homeDownloadHref: HomeAnchorHref = "/#download";
 
-export const downloadFromPlay: Link<HomeAnchorHref> = { label: "download the engine", href: homeDownloadHref };
+export const downloadFromPlay: Link<HomeAnchorHref> = { label: "download the latest release", href: homeDownloadHref };
 
 const unlimitedSeconds = unlimitedMoveMs / 1_000;
 
@@ -122,12 +122,13 @@ export const playContent: PlayContent = {
     strength: {
       heading: "How strong is Stone here?",
       body: [
-        "To face Stone at its absolute best, ",
+        "To face Stone at full speed, ",
         downloadFromPlay,
         " or challenge ",
         { label: "StoneChessGo on Lichess", href: lichessProfile.href },
         `. The browser runs ${stoneVersion}, the same release as the download, ` +
-          "and, after its first move, plays the same moves as the download for the same amount of search. " +
+          "and, after its first move, plays the same moves as the download would " +
+          "with the same settings and the same amount of search. " +
           "It searches about a third as fast on a desktop, and slower on a phone, " +
           `with one thread and a ${desktopHashMb} MB hash (${phoneHashMb} MB on phones). ` +
           `Full strength thinks ${unlimitedSeconds} seconds a move with no clock, and manages its own time with one. ` +
