@@ -5,10 +5,13 @@ import { describe, expect, test } from "vitest";
 
 import type { SearchOutcome, SearchRequest } from "@/engine/engine";
 
-import { newGame, playPlayerMove, type PlayGame } from "./game";
+import { legalMoveCount } from "@/game/moves";
+
+import { lineOf, newGame, playPlayerMove, type PlayGame } from "./game";
+import { horizonStrengths } from "./levels";
 import { nodeKey, tableMoves } from "./opening-table";
 import { openingPositions } from "./opening-variety";
-import { chooseStoneMove, type StoneSearch } from "./stone-move";
+import { chooseStoneMove, strengthMove, type StoneSearch } from "./stone-move";
 
 const e2e4 = { from: parseSquare("e2"), to: parseSquare("e4") };
 const e7e5 = { from: parseSquare("e7"), to: parseSquare("e5") };
@@ -47,6 +50,16 @@ describe("chooseStoneMove", () => {
     expect(requests).toEqual([
       { position: `position fen ${INITIAL_FEN} moves e2e4 e7e5`, go: "go movetime 3000", rootTurn: "white" },
     ]);
+  });
+
+  test("picks by horizon for a horizon strength, searching each of Stone's moves to the drawn depth", async () => {
+    const { search, requests } = recording({ kind: "move", move: g1f3, score: { kind: "cp", cp: 0 } });
+    const start = newGame({ stoneColor: "white", level: "club", control: "unlimited" }, Chess.default(), 0);
+    const game = playPlayerMove(playPlayerMove(start, e2e4, 0), e7e5, 0);
+    const choice = await strengthMove(game, horizonStrengths.casual, search, () => 0.9, 0);
+    expect(choice.kind).toBe("move");
+    expect(requests).toHaveLength(legalMoveCount(lineOf(game).current));
+    expect(requests[0]).toMatchObject({ go: "go depth 3", rootTurn: "black" });
   });
 
   test("passes on a cancelled or failed search", async () => {
