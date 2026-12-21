@@ -30,7 +30,7 @@ function scoreFor(line) {
 
 function search(go) {
   const nodes = Number(/nodes (\d+)/.exec(go)?.[1] ?? "1000");
-  const score = scoreFor(position);
+  const score = scoreFor(`${position} ${go}`);
   for (let depth = 1; depth <= depthFor(nodes); depth += 1) {
     write(`info depth ${depth} score ${score} nodes ${depth * 10} nps 1000 time 1 pv e2e4`);
   }

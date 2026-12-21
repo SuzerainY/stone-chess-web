@@ -1,0 +1,106 @@
+path	rank	move	stone cp	first loss	first nodes	loss	nodes	stockfish move	stockfish best	kept by
+startpos	1	b1c3	22	27	1000000	27	1000000	cp 4	cp 31	club strongClub
+startpos	2	g1f3	17	9	1000000	2	4000000	cp 22	cp 24	club strongClub full
+startpos	3	d2d4	17	1	1000000	1	1000000	cp 30	cp 31	club strongClub full
+startpos	4	e2e4	12	9	1000000	-6	4000000	cp 30	cp 24	club strongClub full
+startpos	5	e2e3	2	20	1000000	10	4000000	cp 14	cp 24	club strongClub full
+b1a3	1	e7e5	31	0	1000000	0	1000000	cp 68	cp 68	club strongClub full
+b1a3	2	d7d5	11	36	1000000	33	4000000	cp 27	cp 60	club strongClub
+b1a3	3	b8c6	8	53	1000000	53	1000000	cp 15	cp 68	vetoed
+b1a3	4	g8f6	8	39	1000000	38	4000000	cp 22	cp 60	club strongClub
+b1a3	5	e7e6	-2	47	1000000	39	4000000	cp 21	cp 60	club strongClub
+b1c3	1	e7e5	-12	32	1000000	22	4000000	cp -21	cp 1	club strongClub
+b1c3	2	d7d5	-14	-2	1000000	-2	1000000	cp -3	cp -5	club strongClub full
+b1c3	3	g8f6	-18	2	1000000	2	1000000	cp -7	cp -5	club strongClub full
+b1c3	4	b8c6	-22	21	1000000	25	4000000	cp -24	cp 1	club strongClub
+b1c3	5	e7e6	-30	35	1000000	36	4000000	cp -35	cp 1	club strongClub
+g1f3	1	g8f6	-17	0	1000000	0	1000000	cp -24	cp -24	club strongClub full
+g1f3	2	b8c6	-25	27	1000000	27	1000000	cp -51	cp -24	club strongClub
+g1f3	3	d7d5	-26	-9	1000000	-9	1000000	cp -15	cp -24	club strongClub full
+g1f3	4	e7e6	-51	2	1000000	2	1000000	cp -26	cp -24	club strongClub full
+g1f3	5	f7f5	-52	27	1000000	27	1000000	cp -51	cp -24	club strongClub
+g1h3	1	b8c6	22	24	1000000	16	4000000	cp 42	cp 58	club strongClub
+g1h3	2	g8f6	22	-1	1000000	-1	1000000	cp 60	cp 59	club strongClub full
+g1h3	3	d7d5	20	-1	1000000	-1	1000000	cp 60	cp 59	club strongClub full
+g1h3	4	g7g6	9	47	1000000	42	4000000	cp 16	cp 58	vetoed
+g1h3	5	e7e5	2	24	1000000	18	4000000	cp 40	cp 58	club strongClub
+a2a3	1	e7e5	26	-1	1000000	-1	1000000	cp 5	cp 4	club strongClub full
+a2a3	2	g8f6	17	0	1000000	0	1000000	cp 4	cp 4	club strongClub full
+a2a3	3	d7d5	9	10	1000000	14	4000000	cp -6	cp 8	club strongClub full
+a2a3	4	b8c6	3	40	1000000	42	4000000	cp -34	cp 8	vetoed
+a2a3	5	e7e6	-11	10	1000000	8	4000000	cp 0	cp 8	club strongClub full
+a2a4	1	d7d5	10	6	1000000	4	4000000	cp 10	cp 14	club strongClub full
+a2a4	2	g8f6	7	4	1000000	4	1000000	cp 12	cp 16	club strongClub full
+a2a4	3	e7e5	2	3	1000000	3	1000000	cp 13	cp 16	club strongClub full
+a2a4	4	b8c6	2	14	1000000	21	4000000	cp -7	cp 14	club strongClub
+a2a4	5	e7e6	-6	1	1000000	1	1000000	cp 15	cp 16	club strongClub full
+b2b3	1	g8f6	38	18	1000000	0	4000000	cp 3	cp 3	club strongClub full
+b2b3	2	b8c6	20	33	1000000	15	4000000	cp -12	cp 3	club strongClub full
+b2b3	3	e7e5	15	10	1000000	2	4000000	cp 1	cp 3	club strongClub full
+b2b3	4	d7d5	9	18	1000000	3	4000000	cp 0	cp 3	club strongClub full
+b2b3	5	e7e6	6	18	1000000	10	4000000	cp -7	cp 3	club strongClub full
+b2b4	1	e7e5	57	28	1000000	28	1000000	cp 11	cp 39	club strongClub
+b2b4	2	e7e6	47	31	1000000	9	4000000	cp 12	cp 21	club strongClub full
+b2b4	3	d7d5	43	25	1000000	12	4000000	cp 9	cp 21	club strongClub full
+b2b4	4	g8f6	43	19	1000000	10	4000000	cp 11	cp 21	club strongClub full
+b2b4	5	a7a5	23	51	1000000	51	1000000	cp -12	cp 39	vetoed
+c2c3	1	e7e5	26	-4	1000000	-4	1000000	cp -1	cp -5	club strongClub full
+c2c3	2	b8c6	20	17	1000000	17	4000000	cp -17	cp 0	club strongClub
+c2c3	3	d7d5	18	2	1000000	2	1000000	cp -7	cp -5	club strongClub full
+c2c3	4	g8f6	18	5	1000000	10	4000000	cp -10	cp 0	club strongClub full
+c2c3	5	c7c5	-18	8	1000000	13	4000000	cp -13	cp 0	club strongClub full
+c2c4	1	e7e5	9	3	1000000	3	1000000	cp -22	cp -19	club strongClub full
+c2c4	2	e7e6	-3	5	1000000	9	4000000	cp -23	cp -14	club strongClub full
+c2c4	3	b8c6	-7	31	1000000	38	4000000	cp -52	cp -14	club strongClub
+c2c4	4	c7c5	-8	4	1000000	4	1000000	cp -23	cp -19	club strongClub full
+c2c4	5	g8f6	-10	12	1000000	3	4000000	cp -17	cp -14	club strongClub full
+d2d3	1	g8f6	17	2	1000000	2	1000000	cp 1	cp 3	club strongClub full
+d2d3	2	b8c6	13	-2	1000000	-2	1000000	cp 5	cp 3	club strongClub full
+d2d3	3	e7e5	2	8	1000000	11	4000000	cp -2	cp 9	club strongClub full
+d2d3	4	d7d5	-1	-4	1000000	-4	1000000	cp 7	cp 3	club strongClub full
+d2d3	5	e7e6	-2	5	1000000	8	4000000	cp 1	cp 9	club strongClub full
+d2d4	1	d7d5	-22	-8	1000000	-8	1000000	cp -21	cp -29	club strongClub full
+d2d4	2	g8f6	-26	0	1000000	0	1000000	cp -29	cp -29	club strongClub full
+d2d4	3	e7e6	-32	-1	1000000	-1	1000000	cp -28	cp -29	club strongClub full
+d2d4	4	e7e5	-50	120	1000000	120	1000000	cp -149	cp -29	vetoed
+d2d4	5	b8c6	-58	47	1000000	40	4000000	cp -65	cp -25	club strongClub
+e2e3	1	e7e5	0	8	1000000	7	4000000	cp -17	cp -10	club strongClub full
+e2e3	2	e7e6	-10	-1	1000000	-1	1000000	cp -7	cp -8	club strongClub full
+e2e3	3	d7d5	-14	4	1000000	4	1000000	cp -12	cp -8	club strongClub full
+e2e3	4	g8f6	-16	2	1000000	2	1000000	cp -10	cp -8	club strongClub full
+e2e3	5	b8c6	-19	31	1000000	32	4000000	cp -42	cp -10	club strongClub
+e2e4	1	e7e5	-13	-3	1000000	-3	1000000	cp -20	cp -23	club strongClub full
+e2e4	2	d7d5	-35	50	1000000	39	4000000	cp -57	cp -18	club strongClub
+e2e4	3	e7e6	-37	13	1000000	18	4000000	cp -36	cp -18	club strongClub
+e2e4	4	b8c6	-47	19	1000000	23	4000000	cp -41	cp -18	club strongClub
+e2e4	5	c7c5	-48	10	1000000	13	4000000	cp -31	cp -18	club strongClub full
+f2f3	1	e7e5	50	-1	1000000	-1	1000000	cp 74	cp 73	club strongClub full
+f2f3	2	d7d5	47	24	1000000	9	4000000	cp 62	cp 71	club strongClub full
+f2f3	3	e7e6	43	38	1000000	23	4000000	cp 48	cp 71	club strongClub
+f2f3	4	b8c6	43	49	1000000	36	4000000	cp 35	cp 71	club strongClub
+f2f3	5	c7c5	24	36	1000000	32	4000000	cp 39	cp 71	club strongClub
+f2f4	1	d7d5	19	-4	1000000	-4	1000000	cp 25	cp 21	club strongClub full
+f2f4	2	b8c6	18	22	1000000	27	4000000	cp -5	cp 22	club strongClub
+f2f4	3	g8f6	16	-3	1000000	-3	1000000	cp 24	cp 21	club strongClub full
+f2f4	4	e7e6	12	3	1000000	3	1000000	cp 18	cp 21	club strongClub full
+f2f4	5	c7c5	-9	13	1000000	13	4000000	cp 9	cp 22	club strongClub full
+g2g3	1	e7e5	14	-5	1000000	-5	1000000	cp -13	cp -18	club strongClub full
+g2g3	2	d7d5	1	3	1000000	3	1000000	cp -21	cp -18	club strongClub full
+g2g3	3	e7e6	-2	7	1000000	-2	4000000	cp -16	cp -18	club strongClub full
+g2g3	4	b8c6	-8	17	1000000	19	4000000	cp -37	cp -18	club strongClub
+g2g3	5	g8f6	-9	-1	1000000	-1	1000000	cp -17	cp -18	club strongClub full
+g2g4	1	e7e5	65	52	1000000	52	1000000	cp 68	cp 120	vetoed
+g2g4	2	d7d5	60	-3	1000000	-3	1000000	cp 123	cp 120	club strongClub full
+g2g4	3	b8c6	47	41	1000000	67	4000000	cp 72	cp 139	vetoed
+g2g4	4	d7d6	37	78	1000000	78	1000000	cp 42	cp 120	vetoed
+g2g4	5	e7e6	31	70	1000000	70	1000000	cp 50	cp 120	vetoed
+h2h3	1	g8f6	15	14	1000000	6	4000000	cp 5	cp 11	club strongClub full
+h2h3	2	d7d5	13	9	1000000	9	4000000	cp 2	cp 11	club strongClub full
+h2h3	3	e7e5	8	1	1000000	1	1000000	cp 12	cp 13	club strongClub full
+h2h3	4	e7e6	8	24	1000000	18	4000000	cp -7	cp 11	club strongClub
+h2h3	5	b8c6	5	32	1000000	28	4000000	cp -17	cp 11	club strongClub
+h2h4	1	b8c6	22	54	1000000	54	1000000	cp -12	cp 42	vetoed
+h2h4	2	g8f6	22	20	1000000	16	4000000	cp 26	cp 42	club strongClub
+h2h4	3	e7e6	14	29	1000000	29	1000000	cp 13	cp 42	club strongClub
+h2h4	4	d7d5	13	9	1000000	15	4000000	cp 27	cp 42	club strongClub full
+h2h4	5	e7e5	13	-3	1000000	-3	1000000	cp 45	cp 42	club strongClub full

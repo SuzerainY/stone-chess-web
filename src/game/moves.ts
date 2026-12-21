@@ -2,7 +2,7 @@ import { castlingSide, type Chess } from "chessops/chess";
 import { parseSan } from "chessops/san";
 import { SquareSet } from "chessops/squareSet";
 import { isNormal, type NormalMove, type Role, type Square, type SquareName } from "chessops/types";
-import { kingCastlesTo, parseSquare, parseUci } from "chessops/util";
+import { kingCastlesTo, makeUci, parseSquare, parseUci } from "chessops/util";
 
 export type PromotionRole = Extract<Role, "queen" | "rook" | "bishop" | "knight">;
 
@@ -33,6 +33,29 @@ function moveFromText(position: Chess, text: string): NormalMove | undefined {
 export function legalMoveFromText(position: Chess, text: string): NormalMove | undefined {
   const move = moveFromText(position, text.trim());
   return move !== undefined && position.isLegal(move) ? standardMove(position, move) : undefined;
+}
+
+export function legalUciMove(position: Chess, text: string): NormalMove | undefined {
+  const parsed = parseUci(text);
+  if (parsed === undefined || !isNormal(parsed) || !position.isLegal(parsed)) {
+    return undefined;
+  }
+  const move = standardMove(position, parsed);
+  return makeUci(move) === text ? move : undefined;
+}
+
+export function legalUciMoves(start: Chess, tokens: readonly string[]): NormalMove[] | undefined {
+  const moves: NormalMove[] = [];
+  const position = start.clone();
+  for (const token of tokens) {
+    const move = legalUciMove(position, token);
+    if (move === undefined) {
+      return undefined;
+    }
+    moves.push(move);
+    position.play(move);
+  }
+  return moves;
 }
 
 function movesTo(position: Chess, from: Square, to: Square): NormalMove[] {
