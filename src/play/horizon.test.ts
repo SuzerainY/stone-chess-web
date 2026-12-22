@@ -11,9 +11,12 @@ import {
   drawHorizon,
   endedCp,
   glanceCp,
+  glanceShareOfH1,
   horizonGo,
+  mateCp,
   materialCp,
   pickAmongTop,
+  scoreClampCp,
   searchedCp,
   type HorizonStrength,
   type NonEmpty,
@@ -115,6 +118,23 @@ describe("move scores", () => {
     expect(glanceCp(3_900, 100)).toBe(1500);
     expect(glanceCp(-3_900, 0)).toBe(-1500);
     expect(endedCp(replay(mating, [san(mating, "Ra8#")]), "white")).toBeGreaterThan(glanceCp(3_900, 1500));
+  });
+
+  test("keeps an h1 mate whole at a glance, either way, whatever the material", () => {
+    expect(glanceCp(300, searchedCp({ kind: "mate", moves: -1 }, "white"))).toBe(-1999);
+    expect(glanceCp(-300, searchedCp({ kind: "mate", moves: 1 }, "white"))).toBe(1999);
+  });
+
+  test("tells every mate shorter than 500 moves from a clamped score, so a glance never discounts one", () => {
+    for (let moves = 1; moves < mateCp - scoreClampCp; moves++) {
+      for (const mover of ["white", "black"] as const) {
+        for (const sign of [1, -1]) {
+          const mate = searchedCp({ kind: "mate", moves: sign * moves }, mover);
+          expect(glanceCp(0, mate)).toBe(mate);
+        }
+      }
+    }
+    expect(glanceCp(0, scoreClampCp)).toBe(scoreClampCp * glanceShareOfH1);
   });
 
   test("still lets a capture of a defended pawn win the pick at h0", () => {

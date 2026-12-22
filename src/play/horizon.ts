@@ -97,8 +97,12 @@ export function materialCp(position: Chess, side: Color): number {
   return count(side) - count(opposite(side));
 }
 
+function isMateCp(cp: number): boolean {
+  return Math.abs(cp) > scoreClampCp;
+}
+
 export function glanceCp(material: number, h1Cp: number): number {
-  return clampCp(material + h1Cp * glanceShareOfH1);
+  return isMateCp(h1Cp) ? h1Cp : clampCp(material + h1Cp * glanceShareOfH1);
 }
 
 export function endedCp(afterMove: Line, mover: Color): number | undefined {
