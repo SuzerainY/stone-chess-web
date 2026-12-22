@@ -3,12 +3,19 @@ import { describe, expect, test } from "vitest";
 import { decodeRecord, encodeRecord, gamesIn, outcomeFor, withOutcome, type PlayRecord } from "./record";
 
 const empty: PlayRecord = {
+  beginner: { win: 0, draw: 0, loss: 0 },
+  casual: { win: 0, draw: 0, loss: 0 },
   club: { win: 0, draw: 0, loss: 0 },
   strongClub: { win: 0, draw: 0, loss: 0 },
   full: { win: 0, draw: 0, loss: 0 },
 };
 
 describe("the local record", () => {
+  test("keeps the tallies of levels that are not offered", () => {
+    const record = withOutcome(withOutcome(empty, "beginner", "win"), "casual", "draw");
+    expect(decodeRecord(encodeRecord(record))).toEqual(record);
+  });
+
   test("starts empty when the browser has stored nothing", () => {
     expect(decodeRecord(null)).toEqual(empty);
   });
@@ -36,7 +43,7 @@ describe("the local record", () => {
   });
 
   test("keeps the levels it can read and ignores ones it does not know", () => {
-    expect(decodeRecord('{"club": {"win": 2, "draw": 1, "loss": 0}, "beginner": {"win": 9}}')).toEqual({
+    expect(decodeRecord('{"club": {"win": 2, "draw": 1, "loss": 0}, "grandmaster": {"win": 9}}')).toEqual({
       ...empty,
       club: { win: 2, draw: 1, loss: 0 },
     });

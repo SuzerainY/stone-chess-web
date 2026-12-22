@@ -11,7 +11,7 @@ import { lineOf, newGame, playPlayerMove, type PlayGame } from "./game";
 import { horizonStrengths } from "./levels";
 import { nodeKey, tableMoves } from "./opening-table";
 import { openingPositions } from "./opening-variety";
-import { chooseStoneMove, strengthMove, type StoneSearch } from "./stone-move";
+import { chooseStoneMove, searchWhile, strengthMove, type StoneSearch } from "./stone-move";
 
 const e2e4 = { from: parseSquare("e2"), to: parseSquare("e4") };
 const e7e5 = { from: parseSquare("e7"), to: parseSquare("e5") };
@@ -67,5 +67,37 @@ describe("chooseStoneMove", () => {
     expect(await chooseStoneMove(game, new Map(), recording({ kind: "cancelled" }).search, () => 0, 0)).toEqual({
       kind: "cancelled",
     });
+  });
+});
+
+describe("searchWhile", () => {
+  const request: SearchRequest = { position: "position startpos", go: "go depth 1", rootTurn: "white" };
+  const found: SearchOutcome = { kind: "move", move: g1f3, score: { kind: "cp", cp: 0 } };
+
+  test("searches while the reply is current", async () => {
+    const { search, requests } = recording(found);
+    await expect(searchWhile(() => true, search)(request)).resolves.toEqual(found);
+    expect(requests).toEqual([request]);
+  });
+
+  test("cancels without searching once the reply is superseded", async () => {
+    const { search, requests } = recording(found);
+    await expect(searchWhile(() => false, search)(request)).resolves.toEqual({ kind: "cancelled" });
+    expect(requests).toEqual([]);
+  });
+
+  test("stops a horizon pick superseded between two of its searches", async () => {
+    const requests: SearchRequest[] = [];
+    let current = true;
+    const supersededAfterOne: StoneSearch = (sent) => {
+      requests.push(sent);
+      current = false;
+      return Promise.resolve(found);
+    };
+    const start = newGame({ stoneColor: "white", level: "club", control: "unlimited" }, Chess.default(), 0);
+    const game = playPlayerMove(playPlayerMove(start, e2e4, 0), e7e5, 0);
+    const guarded = searchWhile(() => current, supersededAfterOne);
+    expect(await strengthMove(game, horizonStrengths.casual, guarded, () => 0.9, 0)).toEqual({ kind: "cancelled" });
+    expect(requests).toHaveLength(1);
   });
 });

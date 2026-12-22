@@ -62,13 +62,15 @@ function firstMove(object: Json): Json {
 }
 
 describe("the table windows", () => {
-  test("keep 15 cp for Full strength and 40 cp for both clubs, the widest 40", () => {
-    expect(tableWindowCp).toEqual({ club: 40, strongClub: 40, full: 15 });
+  test("keep 15 cp for Full strength and 40 cp for every other level, the widest 40", () => {
+    expect(tableWindowCp).toEqual({ beginner: 40, casual: 40, club: 40, strongClub: 40, full: 15 });
     expect(widestWindowCp).toBe(40);
   });
 
   test.each([
     ["full", ["e2e4", "d2d4"]],
+    ["beginner", ["e2e4", "d2d4", "b1c3"]],
+    ["casual", ["e2e4", "d2d4", "b1c3"]],
     ["club", ["e2e4", "d2d4", "b1c3"]],
     ["strongClub", ["e2e4", "d2d4", "b1c3"]],
   ] as const)("give %s the moves within its window, the window included", (level, moves) => {

@@ -130,8 +130,8 @@ describe("breadthFailures", () => {
 });
 
 describe("the release gates", () => {
-  test("are 25 cp for Full strength and 60 cp for both clubs", () => {
-    expect(releaseGateCp).toEqual({ club: 60, strongClub: 60, full: 25 });
+  test("are 25 cp for Full strength and 60 cp for every level with a 40 cp window", () => {
+    expect(releaseGateCp).toEqual({ beginner: 60, casual: 60, club: 60, strongClub: 60, full: 25 });
   });
 
   test("fail 3...Nf6?? in the Scholar line, mated in one, at every level that keeps it", async () => {
