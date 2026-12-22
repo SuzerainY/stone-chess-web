@@ -104,6 +104,14 @@ A check shown without a command is run by a script that a tooling PR adds before
   - Club's new N must also pass Club's floor in the depth check.
   - On v0.4.0, Club is 260 nodes, at its floor: 8 of the 30 middlegame positions complete depth 2 there. Its bracket crosses 0 at about 213 nodes, below the floor, so Club takes the lowest N that passes it. The next evaluation change is expected to push Club below its floor, and then Club needs the horizon picker.
   - On v0.4.0, Strong club is 6,000 nodes, the fit's 5,978 rounded within the crossing's 95% interval, 5,755 to 6,210.
+  - On v0.4.0, the error profile passed: Murphy found that neither trigger fired. It ran `gamereview match` on the first 200 games of each confirmation, with Stockfish 19 at 250,000 nodes a move and rechecks at 2,500,000. Strong club's games were played at 5,978 nodes, which stand in for 6,000. Rates are per 40 moves within ±400 cp:
+
+    | Level | Build | Blunders | Mistakes | Inaccuracies | Blunder share, phase 24–17 / 16–9 / 8–0 |
+    |---|---|---|---|---|---|
+    | Club | v0.4.0, 260 nodes | 6.86 | 4.18 | 5.37 | 60.5% / 25.1% / 14.4% |
+    | Club | v0.3.0, 400 nodes | 6.92 | 4.26 | 5.20 | 67.2% / 21.9% / 10.9% |
+    | Strong club | v0.4.0, 5,978 nodes | 2.71 | 2.68 | 3.66 | 51.8% / 22.6% / 25.6% |
+    | Strong club | v0.3.0, 10,000 nodes | 2.85 | 2.52 | 3.34 | 48.0% / 27.2% / 24.8% |
 
 **Run it whenever the opening table changes (a rebuild or any edit), the limits change, or Stockfish is upgraded.** A new Stone release does not require a rebuild; if it gets one, run this check on the new table.
 
