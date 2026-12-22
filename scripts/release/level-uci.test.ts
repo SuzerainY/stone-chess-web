@@ -2,10 +2,13 @@ import { makeUci } from "chessops/util";
 import { describe, expect, test } from "vitest";
 
 import { legalMoves } from "@/game/moves";
+import type { HorizonStrength } from "@/play/horizon";
+import { horizonStrengths } from "@/play/levels";
 
 import {
   createLevelEngine,
   levelEngineArgs,
+  parseShares,
   levelSeed,
   parsePosition,
   serve,
@@ -50,9 +53,13 @@ function fakeStone(answer?: (position: string, go: string) => SearchLines): Fake
   };
 }
 
-function wired(level: "beginner" | "casual", stone: UciEngine = fakeStone()) {
+function wired(
+  level: "beginner" | "casual",
+  stone: UciEngine = fakeStone(),
+  strength: HorizonStrength = horizonStrengths[level],
+) {
   const written: string[] = [];
-  const engine = createLevelEngine(level, stone, (line) => written.push(line));
+  const engine = createLevelEngine(level, strength, stone, (line) => written.push(line));
   return { engine, written };
 }
 
@@ -84,8 +91,26 @@ async function selfPlay(plies: number): Promise<readonly string[]> {
 }
 
 describe("levelEngineArgs", () => {
-  test.each(["beginner", "casual"])("accepts the %s level with a Stone binary", (level) => {
-    expect(levelEngineArgs(["--level", level, "--stone", "stone.exe"])).toEqual({ level, stone: "stone.exe" });
+  test.each(["beginner", "casual"] as const)("accepts the %s level with a Stone binary, at its own strength", (level) => {
+    expect(levelEngineArgs(["--level", level, "--stone", "stone.exe"])).toEqual({
+      level,
+      strength: horizonStrengths[level],
+      stone: "stone.exe",
+    });
+  });
+
+  test("replaces only the level's shares with --shares", () => {
+    expect(levelEngineArgs(["--level", "casual", "--shares", "1:0.25,3:0.75", "--stone", "stone.exe"])).toEqual({
+      level: "casual",
+      strength: {
+        ...horizonStrengths.casual,
+        shares: [
+          { horizon: 1, share: 0.25 },
+          { horizon: 3, share: 0.75 },
+        ],
+      },
+      stone: "stone.exe",
+    });
   });
 
   test.each([
@@ -95,8 +120,48 @@ describe("levelEngineArgs", () => {
     ["no Stone binary", ["--level", "beginner"]],
     ["an empty Stone path", ["--level", "beginner", "--stone", ""]],
     ["a stray argument", ["--level", "beginner", "--stone", "stone.exe", "extra"]],
+    ["shares that do not parse", ["--level", "beginner", "--shares", "h0=1", "--stone", "stone.exe"]],
+    ["--shares with no value", ["--level", "beginner", "--stone", "stone.exe", "--shares"]],
   ])("refuses %s", (_name, args) => {
     expect(levelEngineArgs(args)).toBeUndefined();
+  });
+});
+
+describe("parseShares", () => {
+  test.each([
+    ["1", [{ horizon: 1, share: 1 }]],
+    [
+      "0:0.15,1:0.5,2:0.35",
+      [
+        { horizon: 0, share: 0.15 },
+        { horizon: 1, share: 0.5 },
+        { horizon: 2, share: 0.35 },
+      ],
+    ],
+    [
+      "3:0.65,1:0.35",
+      [
+        { horizon: 3, share: 0.65 },
+        { horizon: 1, share: 0.35 },
+      ],
+    ],
+  ] as const)("reads %s", (text, shares) => {
+    expect(parseShares(text === "1" ? "1:1" : text)).toEqual(shares);
+  });
+
+  test.each([
+    ["an empty list", ""],
+    ["shares that sum to less than 1", "1:0.3,3:0.6"],
+    ["shares that sum to more than 1", "1:0.5,3:0.6"],
+    ["a horizon given twice", "1:0.5,1:0.5"],
+    ["a zero share", "1:0,3:1"],
+    ["a negative horizon", "-1:0.5,1:0.5"],
+    ["a fractional horizon", "1.5:1"],
+    ["a share with no horizon", "0.5,1:0.5"],
+    ["a trailing comma", "1:1,"],
+    ["an exponent", "1:1e0"],
+  ])("refuses %s", (_name, text) => {
+    expect(parseShares(text)).toBeUndefined();
   });
 });
 
@@ -138,6 +203,14 @@ describe("the level's UCI commands", () => {
     expect(stone.searches.length).toBeGreaterThanOrEqual(legal.length);
     const opponentSearch = /^position fen (\S+ ){6}moves e2e4 \S+ \| go depth \d+$/;
     expect(stone.searches.filter((search) => !opponentSearch.test(search))).toEqual([]);
+  });
+
+  test("go searches at the strength it was given, not the level's own", async () => {
+    const stone = fakeStone();
+    const onlyH3: HorizonStrength = { ...horizonStrengths.beginner, shares: [{ horizon: 3, share: 1 }] };
+    const { engine, written } = wired("beginner", stone, onlyH3);
+    await bestMove(engine, written, "position startpos moves e2e4");
+    expect(new Set(stone.searches.map((search) => search.split(" | ")[1]))).toEqual(new Set(["go depth 3"]));
   });
 
   test("go plays an only move without a search", async () => {
