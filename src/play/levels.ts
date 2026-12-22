@@ -1,27 +1,64 @@
-export type LevelId = "club" | "strongClub" | "full";
+import type { HorizonStrength } from "./horizon";
+
+export type HorizonLevelId = "beginner" | "casual";
+
+export type LevelId = HorizonLevelId | "club" | "strongClub" | "full";
 
 export type PlainStrength = { readonly kind: "nodeLimit"; readonly nodes: number } | { readonly kind: "full" };
+
+export type Strength = PlainStrength | HorizonStrength;
 
 const levelNodeLimits = { club: 260, strongClub: 6_000 } as const;
 
 export function byLevel<T>(value: (level: LevelId) => T): Readonly<Record<LevelId, T>> {
-  return { club: value("club"), strongClub: value("strongClub"), full: value("full") };
+  return {
+    beginner: value("beginner"),
+    casual: value("casual"),
+    club: value("club"),
+    strongClub: value("strongClub"),
+    full: value("full"),
+  };
 }
 
-export const levelOrder: readonly LevelId[] = ["club", "strongClub", "full"];
+export const levelOrder = ["beginner", "casual", "club", "strongClub", "full"] as const satisfies readonly LevelId[];
 
-export const levelStrengths: Readonly<Record<LevelId, PlainStrength>> = {
+export type OfferedLevelId = (typeof levelOrder)[number];
+
+export const horizonStrengths: Readonly<Record<HorizonLevelId, HorizonStrength>> = {
+  beginner: {
+    kind: "horizon",
+    shares: [
+      { horizon: 0, share: 0.21 },
+      { horizon: 1, share: 0.79 },
+    ],
+    topMoves: 6,
+    temperatureCp: 80,
+  },
+  casual: {
+    kind: "horizon",
+    shares: [
+      { horizon: 0, share: 0.09 },
+      { horizon: 1, share: 0.91 },
+    ],
+    topMoves: 4,
+    temperatureCp: 40,
+  },
+};
+
+export const levelStrengths: Readonly<Record<LevelId, Strength>> = {
+  ...horizonStrengths,
   club: { kind: "nodeLimit", nodes: levelNodeLimits.club },
   strongClub: { kind: "nodeLimit", nodes: levelNodeLimits.strongClub },
   full: { kind: "full" },
 };
 
-export const defaultLevel: LevelId = "club";
+export const defaultLevel: OfferedLevelId = "club";
 
-export function nodeLimit(strength: PlainStrength): number | undefined {
+export function nodeLimit(strength: Strength): number | undefined {
   switch (strength.kind) {
     case "nodeLimit":
       return strength.nodes;
+    case "horizon":
     case "full":
       return undefined;
   }

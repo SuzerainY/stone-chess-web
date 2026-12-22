@@ -212,8 +212,8 @@ describe("formatAudit", () => {
     const text = formatAudit([{ game, proposals: [proposal(a, 1, 10), rescored, proposal(c, 3, Infinity)] }]);
     expect(text.split("\n")).toEqual([
       "path\trank\tmove\tstone cp\tfirst loss\tfirst nodes\tloss\tnodes\tstockfish move\tstockfish best\tkept by",
-      `e2e4\t1\t${makeUci(a)}\t29\t10\t1000000\t10\t1000000\tcp -10\tcp 0\tclub strongClub full`,
-      `e2e4\t2\t${makeUci(b)}\t28\t33\t1000000\t30\t4000000\tcp -30\tcp 0\tclub strongClub`,
+      `e2e4\t1\t${makeUci(a)}\t29\t10\t1000000\t10\t1000000\tcp -10\tcp 0\tbeginner casual club strongClub full`,
+      `e2e4\t2\t${makeUci(b)}\t28\t33\t1000000\t30\t4000000\tcp -30\tcp 0\tbeginner casual club strongClub`,
       `e2e4\t3\t${makeUci(c)}\t27\tmate\t1000000\tmate\t1000000\tmate -1\tcp 0\tvetoed`,
       "",
     ]);

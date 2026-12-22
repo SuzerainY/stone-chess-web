@@ -12,7 +12,7 @@ import { playContent, type ColorChoice } from "@/content/play";
 import { parseStartPosition, type StartPosition, type StartProblem } from "@/game/start";
 import type { EngineStatus } from "@/play/controller";
 import type { PlaySettings } from "@/play/game";
-import { defaultLevel, levelOrder, type LevelId } from "@/play/levels";
+import { defaultLevel, levelOrder, type LevelId, type OfferedLevelId } from "@/play/levels";
 import { gamesIn, type PlayRecord, type Tally } from "@/play/record";
 import { controlOrder, defaultControl, type ControlId } from "@/play/time-control";
 
@@ -104,7 +104,7 @@ function StrengthNote() {
 
 export function PlaySetup({ engine, record, onStart }: PlaySetupProps) {
   const [color, setColor] = useState<ColorChoice>("random");
-  const [level, setLevel] = useState<LevelId>(defaultLevel);
+  const [level, setLevel] = useState<OfferedLevelId>(defaultLevel);
   const [control, setControl] = useState<ControlId>(defaultControl);
   const [fen, setFen] = useState("");
   const [problem, setProblem] = useState<StartProblem>();

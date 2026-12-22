@@ -6,7 +6,7 @@ import { stoneVersion } from "@/engine/pin";
 import { mainLinePgn, treePgn, type PgnHeaders } from "@/game/pgn";
 
 import { startFen, type GameEnd, type PlayGame } from "./game";
-import { levelStrengths, nodeLimit } from "./levels";
+import { levelStrengths, nodeLimit, type LevelId } from "./levels";
 import { resultToken } from "./result-text";
 import { controls, pgnTimeControl } from "./time-control";
 
@@ -49,9 +49,13 @@ function termination(end: GameEnd | undefined): string {
   return end.reason === "timeout" && end.winner !== undefined ? "Time forfeit" : "Normal";
 }
 
+export function pgnEvent(level: LevelId, levelLabel: string, copy: PgnCopy): string {
+  return copy.event(levelLabel, nodeLimit(levelStrengths[level]));
+}
+
 export function playPgn(game: PlayGame, levelLabel: string, copy: PgnCopy): string {
   const headers: PgnHeaders = [
-    ["Event", copy.event(levelLabel, nodeLimit(levelStrengths[game.settings.level]))],
+    ["Event", pgnEvent(game.settings.level, levelLabel, copy)],
     ["Site", `${site.url}/play`],
     ["Date", pgnDate(game.startedAt)],
     ["Round", "-"],

@@ -1,5 +1,14 @@
 import { fewestBracketGames, parseCount, parseNodeList } from "./bracket";
 import { driftLevels, type DriftLevel } from "./drift";
+import {
+  defaultLadderGames,
+  fewestLadderGames,
+  isLadderPairing,
+  ladderPairings,
+  mostShallow,
+  parseShallowList,
+  type LadderPairing,
+} from "./ladder";
 
 export type DriftOptions = {
   readonly smoke?: string;
@@ -7,6 +16,8 @@ export type DriftOptions = {
   readonly nodes?: string;
   readonly start?: string;
   readonly games?: string;
+  readonly pairing?: string;
+  readonly shallow?: string;
 };
 
 export type Bracket = {
@@ -16,14 +27,25 @@ export type Bracket = {
   readonly pairs: number;
 };
 
+export type Ladder = {
+  readonly pairing: LadderPairing;
+  readonly shallow: readonly number[];
+  readonly firstOpening: number;
+  readonly pairs: number;
+};
+
 export type DriftMode =
   | { readonly kind: "release" }
   | { readonly kind: "smoke"; readonly pairs: number }
   | { readonly kind: "bracket"; readonly bracket: Bracket }
   | { readonly kind: "bracketSmoke"; readonly bracket: Bracket }
+  | { readonly kind: "ladder"; readonly ladder: Ladder }
+  | { readonly kind: "ladderSmoke"; readonly ladder: Ladder }
   | { readonly kind: "invalid"; readonly problem: string };
 
 const bracketOptions = ["level", "nodes", "start", "games"] as const;
+
+const ladderOptions = ["pairing", "shallow"] as const;
 
 function bracket(options: DriftOptions, pairs: number): Bracket | string {
   const level = driftLevels.find((name) => name === options.level);
@@ -56,7 +78,49 @@ function bracketPairs(options: DriftOptions): number | string {
     : `--games takes an even number of games, at least ${fewestBracketGames}`;
 }
 
+function ladder(options: DriftOptions, pairs: number): Ladder | string {
+  const pairing = options.pairing;
+  if (!isLadderPairing(pairing)) {
+    return `--pairing takes ${ladderPairings.join(", ")}`;
+  }
+  const shallow = parseShallowList(options.shallow ?? "");
+  const firstOpening = parseCount(options.start ?? "1");
+  if (shallow === undefined) {
+    return (
+      `--shallow takes distinct shares from 0 to ${mostShallow}, ` +
+      "with at most two decimals, such as 0.15,0.35"
+    );
+  }
+  if (firstOpening === undefined) {
+    return "--start takes the first opening's number, from 1";
+  }
+  return { pairing, shallow, firstOpening, pairs };
+}
+
+function ladderPairs(options: DriftOptions): number | string {
+  const games = parseCount(options.games ?? String(defaultLadderGames));
+  return games !== undefined && games % 2 === 0 && games >= fewestLadderGames
+    ? games / 2
+    : `--games takes an even number of games, at least ${fewestLadderGames}`;
+}
+
+function ladderMode(options: DriftOptions): DriftMode {
+  if (options.level !== undefined || options.nodes !== undefined) {
+    return { kind: "invalid", problem: "--pairing plays the horizon levels, so it takes no --level or --nodes" };
+  }
+  const smoke = options.smoke !== undefined;
+  const pairs = smoke ? smokePairs(options) : ladderPairs(options);
+  const chosen = typeof pairs === "string" ? pairs : ladder(options, pairs);
+  if (typeof chosen === "string") {
+    return { kind: "invalid", problem: chosen };
+  }
+  return smoke ? { kind: "ladderSmoke", ladder: chosen } : { kind: "ladder", ladder: chosen };
+}
+
 export function driftMode(options: DriftOptions): DriftMode {
+  if (ladderOptions.some((option) => options[option] !== undefined)) {
+    return ladderMode(options);
+  }
   const bracketMode = bracketOptions.some((option) => options[option] !== undefined);
   const smoke = options.smoke !== undefined;
   if (!bracketMode) {

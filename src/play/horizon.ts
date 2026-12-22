@@ -26,6 +26,8 @@ export const scoreClampCp = 1500;
 
 export const glanceShareOfH1 = 0.1;
 
+export const seenBlunderCp = 200;
+
 const pieceCp: Readonly<ByRole<number>> = { pawn: 100, knight: 300, bishop: 300, rook: 500, queen: 900, king: 0 };
 
 function mapNonEmpty<T, U>(items: NonEmpty<T>, map: (item: T) => U): NonEmpty<U> {
@@ -76,7 +78,15 @@ export function pickAmongTop(
   random: number,
 ): NormalMove {
   const better = (candidate: ScoredMove) => scored.filter((other) => other.cp > candidate.cp).length;
-  return softmaxDraw(scored, (candidate) => better(candidate) < topMoves, temperatureCp, random);
+  const seenAsBlunder = (candidate: ScoredMove, best: number) => best - candidate.cp >= seenBlunderCp;
+  const shortOfSeenMate = (candidate: ScoredMove, best: number) => isMateCp(best) && candidate.cp < best;
+  return softmaxDraw(
+    scored,
+    (candidate, best) =>
+      better(candidate) < topMoves && !seenAsBlunder(candidate, best) && !shortOfSeenMate(candidate, best),
+    temperatureCp,
+    random,
+  );
 }
 
 function clampCp(cp: number): number {
@@ -89,8 +99,12 @@ export function materialCp(position: Chess, side: Color): number {
   return count(side) - count(opposite(side));
 }
 
+function isMateCp(cp: number): boolean {
+  return Math.abs(cp) > scoreClampCp;
+}
+
 export function glanceCp(material: number, h1Cp: number): number {
-  return material + h1Cp * glanceShareOfH1;
+  return isMateCp(h1Cp) ? h1Cp : clampCp(material + h1Cp * glanceShareOfH1);
 }
 
 export function endedCp(afterMove: Line, mover: Color): number | undefined {

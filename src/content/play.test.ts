@@ -22,6 +22,27 @@ describe("the strength note on /play", () => {
   });
 });
 
+describe("the level labels on /play", () => {
+  test("name every level, weakest first", () => {
+    expect(Object.values(playContent.setup.levels).map((level) => level.label)).toEqual([
+      "Beginner",
+      "Casual",
+      "Club",
+      "Strong club",
+      "Full strength in your browser",
+    ]);
+  });
+
+  test.each([
+    ["beginner", "leaves pieces hanging"],
+    ["casual", "misses short tactics"],
+    ["club", undefined],
+    ["strongClub", undefined],
+  ] as const)("describe how %s plays: %s", (level, note) => {
+    expect(playContent.setup.levels[level].note).toBe(note);
+  });
+});
+
 describe("the intro on /play", () => {
   test("says Stone's first move from the starting position is picked from a short list", () => {
     expect(playContent.intro).toContain(

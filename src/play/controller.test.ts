@@ -430,3 +430,17 @@ describe("a move made while Stone is to move", () => {
     expect(h.requests).toHaveLength(1);
   });
 });
+
+describe("a horizon reply superseded between two of its searches", () => {
+  test("sends no further search, so the next game's own search is never superseded", async () => {
+    const h = harness();
+    h.controller.start({ stoneColor: "white", level: "beginner", control: "unlimited" }, pastTheOpening);
+    await flush();
+    expect(h.requests).toHaveLength(1);
+    expect(h.requests[0]?.go).toMatch(/^go depth \d$/);
+    h.answer({ kind: "move", move: e7e5, score: { kind: "cp", cp: 0 } });
+    h.controller.start({ stoneColor: "white", level: "club", control: "unlimited" }, pastTheOpening);
+    await flush();
+    expect(h.requests.slice(1).map((request) => request.go)).toEqual(["go movetime 3000 nodes 260"]);
+  });
+});

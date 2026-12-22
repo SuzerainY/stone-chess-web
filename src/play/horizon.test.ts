@@ -11,9 +11,12 @@ import {
   drawHorizon,
   endedCp,
   glanceCp,
+  glanceShareOfH1,
   horizonGo,
+  mateCp,
   materialCp,
   pickAmongTop,
+  scoreClampCp,
   searchedCp,
   type HorizonStrength,
   type NonEmpty,
@@ -94,6 +97,22 @@ describe("pickAmongTop", () => {
     const counts = frequencies((random) => pickAmongTop(scored([100, 0, 0, 0]), 2, 1000, random), 1000);
     expect(counts.size).toBe(4);
   });
+
+  test.each([
+    ["the shortest mate", [1998, 2000, 1999, 1999], ["b2b3"]],
+    ["either of two mates in 1", [2000, 1999, 2000], ["a2a3", "c2c3"]],
+    ["the longest defence", [-1999, -1997, -1998], ["b2b3"]],
+    ["any of equally long defences", [-1998, -1998, -1999], ["a2a3", "b2b3"]],
+  ] as const)("plays %s when it sees a mate, at any K and temperature", (_, cps, moves) => {
+    for (const [topMoves, temperatureCp] of [
+      [1, 10],
+      [6, 80],
+      [20, 1000],
+    ] as const) {
+      const counts = frequencies((random) => pickAmongTop(scored(cps), topMoves, temperatureCp, random), 1000);
+      expect([...counts.keys()].sort()).toEqual(moves);
+    }
+  });
 });
 
 describe("move scores", () => {
@@ -108,6 +127,30 @@ describe("move scores", () => {
     expect(glanceCp(0, 40)).toBe(4);
     expect(glanceCp(0, -40)).toBe(-4);
     expect(glanceCp(100, 0)).toBe(100);
+  });
+
+  test("clamps a glance like a searched score, so a mate outranks any material", () => {
+    const mating = position("7k/8/6K1/8/8/8/8/R7 w - - 0 1");
+    expect(glanceCp(3_900, 100)).toBe(1500);
+    expect(glanceCp(-3_900, 0)).toBe(-1500);
+    expect(endedCp(replay(mating, [san(mating, "Ra8#")]), "white")).toBeGreaterThan(glanceCp(3_900, 1500));
+  });
+
+  test("keeps an h1 mate whole at a glance, either way, whatever the material", () => {
+    expect(glanceCp(300, searchedCp({ kind: "mate", moves: -1 }, "white"))).toBe(-1999);
+    expect(glanceCp(-300, searchedCp({ kind: "mate", moves: 1 }, "white"))).toBe(1999);
+  });
+
+  test("tells every mate shorter than 500 moves from a clamped score, so a glance never discounts one", () => {
+    for (let moves = 1; moves < mateCp - scoreClampCp; moves++) {
+      for (const mover of ["white", "black"] as const) {
+        for (const sign of [1, -1]) {
+          const mate = searchedCp({ kind: "mate", moves: sign * moves }, mover);
+          expect(glanceCp(0, mate)).toBe(mate);
+        }
+      }
+    }
+    expect(glanceCp(0, scoreClampCp)).toBe(scoreClampCp * glanceShareOfH1);
   });
 
   test("still lets a capture of a defended pawn win the pick at h0", () => {
