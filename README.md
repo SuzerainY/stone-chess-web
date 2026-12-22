@@ -104,6 +104,13 @@ A check shown without a command is run by a script that a tooling PR adds before
   - Club's new N must also pass Club's floor in the depth check.
   - On v0.4.0, Club is 260 nodes, at its floor: 8 of the 30 middlegame positions complete depth 2 there. Its bracket crosses 0 at about 213 nodes, below the floor, so Club takes the lowest N that passes it. The next evaluation change is expected to push Club below its floor, and then Club needs the horizon picker.
   - On v0.4.0, Strong club is 6,000 nodes, the fit's 5,978 rounded within the crossing's 95% interval, 5,755 to 6,210.
+- **Beginner and Casual as UCI engines.** `npm run -s level:engine -- --level <beginner|casual> --stone <stone binary>` plays the level over UCI on stdin and stdout with the site's own horizon picker, [src/play/horizon-pick.ts](src/play/horizon-pick.ts), so that fastchess can match it against other engines. Calibrating the two levels is a check of its own.
+  - It runs the native build of the pinned tag, checked by its UCI name, with the site's desktop options. Its scores are the browser's: the native and wasm builds' bench node counts are equal, and the picker sends only `go depth D`.
+  - Every legal move is searched from the opponent's side with the full game history, as on the site. The level ignores the clocks and `go`'s limits, and plays an only move without a search. It does not use the opening table, since a match starts from a book's openings.
+  - The random draws are seeded from the game's start position and moves (FNV-1a), so the level plays the same move whenever the game so far is the same, and any game replays from its PGN alone.
+  - It ignores `setoption`, `stop` and any other command, so the Hash a match sets never reaches Stone, which keeps the site's 64 MB. A `position` the site would refuse, an illegal move or a finished game, ends the run with exit code 2.
+  - fastchess starts it as `cmd=<node> dir=<this checkout> args="node_modules/vite-node/vite-node.mjs -c vitest.config.ts scripts/release/level-engine.ts -- --level <level> --stone <stone binary>"`, in about half a second: vite-node must start in the checkout, and no path may contain a space.
+  - The drift fit, Δ against log2 N, does not apply to these levels: they have no node limit.
 
 **Run it whenever the opening table changes (a rebuild or any edit), the limits change, or Stockfish is upgraded.** A new Stone release does not require a rebuild; if it gets one, run this check on the new table.
 

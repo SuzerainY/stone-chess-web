@@ -17,7 +17,8 @@
     "build:opening-table": "vite-node -c vitest.config.ts scripts/release/build-opening-table.ts --",
     "check:scale": "vite-node -c vitest.config.ts scripts/release/check-scale.ts --",
     "check:draws": "vite-node -c vitest.config.ts scripts/release/check-draws.ts --",
-    "sample:positions": "vite-node -c vitest.config.ts scripts/release/sample-positions.ts --"
+    "sample:positions": "vite-node -c vitest.config.ts scripts/release/sample-positions.ts --",
+    "level:engine": "vite-node -c vitest.config.ts scripts/release/level-engine.ts --"
   },
   "dependencies": {
     "@base-ui/react": "^1.9.0",
