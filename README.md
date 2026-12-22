@@ -129,7 +129,20 @@ A check shown without a command is run by a script that a tooling PR adds before
   - **Confirmation:** the rounded share on openings the bracket did not play, `--start 601 --games 800`. Then `npm run fit:ladder -- --confirm <confirmation points.tsv> <bracket points.tsv>...` passes (exit code 0) when Δ is within 50 Elo of the target and the confirmation's 95% interval holds the fit's prediction. A miss prints the refit with the confirmation's point, to confirm on unused openings.
   - **Calibrated values** (v0.4.0, 2026-12-21): Casual s 0.09, with a slope of −1,641 Elo a unit of share; Beginner s 0.21, with a slope of −689 (95%: −1,193 to −184) that is poorly known, and the knob may flatten above about 0.2.
   - **Re-setting a level:** the first guess is s − Δ/slope, where Δ is the level's measured offset from its target, then a bracket of ±0.03 around it for Casual and ±0.05 for Beginner. If Beginner must play weaker and a higher s stops moving the result, take it to Murphy: T is its next knob, never the family.
-  - Then the error profile, `gamereview match` on the first 100 games of each confirmation at the v0.4.0 settings: blunders per 40 moves rise from Club to Casual to Beginner, Casual's at least 1.2 times Club's, and Murphy reads the blunders for style.
+  - Then the error profile, `gamereview match` on the games of each confirmation or re-check at the v0.4.0 settings: Stockfish 19 at 250,000 nodes a move, rechecks at 2,500,000, material phases 24–17 / 16–9 / 8–0, and rates per 40 moves within ±400 cp. Each level must blunder more often than its opponent in the same games: Casual at least 1.2 times as often as Club, and Beginner more often than Casual. Murphy reads the blunders for style.
+  - **Blunder rates compare only within the same games.** An opponent's rate falls in lopsided games, because it spends them ahead: v0.3.0 at 400 nodes blundered 6.92 times per 40 moves against v0.4.0's Club, but 5.38 against Casual. A rate from one profile is never set against a rate from another.
+  - **Sample size:** Casual needs 100 games. Beginner needs 150 to 200, because only about 17% of its moves fall within ±400 cp.
+  - On v0.4.0, the levels' error profile passed. It ran on the first 100 games of each re-check after the mate fix, played on 00dc86c with Beginner at h0 0.21 and Casual at h0 0.09. Rates are per 40 moves within ±400 cp:
+
+    | Games | Player | Moves within ±400 | Blunders | Mistakes | Inaccuracies | Blunder ratio, 95% |
+    |---|---|---|---|---|---|---|
+    | Casual against v0.3.0 at 400 nodes | Casual | 1,652 | 7.85 | 4.09 | 5.08 | 1.46× (about 1.23–1.74) |
+    | | v0.3.0, 400 nodes | 1,568 | 5.38 | 3.93 | 5.03 | |
+    | Beginner against Casual | Beginner | 1,225 | 8.69 | 4.24 | 4.44 | 1.54× (about 1.26–1.88) |
+    | | Casual | 1,159 | 5.63 | 4.21 | 4.52 | |
+
+  - Murphy's style read: greed (taking defended material and losing the capturer) and attacked pieces left unsaved rise the most from Club to Casual to Beginner, and missed tactics remain the largest kind of blunder at every level.
+  - **Tuning Beginner's style:** if Beginner proves too solid tactically, raise its h0 share and tighten T at equal Elo, and confirm the pair with one bracket. Never change the family.
 
 **Run it whenever the opening table changes (a rebuild or any edit), the limits change, or Stockfish is upgraded.** A new Stone release does not require a rebuild; if it gets one, run this check on the new table.
 
