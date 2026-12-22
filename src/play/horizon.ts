@@ -79,9 +79,11 @@ export function pickAmongTop(
 ): NormalMove {
   const better = (candidate: ScoredMove) => scored.filter((other) => other.cp > candidate.cp).length;
   const seenAsBlunder = (candidate: ScoredMove, best: number) => best - candidate.cp >= seenBlunderCp;
+  const shortOfSeenMate = (candidate: ScoredMove, best: number) => isMateCp(best) && candidate.cp < best;
   return softmaxDraw(
     scored,
-    (candidate, best) => better(candidate) < topMoves && !seenAsBlunder(candidate, best),
+    (candidate, best) =>
+      better(candidate) < topMoves && !seenAsBlunder(candidate, best) && !shortOfSeenMate(candidate, best),
     temperatureCp,
     random,
   );

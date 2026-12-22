@@ -8,7 +8,7 @@ import { whiteView, type Score } from "@/engine/score";
 import { legalMoves, legalUciMoves } from "@/game/moves";
 import { replay } from "@/game/rules";
 
-import { materialCp, pickAmongTop, type HorizonStrength, type ScoredMove } from "./horizon";
+import { mateCp, materialCp, pickAmongTop, scoreClampCp, type HorizonStrength, type ScoredMove } from "./horizon";
 import { pickByHorizon, type HorizonGame } from "./horizon-pick";
 import { horizonStrengths } from "./levels";
 import { seededRandom } from "./random";
@@ -70,6 +70,35 @@ async function picked(fen: string, strength: HorizonStrength, random: () => numb
   return choice.kind === "move" ? makeUci(choice.move) : choice.kind;
 }
 
+function scriptedStone(scores: Readonly<Record<string, Score>>, otherwise: Score): StoneSearch {
+  return (request) => {
+    const last = request.position.split(" ").at(-1) ?? "";
+    const score = scores[last] ?? otherwise;
+    return Promise.resolve({ kind: "move", move: { from: 0, to: 8 }, score: whiteView(score, request.rootTurn) });
+  };
+}
+
+const replierMatedInOne: Score = { kind: "mate", moves: -1 };
+
+const seenMates = [
+  ["game 445's Qxg7#", "2r2rk1/p4pbp/1pb1pP1B/5p2/2p5/2N3Q1/PP4PP/3R1RK1 w - - 0 25", {}, replierMatedInOne, ["g3g7"]],
+  [
+    "Qxa7#",
+    "k6r/p2Q2bp/2Np1p2/1p2p3/4P3/2P5/5PPP/5RK1 w - - 2 25",
+    { f1a1: replierMatedInOne },
+    { kind: "cp", cp: -1300 },
+    ["d7a7"],
+  ],
+  ["h8=Q# or h8=R#", "8/6QP/8/8/4K3/7k/8/8 w - - 1 90", {}, replierMatedInOne, ["h7h8q", "h7h8r"]],
+  [
+    "the longest defence, Kg3",
+    "4r1k1/7p/4p1P1/5q2/6K1/4p3/4p3/q7 w - - 1 51",
+    { g4h4: { kind: "mate", moves: 1 }, g4g3: { kind: "mate", moves: 2 } },
+    replierMatedInOne,
+    ["g4g3"],
+  ],
+] as const satisfies readonly (readonly [string, string, Readonly<Record<string, Score>>, Score, readonly string[]])[];
+
 const ownMateInOne = "6k1/5ppp/8/8/3n4/8/8/R2RK3 w - - 0 1";
 const mateForABishop = "6kB/5ppp/8/8/8/8/5PPP/R5K1 b - - 0 1";
 const onlyTheBishopMates = "6kB/8/6K1/8/8/8/8/R7 b - - 0 1";
@@ -92,6 +121,45 @@ describe("never-rules", () => {
         expect(await picked(fen, strength, sequence(random, pick))).not.toBe("g8h8");
       }
     }
+  });
+
+  test.each(
+    Object.entries(horizonStrengths).flatMap(([level, strength]) =>
+      seenMates.map(
+        ([name, fen, scores, otherwise, moves]) => [level, name, fen, scores, otherwise, moves, strength] as const,
+      ),
+    ),
+  )("%s plays %s whenever it sees a mate", async (_, __, fen, scores, otherwise, moves, strength) => {
+    const seen = new Set<string>();
+    for (const random of randoms) {
+      for (const pick of [0, 0.5, 0.999]) {
+        const stone = scriptedStone(scores, otherwise);
+        const choice = await pickByHorizon(gameAt(fen), strength, stone, sequence(random, pick));
+        seen.add(choice.kind === "move" ? makeUci(choice.move) : choice.kind);
+      }
+    }
+    expect([...seen].sort()).toEqual(moves);
+  });
+
+  test("plays a move scoring the best whenever the best is a mate, at any K and temperature", () => {
+    const random = seededRandom(11);
+    const mateOrCp = () =>
+      random() < 0.5 ? Math.sign(random() - 0.5) * (mateCp - 1 - Math.floor(random() * 5)) : (random() - 0.5) * 3000;
+    const misses: { readonly best: number; readonly picked: number | undefined }[] = [];
+    let mates = 0;
+    for (let trial = 0; trial < 2_000; trial++) {
+      const scored: [ScoredMove, ...ScoredMove[]] = [{ move: { from: 0, to: 8 }, cp: mateOrCp() }];
+      for (let square = 1; square < 2 + Math.floor(random() * 30); square++) {
+        scored.push({ move: { from: square, to: square + 8 }, cp: mateOrCp() });
+      }
+      const move = pickAmongTop(scored, 1 + Math.floor(random() * 8), 10 + random() * 200, random());
+      const best = Math.max(...scored.map((candidate) => candidate.cp));
+      const picked = scored[move.from]?.cp;
+      mates += Math.abs(best) > scoreClampCp ? 1 : 0;
+      misses.push(...(Math.abs(best) > scoreClampCp && picked !== best ? [{ best, picked }] : []));
+    }
+    expect(mates).toBeGreaterThan(500);
+    expect(misses).toEqual([]);
   });
 
   test("never plays a move it sees as a blunder, at any K and temperature", () => {
