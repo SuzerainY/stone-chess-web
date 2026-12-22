@@ -112,6 +112,8 @@ export const playContent: PlayContent = {
     colorChoices: { white: "White", black: "Black", random: "Random" },
     levelLegend: "Stone's strength",
     levels: {
+      beginner: { label: "Beginner", note: "leaves pieces hanging" },
+      casual: { label: "Casual", note: "misses short tactics" },
       club: { label: "Club", note: undefined },
       strongClub: { label: "Strong club", note: undefined },
       full: { label: "Full strength in your browser", note: "slower than the download; depends on your device" },

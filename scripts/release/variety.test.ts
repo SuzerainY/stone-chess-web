@@ -8,7 +8,7 @@ import { describe, expect, test } from "vitest";
 
 import { legalMoves } from "@/game/moves";
 import { lineOf, newGame, playPlayerMove, playStoneMove, type PlayGame } from "@/play/game";
-import { levelOrder, type LevelId } from "@/play/levels";
+import { levelOrder, type OfferedLevelId } from "@/play/levels";
 import { nodeKey, tableMoves } from "@/play/opening-table";
 import { openingPositions } from "@/play/opening-variety";
 import { seededRandom } from "@/play/random";
@@ -18,7 +18,7 @@ import { parseVariety, type VarietyLine } from "./variety";
 
 const varietyText = readFileSync(fileURLToPath(new URL("./data/variety.txt", import.meta.url)), "utf8");
 
-const levelGo: Readonly<Record<LevelId, string>> = {
+const levelGo: Readonly<Record<OfferedLevelId, string>> = {
   club: "go movetime 3000 nodes 260",
   strongClub: "go movetime 3000 nodes 6000",
   full: "go movetime 3000",
@@ -36,7 +36,7 @@ function varietyLines(): readonly VarietyLine[] {
   return parsed.lines;
 }
 
-function gameAt(line: VarietyLine, level: LevelId): PlayGame {
+function gameAt(line: VarietyLine, level: OfferedLevelId): PlayGame {
   const stoneColor = line.game.line.current.turn;
   const start = newGame({ stoneColor, level, control: "unlimited" }, Chess.default(), 0);
   return line.game.moves.reduce((game, move) => {
@@ -62,7 +62,7 @@ async function picksOf(game: PlayGame): Promise<Picks> {
   return { moves, gos, own: own === undefined ? "none" : makeUci(own) };
 }
 
-function tableUcis(line: VarietyLine, level: LevelId): readonly string[] {
+function tableUcis(line: VarietyLine, level: OfferedLevelId): readonly string[] {
   const first = line.game.moves.length < stoneFirstMovePlies;
   const node = first ? openingPositions.get(nodeKey(line.game.moves)) : undefined;
   return node === undefined ? [] : tableMoves(node, level).map((entry) => makeUci(entry.move));

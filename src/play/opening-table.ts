@@ -40,7 +40,13 @@ type Failed = { readonly kind: "error"; readonly problem: TableProblem };
 
 type Parsed<T> = { readonly kind: "ok"; readonly value: T } | Failed;
 
-export const tableWindowCp: Readonly<Record<LevelId, number>> = { club: 40, strongClub: 40, full: 15 };
+export const tableWindowCp: Readonly<Record<LevelId, number>> = {
+  beginner: 40,
+  casual: 40,
+  club: 40,
+  strongClub: 40,
+  full: 15,
+};
 
 export const widestWindowCp = Math.max(...levelOrder.map((level) => tableWindowCp[level]));
 

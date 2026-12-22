@@ -20,12 +20,12 @@ import {
   type Clock,
 } from "./clock";
 import { acceptsDraw } from "./draw-offer";
-import type { LevelId } from "./levels";
+import type { OfferedLevelId } from "./levels";
 import { controls, type ControlId } from "./time-control";
 
 export type PlaySettings = {
   readonly stoneColor: Color;
-  readonly level: LevelId;
+  readonly level: OfferedLevelId;
   readonly control: ControlId;
 };
 

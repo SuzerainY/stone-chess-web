@@ -39,7 +39,7 @@ import { isRecapture, replyDelayMs, type ReplyTiming } from "./pacing";
 import { seededRandom } from "./random";
 import { outcomeFor, withOutcome, type PlayRecord } from "./record";
 import { endSentence } from "./result-text";
-import { chooseStoneMove, type StoneChoice } from "./stone-move";
+import { chooseStoneMove, searchWhile, type StoneChoice } from "./stone-move";
 
 export type EngineStatus = "loading" | "ready" | "failed";
 
@@ -242,9 +242,8 @@ export function createPlayController(deps: PlayDependencies): PlayController {
     const current: StoneReply = { kind: "reply", search, startedAt, cancelPacing: undefined };
     job = current;
     const searcher = engine;
-    chooseStoneMove(game, openingPositions, (request) => searcher.search(request), random, startedAt).then((outcome) =>
-      receive(outcome, search),
-    );
+    const stoneSearch = searchWhile(() => job === current, (request) => searcher.search(request));
+    chooseStoneMove(game, openingPositions, stoneSearch, random, startedAt).then((outcome) => receive(outcome, search));
   }
 
   function answerDraw(outcome: SearchOutcome, search: number) {

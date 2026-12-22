@@ -19,7 +19,7 @@ import {
   type PlayGame,
   type PlaySettings,
 } from "./game";
-import { lichessAnalysisUrl, pgnDate, playPgn } from "./play-pgn";
+import { lichessAnalysisUrl, pgnDate, pgnEvent, playPgn } from "./play-pgn";
 
 const copy = playContent.pgn;
 const stoneBlack: PlaySettings = { stoneColor: "black", level: "club", control: "5+3" };
@@ -66,6 +66,13 @@ describe("playPgn", () => {
   ] as const)("records the %s level's node limit, from the level table, in the event", (level, label, event) => {
     const game = newGame({ ...stoneBlack, level }, Chess.default(), playedAt);
     expect(playPgn(game, label, copy)).toContain(`[Event "${event}"]`);
+  });
+
+  test.each([
+    ["beginner", "Play Stone: Beginner"],
+    ["casual", "Play Stone: Casual"],
+  ] as const)("names the %s level in the event, with no node limit", (level, event) => {
+    expect(pgnEvent(level, playContent.setup.levels[level].label, copy)).toBe(event);
   });
 
   test("adds SetUp and FEN for a game from a set-up position", () => {

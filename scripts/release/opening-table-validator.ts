@@ -19,7 +19,13 @@ export type GateRow = {
 
 type GateCheck = { readonly game: SetGame; readonly level: LevelId; readonly stored: TableMove };
 
-export const releaseGateCp: Readonly<Record<LevelId, number>> = { club: 60, strongClub: 60, full: 25 };
+export const releaseGateCp: Readonly<Record<LevelId, number>> = {
+  beginner: 60,
+  casual: 60,
+  club: 60,
+  strongClub: 60,
+  full: 25,
+};
 
 export const breadthMoves = 2;
 

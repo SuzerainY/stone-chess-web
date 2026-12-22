@@ -16,6 +16,12 @@ export type StoneChoice =
 
 export type StoneSearch = (request: SearchRequest) => Promise<SearchOutcome>;
 
+const cancelled: Promise<SearchOutcome> = Promise.resolve({ kind: "cancelled" });
+
+export function searchWhile(isCurrent: () => boolean, search: StoneSearch): StoneSearch {
+  return (request) => (isCurrent() ? search(request) : cancelled);
+}
+
 export function strengthMove(
   game: PlayGame,
   strength: Strength,
