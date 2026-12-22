@@ -57,7 +57,7 @@ export const fewestLadderGames = 200;
 
 export const defaultLadderGames = 400;
 
-export const shallowStep = 0.05;
+export const shallowStep = 0.01;
 
 const shallowPattern = /^(?:0(?:\.\d{1,2})?|1(?:\.0{1,2})?)$/;
 

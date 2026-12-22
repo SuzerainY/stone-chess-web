@@ -330,6 +330,9 @@ async function playLadder(setup: Setup, ladder: Ladder): Promise<number> {
   const spec = pairingSpecs[ladder.pairing];
   const points = [...(await playLadderPoints(setup, ladder))].sort((a, b) => a.shallow - b.shallow);
   points.forEach((point) => console.log(ladderPointText(point)));
+  const file = `${setup.out}/${ladder.pairing}/points.tsv`;
+  await writeFile(file, formatLadderPoints(points));
+  console.log(`points: ${file}`);
   const problems = points.flatMap((point) => {
     const problem = ladderPointProblem(point);
     return problem === undefined ? [] : [`shallow share ${point.shallow}: ${problem}`];
@@ -337,9 +340,6 @@ async function playLadder(setup: Setup, ladder: Ladder): Promise<number> {
   if (problems.length > 0) {
     throw new Error(`a point cannot be fitted:\n${problems.join("\n")}`);
   }
-  const file = `${setup.out}/${ladder.pairing}/points.tsv`;
-  await writeFile(file, formatLadderPoints(points));
-  console.log(`points: ${file}`);
   return spec.reportOnly ? reportPoints(points, spec.targetElo) : fitPoints(points, spec.targetElo);
 }
 

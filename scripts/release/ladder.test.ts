@@ -205,11 +205,12 @@ describe("ladderCrossing", () => {
 
 describe("confirmationShallow", () => {
   test.each([
-    [0.337, 0.35],
-    [0.312, 0.3],
-    [0.03, 0.05],
+    [0.337, 0.34],
+    [0.0949, 0.09],
+    [0.096, 0.1],
+    [0.004, 0],
     [0.5, 0.5],
-  ])("rounds %s to the nearest 0.05: %s", (shallow, rounded) => {
+  ])("rounds %s to the nearest 0.01: %s", (shallow, rounded) => {
     expect(confirmationShallow(shallow)).toBe(rounded);
   });
 });
