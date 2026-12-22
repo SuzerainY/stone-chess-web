@@ -1,6 +1,7 @@
 import { spawn } from "node:child_process";
 import { createWriteStream, existsSync } from "node:fs";
 import { mkdir, readFile, writeFile } from "node:fs/promises";
+import { fileURLToPath } from "node:url";
 import { parseArgs } from "node:util";
 
 import { levelStrengths, nodeLimit } from "@/play/levels";
@@ -27,9 +28,25 @@ import {
   type BookFormat,
   type Decision,
   type DriftLevel,
+  type MatchEngine,
   type MatchScore,
 } from "./drift";
-import { driftMode, type Bracket, type DriftMode } from "./drift-options";
+import { driftMode, type Bracket, type DriftMode, type Ladder } from "./drift-options";
+import {
+  formatLadderPoints,
+  ladderCrossed,
+  ladderFitLines,
+  ladderLastOpening,
+  ladderPoint,
+  ladderPointProblem,
+  ladderPointText,
+  levelEngineCommand,
+  pairingSpecs,
+  reportOnlyText,
+  shallowShares,
+  type LadderOpponent,
+  type LadderPoint,
+} from "./ladder";
 import {
   absolutePath,
   buildStone,
@@ -44,7 +61,11 @@ const usage = [
   "usage: npm run check:drift -- [--smoke <pairs>] <work-dir> <fastchess> <book.pgn|book.epd> <out-dir>",
   "   or: npm run check:drift -- --level <club|strongClub> --nodes <N,N,...> [--start <opening>] [--games <games>]",
   "       [--smoke <pairs>] <work-dir> <fastchess> <book.pgn|book.epd> <out-dir>",
+  "   or: npm run check:drift -- --pairing <casual|beginner|beginnerAnchor> --shallow <s,s,...> [--start <opening>]",
+  "       [--games <games>] [--smoke <pairs>] <work-dir> <fastchess> <book.pgn|book.epd> <out-dir>",
 ].join("\n");
+
+const checkout = fileURLToPath(new URL("../..", import.meta.url)).replaceAll("\\", "/").replace(/\/$/, "");
 
 const exitCodes = { pass: 0, reset: 1, invalid: 2 } as const;
 
@@ -58,7 +79,8 @@ type Setup = {
 };
 
 type Part = {
-  readonly nodes: number;
+  readonly candidate: MatchEngine;
+  readonly reference: MatchEngine;
   readonly start: number;
   readonly pairs: number;
   readonly dir: string;
@@ -110,17 +132,27 @@ function levelNodes(level: DriftLevel): number {
   return nodes;
 }
 
-function levelPart(setup: Setup, level: DriftLevel, start: number, pairs: number, name: string): Part {
-  const dir = `${setup.out}/${level}/${name}`;
-  return { nodes: levelNodes(level), start, pairs, dir, label: `${level} ${name}` };
+function stoneAt(path: string, nodes: number): MatchEngine {
+  return { kind: "stone", path, nodes };
 }
 
-async function playPart(setup: Setup, level: DriftLevel, part: Part): Promise<MatchScore> {
+function levelPart(setup: Setup, level: DriftLevel, start: number, pairs: number, name: string): Part {
+  return {
+    candidate: stoneAt(setup.candidate, levelNodes(level)),
+    reference: stoneAt(setup.reference, referenceNodeLimits[level]),
+    start,
+    pairs,
+    dir: `${setup.out}/${level}/${name}`,
+    label: `${level} ${name}`,
+  };
+}
+
+async function playPart(setup: Setup, part: Part): Promise<MatchScore> {
   const { dir } = part;
   await mkdir(dir, { recursive: true });
   const args = fastchessArgs({
-    candidate: { path: setup.candidate, nodes: part.nodes },
-    reference: { path: setup.reference, nodes: referenceNodeLimits[level] },
+    candidate: part.candidate,
+    reference: part.reference,
     book: setup.book,
     format: setup.format,
     start: part.start,
@@ -150,14 +182,14 @@ function report(level: DriftLevel, decision: Decision, delta: number): void {
 }
 
 async function checkLevel(setup: Setup, level: DriftLevel): Promise<Decision> {
-  const first = await playPart(setup, level, levelPart(setup, level, 1, firstPairs, "first"));
+  const first = await playPart(setup, levelPart(setup, level, 1, firstPairs, "first"));
   const firstDelta = eloEstimate(first).delta;
   const decision = firstDecision(firstDelta);
   if (decision !== "extend") {
     report(level, decision, firstDelta);
     return decision;
   }
-  const extension = await playPart(setup, level, levelPart(setup, level, firstPairs + 1, extensionPairs, "extension"));
+  const extension = await playPart(setup, levelPart(setup, level, firstPairs + 1, extensionPairs, "extension"));
   const all = combinedScore(first, extension);
   const estimate = eloEstimate(all);
   console.log(`${level} all: ${estimateText(all, estimate)}`);
@@ -168,39 +200,44 @@ async function checkLevel(setup: Setup, level: DriftLevel): Promise<Decision> {
 
 async function smoke(setup: Setup, pairs: number): Promise<number> {
   for (const level of driftLevels) {
-    await playPart(setup, level, levelPart(setup, level, 1, pairs, "smoke"));
+    await playPart(setup, levelPart(setup, level, 1, pairs, "smoke"));
   }
   console.log("SMOKE: a test of the setup, not a decision");
   return exitCodes.pass;
 }
 
-function bracketParts(setup: Setup, bracket: Bracket): readonly Part[] {
-  return bracket.nodes.map((nodes) => ({
-    nodes,
+function bracketPart(setup: Setup, bracket: Bracket, nodes: number): Part {
+  return {
+    candidate: stoneAt(setup.candidate, nodes),
+    reference: stoneAt(setup.reference, referenceNodeLimits[bracket.level]),
     start: bracket.firstOpening,
     pairs: bracket.pairs,
     dir: `${setup.out}/${bracket.level}/${nodes}`,
     label: `${bracket.level} ${nodes} nodes`,
-  }));
+  };
 }
 
 function errorText(error: unknown): string {
   return error instanceof Error ? error.message : String(error);
 }
 
-async function playInParallel(setup: Setup, bracket: Bracket): Promise<readonly BracketPoint[]> {
-  const match = { level: bracket.level, referenceNodes: referenceNodeLimits[bracket.level] };
-  const settled = await Promise.allSettled(
-    bracketParts(setup, bracket).map(async (part) => {
-      const score = await playPart(setup, bracket.level, part);
-      return matchPoint({ ...match, nodes: part.nodes, firstOpening: part.start }, score);
-    }),
-  );
+async function allPlayed<T>(runs: readonly Promise<T>[]): Promise<readonly T[]> {
+  const settled = await Promise.allSettled(runs);
   const failures = settled.flatMap((result) => (result.status === "rejected" ? [errorText(result.reason)] : []));
   if (failures.length > 0) {
     throw new Error(failures.join("\n"));
   }
   return settled.flatMap((result) => (result.status === "fulfilled" ? [result.value] : []));
+}
+
+function playInParallel(setup: Setup, bracket: Bracket): Promise<readonly BracketPoint[]> {
+  const match = { level: bracket.level, referenceNodes: referenceNodeLimits[bracket.level] };
+  return allPlayed(
+    bracket.nodes.map(async (nodes) => {
+      const score = await playPart(setup, bracketPart(setup, bracket, nodes));
+      return matchPoint({ ...match, nodes, firstOpening: bracket.firstOpening }, score);
+    }),
+  );
 }
 
 async function bracketSmoke(setup: Setup, bracket: Bracket): Promise<number> {
@@ -239,16 +276,105 @@ async function check(setup: Setup): Promise<number> {
   return decisions.every((decision) => decision === "keep") ? exitCodes.pass : exitCodes.reset;
 }
 
+function levelProcess(args: readonly string[]): MatchEngine {
+  return { kind: "level", node: process.execPath.replaceAll("\\", "/"), checkout, args };
+}
+
+const ladderOpponents: Readonly<Record<LadderOpponent, (setup: Setup) => MatchEngine>> = {
+  anchor: (setup) => stoneAt(setup.reference, referenceNodeLimits.club),
+  casual: (setup) => levelProcess(levelEngineCommand("casual", undefined, setup.candidate)),
+};
+
+function ladderPart(setup: Setup, ladder: Ladder, shallow: number): Part {
+  const spec = pairingSpecs[ladder.pairing];
+  return {
+    candidate: levelProcess(levelEngineCommand(spec.level, shallowShares(spec.level, shallow), setup.candidate)),
+    reference: ladderOpponents[spec.opponent](setup),
+    start: ladder.firstOpening,
+    pairs: ladder.pairs,
+    dir: `${setup.out}/${ladder.pairing}/${shallow}`,
+    label: `${ladder.pairing} at shallow share ${shallow}`,
+  };
+}
+
+function playLadderPoints(setup: Setup, ladder: Ladder): Promise<readonly LadderPoint[]> {
+  return allPlayed(
+    ladder.shallow.map(async (shallow) => {
+      const score = await playPart(setup, ladderPart(setup, ladder, shallow));
+      return ladderPoint({ pairing: ladder.pairing, shallow, firstOpening: ladder.firstOpening }, score);
+    }),
+  );
+}
+
+async function ladderSmoke(setup: Setup, ladder: Ladder): Promise<number> {
+  await playLadderPoints(setup, ladder);
+  console.log("SMOKE: a test of the setup, not a decision");
+  return exitCodes.pass;
+}
+
+function reportPoints(points: readonly LadderPoint[], targetElo: number): number {
+  points.forEach((point) => console.log(reportOnlyText(point, targetElo)));
+  return exitCodes.pass;
+}
+
+function fitPoints(points: readonly LadderPoint[], targetElo: number): number {
+  if (points.length < 2) {
+    console.log("one point: check it against the bracket with npm run fit:ladder -- --confirm");
+    return exitCodes.pass;
+  }
+  ladderFitLines(points, targetElo).forEach((line) => console.log(line));
+  return ladderCrossed(points, targetElo) ? exitCodes.pass : exitCodes.reset;
+}
+
+async function playLadder(setup: Setup, ladder: Ladder): Promise<number> {
+  const spec = pairingSpecs[ladder.pairing];
+  const points = [...(await playLadderPoints(setup, ladder))].sort((a, b) => a.shallow - b.shallow);
+  points.forEach((point) => console.log(ladderPointText(point)));
+  const problems = points.flatMap((point) => {
+    const problem = ladderPointProblem(point);
+    return problem === undefined ? [] : [`shallow share ${point.shallow}: ${problem}`];
+  });
+  if (problems.length > 0) {
+    throw new Error(`a point cannot be fitted:\n${problems.join("\n")}`);
+  }
+  const file = `${setup.out}/${ladder.pairing}/points.tsv`;
+  await writeFile(file, formatLadderPoints(points));
+  console.log(`points: ${file}`);
+  return spec.reportOnly ? reportPoints(points, spec.targetElo) : fitPoints(points, spec.targetElo);
+}
+
 type PlayMode = Exclude<DriftMode, { readonly kind: "invalid" }>;
 
-function modeLevels(mode: PlayMode): readonly DriftLevel[] {
-  return mode.kind === "bracket" || mode.kind === "bracketSmoke" ? [mode.bracket.level] : driftLevels;
+function modeDirs(mode: PlayMode, out: string): readonly string[] {
+  switch (mode.kind) {
+    case "release":
+    case "smoke":
+      return driftLevels.map((level) => `${out}/${level}`);
+    case "bracket":
+    case "bracketSmoke":
+      return [`${out}/${mode.bracket.level}`];
+    case "ladder":
+    case "ladderSmoke":
+      return [`${out}/${mode.ladder.pairing}`];
+  }
 }
 
 function neededOpenings(mode: PlayMode): number {
-  return mode.kind === "bracket" || mode.kind === "bracketSmoke"
-    ? lastOpening({ firstOpening: mode.bracket.firstOpening, games: 2 * mode.bracket.pairs })
-    : fewestOpenings;
+  switch (mode.kind) {
+    case "release":
+    case "smoke":
+      return fewestOpenings;
+    case "bracket":
+    case "bracketSmoke":
+      return lastOpening({ firstOpening: mode.bracket.firstOpening, games: 2 * mode.bracket.pairs });
+    case "ladder":
+    case "ladderSmoke":
+      return ladderLastOpening({ firstOpening: mode.ladder.firstOpening, games: 2 * mode.ladder.pairs });
+  }
+}
+
+function levelProcessPaths(mode: PlayMode): readonly string[] {
+  return mode.kind === "ladder" || mode.kind === "ladderSmoke" ? [process.execPath, checkout] : [];
 }
 
 function play(setup: Setup, mode: PlayMode): Promise<number> {
@@ -261,13 +387,17 @@ function play(setup: Setup, mode: PlayMode): Promise<number> {
       return playBracket(setup, mode.bracket);
     case "bracketSmoke":
       return bracketSmoke(setup, mode.bracket);
+    case "ladder":
+      return playLadder(setup, mode.ladder);
+    case "ladderSmoke":
+      return ladderSmoke(setup, mode.ladder);
   }
 }
 
 async function main(): Promise<number> {
   const text = { type: "string" } as const;
   const { values, positionals } = parseArgs({
-    options: { smoke: text, level: text, nodes: text, start: text, games: text },
+    options: { smoke: text, level: text, nodes: text, start: text, games: text, pairing: text, shallow: text },
     allowPositionals: true,
   });
   const [workArg, fastchessArg, bookArg, outArg, ...extra] = positionals;
@@ -282,13 +412,13 @@ async function main(): Promise<number> {
   }
   const path = (argument: string) => absolutePath(argument, invocationDir());
   const [workDir, fastchess, book, out] = [path(workArg), path(fastchessArg), path(bookArg), path(outArg)];
-  if (modeLevels(mode).some((level) => existsSync(`${out}/${level}`))) {
+  if (modeDirs(mode, out).some((dir) => existsSync(dir))) {
     throw new Error(`${out} already holds a drift run; give a new folder`);
   }
   const format = await checkedBook(book, neededOpenings(mode));
   const candidate = await checkedBuild(pinnedRelease, workDir);
   const reference = await checkedBuild(referenceRelease, workDir);
-  refuseSpaces([candidate, reference, book, out]);
+  refuseSpaces([candidate, reference, book, out, ...levelProcessPaths(mode)]);
   return play({ fastchess, book, format, out, candidate, reference }, mode);
 }
 

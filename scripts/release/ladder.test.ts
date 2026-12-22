@@ -1,0 +1,287 @@
+import { describe, expect, test } from "vitest";
+
+import { horizonStrengths } from "@/play/levels";
+
+import { referenceNodeLimits } from "./drift";
+import {
+  confirmationShallow,
+  fitLadder,
+  formatLadderPoints,
+  ladderConfirmationProblem,
+  ladderCrossed,
+  ladderCrossing,
+  ladderFitLines,
+  ladderPoint,
+  ladderPointText,
+  ladderVerdict,
+  levelEngineCommand,
+  mixedPairings,
+  mostShallow,
+  pairingSpecs,
+  parseLadderPoints,
+  parseShallowList,
+  reportOnlyText,
+  shallowShares,
+  sharesText,
+  type LadderPoint,
+} from "./ladder";
+import { parseShares } from "./level-uci";
+
+function point(shallow: number, delta: number, error = 40, extra: Partial<LadderPoint> = {}): LadderPoint {
+  return {
+    pairing: "casual",
+    shallow,
+    firstOpening: 1,
+    games: 400,
+    wins: 60,
+    draws: 30,
+    losses: 310,
+    delta,
+    low: delta - error,
+    high: delta + error,
+    ...extra,
+  };
+}
+
+const onTarget = (shallow: number) => -250 - 500 * (shallow - 0.35);
+
+const bracket = [0.15, 0.35, 0.55].map((shallow) => point(shallow, onTarget(shallow)));
+
+function line(points: readonly LadderPoint[]) {
+  const fit = fitLadder(points);
+  if (fit.kind === "none") {
+    throw new Error(fit.reason);
+  }
+  return fit;
+}
+
+describe("the pairings", () => {
+  test("put Casual 250 below the anchor, Beginner 250 below Casual, and report Beginner against the anchor", () => {
+    expect(pairingSpecs).toEqual({
+      casual: { level: "casual", opponent: "anchor", targetElo: -250, reportOnly: false },
+      beginner: { level: "beginner", opponent: "casual", targetElo: -250, reportOnly: false },
+      beginnerAnchor: { level: "beginner", opponent: "anchor", targetElo: -500, reportOnly: true },
+    });
+  });
+
+  test("anchor on v0.3.0's Club at its original 400 nodes", () => {
+    expect(referenceNodeLimits.club).toBe(400);
+  });
+});
+
+describe("shallowShares", () => {
+  test.each([
+    ["casual", 0.35, horizonStrengths.casual.shares],
+    ["beginner", 0.15, horizonStrengths.beginner.shares],
+  ] as const)("gives %s's committed shares at its starting share", (level, shallow, shares) => {
+    expect(shallowShares(level, shallow)).toEqual(shares);
+  });
+
+  test.each([
+    ["casual", 0, [{ horizon: 3, share: 1 }]],
+    ["casual", 1, [{ horizon: 1, share: 1 }]],
+    [
+      "beginner",
+      0,
+      [
+        { horizon: 1, share: 0.5 },
+        { horizon: 2, share: 0.5 },
+      ],
+    ],
+    [
+      "beginner",
+      0.5,
+      [
+        { horizon: 0, share: 0.5 },
+        { horizon: 1, share: 0.5 },
+      ],
+    ],
+  ] as const)("drops a horizon with no share: %s at %s", (level, shallow, shares) => {
+    expect(shallowShares(level, shallow)).toEqual(shares);
+  });
+
+  test.each(["casual", "beginner"] as const)(
+    "gives %s shares the level engine accepts at every share it allows",
+    (level) => {
+      const steps = Math.round(mostShallow(level) * 100);
+      for (let step = 0; step <= steps; step++) {
+        const shares = shallowShares(level, step / 100);
+        expect(parseShares(sharesText(shares)), `${level} at ${step / 100}`).toEqual(shares);
+      }
+    },
+  );
+});
+
+describe("parseShallowList", () => {
+  test.each([
+    ["casual", "0,1", [0, 1]],
+    ["casual", "0.15,0.35,0.55", [0.15, 0.35, 0.55]],
+    ["casual", "1.00", [1]],
+    ["beginner", "0.05,0.5", [0.05, 0.5]],
+  ] as const)("reads %s's list %s", (level, text, shallow) => {
+    expect(parseShallowList(text, level)).toEqual(shallow);
+  });
+
+  test.each([
+    ["casual", ""],
+    ["casual", "1.5"],
+    ["casual", "-0.1"],
+    ["casual", ".5"],
+    ["casual", "0.35,"],
+    ["beginner", "0.55"],
+  ] as const)("refuses %s's list %j", (level, text) => {
+    expect(parseShallowList(text, level)).toBeUndefined();
+  });
+});
+
+describe("levelEngineCommand", () => {
+  test("runs the level engine through vite-node, with the shares when given", () => {
+    expect(levelEngineCommand("casual", shallowShares("casual", 0.25), "C:/w/stone.exe")).toEqual([
+      "node_modules/vite-node/vite-node.mjs",
+      "-c",
+      "vitest.config.ts",
+      "scripts/release/level-engine.ts",
+      "--",
+      "--level",
+      "casual",
+      "--shares",
+      "1:0.25,3:0.75",
+      "--stone",
+      "C:/w/stone.exe",
+    ]);
+  });
+
+  test("leaves the level's committed shares alone when given none", () => {
+    expect(levelEngineCommand("casual", undefined, "C:/w/stone.exe").slice(5)).toEqual([
+      "--level",
+      "casual",
+      "--stone",
+      "C:/w/stone.exe",
+    ]);
+  });
+});
+
+describe("ladderPoint", () => {
+  test("keeps the match's results and its Elo estimate", () => {
+    const score = { wins: 1, draws: 1, losses: 2, pairs: [0.25, 0.5] };
+    const made = ladderPoint({ pairing: "beginner", shallow: 0.15, firstOpening: 601 }, score);
+    expect(made).toMatchObject({ pairing: "beginner", shallow: 0.15, firstOpening: 601, games: 4, wins: 1 });
+    expect(made.delta).toBeCloseTo(400 * Math.log10(0.375 / 0.625), 9);
+  });
+});
+
+describe("ladder points.tsv", () => {
+  test("reads back exactly the points it wrote", () => {
+    expect(parseLadderPoints(formatLadderPoints(bracket))).toEqual(bracket);
+  });
+
+  test("reads a file whose lines end in CRLF", () => {
+    expect(parseLadderPoints(formatLadderPoints(bracket).replaceAll("\n", "\r\n"))).toEqual(bracket);
+  });
+
+  test.each([
+    ["a drift header", "level\tnodes\n"],
+    ["no points", formatLadderPoints([])],
+    ["an unknown pairing", formatLadderPoints(bracket).replace("casual", "club")],
+    ["a point whose results miss its games", formatLadderPoints([point(0.35, -250, 40, { wins: 61 })])],
+  ])("refuses %s", (_name, text) => {
+    expect(typeof parseLadderPoints(text)).toBe("string");
+  });
+
+  test("refuses points from two pairings in one fit", () => {
+    expect(mixedPairings([...bracket, point(0.15, -250, 40, { pairing: "beginner" })])).toContain("beginner");
+    expect(mixedPairings(bracket)).toBeUndefined();
+  });
+});
+
+describe("ladderCrossing", () => {
+  test("is where the fitted delta reaches the target, with a 95% interval in shallow share", () => {
+    const result = ladderCrossing(line(bracket), -250);
+    if (result.kind === "none") {
+      throw new Error(result.reason);
+    }
+    expect(result.shallow).toBeCloseTo(0.35, 9);
+    expect(result.low).toBeLessThan(0.35);
+    expect(result.high - result.shallow).toBeCloseTo(result.shallow - result.low, 9);
+  });
+
+  test("needs points at two shares or more", () => {
+    expect(fitLadder([point(0.35, -250), point(0.35, -240)])).toEqual({
+      kind: "none",
+      reason: "a fit needs points at two shallow shares or more",
+    });
+  });
+
+  test("gives none when a higher share does not play significantly weaker", () => {
+    const flat = [point(0.15, -250, 80), point(0.55, -245, 80)];
+    expect(ladderCrossing(line(flat), -250).kind).toBe("none");
+  });
+
+  test("gives none when the target lies outside the bracket", () => {
+    const result = ladderCrossing(line(bracket), -400);
+    expect(result.kind === "none" && result.reason).toContain("add a point beyond it");
+  });
+
+  test("prints the slope, the crossing and the share to confirm", () => {
+    expect(ladderFitLines(bracket, -250)).toEqual([
+      expect.stringMatching(/^fit: -500\.0 Elo a unit of share .*; delta -250\.0 at shallow share 0\.350 \(95%: /),
+      "confirm at shallow share 0.35",
+    ]);
+    expect(ladderCrossed(bracket, -250)).toBe(true);
+    expect(ladderCrossed(bracket, -400)).toBe(false);
+  });
+});
+
+describe("confirmationShallow", () => {
+  test.each([
+    [0.337, 0.35],
+    [0.312, 0.3],
+    [0.03, 0.05],
+    [0.5, 0.5],
+  ])("rounds %s to the nearest 0.05: %s", (shallow, rounded) => {
+    expect(confirmationShallow(shallow)).toBe(rounded);
+  });
+});
+
+describe("the confirmation", () => {
+  const fitted = line(bracket).line;
+
+  test("plays openings the bracket did not", () => {
+    const unused = point(0.35, -250, 30, { firstOpening: 601, games: 800 });
+    expect(ladderConfirmationProblem(bracket, [unused])).toBeUndefined();
+    expect(ladderConfirmationProblem(bracket, [point(0.35, -250, 30, { firstOpening: 101 })])).toContain("openings");
+    expect(ladderConfirmationProblem(bracket, [])).toContain("one point");
+  });
+
+  test("passes a delta within 50 Elo of the target whose interval holds the fit's prediction", () => {
+    const verdict = ladderVerdict(fitted, point(0.35, -290, 45), -250);
+    expect(verdict.pass).toBe(true);
+    expect(verdict.reasons[0]).toContain("within 50 Elo of -250.0");
+  });
+
+  test("misses a delta beyond 50 Elo of the target even when the fit predicted it", () => {
+    expect(ladderVerdict(fitted, point(0.47, onTarget(0.47), 30), -250).pass).toBe(false);
+  });
+
+  test("misses a delta near the target whose interval does not hold the fit's prediction", () => {
+    expect(ladderVerdict(fitted, point(0.15, -230, 30), -250).pass).toBe(false);
+  });
+});
+
+describe("Beginner against the anchor", () => {
+  test.each([
+    [-450, "inside"],
+    [-600, "inside"],
+    [-380, "outside"],
+    [-640, "outside"],
+  ])("reports a delta of %s as %s -600 to -400, and never fails", (delta, where) => {
+    expect(reportOnlyText(point(0.15, delta, 60, { pairing: "beginnerAnchor" }), -500)).toContain(where);
+  });
+
+  test("names the pairing, share, openings, results and delta", () => {
+    expect(ladderPointText(point(0.15, -480, 60, { pairing: "beginnerAnchor" }))).toBe(
+      "beginnerAnchor at shallow share 0.15, openings 1 to 200: 400 games, +60 =30 -310: " +
+        "delta -480.0 Elo (95%: -540.0 to -420.0)",
+    );
+  });
+});

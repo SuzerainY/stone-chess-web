@@ -206,8 +206,8 @@ describe("the book", () => {
 describe("fastchessArgs", () => {
   test("plays both builds at their own node limits, both colours of each opening in order, one game at a time", () => {
     const args = fastchessArgs({
-      candidate: { path: "C:/w/new.exe", nodes: 500 },
-      reference: { path: "C:/w/base.exe", nodes: 400 },
+      candidate: { kind: "stone", path: "C:/w/new.exe", nodes: 500 },
+      reference: { kind: "stone", path: "C:/w/base.exe", nodes: 400 },
       book: "C:/b/book.pgn",
       format: "pgn",
       start: 201,
@@ -215,10 +215,41 @@ describe("fastchessArgs", () => {
       dir: "C:/out/club/extension",
     });
     expect(args.join(" ")).toBe(
-      "-engine cmd=C:/w/new.exe name=new nodes=500 -engine cmd=C:/w/base.exe name=base nodes=400 " +
-        "-each proto=uci option.Hash=16 -openings file=C:/b/book.pgn format=pgn order=sequential start=201 " +
+      "-engine cmd=C:/w/new.exe name=new nodes=500 option.Hash=16 " +
+        "-engine cmd=C:/w/base.exe name=base nodes=400 option.Hash=16 " +
+        "-each proto=uci -openings file=C:/b/book.pgn format=pgn order=sequential start=201 " +
         "-rounds 400 -repeat -concurrency 1 -events file=C:/out/club/extension/events.ndjson " +
         "-pgnout file=C:/out/club/extension/games.pgn append=false",
     );
+  });
+
+  test("starts a level engine through node in the site's checkout, on a clock it ignores, with no Hash", () => {
+    const args = fastchessArgs({
+      candidate: {
+        kind: "level",
+        node: "C:/n/node.exe",
+        checkout: "C:/site",
+        args: ["engine.mjs", "--level", "casual", "--shares", "1:0.25,3:0.75"],
+      },
+      reference: { kind: "stone", path: "C:/w/base.exe", nodes: 400 },
+      book: "C:/b/book.epd",
+      format: "epd",
+      start: 1,
+      pairs: 200,
+      dir: "C:/out/casual/0.25",
+    });
+    expect(args.slice(0, 11)).toEqual([
+      "-engine",
+      "cmd=C:/n/node.exe",
+      "name=new",
+      "dir=C:/site",
+      "args=engine.mjs --level casual --shares 1:0.25,3:0.75",
+      "tc=60+1",
+      "-engine",
+      "cmd=C:/w/base.exe",
+      "name=base",
+      "nodes=400",
+      "option.Hash=16",
+    ]);
   });
 });
