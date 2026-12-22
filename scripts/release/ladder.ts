@@ -1,5 +1,6 @@
 import { isKeyOf } from "@/lichess/json";
 import type { HorizonShare, NonEmpty } from "@/play/horizon";
+import { glanceHorizon } from "@/play/horizon-pick";
 import type { HorizonLevelId } from "@/play/levels";
 
 import { parseCount } from "./bracket";
@@ -42,8 +43,6 @@ export type LadderCrossing =
 
 export type LadderVerdict = { readonly pass: boolean; readonly reasons: readonly string[] };
 
-type Family = { readonly most: number; readonly shares: (shallow: number) => readonly HorizonShare[] };
-
 export const pairingSpecs: Readonly<Record<LadderPairing, PairingSpec>> = {
   casual: { level: "casual", opponent: "anchor", targetElo: -250, reportOnly: false },
   beginner: { level: "beginner", opponent: "casual", targetElo: -250, reportOnly: false },
@@ -58,27 +57,13 @@ export const fewestLadderGames = 200;
 
 export const defaultLadderGames = 400;
 
-export const shallowStep = 0.05;
+export const shallowStep = 0.01;
 
 const shallowPattern = /^(?:0(?:\.\d{1,2})?|1(?:\.0{1,2})?)$/;
 
-const families: Readonly<Record<HorizonLevelId, Family>> = {
-  casual: {
-    most: 1,
-    shares: (shallow) => [
-      { horizon: 1, share: shallow },
-      { horizon: 3, share: 1 - shallow },
-    ],
-  },
-  beginner: {
-    most: 0.5,
-    shares: (shallow) => [
-      { horizon: 0, share: shallow },
-      { horizon: 1, share: 0.5 },
-      { horizon: 2, share: 0.5 - shallow },
-    ],
-  },
-};
+export const mostShallow = 1;
+
+const searchedHorizon = 1;
 
 const pointFields = [
   "pairing",
@@ -101,13 +86,9 @@ export function isLadderPairing(value: string | undefined): value is LadderPairi
   return isKeyOf(pairingSpecs, value);
 }
 
-export function mostShallow(level: HorizonLevelId): number {
-  return families[level].most;
-}
-
-export function parseShallowList(text: string, level: HorizonLevelId): readonly number[] | undefined {
+export function parseShallowList(text: string): readonly number[] | undefined {
   const values = text.split(",").map((entry) => (shallowPattern.test(entry) ? Number(entry) : undefined));
-  const valid = values.filter((value): value is number => value !== undefined && value <= families[level].most);
+  const valid = values.filter((value): value is number => value !== undefined);
   return valid.length === values.length && new Set(valid).size === valid.length ? valid : undefined;
 }
 
@@ -115,15 +96,13 @@ function rounded(share: number): number {
   return Number(share.toFixed(6));
 }
 
-export function shallowShares(level: HorizonLevelId, shallow: number): NonEmpty<HorizonShare> {
-  const [first, ...rest] = families[level]
-    .shares(shallow)
-    .map((entry) => ({ horizon: entry.horizon, share: rounded(entry.share) }))
-    .filter((entry) => entry.share > 0);
-  if (first === undefined) {
-    throw new Error(`${level} at ${shallow} has no horizon with a share`);
+export function shallowShares(shallow: number): NonEmpty<HorizonShare> {
+  const glance = { horizon: glanceHorizon, share: rounded(shallow) };
+  const searched = { horizon: searchedHorizon, share: rounded(1 - shallow) };
+  if (glance.share === 0) {
+    return [searched];
   }
-  return [first, ...rest];
+  return searched.share === 0 ? [glance] : [glance, searched];
 }
 
 export function sharesText(shares: readonly HorizonShare[]): string {

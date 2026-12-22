@@ -6,7 +6,6 @@ import {
   isLadderPairing,
   ladderPairings,
   mostShallow,
-  pairingSpecs,
   parseShallowList,
   type LadderPairing,
 } from "./ladder";
@@ -84,12 +83,11 @@ function ladder(options: DriftOptions, pairs: number): Ladder | string {
   if (!isLadderPairing(pairing)) {
     return `--pairing takes ${ladderPairings.join(", ")}`;
   }
-  const level = pairingSpecs[pairing].level;
-  const shallow = parseShallowList(options.shallow ?? "", level);
+  const shallow = parseShallowList(options.shallow ?? "");
   const firstOpening = parseCount(options.start ?? "1");
   if (shallow === undefined) {
     return (
-      `--shallow takes distinct shares for ${level} from 0 to ${mostShallow(level)}, ` +
+      `--shallow takes distinct shares from 0 to ${mostShallow}, ` +
       "with at most two decimals, such as 0.15,0.35"
     );
   }

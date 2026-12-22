@@ -1,6 +1,5 @@
 import { describe, expect, test } from "vitest";
 
-import { horizonStrengths } from "@/play/levels";
 
 import { referenceNodeLimits } from "./drift";
 import {
@@ -71,72 +70,44 @@ describe("the pairings", () => {
 
 describe("shallowShares", () => {
   test.each([
-    ["casual", 0.35, horizonStrengths.casual.shares],
-    ["beginner", 0.15, horizonStrengths.beginner.shares],
-  ] as const)("gives %s's committed shares at its starting share", (level, shallow, shares) => {
-    expect(shallowShares(level, shallow)).toEqual(shares);
+    [0.35, [{ horizon: 0, share: 0.35 }, { horizon: 1, share: 0.65 }]],
+    [0.05, [{ horizon: 0, share: 0.05 }, { horizon: 1, share: 0.95 }]],
+  ] as const)("gives a glance at share %s and a one-move search the rest", (shallow, shares) => {
+    expect(shallowShares(shallow)).toEqual(shares);
   });
 
   test.each([
-    ["casual", 0, [{ horizon: 3, share: 1 }]],
-    ["casual", 1, [{ horizon: 1, share: 1 }]],
-    [
-      "beginner",
-      0,
-      [
-        { horizon: 1, share: 0.5 },
-        { horizon: 2, share: 0.5 },
-      ],
-    ],
-    [
-      "beginner",
-      0.5,
-      [
-        { horizon: 0, share: 0.5 },
-        { horizon: 1, share: 0.5 },
-      ],
-    ],
-  ] as const)("drops a horizon with no share: %s at %s", (level, shallow, shares) => {
-    expect(shallowShares(level, shallow)).toEqual(shares);
+    [0, [{ horizon: 1, share: 1 }]],
+    [1, [{ horizon: 0, share: 1 }]],
+  ] as const)("drops a horizon with no share at %s", (shallow, shares) => {
+    expect(shallowShares(shallow)).toEqual(shares);
   });
 
-  test.each(["casual", "beginner"] as const)(
-    "gives %s shares the level engine accepts at every share it allows",
-    (level) => {
-      const steps = Math.round(mostShallow(level) * 100);
-      for (let step = 0; step <= steps; step++) {
-        const shares = shallowShares(level, step / 100);
-        expect(parseShares(sharesText(shares)), `${level} at ${step / 100}`).toEqual(shares);
-      }
-    },
-  );
+  test("gives shares the level engine accepts at every share it allows", () => {
+    for (let step = 0; step <= mostShallow * 100; step++) {
+      const shares = shallowShares(step / 100);
+      expect(parseShares(sharesText(shares)), `at ${step / 100}`).toEqual(shares);
+    }
+  });
 });
 
 describe("parseShallowList", () => {
   test.each([
-    ["casual", "0,1", [0, 1]],
-    ["casual", "0.15,0.35,0.55", [0.15, 0.35, 0.55]],
-    ["casual", "1.00", [1]],
-    ["beginner", "0.05,0.5", [0.05, 0.5]],
-  ] as const)("reads %s's list %s", (level, text, shallow) => {
-    expect(parseShallowList(text, level)).toEqual(shallow);
+    ["0,1", [0, 1]],
+    ["0.15,0.35,0.55", [0.15, 0.35, 0.55]],
+    ["1.00", [1]],
+  ] as const)("reads the list %s", (text, shallow) => {
+    expect(parseShallowList(text)).toEqual(shallow);
   });
 
-  test.each([
-    ["casual", ""],
-    ["casual", "1.5"],
-    ["casual", "-0.1"],
-    ["casual", ".5"],
-    ["casual", "0.35,"],
-    ["beginner", "0.55"],
-  ] as const)("refuses %s's list %j", (level, text) => {
-    expect(parseShallowList(text, level)).toBeUndefined();
+  test.each(["", "1.5", "-0.1", ".5", "0.35,", "0.125", "0.35,0.35"])("refuses the list %j", (text) => {
+    expect(parseShallowList(text)).toBeUndefined();
   });
 });
 
 describe("levelEngineCommand", () => {
   test("runs the level engine through vite-node, with the shares when given", () => {
-    expect(levelEngineCommand("casual", shallowShares("casual", 0.25), "C:/w/stone.exe")).toEqual([
+    expect(levelEngineCommand("casual", shallowShares(0.25), "C:/w/stone.exe")).toEqual([
       "node_modules/vite-node/vite-node.mjs",
       "-c",
       "vitest.config.ts",
@@ -145,7 +116,7 @@ describe("levelEngineCommand", () => {
       "--level",
       "casual",
       "--shares",
-      "1:0.25,3:0.75",
+      "0:0.25,1:0.75",
       "--stone",
       "C:/w/stone.exe",
     ]);
@@ -234,11 +205,12 @@ describe("ladderCrossing", () => {
 
 describe("confirmationShallow", () => {
   test.each([
-    [0.337, 0.35],
-    [0.312, 0.3],
-    [0.03, 0.05],
+    [0.337, 0.34],
+    [0.0949, 0.09],
+    [0.096, 0.1],
+    [0.004, 0],
     [0.5, 0.5],
-  ])("rounds %s to the nearest 0.05: %s", (shallow, rounded) => {
+  ])("rounds %s to the nearest 0.01: %s", (shallow, rounded) => {
     expect(confirmationShallow(shallow)).toBe(rounded);
   });
 });
