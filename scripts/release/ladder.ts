@@ -4,7 +4,7 @@ import { glanceHorizon } from "@/play/horizon-pick";
 import type { HorizonLevelId } from "@/play/levels";
 
 import { parseCount } from "./bracket";
-import { eloEstimate, eloText, type MatchScore } from "./drift";
+import { eloEstimate, eloText, type Decision, type MatchScore } from "./drift";
 import { crossingPoint, fitSamples, hasTwoXs, predictedAt, slopeInterval, type FittedLine } from "./line-fit";
 
 export const ladderPairings = ["casual", "beginner", "beginnerAnchor"] as const;
@@ -48,6 +48,12 @@ export const pairingSpecs: Readonly<Record<LadderPairing, PairingSpec>> = {
   beginner: { level: "beginner", opponent: "casual", targetElo: -250, reportOnly: false },
   beginnerAnchor: { level: "beginner", opponent: "anchor", targetElo: -500, reportOnly: true },
 };
+
+export const releasePairings = ["casual", "beginner"] as const satisfies readonly LadderPairing[];
+
+export const ladderFirstPairs = 300;
+
+export const ladderExtensionPairs = 400;
 
 export const confirmWithinTargetElo = 50;
 
@@ -331,4 +337,12 @@ export function reportOnlyText(point: LadderPoint, targetElo: number): string {
   return inside
     ? `REPORT: delta ${eloText(point.delta)} Elo is inside ${band}`
     : `REPORT: delta ${eloText(point.delta)} Elo is outside ${band}: take it to Angela and Murphy`;
+}
+
+export function ladderDecisionText(pairing: LadderPairing, decision: Decision, offset: number): string {
+  const { level, targetElo } = pairingSpecs[pairing];
+  const from = `delta is ${eloText(offset)} Elo from the target of ${eloText(targetElo)}`;
+  return decision === "keep"
+    ? `${pairing}: KEEP ${level}'s shares (${from})`
+    : `${pairing}: RE-SET ${level}'s shares (${from}). Bracket its shallow share with --pairing ${pairing}.`;
 }

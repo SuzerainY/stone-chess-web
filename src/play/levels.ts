@@ -20,7 +20,7 @@ export function byLevel<T>(value: (level: LevelId) => T): Readonly<Record<LevelI
   };
 }
 
-export const levelOrder = ["club", "strongClub", "full"] as const satisfies readonly LevelId[];
+export const levelOrder = ["beginner", "casual", "club", "strongClub", "full"] as const satisfies readonly LevelId[];
 
 export type OfferedLevelId = (typeof levelOrder)[number];
 

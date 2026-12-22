@@ -35,6 +35,9 @@ import { driftMode, type Bracket, type DriftMode, type Ladder } from "./drift-op
 import {
   formatLadderPoints,
   ladderCrossed,
+  ladderDecisionText,
+  ladderExtensionPairs,
+  ladderFirstPairs,
   ladderFitLines,
   ladderLastOpening,
   ladderPoint,
@@ -42,9 +45,11 @@ import {
   ladderPointText,
   levelEngineCommand,
   pairingSpecs,
+  releasePairings,
   reportOnlyText,
   shallowShares,
   type LadderOpponent,
+  type LadderPairing,
   type LadderPoint,
 } from "./ladder";
 import {
@@ -172,35 +177,79 @@ async function playPart(setup: Setup, part: Part): Promise<MatchScore> {
   return score;
 }
 
-function report(level: DriftLevel, decision: Decision, delta: number): void {
+type ReleaseMatch = {
+  readonly name: string;
+  readonly targetElo: number;
+  readonly firstPairs: number;
+  readonly extensionPairs: number;
+  readonly part: (start: number, pairs: number, name: string) => Part;
+  readonly report: (decision: Decision, offset: number) => string;
+};
+
+function levelMatch(setup: Setup, level: DriftLevel): ReleaseMatch {
   const nodes = levelNodes(level);
-  if (decision === "keep") {
-    console.log(`${level}: KEEP ${nodes} nodes`);
-    return;
-  }
-  console.log(resetText(level, nodes, delta));
+  return {
+    name: level,
+    targetElo: 0,
+    firstPairs,
+    extensionPairs,
+    part: (start, pairs, name) => levelPart(setup, level, start, pairs, name),
+    report: (decision, offset) =>
+      decision === "keep" ? `${level}: KEEP ${nodes} nodes` : resetText(level, nodes, offset),
+  };
 }
 
-async function checkLevel(setup: Setup, level: DriftLevel): Promise<Decision> {
-  const first = await playPart(setup, levelPart(setup, level, 1, firstPairs, "first"));
-  const firstDelta = eloEstimate(first).delta;
-  const decision = firstDecision(firstDelta);
+function pairingPart(setup: Setup, pairing: LadderPairing, start: number, pairs: number, name: string): Part {
+  const spec = pairingSpecs[pairing];
+  return {
+    candidate: levelProcess(levelEngineCommand(spec.level, undefined, setup.candidate)),
+    reference: ladderOpponents[spec.opponent](setup),
+    start,
+    pairs,
+    dir: `${setup.out}/${pairing}/${name}`,
+    label: `${pairing} ${name}`,
+  };
+}
+
+function pairingMatch(setup: Setup, pairing: LadderPairing): ReleaseMatch {
+  return {
+    name: pairing,
+    targetElo: pairingSpecs[pairing].targetElo,
+    firstPairs: ladderFirstPairs,
+    extensionPairs: ladderExtensionPairs,
+    part: (start, pairs, name) => pairingPart(setup, pairing, start, pairs, name),
+    report: (decision, offset) => ladderDecisionText(pairing, decision, offset),
+  };
+}
+
+function releaseMatches(setup: Setup): readonly ReleaseMatch[] {
+  return [
+    ...driftLevels.map((level) => levelMatch(setup, level)),
+    ...releasePairings.map((pairing) => pairingMatch(setup, pairing)),
+  ];
+}
+
+async function checkMatch(setup: Setup, match: ReleaseMatch): Promise<Decision> {
+  const first = await playPart(setup, match.part(1, match.firstPairs, "first"));
+  const firstOffset = eloEstimate(first).delta - match.targetElo;
+  const decision = firstDecision(firstOffset);
   if (decision !== "extend") {
-    report(level, decision, firstDelta);
+    console.log(match.report(decision, firstOffset));
     return decision;
   }
-  const extension = await playPart(setup, levelPart(setup, level, firstPairs + 1, extensionPairs, "extension"));
+  const extension = await playPart(setup, match.part(match.firstPairs + 1, match.extensionPairs, "extension"));
   const all = combinedScore(first, extension);
   const estimate = eloEstimate(all);
-  console.log(`${level} all: ${estimateText(all, estimate)}`);
-  const extended = extendedDecision(estimate.delta);
-  report(level, extended, estimate.delta);
+  console.log(`${match.name} all: ${estimateText(all, estimate)}`);
+  const offset = estimate.delta - match.targetElo;
+  const extended = extendedDecision(offset);
+  console.log(match.report(extended, offset));
   return extended;
 }
 
 async function smoke(setup: Setup, pairs: number): Promise<number> {
-  for (const level of driftLevels) {
-    await playPart(setup, levelPart(setup, level, 1, pairs, "smoke"));
+  for (const match of releaseMatches(setup)) {
+    await playPart(setup, match.part(1, pairs, "smoke"));
   }
   console.log("SMOKE: a test of the setup, not a decision");
   return exitCodes.pass;
@@ -270,8 +319,8 @@ async function playBracket(setup: Setup, bracket: Bracket): Promise<number> {
 
 async function check(setup: Setup): Promise<number> {
   const decisions: Decision[] = [];
-  for (const level of driftLevels) {
-    decisions.push(await checkLevel(setup, level));
+  for (const match of releaseMatches(setup)) {
+    decisions.push(await checkMatch(setup, match));
   }
   return decisions.every((decision) => decision === "keep") ? exitCodes.pass : exitCodes.reset;
 }
@@ -349,7 +398,7 @@ function modeDirs(mode: PlayMode, out: string): readonly string[] {
   switch (mode.kind) {
     case "release":
     case "smoke":
-      return driftLevels.map((level) => `${out}/${level}`);
+      return [...driftLevels, ...releasePairings].map((name) => `${out}/${name}`);
     case "bracket":
     case "bracketSmoke":
       return [`${out}/${mode.bracket.level}`];
@@ -363,7 +412,7 @@ function neededOpenings(mode: PlayMode): number {
   switch (mode.kind) {
     case "release":
     case "smoke":
-      return fewestOpenings;
+      return Math.max(fewestOpenings, ladderFirstPairs + ladderExtensionPairs);
     case "bracket":
     case "bracketSmoke":
       return lastOpening({ firstOpening: mode.bracket.firstOpening, games: 2 * mode.bracket.pairs });
@@ -374,7 +423,7 @@ function neededOpenings(mode: PlayMode): number {
 }
 
 function levelProcessPaths(mode: PlayMode): readonly string[] {
-  return mode.kind === "ladder" || mode.kind === "ladderSmoke" ? [process.execPath, checkout] : [];
+  return mode.kind === "bracket" || mode.kind === "bracketSmoke" ? [] : [process.execPath, checkout];
 }
 
 function play(setup: Setup, mode: PlayMode): Promise<number> {
