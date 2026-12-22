@@ -288,7 +288,7 @@ const ladderOpponents: Readonly<Record<LadderOpponent, (setup: Setup) => MatchEn
 function ladderPart(setup: Setup, ladder: Ladder, shallow: number): Part {
   const spec = pairingSpecs[ladder.pairing];
   return {
-    candidate: levelProcess(levelEngineCommand(spec.level, shallowShares(spec.level, shallow), setup.candidate)),
+    candidate: levelProcess(levelEngineCommand(spec.level, shallowShares(shallow), setup.candidate)),
     reference: ladderOpponents[spec.opponent](setup),
     start: ladder.firstOpening,
     pairs: ladder.pairs,
