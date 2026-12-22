@@ -97,6 +97,22 @@ describe("pickAmongTop", () => {
     const counts = frequencies((random) => pickAmongTop(scored([100, 0, 0, 0]), 2, 1000, random), 1000);
     expect(counts.size).toBe(4);
   });
+
+  test.each([
+    ["the shortest mate", [1998, 2000, 1999, 1999], ["b2b3"]],
+    ["either of two mates in 1", [2000, 1999, 2000], ["a2a3", "c2c3"]],
+    ["the longest defence", [-1999, -1997, -1998], ["b2b3"]],
+    ["any of equally long defences", [-1998, -1998, -1999], ["a2a3", "b2b3"]],
+  ] as const)("plays %s when it sees a mate, at any K and temperature", (_, cps, moves) => {
+    for (const [topMoves, temperatureCp] of [
+      [1, 10],
+      [6, 80],
+      [20, 1000],
+    ] as const) {
+      const counts = frequencies((random) => pickAmongTop(scored(cps), topMoves, temperatureCp, random), 1000);
+      expect([...counts.keys()].sort()).toEqual(moves);
+    }
+  });
 });
 
 describe("move scores", () => {
