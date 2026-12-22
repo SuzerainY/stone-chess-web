@@ -20,7 +20,7 @@ export function byLevel<T>(value: (level: LevelId) => T): Readonly<Record<LevelI
   };
 }
 
-export const levelOrder = ["club", "strongClub", "full"] as const satisfies readonly LevelId[];
+export const levelOrder = ["beginner", "casual", "club", "strongClub", "full"] as const satisfies readonly LevelId[];
 
 export type OfferedLevelId = (typeof levelOrder)[number];
 
@@ -28,9 +28,8 @@ export const horizonStrengths: Readonly<Record<HorizonLevelId, HorizonStrength>>
   beginner: {
     kind: "horizon",
     shares: [
-      { horizon: 0, share: 0.15 },
-      { horizon: 1, share: 0.5 },
-      { horizon: 2, share: 0.35 },
+      { horizon: 0, share: 0.21 },
+      { horizon: 1, share: 0.79 },
     ],
     topMoves: 6,
     temperatureCp: 80,
@@ -38,8 +37,8 @@ export const horizonStrengths: Readonly<Record<HorizonLevelId, HorizonStrength>>
   casual: {
     kind: "horizon",
     shares: [
-      { horizon: 1, share: 0.35 },
-      { horizon: 3, share: 0.65 },
+      { horizon: 0, share: 0.09 },
+      { horizon: 1, share: 0.91 },
     ],
     topMoves: 4,
     temperatureCp: 40,

@@ -1,9 +1,14 @@
 import { describe, expect, test } from "vitest";
 
+import { horizonStrengths } from "@/play/levels";
 
 import { referenceNodeLimits } from "./drift";
 import {
   confirmationShallow,
+  ladderDecisionText,
+  ladderExtensionPairs,
+  ladderFirstPairs,
+  releasePairings,
   fitLadder,
   formatLadderPoints,
   ladderConfirmationProblem,
@@ -74,6 +79,13 @@ describe("shallowShares", () => {
     [0.05, [{ horizon: 0, share: 0.05 }, { horizon: 1, share: 0.95 }]],
   ] as const)("gives a glance at share %s and a one-move search the rest", (shallow, shares) => {
     expect(shallowShares(shallow)).toEqual(shares);
+  });
+
+  test.each([
+    ["casual", 0.09],
+    ["beginner", 0.21],
+  ] as const)("gives %s's committed shares at its confirmed share %s", (level, shallow) => {
+    expect(shallowShares(shallow)).toEqual(horizonStrengths[level].shares);
   });
 
   test.each([
@@ -257,3 +269,21 @@ describe("Beginner against the anchor", () => {
     );
   });
 });
+
+describe("the release drift check for the horizon levels", () => {
+  test("plays Casual against the anchor and Beginner against Casual: 600 games, then 800 more when needed", () => {
+    expect(releasePairings).toEqual(["casual", "beginner"]);
+    expect([2 * ladderFirstPairs, 2 * ladderExtensionPairs]).toEqual([600, 800]);
+  });
+
+  test("keeps or re-sets a level by its distance from the target", () => {
+    expect(ladderDecisionText("casual", "keep", -12)).toBe(
+      "casual: KEEP casual's shares (delta is -12.0 Elo from the target of -250.0)",
+    );
+    expect(ladderDecisionText("beginner", "reset", 75)).toBe(
+      "beginner: RE-SET beginner's shares (delta is +75.0 Elo from the target of -250.0). " +
+        "Bracket its shallow share with --pairing beginner.",
+    );
+  });
+});
+

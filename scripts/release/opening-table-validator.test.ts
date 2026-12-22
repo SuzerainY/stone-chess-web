@@ -145,6 +145,8 @@ describe("the release gates", () => {
     const rows = await gateRows(stockfishScores(stockfish), table, 1_000_000);
     await stockfish.close();
     expect(gateFailures(rows)).toEqual([
+      "beginner at e2e4 e7e5 f1c4 b8c6 d1h5 g8f6: loses to mate, over 60",
+      "casual at e2e4 e7e5 f1c4 b8c6 d1h5 g8f6: loses to mate, over 60",
       "club at e2e4 e7e5 f1c4 b8c6 d1h5 g8f6: loses to mate, over 60",
       "strongClub at e2e4 e7e5 f1c4 b8c6 d1h5 g8f6: loses to mate, over 60",
       "full at e2e4 e7e5 f1c4 b8c6 d1h5 g8f6: loses to mate, over 25",
@@ -164,6 +166,10 @@ describe("the release gates", () => {
     const table: OpeningTable = { source, positions: new Map([[nodeKey([]), start]]) };
     const rows = await gateRows(score, table, 1_000_000);
     expect(rows.map((row) => [row.level, makeUci(row.stored.move), row.judged.final.loss])).toEqual([
+      ["beginner", kept, 20],
+      ["beginner", clubOnly, 45],
+      ["casual", kept, 20],
+      ["casual", clubOnly, 45],
       ["club", kept, 20],
       ["club", clubOnly, 45],
       ["strongClub", kept, 20],
@@ -173,7 +179,7 @@ describe("the release gates", () => {
     expect(gateFailures(rows)).toEqual([`full at startpos ${kept}: loses 26 cp, over 25`]);
     expect(formatGateRows(rows).split("\n").slice(0, 2)).toEqual([
       "path\tlevel\tmove\tstored loss\tfirst loss\tloss\tnodes\tstockfish move",
-      `startpos\tclub\t${kept}\t10\t20\t20\t1000000\tcp -20`,
+      `startpos\tbeginner\t${kept}\t10\t20\t20\t1000000\tcp -20`,
     ]);
     expect(formatGateRows(rows).split("\n").at(-1)).toBe(`startpos\tfull\t${kept}\t10\t20\t26\t4000000\tcp -26`);
   });

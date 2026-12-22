@@ -29,8 +29,8 @@ describe("levels", () => {
     expect(levelOrder.map(rank)).toEqual(levelOrder.map(rank).sort((a, b) => a - b));
   });
 
-  test("offer Club, Strong club and Full strength until Beginner and Casual are calibrated", () => {
-    expect(levelOrder).toEqual(["club", "strongClub", "full"]);
+  test("offer every level, Beginner and Casual once calibrated", () => {
+    expect(levelOrder).toEqual(allLevels);
   });
 
   test("start a game only at an offered level", () => {
