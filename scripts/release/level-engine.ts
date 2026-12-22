@@ -1,0 +1,34 @@
+import { createInterface } from "node:readline";
+
+import { createLevelEngine, levelEngineArgs, serve } from "./level-uci";
+import { absolutePath, invocationDir, pinnedRelease, startStone } from "./releases";
+
+const usage = "usage: npm run -s level:engine -- --level <beginner|casual> --stone <stone binary>";
+
+const exitCodes = { ok: 0, invalid: 2 } as const;
+
+async function main(): Promise<number> {
+  const args = levelEngineArgs(process.argv.slice(2));
+  if (args === undefined) {
+    console.error(usage);
+    return exitCodes.invalid;
+  }
+  const stone = await startStone(pinnedRelease, absolutePath(args.stone, invocationDir()));
+  const engine = createLevelEngine(args.level, stone, (line) => process.stdout.write(`${line}\n`));
+  try {
+    await serve(engine, createInterface({ input: process.stdin, crlfDelay: Infinity }));
+  } finally {
+    await stone.close();
+  }
+  return exitCodes.ok;
+}
+
+main().then(
+  (code) => {
+    process.exitCode = code;
+  },
+  (error: unknown) => {
+    console.error(`level-engine: ${error instanceof Error ? error.message : String(error)}`);
+    process.exitCode = exitCodes.invalid;
+  },
+);

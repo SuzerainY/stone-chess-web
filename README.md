@@ -112,6 +112,13 @@ A check shown without a command is run by a script that a tooling PR adds before
     | Club | v0.3.0, 400 nodes | 6.92 | 4.26 | 5.20 | 67.2% / 21.9% / 10.9% |
     | Strong club | v0.4.0, 5,978 nodes | 2.71 | 2.68 | 3.66 | 51.8% / 22.6% / 25.6% |
     | Strong club | v0.3.0, 10,000 nodes | 2.85 | 2.52 | 3.34 | 48.0% / 27.2% / 24.8% |
+- **Beginner and Casual as UCI engines.** `npm run -s level:engine -- --level <beginner|casual> --stone <stone binary>` plays the level over UCI on stdin and stdout with the site's own horizon picker, [src/play/horizon-pick.ts](src/play/horizon-pick.ts), so that fastchess can match it against other engines. Calibrating the two levels is a check of its own.
+  - It runs the native build of the pinned tag, checked by its UCI name, with the site's desktop options. Its scores are the browser's: the native and wasm builds' bench node counts are equal, and the picker sends only `go depth D`.
+  - Every legal move is searched from the opponent's side with the full game history, as on the site. The level ignores the clocks and `go`'s limits, and plays an only move without a search. It does not use the opening table, since a match starts from a book's openings.
+  - The random draws are seeded from the game's start position and moves (FNV-1a), so the level plays the same move whenever the game so far is the same, and any game replays from its PGN alone.
+  - It ignores `setoption`, `stop` and any other command, so the Hash a match sets never reaches Stone, which keeps the site's 64 MB. A `position` the site would refuse, an illegal move or a finished game, ends the run with exit code 2.
+  - fastchess starts it as `cmd=<node> dir=<this checkout> args="node_modules/vite-node/vite-node.mjs -c vitest.config.ts scripts/release/level-engine.ts -- --level <level> --stone <stone binary>"`, in about half a second: vite-node must start in the checkout, and no path may contain a space.
+  - The drift fit, Δ against log2 N, does not apply to these levels: they have no node limit.
 
 **Run it whenever the opening table changes (a rebuild or any edit), the limits change, or Stockfish is upgraded.** A new Stone release does not require a rebuild; if it gets one, run this check on the new table.
 
