@@ -48,3 +48,42 @@ describe("driftMode", () => {
     expect(mode.kind === "invalid" && mode.problem).toContain(problem);
   });
 });
+
+describe("driftMode for the horizon levels", () => {
+  test("plays a ladder bracket from opening 1 for 400 games a point by default", () => {
+    expect(driftMode({ pairing: "casual", shallow: "0.15,0.35,0.55" })).toEqual({
+      kind: "ladder",
+      ladder: { pairing: "casual", shallow: [0.15, 0.35, 0.55], firstOpening: 1, pairs: 200 },
+    });
+  });
+
+  test("plays a screen or a confirmation as one point with its own games and openings", () => {
+    expect(driftMode({ pairing: "beginner", shallow: "0.15", start: "601", games: "800" })).toEqual({
+      kind: "ladder",
+      ladder: { pairing: "beginner", shallow: [0.15], firstOpening: 601, pairs: 400 },
+    });
+  });
+
+  test("smokes a ladder with --smoke pairs a point", () => {
+    expect(driftMode({ pairing: "beginnerAnchor", shallow: "0.15", smoke: "10" })).toEqual({
+      kind: "ladderSmoke",
+      ladder: { pairing: "beginnerAnchor", shallow: [0.15], firstOpening: 1, pairs: 10 },
+    });
+  });
+
+  test.each<[string, DriftOptions, string]>([
+    ["no pairing", { shallow: "0.15" }, "--pairing takes casual, beginner, beginnerAnchor"],
+    ["an unknown pairing", { pairing: "club", shallow: "0.15" }, "--pairing takes casual"],
+    ["no shares", { pairing: "casual" }, "--shallow takes distinct shares for casual from 0 to 1"],
+    ["a share beyond Beginner's half", { pairing: "beginner", shallow: "0.6" }, "for beginner from 0 to 0.5"],
+    ["a share with three decimals", { pairing: "casual", shallow: "0.125" }, "--shallow takes"],
+    ["a repeated share", { pairing: "casual", shallow: "0.35,0.35" }, "--shallow takes"],
+    ["a node limit", { pairing: "casual", shallow: "0.35", nodes: "400" }, "takes no --level or --nodes"],
+    ["a club level", { pairing: "casual", shallow: "0.35", level: "club" }, "takes no --level or --nodes"],
+    ["fewer than 200 games", { pairing: "casual", shallow: "0.35", games: "198" }, "at least 200"],
+    ["opening 0", { pairing: "casual", shallow: "0.35", start: "0" }, "--start takes the first opening's number"],
+  ])("refuses %s", (_name, options, problem) => {
+    const mode = driftMode(options);
+    expect(mode.kind === "invalid" && mode.problem).toContain(problem);
+  });
+});

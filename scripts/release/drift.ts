@@ -25,9 +25,20 @@ export type MatchScore = {
 
 export type EloEstimate = { readonly delta: number; readonly low: number; readonly high: number };
 
+export type StoneAtNodes = { readonly kind: "stone"; readonly path: string; readonly nodes: number };
+
+export type LevelProcess = {
+  readonly kind: "level";
+  readonly node: string;
+  readonly checkout: string;
+  readonly args: readonly string[];
+};
+
+export type MatchEngine = StoneAtNodes | LevelProcess;
+
 export type MatchSpec = {
-  readonly candidate: { readonly path: string; readonly nodes: number };
-  readonly reference: { readonly path: string; readonly nodes: number };
+  readonly candidate: MatchEngine;
+  readonly reference: MatchEngine;
   readonly book: string;
   readonly format: BookFormat;
   readonly start: number;
@@ -40,6 +51,8 @@ export const candidateName = "new";
 export const referenceName = "base";
 
 export const driftHashMb = 16;
+
+export const levelClock = "60+1";
 
 export const driftLevels = ["club", "strongClub"] as const;
 
@@ -79,19 +92,29 @@ export function bookOpenings(text: string, format: BookFormat): number {
     : lines.filter((line) => !line.startsWith("[") && pgnResultLine.test(line)).length;
 }
 
+function engineTokens(engine: MatchEngine, name: string): readonly string[] {
+  switch (engine.kind) {
+    case "stone":
+      return [`cmd=${engine.path}`, `name=${name}`, `nodes=${engine.nodes}`, `option.Hash=${driftHashMb}`];
+    case "level":
+      return [
+        `cmd=${engine.node}`,
+        `name=${name}`,
+        `dir=${engine.checkout}`,
+        `args=${engine.args.join(" ")}`,
+        `tc=${levelClock}`,
+      ];
+  }
+}
+
 export function fastchessArgs(spec: MatchSpec): readonly string[] {
   return [
     "-engine",
-    `cmd=${spec.candidate.path}`,
-    `name=${candidateName}`,
-    `nodes=${spec.candidate.nodes}`,
+    ...engineTokens(spec.candidate, candidateName),
     "-engine",
-    `cmd=${spec.reference.path}`,
-    `name=${referenceName}`,
-    `nodes=${spec.reference.nodes}`,
+    ...engineTokens(spec.reference, referenceName),
     "-each",
     "proto=uci",
-    `option.Hash=${driftHashMb}`,
     "-openings",
     `file=${spec.book}`,
     `format=${spec.format}`,

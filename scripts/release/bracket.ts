@@ -1,4 +1,15 @@
 import { driftLevels, eloEstimate, eloText, type DriftLevel, type MatchScore } from "./drift";
+import {
+  crossingPoint,
+  fitSamples,
+  predictedAt,
+  slopeInterval,
+  type FittedLine,
+  type Prediction,
+  type Sample,
+} from "./line-fit";
+
+export { slopeInterval, type Prediction };
 
 export type BracketPoint = {
   readonly level: DriftLevel;
@@ -14,13 +25,8 @@ export type BracketPoint = {
   readonly high: number;
 };
 
-export type Line = {
+export type Line = FittedLine & {
   readonly kind: "line";
-  readonly centre: number;
-  readonly deltaAtCentre: number;
-  readonly weight: number;
-  readonly spread: number;
-  readonly slope: number;
   readonly fewestNodes: number;
   readonly mostNodes: number;
 };
@@ -30,8 +36,6 @@ export type Fit = Line | { readonly kind: "none"; readonly reason: string };
 export type Crossing =
   | { readonly kind: "crossing"; readonly nodes: number; readonly low: number; readonly high: number }
   | { readonly kind: "none"; readonly reason: string };
-
-export type Prediction = { readonly delta: number; readonly error: number };
 
 export type ConfirmationVerdict = { readonly pass: boolean; readonly reasons: readonly string[] };
 
@@ -52,8 +56,6 @@ export const pointFields = [
   "low",
   "high",
 ] as const;
-
-const confidenceZ = 1.959964;
 
 const countPattern = /^[1-9]\d*$/;
 
@@ -158,12 +160,8 @@ export function mixedPoints(points: readonly BracketPoint[]): string | undefined
   return kinds.size > 1 ? `points from different matches: ${[...kinds].join(", ")}` : undefined;
 }
 
-function standardError(point: BracketPoint): number {
-  return (point.high - point.low) / (2 * confidenceZ);
-}
-
-function weightedSum(points: readonly BracketPoint[], term: (point: BracketPoint) => number): number {
-  return points.reduce((sum, point) => sum + term(point) / standardError(point) ** 2, 0);
+function sample(point: BracketPoint): Sample {
+  return { x: Math.log2(point.nodes), delta: point.delta, low: point.low, high: point.high };
 }
 
 export function fitLine(points: readonly BracketPoint[]): Fit {
@@ -171,34 +169,16 @@ export function fitLine(points: readonly BracketPoint[]): Fit {
   if (new Set(nodes).size < 2) {
     return { kind: "none", reason: "a fit needs points at two node limits or more" };
   }
-  const weight = weightedSum(points, () => 1);
-  const centre = weightedSum(points, (point) => Math.log2(point.nodes)) / weight;
-  const deltaAtCentre = weightedSum(points, (point) => point.delta) / weight;
-  const spread = weightedSum(points, (point) => (Math.log2(point.nodes) - centre) ** 2);
-  const covariance = weightedSum(points, (point) => (Math.log2(point.nodes) - centre) * (point.delta - deltaAtCentre));
   return {
     kind: "line",
-    centre,
-    deltaAtCentre,
-    weight,
-    spread,
-    slope: covariance / spread,
+    ...fitSamples(points.map(sample)),
     fewestNodes: Math.min(...nodes),
     mostNodes: Math.max(...nodes),
   };
 }
 
-export function slopeInterval(line: Line): readonly [number, number] {
-  const margin = confidenceZ / Math.sqrt(line.spread);
-  return [line.slope - margin, line.slope + margin];
-}
-
 export function predictedDelta(line: Line, nodes: number): Prediction {
-  const offset = Math.log2(nodes) - line.centre;
-  return {
-    delta: line.deltaAtCentre + line.slope * offset,
-    error: Math.sqrt(1 / line.weight + offset ** 2 / line.spread),
-  };
+  return predictedAt(line, Math.log2(nodes));
 }
 
 export function crossing(line: Line): Crossing {
@@ -209,7 +189,7 @@ export function crossing(line: Line): Crossing {
       reason: `the slope's 95% interval, ${eloText(slopeLow)} to ${eloText(slopeHigh)} Elo a doubling, is not above 0`,
     };
   }
-  const at = line.centre - line.deltaAtCentre / line.slope;
+  const { at, margin } = crossingPoint(line, 0);
   const nodes = Math.round(2 ** at);
   if (nodes < line.fewestNodes || nodes > line.mostNodes) {
     return {
@@ -217,7 +197,6 @@ export function crossing(line: Line): Crossing {
       reason: `delta reaches 0 at ${nodes} nodes, outside the bracket ${line.fewestNodes} to ${line.mostNodes}: add a point beyond it`,
     };
   }
-  const margin = (confidenceZ * predictedDelta(line, 2 ** at).error) / line.slope;
   return { kind: "crossing", nodes, low: Math.round(2 ** (at - margin)), high: Math.round(2 ** (at + margin)) };
 }
 
