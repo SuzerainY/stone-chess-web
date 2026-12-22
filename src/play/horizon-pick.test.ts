@@ -82,16 +82,17 @@ describe("never-rules", () => {
     }
   });
 
-  test.each([mateForABishop, onlyTheBishopMates])(
-    "Casual never walks into a mate in 1 when a move avoids it, even for a bishop, from %s",
-    async (fen) => {
-      for (const random of randoms) {
-        for (const pick of randoms) {
-          expect(await picked(fen, horizonStrengths.casual, sequence(random, pick))).not.toBe("g8h8");
-        }
+  test.each(
+    Object.entries(horizonStrengths).flatMap(([level, strength]) =>
+      [mateForABishop, onlyTheBishopMates].map((fen) => [level, fen, strength] as const),
+    ),
+  )("%s never walks into a mate in 1 when a move avoids it, even for a bishop, from %s", async (_, fen, strength) => {
+    for (const random of randoms) {
+      for (const pick of randoms) {
+        expect(await picked(fen, strength, sequence(random, pick))).not.toBe("g8h8");
       }
-    },
-  );
+    }
+  });
 
   test("never plays a move it sees as a blunder, at any K and temperature", () => {
     const random = seededRandom(7);
@@ -112,10 +113,6 @@ describe("never-rules", () => {
 });
 
 describe("pickByHorizon", () => {
-  test("at a glance, Beginner can take a bishop and walk into a mate in 1", async () => {
-    expect(await picked(mateForABishop, horizonStrengths.beginner, sequence(0, 0.9))).toBe("g8h8");
-  });
-
   test("searches each legal move once from the opponent's side, with the whole history, to the drawn depth", async () => {
     const stone = fakeStone();
     const game = gameAfter(["e2e4", "e7e5"]);
