@@ -116,7 +116,8 @@ describe("pickByHorizon", () => {
   test("searches each legal move once from the opponent's side, with the whole history, to the drawn depth", async () => {
     const stone = fakeStone();
     const game = gameAfter(["e2e4", "e7e5"]);
-    await pickByHorizon(game, horizonStrengths.casual, stone.search, () => 0.9);
+    const deep: HorizonStrength = { ...horizonStrengths.casual, shares: [{ horizon: 3, share: 1 }] };
+    await pickByHorizon(game, deep, stone.search, () => 0.9);
     expect(stone.requests).toHaveLength(legalMoves(game.line.current).length);
     expect(new Set(stone.requests.map((request) => request.go))).toEqual(new Set(["go depth 3"]));
     expect(new Set(stone.requests.map((request) => request.rootTurn))).toEqual(new Set(["black"]));

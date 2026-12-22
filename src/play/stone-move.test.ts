@@ -8,6 +8,7 @@ import type { SearchOutcome, SearchRequest } from "@/engine/engine";
 import { legalMoveCount } from "@/game/moves";
 
 import { lineOf, newGame, playPlayerMove, type PlayGame } from "./game";
+import type { HorizonStrength } from "./horizon";
 import { horizonStrengths } from "./levels";
 import { nodeKey, tableMoves } from "./opening-table";
 import { openingPositions } from "./opening-variety";
@@ -56,7 +57,8 @@ describe("chooseStoneMove", () => {
     const { search, requests } = recording({ kind: "move", move: g1f3, score: { kind: "cp", cp: 0 } });
     const start = newGame({ stoneColor: "white", level: "club", control: "unlimited" }, Chess.default(), 0);
     const game = playPlayerMove(playPlayerMove(start, e2e4, 0), e7e5, 0);
-    const choice = await strengthMove(game, horizonStrengths.casual, search, () => 0.9, 0);
+    const deep: HorizonStrength = { ...horizonStrengths.casual, shares: [{ horizon: 3, share: 1 }] };
+    const choice = await strengthMove(game, deep, search, () => 0.9, 0);
     expect(choice.kind).toBe("move");
     expect(requests).toHaveLength(legalMoveCount(lineOf(game).current));
     expect(requests[0]).toMatchObject({ go: "go depth 3", rootTurn: "black" });

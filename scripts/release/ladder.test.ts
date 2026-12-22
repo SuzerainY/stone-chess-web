@@ -1,5 +1,6 @@
 import { describe, expect, test } from "vitest";
 
+import { horizonStrengths } from "@/play/levels";
 
 import { referenceNodeLimits } from "./drift";
 import {
@@ -74,6 +75,13 @@ describe("shallowShares", () => {
     [0.05, [{ horizon: 0, share: 0.05 }, { horizon: 1, share: 0.95 }]],
   ] as const)("gives a glance at share %s and a one-move search the rest", (shallow, shares) => {
     expect(shallowShares(shallow)).toEqual(shares);
+  });
+
+  test.each([
+    ["casual", 0.09],
+    ["beginner", 0.21],
+  ] as const)("gives %s's committed shares at its confirmed share %s", (level, shallow) => {
+    expect(shallowShares(shallow)).toEqual(horizonStrengths[level].shares);
   });
 
   test.each([
