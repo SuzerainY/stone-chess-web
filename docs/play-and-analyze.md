@@ -38,9 +38,9 @@ On a phone, the board is full width. Below it sit the clocks or a thin eval bar,
   - v1 ships Club, starting at 400 nodes, Strong club, starting at 10,000 (30,000 reached depth 7–8, too sharp tactically), and Full strength in your browser.
   - A node limit plays at the same strength on every device, where a time limit would make Stone weaker on a phone.
   - A shallow search errs more like a human than random blunders do: it misses tactics beyond its horizon, but its moves still make sense.
-  - The labels describe how Stone plays and never give an Elo. A short gauntlet between neighbouring levels spaces the limits evenly. It is rerun for each release and publishes no rating.
+  - The labels describe how Stone plays and never give an Elo. A level's note never describes Stone's errors. A short gauntlet between neighbouring levels spaces the limits evenly. It is rerun for each release and publishes no rating.
 - **v1.1 adds Beginner and Casual through a sampled perception horizon,** chosen in the site, not the engine.
-  - The list reads "Beginner · leaves pieces hanging" and "Casual · misses short tactics", below Club. Both joined it in one change once calibration set their values. Their opening-table window is 40 cp, as for the clubs.
+  - The list shows them as Beginner and Casual, with no note, below Club. Both joined it in one change once calibration set their values. Their opening-table window is 40 cp, as for the clubs.
   - Each move, the level draws a horizon: h0 counts material, h1 is `go depth 1` from the opponent's side, negated, and hD is `go depth D`. Beginner draws h0 21%, h1 79%; Casual draws h0 9%, h1 91%.
   - Every legal move is scored at that horizon: after the move, Stone searches `go depth D` from the opponent's side, depth 1 for h0, and the score is negated. One move is picked among the top K with weight exp((score − best) / T): Beginner K 6, T 80; Casual K 4, T 40.
   - A mate in N scores 2000 − N from the mover's side, and centipawn scores are clamped to ±1500, so a sooner mate always outranks a later one. At h0 a move scores its material plus a tenth of its h1 score, clamped the same way, so quiet moves are not tied. A mate in its h1 score counts in full, either way, so a mate outranks any material.
