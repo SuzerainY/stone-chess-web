@@ -79,7 +79,7 @@ export function shownGame(state: WatchState): ShownGame {
   return state.lastGame === undefined ? { kind: "none" } : { kind: "last", game: state.lastGame };
 }
 
-export function wantsCurrentGame(state: WatchState, status: BotStatus, lastGameChecked: boolean): boolean {
+export function wantsGameLookup(state: WatchState, status: BotStatus, lastGameChecked: boolean): boolean {
   if (status.kind !== "playing") {
     return !lastGameChecked;
   }

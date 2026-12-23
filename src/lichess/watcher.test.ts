@@ -2,6 +2,7 @@ import { readFileSync } from "node:fs";
 
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 
+import { decodeCurrentGame } from "./current-game";
 import type { ProfileResult } from "./profile";
 import type { FinishedGame } from "./shown-game";
 import { boardPly, watchStateFrom, type WatchState } from "./watch";
@@ -19,6 +20,7 @@ const username = "StoneChessGo";
 const finishedId = "OX0b37XU";
 const liveId = "M2DMbQxu";
 const exportedId = "EHE63YnZ";
+const newestFinishedId = "yCeAE9wC";
 const newId = "NEWgame1";
 
 const encoder = new TextEncoder();
@@ -28,6 +30,15 @@ const finishedGame = fixture("finished-game.ndjson");
 const liveGame = fixture("live-game.ndjson");
 const userJson = text("user.json");
 const exportedGame = text("current-game-finished.json");
+const lastGames = text("last-games.ndjson");
+
+function serverLastGame(): FinishedGame {
+  const reading = decodeCurrentGame(JSON.parse(exportedGame), "stonechessgo");
+  if (reading?.kind !== "finished") {
+    throw new Error("the recorded current game is not a finished game");
+  }
+  return reading.game;
+}
 
 type Body = { readonly chunks: readonly Uint8Array[]; readonly open: boolean; readonly chunkDelayMs?: number };
 type Reply = Response | Body | Error;
@@ -163,6 +174,7 @@ type Routes = {
   readonly status: () => Reply;
   readonly stream?: () => Reply;
   readonly currentGame?: () => Reply;
+  readonly lastGames?: () => Reply;
   readonly user?: () => Reply;
 };
 
@@ -170,6 +182,9 @@ function route(routes: Routes) {
   return (url: string): Reply => {
     if (url.includes("/api/stream/game/")) {
       return routes.stream?.() ?? json({}, 404);
+    }
+    if (url.includes("/api/games/user/")) {
+      return routes.lastGames?.() ?? new Response(lastGames);
     }
     if (url.includes("/current-game")) {
       return routes.currentGame?.() ?? new Response(exportedGame);
@@ -188,6 +203,7 @@ const endedExport = (id: string): Response => json({ id, variant: "standard", st
 
 const statusPath = "/api/users/status";
 const currentGamePath = "/current-game";
+const lastGamesPath = "/api/games/user/";
 const streamPath = "/api/stream/game/";
 
 const closed = (bytes: Uint8Array): Body => ({ chunks: [bytes], open: false });
@@ -198,6 +214,7 @@ function urlKinds(h: Harness): string[] {
   const kinds: readonly (readonly [string, string])[] = [
     [statusPath, "status"],
     [currentGamePath, "current"],
+    [lastGamesPath, "last"],
     [streamPath, "stream"],
   ];
   return h.calls.map((call) => kinds.find(([path]) => call.url.includes(path))?.[1] ?? "user");
@@ -234,17 +251,40 @@ describe("polling", () => {
   test("checks the last game once after the first status, and again when the tab is shown again", async () => {
     const h = begin(route({ status: () => statusReply() }));
     await vi.advanceTimersByTimeAsync(pollIntervalMs * 2);
-    expect(urlKinds(h)).toEqual(["status", "current", "status", "status"]);
+    expect(urlKinds(h)).toEqual(["status", "last", "status", "status"]);
     h.watcher.setVisible(false);
     h.watcher.setVisible(true);
     await settle();
-    expect(urlKinds(h).slice(4)).toEqual(["status", "current"]);
+    expect(urlKinds(h).slice(4)).toEqual(["status", "last"]);
   });
 
-  test("replaces the server's last game with the one Lichess exports", async () => {
+  test("replaces the server's last game with the bot's newest finished game", async () => {
     const h = begin(route({ status: () => statusReply() }));
     await settle();
-    expect(h.last().lastGame?.head.id).toBe(exportedId);
+    expect(h.last().lastGame?.head.id).toBe(newestFinishedId);
+  });
+
+  test("reads the last game from the bot's finished games, never from an aborted current game", async () => {
+    const aborted = () => json({ ...JSON.parse(exportedGame), status: "aborted", winner: undefined });
+    const h = begin(route({ status: () => statusReply(), currentGame: aborted }));
+    await settle();
+    expect(urlKinds(h)).toEqual(["status", "last"]);
+    expect(h.last().lastGame?.head.id).toBe(newestFinishedId);
+  });
+
+  test("keeps the server's last game when none of the bot's finished games can be shown", async () => {
+    const unusable = lastGames
+      .trim()
+      .split("\n")
+      .map((line) => JSON.stringify({ ...JSON.parse(line), status: "noStart" }))
+      .join("\n");
+    const server = serverLastGame();
+    const h = begin(route({ status: () => statusReply(), lastGames: () => new Response(unusable) }), {
+      lastGame: server,
+    });
+    await settle();
+    expect(urlKinds(h)).toEqual(["status", "last"]);
+    expect(h.last().lastGame).toEqual(server);
   });
 
   test("stops polling while the tab is hidden", async () => {
@@ -299,13 +339,13 @@ describe("polling", () => {
   });
 
   test("shows the presence when the last-game check fails, then waits a full minute and checks again", async () => {
-    const h = begin(route({ status: () => statusReply(), currentGame: () => json({ error: "Too many requests" }, 429) }));
+    const h = begin(route({ status: () => statusReply(), lastGames: () => json({ error: "Too many requests" }, 429) }));
     await settle();
     expect(h.last().presence).toBe("online");
     await vi.advanceTimersByTimeAsync(failureWaitMs - 1);
     expect(h.calls).toHaveLength(2);
     await vi.advanceTimersByTimeAsync(1);
-    expect(h.callsTo(currentGamePath)).toEqual([0, failureWaitMs]);
+    expect(h.callsTo(lastGamesPath)).toEqual([0, failureWaitMs]);
   });
 });
 

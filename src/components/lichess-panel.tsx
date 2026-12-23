@@ -9,7 +9,7 @@ import { boardLabel, endAnnouncement, playingAnnouncement } from "@/components/l
 import { Card } from "@/components/ui/card";
 import { useLichessWatch } from "@/components/use-lichess-watch";
 import { lichessContent } from "@/content/lichess";
-import type { LichessSnapshot } from "@/lichess/cached-lichess";
+import type { LichessSnapshot } from "@/lichess/snapshot";
 import { cardView, type ShownGame } from "@/lichess/watch";
 
 const ChessBoard = dynamic(() => import("@/components/chess-board"), {
