@@ -1,11 +1,15 @@
+import { readFileSync } from "node:fs";
+
 import { describe, expect, test } from "vitest";
 
-import type { CurrentGame } from "./current-game";
+import { decodeCurrentGame, type CurrentGame } from "./current-game";
 import type { GameEnd, GameHead } from "./game";
 import type { Position } from "./position";
 import type { FinishedGame } from "./shown-game";
 import type { BotStatus } from "./status";
 import {
+  cardView,
+  firstShownPly,
   reduceWatch,
   shownGame,
   wantsCurrentGame,
@@ -14,6 +18,7 @@ import {
   type WatchState,
 } from "./watch";
 
+const botId = "stonechessgo";
 const gameId = "M2DMbQxu";
 const otherGameId = "OX0b37XU";
 
@@ -213,7 +218,7 @@ describe("reduceWatch", () => {
 });
 
 describe("shownGame", () => {
-  test("shows the live game", () => {
+  test("shows the live game once its board shows a move", () => {
     expect(shownGame(live)).toEqual({ kind: "live", game: live.board.kind === "live" ? live.board.game : undefined });
   });
 
@@ -243,5 +248,93 @@ describe("wantsCurrentGame", () => {
     expect(wantsCurrentGame(live, playing(gameId), false)).toBe(false);
     expect(wantsCurrentGame(over, playing(gameId), false)).toBe(false);
     expect(wantsCurrentGame(empty, playing(gameId, false), false)).toBe(false);
+  });
+});
+
+describe("cardView", () => {
+  const before = watchStateFrom(earlierGame);
+  const connecting = run([status(playing(gameId))], before);
+  const atStart = run([headLine, positionLine(0)], connecting);
+  const firstMove = run([positionLine(firstShownPly)], atStart);
+  const lastShown = { kind: "last", game: earlierGame };
+
+  test("shows the last game while the live board is still at the starting position", () => {
+    expect(cardView(connecting).shown).toEqual(lastShown);
+    expect(cardView(atStart).shown).toEqual(lastShown);
+  });
+
+  test("shows the live game once the board shows its first move", () => {
+    expect(cardView(firstMove).shown).toMatchObject({ kind: "live", game: { position: position(firstShownPly) } });
+  });
+
+  test("reads the bot as online while its new game has no move to show", () => {
+    expect(cardView(connecting).presence).toBe("online");
+    expect(cardView(atStart).presence).toBe("online");
+  });
+
+  test("reads the bot as playing once the board shows the first move", () => {
+    expect(cardView(firstMove).presence).toBe("playing");
+  });
+
+  test("reads the bot as playing a game in another variant, and links only to it", () => {
+    expect(cardView(run([status(playing(gameId, false))], before))).toEqual({
+      presence: "playing",
+      shown: lastShown,
+      elsewhereGameId: gameId,
+    });
+  });
+
+  test("never links to a standard game that has no move to show", () => {
+    expect(cardView(connecting).elsewhereGameId).toBeUndefined();
+    expect(cardView(atStart).elsewhereGameId).toBeUndefined();
+  });
+
+  test("shows a game joined mid-way as live at once", () => {
+    expect(cardView(live)).toMatchObject({ presence: "playing", shown: { kind: "live" } });
+  });
+
+  test("keeps the held result while a new game waits for its first move", () => {
+    expect(cardView(run([status(playing(otherGameId))], over))).toEqual({
+      presence: "online",
+      shown: { kind: "last", game: over.lastGame },
+      elsewhereGameId: undefined,
+    });
+  });
+
+  test("shows a game that ends inside the delay as the last game, never as live", () => {
+    const ended = run([endLine({ id: gameId, status: "resign", winner: "white" })], atStart);
+    expect(cardView(ended)).toMatchObject({
+      presence: "online",
+      shown: { kind: "last", game: { head: { id: gameId }, status: "resign", winner: "white" } },
+    });
+  });
+
+  test.each(["aborted", "noStart"] as const)(
+    "keeps the last game and online presence when a game ends as %s before its first move",
+    (ended) => {
+      const state = run([endLine({ id: gameId, status: ended, winner: undefined })], atStart);
+      expect(cardView(state)).toEqual({ presence: "online", shown: lastShown, elsewhereGameId: undefined });
+    },
+  );
+
+  test("never shows an aborted game as the last game", () => {
+    const recorded = JSON.parse(
+      readFileSync(new URL("./testdata/current-game-finished.json", import.meta.url), "utf8"),
+    ) as Record<string, unknown>;
+    const exported = (fields: Record<string, unknown>): readonly WatchEvent[] => {
+      const game = decodeCurrentGame({ ...recorded, ...fields }, botId);
+      return game === undefined ? [] : [current(game)];
+    };
+    const aborted = run([endLine({ id: gameId, status: "aborted", winner: undefined })], atStart);
+    expect(cardView(run(exported({ status: "aborted", winner: undefined }), aborted)).shown).toEqual(lastShown);
+    expect(cardView(run(exported({}), aborted)).shown).toMatchObject({ kind: "last", game: { status: "mate" } });
+  });
+
+  test.each(["online", "offline"] as const)("keeps an %s reading unchanged", (kind) => {
+    expect(cardView(run([status({ kind })], before)).presence).toBe(kind);
+  });
+
+  test("has no presence before the first poll", () => {
+    expect(cardView(before).presence).toBeUndefined();
   });
 });
