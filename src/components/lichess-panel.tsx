@@ -9,8 +9,8 @@ import { boardLabel, endAnnouncement, playingAnnouncement } from "@/components/l
 import { Card } from "@/components/ui/card";
 import { useLichessWatch } from "@/components/use-lichess-watch";
 import { lichessContent } from "@/content/lichess";
-import type { LichessSnapshot } from "@/lichess/cached-lichess";
-import { shownGame, type ShownGame, type WatchState } from "@/lichess/watch";
+import type { LichessSnapshot } from "@/lichess/snapshot";
+import { cardView, type ShownGame } from "@/lichess/watch";
 
 const ChessBoard = dynamic(() => import("@/components/chess-board"), {
   ssr: false,
@@ -39,13 +39,12 @@ function GameBoard({ shown }: { shown: ShownGame }) {
   );
 }
 
-function announcement(state: WatchState): string {
-  const shown = shownGame(state);
+function announcement(shown: ShownGame, finishedGameId: string | undefined): string {
   switch (shown.kind) {
     case "live":
       return playingAnnouncement(shown.game, copy);
     case "last":
-      return shown.game.head.id === state.finishedGameId ? endAnnouncement(shown.game, copy) : "";
+      return shown.game.head.id === finishedGameId ? endAnnouncement(shown.game, copy) : "";
     case "none":
       return "";
   }
@@ -53,21 +52,21 @@ function announcement(state: WatchState): string {
 
 export function LichessPanel({ snapshot }: { snapshot: LichessSnapshot }) {
   const { state, profile } = useLichessWatch(snapshot);
-  const shown = shownGame(state);
+  const { presence, shown, elsewhereGameId } = cardView(state);
   return (
     <Card className="gap-6 px-4 py-5 sm:px-6 sm:py-6">
-      <LichessHeader profile={profile} presence={state.presence} />
+      <LichessHeader profile={profile} presence={presence} />
       <div className="grid gap-6 md:grid-cols-[minmax(0,20rem)_minmax(0,1fr)] md:gap-8 lg:grid-cols-[minmax(0,26rem)_minmax(0,1fr)]">
         <GameBoard shown={shown} />
         <div className="flex min-w-0 flex-col gap-4">
-          <GameDetails shown={shown} board={state.board} presence={state.presence} />
+          <GameDetails shown={shown} elsewhereGameId={elsewhereGameId} presence={presence} />
           <div className="mt-auto pt-2">
-            <LichessActions presence={state.presence} shown={shown} />
+            <LichessActions presence={presence} shown={shown} />
           </div>
         </div>
       </div>
       <div aria-live="polite" className="sr-only">
-        {announcement(state)}
+        {announcement(shown, state.finishedGameId)}
       </div>
     </Card>
   );

@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 
 import { lichessContent } from "@/content/lichess";
-import type { LichessSnapshot } from "@/lichess/cached-lichess";
+import type { LichessSnapshot } from "@/lichess/snapshot";
 import type { ProfileResult } from "@/lichess/profile";
 import { watchStateFrom, type WatchState } from "@/lichess/watch";
 import { createWatcher } from "@/lichess/watcher";

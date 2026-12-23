@@ -38,6 +38,14 @@ export type ShownGame =
   | { readonly kind: "last"; readonly game: FinishedGame }
   | { readonly kind: "none" };
 
+export type CardView = {
+  readonly presence: Presence | undefined;
+  readonly shown: ShownGame;
+  readonly elsewhereGameId: string | undefined;
+};
+
+export const firstShownPly = 1;
+
 const idle: Board = { kind: "idle" };
 
 export function watchStateFrom(lastGame: FinishedGame | undefined): WatchState {
@@ -65,13 +73,13 @@ export function wantsStream(board: Board): boolean {
 }
 
 export function shownGame(state: WatchState): ShownGame {
-  if (state.board.kind === "live") {
+  if (state.board.kind === "live" && state.board.game.position.ply >= firstShownPly) {
     return { kind: "live", game: state.board.game };
   }
   return state.lastGame === undefined ? { kind: "none" } : { kind: "last", game: state.lastGame };
 }
 
-export function wantsCurrentGame(state: WatchState, status: BotStatus, lastGameChecked: boolean): boolean {
+export function wantsGameLookup(state: WatchState, status: BotStatus, lastGameChecked: boolean): boolean {
   if (status.kind !== "playing") {
     return !lastGameChecked;
   }
@@ -85,6 +93,21 @@ function boardFor(status: PlayingStatus): Board {
 }
 
 const presenceAfterGame: Readonly<Record<Presence, Presence>> = { playing: "online", online: "online", offline: "offline" };
+
+function elsewhereGameId(board: Board): string | undefined {
+  return board.kind === "elsewhere" ? board.gameId : undefined;
+}
+
+function shownPresence(presence: Presence | undefined, gameOnCard: boolean): Presence | undefined {
+  return presence === undefined || gameOnCard ? presence : presenceAfterGame[presence];
+}
+
+export function cardView(state: WatchState): CardView {
+  const shown = shownGame(state);
+  const elsewhere = elsewhereGameId(state.board);
+  const gameOnCard = shown.kind === "live" || elsewhere !== undefined;
+  return { presence: shownPresence(state.presence, gameOnCard), shown, elsewhereGameId: elsewhere };
+}
 
 function presenceOf(status: BotStatus, finishedGameId: string | undefined): Presence {
   return status.kind === "playing" && status.gameId === finishedGameId ? presenceAfterGame.playing : status.kind;
