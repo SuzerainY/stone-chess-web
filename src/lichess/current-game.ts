@@ -77,8 +77,12 @@ function finishedGameOf(game: JsonObject, botId: string): FinishedGame | undefin
   };
 }
 
+export function finishedStandardGame(game: JsonObject, botId: string): FinishedGame | undefined {
+  return stringField(game, "variant") === "standard" ? finishedGameOf(game, botId) : undefined;
+}
+
 function endedGame(game: JsonObject, botId: string): CurrentGame {
-  const finished = stringField(game, "variant") === "standard" ? finishedGameOf(game, botId) : undefined;
+  const finished = finishedStandardGame(game, botId);
   return finished === undefined ? skipped : { kind: "finished", game: finished };
 }
 

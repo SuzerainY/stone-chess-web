@@ -12,7 +12,7 @@ import {
   firstShownPly,
   reduceWatch,
   shownGame,
-  wantsCurrentGame,
+  wantsGameLookup,
   watchStateFrom,
   type WatchEvent,
   type WatchState,
@@ -233,21 +233,21 @@ describe("shownGame", () => {
   });
 });
 
-describe("wantsCurrentGame", () => {
+describe("wantsGameLookup", () => {
   test("checks the last game once a visit while the bot is not playing", () => {
-    expect(wantsCurrentGame(empty, { kind: "online" }, false)).toBe(true);
-    expect(wantsCurrentGame(empty, { kind: "offline" }, false)).toBe(true);
-    expect(wantsCurrentGame(empty, { kind: "online" }, true)).toBe(false);
+    expect(wantsGameLookup(empty, { kind: "online" }, false)).toBe(true);
+    expect(wantsGameLookup(empty, { kind: "offline" }, false)).toBe(true);
+    expect(wantsGameLookup(empty, { kind: "online" }, true)).toBe(false);
   });
 
   test("looks up the opening of a new standard game before streaming it", () => {
-    expect(wantsCurrentGame(empty, playing(gameId), true)).toBe(true);
+    expect(wantsGameLookup(empty, playing(gameId), true)).toBe(true);
   });
 
   test("does not look up a game it is already watching, a finished one or a variant", () => {
-    expect(wantsCurrentGame(live, playing(gameId), false)).toBe(false);
-    expect(wantsCurrentGame(over, playing(gameId), false)).toBe(false);
-    expect(wantsCurrentGame(empty, playing(gameId, false), false)).toBe(false);
+    expect(wantsGameLookup(live, playing(gameId), false)).toBe(false);
+    expect(wantsGameLookup(over, playing(gameId), false)).toBe(false);
+    expect(wantsGameLookup(empty, playing(gameId, false), false)).toBe(false);
   });
 });
 

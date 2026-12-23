@@ -1,6 +1,6 @@
 import { describe, expect, test } from "vitest";
 
-import { currentGameUrl, gamePageUrl, statusUrl } from "./endpoints";
+import { currentGameUrl, gamePageUrl, lastGamesUrl, statusUrl } from "./endpoints";
 
 describe("gamePageUrl", () => {
   test("links a game from White's side by default", () => {
@@ -24,6 +24,14 @@ describe("currentGameUrl", () => {
   test("asks for the moves, clocks, opening and final position, without tags or evaluations", () => {
     expect(currentGameUrl("StoneChessGo")).toBe(
       "https://lichess.org/api/user/StoneChessGo/current-game?moves=true&tags=false&clocks=true&evals=false&opening=true&lastFen=true",
+    );
+  });
+});
+
+describe("lastGamesUrl", () => {
+  test("asks for the 10 newest finished games, which leave out aborted ones, with the current game's fields", () => {
+    expect(lastGamesUrl("StoneChessGo")).toBe(
+      "https://lichess.org/api/games/user/StoneChessGo?max=10&moves=true&tags=false&clocks=true&evals=false&opening=true&lastFen=true",
     );
   });
 });

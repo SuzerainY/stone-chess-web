@@ -1,11 +1,13 @@
 import { decodeCurrentGame, statusOfCurrentGame, type CurrentGame } from "./current-game";
-import { currentGameUrl, gameStreamUrl, statusUrl, userUrl } from "./endpoints";
+import { currentGameUrl, gameStreamUrl, jsonType, lastGamesUrl, ndjsonType, statusUrl, userUrl } from "./endpoints";
 import { userIdOf } from "./game";
+import { parseJson } from "./json";
+import { decodeLastGame } from "./last-game";
 import { appendChunk } from "./ndjson";
 import { profileResultOf, type ProfileResult } from "./profile";
 import { decodeStatus, type BotStatus } from "./status";
 import { decodeStreamLine, type StreamLine } from "./stream-line";
-import { boardGameId, boardPly, reduceWatch, wantsCurrentGame, wantsStream, type WatchEvent, type WatchState } from "./watch";
+import { boardGameId, boardPly, reduceWatch, wantsGameLookup, wantsStream, type WatchEvent, type WatchState } from "./watch";
 
 export const pollIntervalMs = 10_000;
 export const failureWaitMs = 60_000;
@@ -105,18 +107,30 @@ export function createWatcher(options: WatcherOptions): Watcher {
     return pollIntervalMs * (1 - pollJitter + 2 * pollJitter * options.random());
   }
 
-  async function fetchJson(url: string, signal: AbortSignal): Promise<unknown> {
+  async function fetchText(url: string, accept: string, signal: AbortSignal): Promise<string | undefined> {
     try {
-      const response = await options.fetch(url, { signal, headers: { Accept: "application/json" } });
-      return response.ok ? await response.json() : undefined;
+      const response = await options.fetch(url, { signal, headers: { Accept: accept } });
+      return response.ok ? await response.text() : undefined;
     } catch {
       return undefined;
     }
   }
 
+  async function fetchJson(url: string, signal: AbortSignal): Promise<unknown> {
+    const text = await fetchText(url, jsonType, signal);
+    return text === undefined ? undefined : parseJson(text);
+  }
+
   async function readCurrentGame(signal: AbortSignal): Promise<CurrentGame | undefined> {
     const game = decodeCurrentGame(await fetchJson(currentGameUrl(options.username), signal), botId);
     lastGameChecked ||= game !== undefined && game.kind !== "ongoing";
+    return game;
+  }
+
+  async function readLastGame(signal: AbortSignal): Promise<CurrentGame | undefined> {
+    const text = await fetchText(lastGamesUrl(options.username), ndjsonType, signal);
+    const game = text === undefined ? undefined : decodeLastGame(text, botId);
+    lastGameChecked ||= game !== undefined;
     return game;
   }
 
@@ -135,10 +149,10 @@ export function createWatcher(options: WatcherOptions): Watcher {
     if (reading.kind === "playingUnidentified") {
       return readUnidentified(signal);
     }
-    if (!wantsCurrentGame(state, reading, lastGameChecked)) {
+    if (!wantsGameLookup(state, reading, lastGameChecked)) {
       return { events: [statusEvent(reading)], failed: false };
     }
-    const game = await readCurrentGame(signal);
+    const game = await (reading.kind === "playing" ? readCurrentGame : readLastGame)(signal);
     const gameEvents = game === undefined ? [] : [currentGameEvent(game)];
     return { events: [statusEvent(reading), ...gameEvents], failed: game === undefined };
   }
