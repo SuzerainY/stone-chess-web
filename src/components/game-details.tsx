@@ -5,7 +5,7 @@ import { lichessContent } from "@/content/lichess";
 import { gamePageUrl } from "@/lichess/endpoints";
 import { shownOpening } from "@/lichess/opening";
 import type { FinishedGame, LiveGame } from "@/lichess/shown-game";
-import type { Board, Presence, ShownGame } from "@/lichess/watch";
+import type { Presence, ShownGame } from "@/lichess/watch";
 
 const copy = lichessContent.live;
 const linkClass = "font-medium text-foreground underline underline-offset-4";
@@ -49,12 +49,7 @@ function LastGameDetails({ game }: { game: FinishedGame }) {
   );
 }
 
-function playingElsewhereId(board: Board): string | undefined {
-  return board.kind === "elsewhere" || board.kind === "connecting" ? board.gameId : undefined;
-}
-
-function PlayingNow({ board }: { board: Board }) {
-  const gameId = playingElsewhereId(board);
+function PlayingNow({ gameId }: { gameId: string | undefined }) {
   return gameId === undefined ? null : (
     <p className="rounded-lg border bg-muted/40 px-3 py-2 text-sm text-muted-foreground">
       {copy.playingNow}{" "}
@@ -71,25 +66,25 @@ function idleText(presence: Presence | undefined): string | undefined {
 
 type GameDetailsProps = {
   readonly shown: ShownGame;
-  readonly board: Board;
+  readonly elsewhereGameId: string | undefined;
   readonly presence: Presence | undefined;
 };
 
-export function GameDetails({ shown, board, presence }: GameDetailsProps) {
+export function GameDetails({ shown, elsewhereGameId, presence }: GameDetailsProps) {
   switch (shown.kind) {
     case "live":
       return <LiveDetails game={shown.game} />;
     case "last":
       return (
         <>
-          <PlayingNow board={board} />
+          <PlayingNow gameId={elsewhereGameId} />
           <LastGameDetails game={shown.game} />
         </>
       );
     case "none":
       return (
         <>
-          <PlayingNow board={board} />
+          <PlayingNow gameId={elsewhereGameId} />
           <p className="text-sm text-muted-foreground">{idleText(presence)}</p>
         </>
       );
