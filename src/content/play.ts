@@ -98,7 +98,8 @@ export const downloadFromPlay: Link<HomeAnchorHref> = { label: "download the lat
 
 export const playContent: PlayContent = {
   title: "Play Stone",
-  description: "Play Stone Chess in your browser at three strengths, with no account and nothing to install.",
+  description:
+    "Play Stone Chess in your browser, from Beginner to full strength, with no account and nothing to install.",
   heading: "Play Stone",
   intro:
     "Stone runs in your browser, so your games stay on this device unless you copy or share them. There are no hints: analysis is one click away once the game ends. " +
@@ -112,8 +113,8 @@ export const playContent: PlayContent = {
     colorChoices: { white: "White", black: "Black", random: "Random" },
     levelLegend: "Stone's strength",
     levels: {
-      beginner: { label: "Beginner", note: "leaves pieces hanging" },
-      casual: { label: "Casual", note: "misses short tactics" },
+      beginner: { label: "Beginner", note: undefined },
+      casual: { label: "Casual", note: undefined },
       club: { label: "Club", note: undefined },
       strongClub: { label: "Strong club", note: undefined },
       full: { label: "Full strength in your browser", note: "slower than the download; depends on your device" },

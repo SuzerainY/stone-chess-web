@@ -33,13 +33,15 @@ describe("the level labels on /play", () => {
     ]);
   });
 
-  test.each([
-    ["beginner", "leaves pieces hanging"],
-    ["casual", "misses short tactics"],
-    ["club", undefined],
-    ["strongClub", undefined],
-  ] as const)("describe how %s plays: %s", (level, note) => {
-    expect(playContent.setup.levels[level].note).toBe(note);
+  test.each(["beginner", "casual", "club", "strongClub"] as const)("show %s with no note beside its label", (level) => {
+    expect(playContent.setup.levels[level].note).toBeUndefined();
+  });
+});
+
+describe("the description of /play", () => {
+  test("spans the weakest level to full strength", () => {
+    expect(playContent.description).toContain(playContent.setup.levels[levelOrder[0]].label);
+    expect(playContent.description).toContain("full strength");
   });
 });
 
