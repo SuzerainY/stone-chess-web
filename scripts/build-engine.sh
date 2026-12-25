@@ -1,5 +1,5 @@
 #!/bin/sh
-# Builds the pinned Stone release for the browser with the Go that built its assets, into public/engine/<tag>/, checking bench counts and asset hashes.
+# Builds the pinned Stone release for the browser with the Go that built its assets, into public/engine/<tag>/, checking the release's SHA256SUMS, bench counts and asset hashes.
 set -eu
 
 root=$(cd "$(dirname "$0")/.." && pwd)
@@ -11,6 +11,17 @@ expected=$(pinned benchNodes)
 out="$root/public/engine/$tag"
 work=$(mktemp -d)
 trap 'cd "$root" && rm -rf "$work"' EXIT
+
+sums="$work/SHA256SUMS"
+curl -fsSL "$repository/releases/download/$tag/SHA256SUMS" -o "$sums"
+released() {
+  awk -v name="$1" '$2 == name || $2 == "*" name { print $1 }' "$sums"
+}
+if [ "$(released "stone-wasm-$tag-js-wasm.wasm")" != "$(pinned wasmSha256)" ] ||
+  [ "$(released "stone-wasm-$tag-wasm_exec.js")" != "$(pinned wasmExecSha256)" ]; then
+  echo "build-engine: pin.json's hashes differ from the release's SHA256SUMS" >&2
+  exit 1
+fi
 
 clone_stone "$repository" "$tag" "$work/stone"
 GOTOOLCHAIN=$(pinned goToolchain)
