@@ -270,7 +270,7 @@ export const site: SiteContent = {
           { label: "Several best lines at once, for analysis (MultiPV)", state: "pending" },
         ],
         result: "v1.0.0: 2885\u00A0±\u00A015, estimated CCRL Blitz, from 2,400 games against six CCRL-rated engines",
-        target: "~2750–2850 with the finished hand-written evaluation (v1.0.0); ~2850–3000 with the first neural network (v2.0.0)",
+        target: "~2750–2850 with the finished hand-written evaluation (v1.0.0); ~3000–3150 with the first neural network (v2.0.0)",
       },
       {
         number: 6,
@@ -284,7 +284,7 @@ export const site: SiteContent = {
           "Better move ordering from what earlier searches learned (histories)",
           "Automatic tuning of search settings (SPSA)",
         ],
-        target: "~3200 CCRL Blitz, passing 3000 on the way",
+        target: "~3300 CCRL Blitz",
       },
       {
         number: 7,
