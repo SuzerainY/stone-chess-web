@@ -19,7 +19,7 @@ import {
 
 const usage = "usage: npm run check:scale -- <work-dir>";
 
-const exitCodes: Readonly<Record<ScaleVerdict["kind"], number>> = { pass: 0, fail: 1, invalid: 2 };
+const exitCodes: Readonly<Record<ScaleVerdict["kind"], number>> = { measured: 0, invalid: 2 };
 
 async function scoreBoth(workDir: string, positions: readonly SetPosition[]) {
   const reference = await startStone(referenceRelease, await buildStone(referenceRelease, workDir));

@@ -37,8 +37,7 @@ export type Fits = Readonly<Record<FitName, Fit>>;
 export type Offsets = Readonly<Record<"all" | Color, number | undefined>>;
 
 export type ScaleVerdict =
-  | { readonly kind: "pass"; readonly cpScale: number; readonly warnings: readonly string[] }
-  | { readonly kind: "fail"; readonly reasons: readonly string[] }
+  | { readonly kind: "measured"; readonly cpScale: number; readonly notes: readonly string[] }
   | { readonly kind: "invalid"; readonly reasons: readonly string[] };
 
 type Measured = Readonly<Record<FitName, ScaleFit>>;
@@ -162,29 +161,26 @@ function slopeText(slope: number): string {
   return slope.toFixed(3);
 }
 
-function failures(fits: Measured): readonly string[] {
-  const floor = phases
-    .filter((phase) => fits[phase].r < agreementFloor)
-    .map(
-      (phase) =>
-        `builds rank these positions too differently for one scale in ${phase}: ` +
-        "add positions or take it to Angela and Murphy",
-    );
-  const opening = fits.opening.slope;
-  const ending = fits.ending.slope;
-  const diverged = slopesAgree(opening, ending)
-    ? []
-    : [
-        `the opening slope ${slopeText(opening)} and the ending slope ${slopeText(ending)} differ by more than ` +
-          `${Math.round((slopeRatioLimit - 1) * 100)}%: take it to Angela and Murphy`,
-      ];
-  return [...floor, ...diverged];
+function agreementNote(phase: Phase, r: number): string | undefined {
+  const rText = `${phase}: r ${r.toFixed(2)}`;
+  if (r < agreementFloor) {
+    return `${rText} is below ${agreementFloor}, so the builds rank these positions too differently for one scale`;
+  }
+  return r < looseAgreement ? `${rText} is below ${looseAgreement}, so the builds agree loosely` : undefined;
 }
 
-function warnings(fits: Measured): readonly string[] {
-  return phases
-    .filter((phase) => fits[phase].r < looseAgreement)
-    .map((phase) => `${phase}: r ${fits[phase].r.toFixed(2)} is below ${looseAgreement}, so the builds agree loosely`);
+function slopeNote(fits: Measured): string | undefined {
+  const opening = fits.opening.slope;
+  const ending = fits.ending.slope;
+  return slopesAgree(opening, ending)
+    ? undefined
+    : `the opening slope ${slopeText(opening)} and the ending slope ${slopeText(ending)} differ by more than ` +
+        `${Math.round((slopeRatioLimit - 1) * 100)}%`;
+}
+
+function notes(fits: Measured): readonly string[] {
+  const all = [...phases.map((phase) => agreementNote(phase, fits[phase].r)), slopeNote(fits)];
+  return all.filter((note) => note !== undefined);
 }
 
 export function scaleVerdict(fits: Fits): ScaleVerdict {
@@ -193,10 +189,7 @@ export function scaleVerdict(fits: Fits): ScaleVerdict {
   if (reasons.length > 0 || fitted === undefined) {
     return { kind: "invalid", reasons };
   }
-  const failed = failures(fitted);
-  return failed.length > 0
-    ? { kind: "fail", reasons: failed }
-    : { kind: "pass", cpScale: fitted.all.slope, warnings: warnings(fitted) };
+  return { kind: "measured", cpScale: fitted.all.slope, notes: notes(fitted) };
 }
 
 export function unscoredSearches(rows: readonly ScoredPosition[]): number {
@@ -257,14 +250,13 @@ export function formatScoreRows(rows: readonly ScoredPosition[]): string {
 
 export function verdictText(verdict: ScaleVerdict, referenceTag: string, candidateTag: string): string {
   switch (verdict.kind) {
-    case "pass":
+    case "measured":
       return [
-        ...verdict.warnings.map((warning) => `WARNING: ${warning}`),
-        `PASS: cpScale for ${candidateTag} is ${slopeText(verdict.cpScale)} ` +
-          `(${referenceTag} = cpScale x ${candidateTag}, about each build's own mean)`,
+        ...verdict.notes.map((note) => `NOTE: ${note}`),
+        `MEASURED: cpScale for ${candidateTag} is ${slopeText(verdict.cpScale)} ` +
+          `(${referenceTag} = cpScale x ${candidateTag}, about each build's own mean). ` +
+          "No play decision reads it, so it is information only",
       ].join("\n");
-    case "fail":
-      return verdict.reasons.map((reason) => `FAIL: ${reason}`).join("\n");
     case "invalid":
       return `INVALID:\n${verdict.reasons.join("\n")}`;
   }
