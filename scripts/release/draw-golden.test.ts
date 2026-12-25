@@ -192,7 +192,8 @@ describe("comparing with the golden file", () => {
     expect(formatResults(results, pairResults(results)).split("\n")).toEqual([
       "id\texpect\tverdict\tgolden stone-view\tmeasured stone-view\tnote",
       "X3\tdecline\tdecline\tcp 110\tcp 110\t",
-      "S1\taccept\tdecline\tcp -40\tcp -40\texpected flip",
+      "S1\taccept\tdecline\tcp -40\tcp -40\t" +
+        "sentinel flipped, as only the 50-move scaling should make it: take it to Murphy",
       "P1a\taccept\taccept\tcp -181\tcp -181\t",
       "P1b\taccept\tdecline\tcp -173\tmate -2\tCHANGED",
       "pair P1a/P1b: not both cp, beyond 25 cp",

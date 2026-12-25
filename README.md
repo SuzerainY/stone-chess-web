@@ -75,7 +75,8 @@ A check shown without a command is run by a script that a tooling PR adds before
   - `--smoke <pairs>` plays that many pairs a level to test the setup, and decides nothing.
 - **Draw offers.** `npm run check:draws -- <work-dir>`. 20 fixed positions in [scripts/release/data/draw-offers.txt](scripts/release/data/draw-offers.txt), each with the visitor to move, run through the site's own rule in [src/play/draw-offer.ts](src/play/draw-offer.ts) after a `go nodes 50000` search from `ucinewgame`, against the golden file's accepts and declines. A search-only change can flip a verdict, so this runs for every release.
   - v0.3.0 must reproduce every golden score exactly, or the run is invalid (exit code 2). The check refuses a golden file whose scores do not give its verdicts, or that puts a score within 50 cp of the acceptance line, −30, outside the level endings, the sentinels and the opening.
-  - The two sentinels at halfmove clock 80 are expected to flip under the 50-move scaling, if v1.0.0 ships it: a flip is reported and passes, and so is a sentinel that holds.
+  - The two sentinels at halfmove clock 80 flip only under the 50-move scaling, which no release ships yet. A sentinel that holds passes. A flip is reported and passes, and goes to Murphy: without the scaling it is a real change of verdict.
+  - On v1.0.0, every verdict held, both sentinels included (S1 −40 → −80, S2 28 → 47 cp from Stone's side), and the pairs agree within 4 and 13 cp.
   - The colour-flipped pairs must score within 25 cp of each other from Stone's side; a sign error moves a score 350 cp or more.
   - Any other changed verdict fails the check (exit code 1) and goes to Angela.
 - **Browser games.** Real games at each level on a desktop. Then a Full strength 3+2 game and a Club game on a real phone, by hand, because CDP CPU throttling does not slow the engine's worker. A time loss, a frozen reply or an unanswered draw offer blocks the bump.
