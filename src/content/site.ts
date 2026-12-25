@@ -140,7 +140,7 @@ export const site: SiteContent = {
     body: [
       "Stone is in ",
       { label: "Phase 5 of the roadmap", href: roadmapAnchor },
-      ". Its latest release, v0.4.0, plays at about 2690 on the CCRL Blitz scale by our own estimate, about 190 points stronger than v0.3.0.",
+      ". Its latest release, v1.0.0, plays at about 2885 on the CCRL Blitz scale by our own estimate, about 200 points stronger than v0.4.0.",
     ],
   },
   download: {
@@ -261,7 +261,7 @@ export const site: SiteContent = {
           { label: "Moves tried in stages, the most promising first", state: "done" },
           { label: "Captures that lose material tried last", state: "done" },
           { label: "Its judgement of positions tuned on its own games (Texel tuning)", state: "done" },
-          { label: "Piece activity, king safety and pawn structure, tuned the same way", state: "pending" },
+          { label: "Piece activity, king safety and pawn structure, tuned the same way", state: "done" },
           { label: "Scores that fade towards a draw as the 50-move rule nears", state: "pending" },
           { label: "Our own opening book, free for anyone to use (CC0)", state: "pending" },
           { label: "Training positions from Stone's own games, scored by Stone", state: "pending" },
@@ -269,7 +269,7 @@ export const site: SiteContent = {
           { label: "Chess960 support, on Lichess too", state: "pending" },
           { label: "Several best lines at once, for analysis (MultiPV)", state: "pending" },
         ],
-        result: "v0.4.0: 2690\u00A0±\u00A032, estimated CCRL Blitz, from 1,250 games against five CCRL-rated engines",
+        result: "v1.0.0: 2885\u00A0±\u00A015, estimated CCRL Blitz, from 2,400 games against six CCRL-rated engines",
         target: "~2750–2850 with the finished hand-written evaluation (v1.0.0); ~2850–3000 with the first neural network (v2.0.0)",
       },
       {

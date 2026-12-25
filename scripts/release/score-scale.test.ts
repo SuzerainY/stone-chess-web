@@ -32,7 +32,6 @@ const rookEnding = "ending fen 7R/6kP/8/p4p2/r7/5K2/8/8 w - - 37 56";
 const rookEndingFen = "7R/6kP/8/p4p2/r7/5K2/8/8 w - - 0 56";
 const blackToMove = "middlegame fen 6k1/5ppp/8/8/8/8/5PPP/R5K1 b - - 4 40";
 
-const floorText = "add positions or take it to Angela and Murphy";
 
 function setPosition(source: string): SetPosition {
   const parsed = parsePositionLine(1, source);
@@ -180,36 +179,27 @@ describe("scaleOffsets", () => {
 });
 
 describe("scaleVerdict", () => {
-  test("passes with the overall slope when every phase agrees and opening and ending scale alike", () => {
+  test("measures the overall slope, with no notes, when every phase agrees and opening and ending scale alike", () => {
     const verdict = scaleVerdict(scaleFits(phasesShaped(agreeing, agreeing, agreeing)));
-    expect(verdict).toMatchObject({ kind: "pass", warnings: [] });
-    expect(verdict.kind === "pass" ? verdict.cpScale : 0).toBeCloseTo(1.1, 12);
+    expect(verdict).toMatchObject({ kind: "measured", notes: [] });
+    expect(verdict.kind === "measured" ? verdict.cpScale : 0).toBeCloseTo(1.1, 12);
   });
 
   test.each([
     [0.69, ["opening: r 0.69 is below 0.7, so the builds agree loosely"]],
     [0.51, ["opening: r 0.51 is below 0.7, so the builds agree loosely"]],
+    [0.49, ["opening: r 0.49 is below 0.5, so the builds rank these positions too differently for one scale"]],
     [0.71, []],
-  ])("passes a phase at r %f with warnings %o", (r, warnings) => {
+  ])("measures a phase at r %f with notes %o, because no play decision reads cpScale", (r, notes) => {
     const verdict = scaleVerdict(scaleFits(phasesShaped({ r, slope: 1.1 }, agreeing, agreeing)));
-    expect(verdict).toMatchObject({ kind: "pass", warnings });
+    expect(verdict).toMatchObject({ kind: "measured", notes });
   });
 
-  test("fails a phase whose builds rank the positions too differently", () => {
-    const verdict = scaleVerdict(scaleFits(phasesShaped(agreeing, { r: 0.49, slope: 1.1 }, agreeing)));
-    expect(verdict).toEqual({
-      kind: "fail",
-      reasons: [`builds rank these positions too differently for one scale in middlegame: ${floorText}`],
-    });
-  });
-
-  test("fails when the opening and ending slopes differ by more than 25%", () => {
+  test("notes, without failing, opening and ending slopes that differ by more than 25%", () => {
     const verdict = scaleVerdict(scaleFits(phasesShaped({ r: 0.9, slope: 1 }, agreeing, { r: 0.9, slope: 1.3 })));
-    expect(verdict).toEqual({
-      kind: "fail",
-      reasons: [
-        "the opening slope 1.000 and the ending slope 1.300 differ by more than 25%: take it to Angela and Murphy",
-      ],
+    expect(verdict).toMatchObject({
+      kind: "measured",
+      notes: ["the opening slope 1.000 and the ending slope 1.300 differ by more than 25%"],
     });
   });
 
@@ -254,11 +244,11 @@ describe("verdictText", () => {
 
   test.each([
     [
-      { kind: "pass", cpScale: 1.23456, warnings: [loose] } as const,
-      `WARNING: ${loose}\n` +
-        "PASS: cpScale for v1.0.0 is 1.235 (v0.3.0 = cpScale x v1.0.0, about each build's own mean)",
+      { kind: "measured", cpScale: 1.23456, notes: [loose] } as const,
+      `NOTE: ${loose}\n` +
+        "MEASURED: cpScale for v1.0.0 is 1.235 (v0.3.0 = cpScale x v1.0.0, about each build's own mean). " +
+        "No play decision reads it, so it is information only",
     ],
-    [{ kind: "fail", reasons: ["a", "b"] } as const, "FAIL: a\nFAIL: b"],
     [{ kind: "invalid", reasons: ["a", "b"] } as const, "INVALID:\na\nb"],
   ])("reports %o", (verdict, text) => {
     expect(verdictText(verdict, "v0.3.0", "v1.0.0")).toBe(text);
