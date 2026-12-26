@@ -1,17 +1,17 @@
 import { decodeCurrentGame, statusOfCurrentGame, type CurrentGame } from "./current-game";
 import { currentGameUrl, gameStreamUrl, jsonType, lastGamesUrl, ndjsonType, statusUrl, userUrl } from "./endpoints";
 import { userIdOf } from "./game";
-import { parseJson } from "./json";
+import { ratingAfterGame } from "./game-rating";
+import { isObject, parseJson } from "./json";
 import { decodeLastGame } from "./last-game";
 import { appendChunk } from "./ndjson";
-import { profileResultOf, type ProfileResult } from "./profile";
+import { lacksAPerf, profileResultOf, profileWith, type ProfileResult } from "./profile";
 import { decodeStatus, type BotStatus } from "./status";
 import { decodeStreamLine, type StreamLine } from "./stream-line";
 import { boardGameId, boardPly, reduceWatch, wantsGameLookup, wantsStream, type WatchEvent, type WatchState } from "./watch";
 
 export const pollIntervalMs = 10_000;
 export const failureWaitMs = 60_000;
-export const profileRefreshDelayMs = 5_000;
 export const firstReconnectMs = 2_000;
 
 const pollJitter = 0.2;
@@ -69,7 +69,8 @@ export function createWatcher(options: WatcherOptions): Watcher {
   let drops = 0;
   let resumeAt = 0;
   let lastGameChecked = false;
-  let profileMissing = !options.serverProfile.ok;
+  let profile = options.serverProfile;
+  let profileMissing = lacksAPerf(options.serverProfile);
 
   function dispatch(events: readonly WatchEvent[]): void {
     state = events.reduce(reduceWatch, state);
@@ -123,10 +124,14 @@ export function createWatcher(options: WatcherOptions): Watcher {
     return text === undefined ? undefined : parseJson(text);
   }
 
-  async function readCurrentGame(signal: AbortSignal): Promise<CurrentGame | undefined> {
-    const game = decodeCurrentGame(await fetchJson(currentGameUrl(options.username), signal), botId);
+  function noteCurrentGame(json: unknown): CurrentGame | undefined {
+    const game = decodeCurrentGame(json, botId);
     lastGameChecked ||= game !== undefined && game.kind !== "ongoing";
     return game;
+  }
+
+  async function readCurrentGame(signal: AbortSignal): Promise<CurrentGame | undefined> {
+    return noteCurrentGame(await fetchJson(currentGameUrl(options.username), signal));
   }
 
   async function readLastGame(signal: AbortSignal): Promise<CurrentGame | undefined> {
@@ -243,13 +248,21 @@ export function createWatcher(options: WatcherOptions): Watcher {
     return streaming(gameId, failureWaitMs);
   }
 
-  function lastGameRated(): boolean {
-    const { lastGame, finishedGameId } = state;
-    return lastGame !== undefined && lastGame.head.id === finishedGameId && lastGame.head.rated;
+  function showProfile(next: ProfileResult): void {
+    profile = next;
+    options.onProfile(next);
+  }
+
+  function updateRating(game: unknown): void {
+    const rating = isObject(game) ? ratingAfterGame(game, botId) : undefined;
+    if (rating !== undefined) {
+      showProfile(profileWith(profile, rating.perf, rating.rating));
+    }
   }
 
   async function readFinalGame(signal: AbortSignal): Promise<Next> {
-    const game = await readCurrentGame(signal);
+    const json = await fetchJson(currentGameUrl(options.username), signal);
+    const game = noteCurrentGame(json);
     if (signal.aborted) {
       return polling(0);
     }
@@ -257,29 +270,23 @@ export function createWatcher(options: WatcherOptions): Watcher {
       backOff();
     } else {
       dispatch([currentGameEvent(game)]);
+      updateRating(json);
     }
-    return lastGameRated() ? { step: refreshProfile, delayMs: profileRefreshDelayMs } : polling(nextPollMs());
+    return polling(nextPollMs());
   }
 
-  async function readProfile(signal: AbortSignal, after: () => Next): Promise<Next> {
+  async function fillMissingProfile(signal: AbortSignal): Promise<Next> {
     const result = profileResultOf(await fetchJson(userUrl(options.username), signal));
     if (signal.aborted) {
       return polling(0);
     }
+    profileMissing = false;
     if (result.ok) {
-      options.onProfile(result);
+      showProfile(result);
     } else {
       backOff();
     }
-    return after();
-  }
-
-  const refreshProfile: Step = (signal) => readProfile(signal, () => polling(nextPollMs()));
-
-  async function fillMissingProfile(signal: AbortSignal): Promise<Next> {
-    const next = await readProfile(signal, () => polling(0));
-    profileMissing = signal.aborted;
-    return next;
+    return polling(0);
   }
 
   const firstStep = (): Next => (profileMissing ? { step: fillMissingProfile, delayMs: 0 } : polling(0));
