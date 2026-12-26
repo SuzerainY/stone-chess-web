@@ -3,7 +3,7 @@ import { readFileSync } from "node:fs";
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 
 import { decodeCurrentGame } from "./current-game";
-import type { ProfileResult } from "./profile";
+import { profileResultOf, profileUnavailable, type ProfileResult } from "./profile";
 import type { FinishedGame } from "./shown-game";
 import { boardPly, watchStateFrom, type WatchState } from "./watch";
 import {
@@ -31,6 +31,7 @@ const liveGame = fixture("live-game.ndjson");
 const userJson = text("user.json");
 const exportedGame = text("current-game-finished.json");
 const lastGames = text("last-games.ndjson");
+const shownProfile = profileResultOf(JSON.parse(userJson));
 
 function serverLastGame(): FinishedGame {
   const reading = decodeCurrentGame(JSON.parse(exportedGame), "stonechessgo");
@@ -119,9 +120,10 @@ type Harness = {
 type HarnessOptions = {
   readonly latencyMs?: (call: number) => number;
   readonly lastGame?: FinishedGame;
+  readonly serverProfile?: ProfileResult;
 };
 
-function harness(handler: Handler, { latencyMs = () => 0, lastGame }: HarnessOptions = {}): Harness {
+function harness(handler: Handler, { latencyMs = () => 0, lastGame, serverProfile = shownProfile }: HarnessOptions = {}): Harness {
   const calls: Harness["calls"] = [];
   const states: WatchState[] = [];
   const profiles: ProfileResult[] = [];
@@ -158,6 +160,7 @@ function harness(handler: Handler, { latencyMs = () => 0, lastGame }: HarnessOpt
     initialState,
     onChange: (state) => states.push(state),
     onProfile: (result) => profiles.push(result),
+    serverProfile,
   });
   return {
     watcher,
@@ -346,6 +349,62 @@ describe("polling", () => {
     expect(h.calls).toHaveLength(2);
     await vi.advanceTimersByTimeAsync(1);
     expect(h.callsTo(lastGamesPath)).toEqual([0, failureWaitMs]);
+  });
+});
+
+describe("a profile the server could not read", () => {
+  const missing = { serverProfile: profileUnavailable };
+  const userCalls = (h: Harness) => urlKinds(h).filter((kind) => kind === "user").length;
+
+  test("reads the profile from the browser first, shows it, and then polls at once", async () => {
+    const h = begin(route({ status: () => statusReply() }), missing);
+    await settle();
+    expect(urlKinds(h)).toEqual(["user", "status", "last"]);
+    expect(h.profiles).toMatchObject([{ ok: true, profile: { perfs: { blitz: {} } } }]);
+    expect(h.callsTo(statusPath)).toEqual([0]);
+  });
+
+  test("never reads the profile at the start when the server's profile was shown", async () => {
+    const h = begin(route({ status: () => statusReply() }));
+    await vi.advanceTimersByTimeAsync(pollIntervalMs);
+    expect(userCalls(h)).toBe(0);
+    expect(h.profiles).toEqual([]);
+  });
+
+  test("reads it once a visit, not again when the tab is shown again", async () => {
+    const h = begin(route({ status: () => statusReply() }), missing);
+    await settle();
+    h.watcher.setVisible(false);
+    h.watcher.setVisible(true);
+    await settle();
+    expect(userCalls(h)).toBe(1);
+  });
+
+  test("keeps the unavailable text when the browser's read fails too, and waits a full minute before polling", async () => {
+    const h = begin(
+      route({ status: () => statusReply(), user: () => json({ error: "Too many requests" }, 429) }),
+      missing,
+    );
+    await vi.advanceTimersByTimeAsync(failureWaitMs - 1);
+    expect(h.callsTo(statusPath)).toEqual([]);
+    await vi.advanceTimersByTimeAsync(1);
+    expect(h.callsTo(statusPath)).toEqual([failureWaitMs]);
+    expect(h.profiles).toEqual([]);
+    h.watcher.setVisible(false);
+    h.watcher.setVisible(true);
+    await settle();
+    expect(userCalls(h)).toBe(1);
+  });
+
+  test("reads it again on the next show when the tab was hidden before the read finished", async () => {
+    const h = begin(route({ status: () => statusReply() }), { ...missing, latencyMs: (call) => (call === 1 ? 1_000 : 0) });
+    await vi.advanceTimersByTimeAsync(500);
+    h.watcher.setVisible(false);
+    await settle();
+    h.watcher.setVisible(true);
+    await settle();
+    expect(urlKinds(h).slice(0, 3)).toEqual(["user", "user", "status"]);
+    expect(h.profiles).toMatchObject([{ ok: true }]);
   });
 });
 
