@@ -87,6 +87,12 @@ describe("startUci", () => {
     await expect(engine.newGame()).rejects.toThrow(/no answer to "isready" in 300 ms/);
   });
 
+  test("gives the handshake the full answer time, so a slow start is not timed out", async () => {
+    const engine = await fake({ uciDelayMs: 600 }, 300);
+    await expect(engine.newGame()).resolves.toBeUndefined();
+    await engine.close();
+  });
+
   test("treats a line nobody asked for as a broken protocol", async () => {
     const engine = await fake({ chatter: true });
     await expect(engine.newGame()).rejects.toThrow(/unexpected line "info string unasked"/);

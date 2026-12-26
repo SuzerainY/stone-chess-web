@@ -28,7 +28,7 @@ const levelGos: Readonly<Record<OfferedLevelId, ReadonlySet<string>>> = {
   beginner: horizonGos("beginner"),
   casual: horizonGos("casual"),
   club: new Set(["go movetime 3000 nodes 260"]),
-  strongClub: new Set(["go movetime 3000 nodes 6000"]),
+  strongClub: new Set(["go movetime 3000 nodes 4000"]),
   full: new Set(["go movetime 3000"]),
 };
 

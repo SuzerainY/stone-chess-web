@@ -1,8 +1,8 @@
 {
   "repository": "https://github.com/SuzerainY/stone-chess-go",
-  "tag": "v0.4.0",
-  "benchNodes": 2964556,
-  "goToolchain": "go1.27.5",
-  "wasmSha256": "52d6e5e655637f56235e63963e3f8922fa5d0001ec9a7866d3b0357e24082be2",
+  "tag": "v1.0.0",
+  "benchNodes": 2388584,
+  "goToolchain": "go1.27.4",
+  "wasmSha256": "c82f33b51e9e1489d591e8483ba330fe67bbe6f7c2e170f974a18a514c247bf3",
   "wasmExecSha256": "0c949f4996f9a89698e4b5c586de32249c3b69b7baadb64d220073cc04acba14"
 }

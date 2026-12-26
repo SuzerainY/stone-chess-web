@@ -16,30 +16,39 @@ export const snapshotUserAgent = `${site.url} (+https://github.com/SuzerainY/sto
 
 const requestTimeoutMs = 4000;
 
+export type CacheLifetime = { readonly stale: number; readonly revalidate: number; readonly expire: number };
+
+export const profileLife: CacheLifetime = { stale: 300, revalidate: 300, expire: 3600 };
+export const unavailableProfileLife: CacheLifetime = { stale: 300, revalidate: 60, expire: 3600 };
+
+export function profileCacheLife(profile: ProfileResult): CacheLifetime {
+  return profile.ok ? profileLife : unavailableProfileLife;
+}
+
 async function fetchText(fetcher: typeof fetch, url: string, accept: string): Promise<string | undefined> {
   try {
     const response = await fetcher(url, {
       headers: { Accept: accept, "User-Agent": snapshotUserAgent },
       signal: AbortSignal.timeout(requestTimeoutMs),
     });
-    return response.ok ? await response.text() : undefined;
-  } catch {
+    if (!response.ok) {
+      console.warn(`lichess: HTTP ${response.status} from ${url}`);
+      return undefined;
+    }
+    return await response.text();
+  } catch (error) {
+    console.warn(`lichess: no answer from ${url}: ${String(error)}`);
     return undefined;
   }
 }
 
-async function readProfile(fetcher: typeof fetch, username: string): Promise<ProfileResult> {
+export async function readProfile(fetcher: typeof fetch, username: string): Promise<ProfileResult> {
   const text = await fetchText(fetcher, userUrl(username), jsonType);
   return profileResultOf(text === undefined ? undefined : parseJson(text));
 }
 
-async function readLastGame(fetcher: typeof fetch, username: string): Promise<FinishedGame | undefined> {
+export async function readLastGame(fetcher: typeof fetch, username: string): Promise<FinishedGame | undefined> {
   const text = await fetchText(fetcher, lastGamesUrl(username), ndjsonType);
   const reading = text === undefined ? undefined : decodeLastGame(text, userIdOf(username));
   return reading?.kind === "finished" ? reading.game : undefined;
-}
-
-export async function readSnapshot(username: string, fetcher: typeof fetch): Promise<LichessSnapshot> {
-  const profile = await readProfile(fetcher, username);
-  return { profile, lastGame: await readLastGame(fetcher, username) };
 }

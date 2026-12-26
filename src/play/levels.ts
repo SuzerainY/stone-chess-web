@@ -8,7 +8,7 @@ export type PlainStrength = { readonly kind: "nodeLimit"; readonly nodes: number
 
 export type Strength = PlainStrength | HorizonStrength;
 
-const levelNodeLimits = { club: 260, strongClub: 6_000 } as const;
+const levelNodeLimits = { club: 260, strongClub: 4_000 } as const;
 
 export function byLevel<T>(value: (level: LevelId) => T): Readonly<Record<LevelId, T>> {
   return {
@@ -37,8 +37,8 @@ export const horizonStrengths: Readonly<Record<HorizonLevelId, HorizonStrength>>
   casual: {
     kind: "horizon",
     shares: [
-      { horizon: 0, share: 0.09 },
-      { horizon: 1, share: 0.91 },
+      { horizon: 0, share: 0.12 },
+      { horizon: 1, share: 0.88 },
     ],
     topMoves: 4,
     temperatureCp: 40,

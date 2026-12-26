@@ -19,6 +19,7 @@ export function useLichessWatch(snapshot: LichessSnapshot): LichessWatch {
   const [initialState] = useState(() => watchStateFrom(snapshot.lastGame));
   const [state, setState] = useState(initialState);
   const [profile, setProfile] = useState(snapshot.profile);
+  const [serverProfile] = useState(snapshot.profile);
 
   useEffect(() => {
     const watcher = createWatcher({
@@ -28,6 +29,7 @@ export function useLichessWatch(snapshot: LichessSnapshot): LichessWatch {
       initialState,
       onChange: setState,
       onProfile: setProfile,
+      serverProfile,
     });
     const sync = () => watcher.setVisible(isVisible());
     const hide = () => watcher.setVisible(false);
@@ -41,7 +43,7 @@ export function useLichessWatch(snapshot: LichessSnapshot): LichessWatch {
       window.removeEventListener("pagehide", hide);
       watcher.stop();
     };
-  }, [initialState]);
+  }, [initialState, serverProfile]);
 
   return { state, profile };
 }
