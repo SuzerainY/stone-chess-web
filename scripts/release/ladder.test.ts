@@ -82,7 +82,7 @@ describe("shallowShares", () => {
   });
 
   test.each([
-    ["casual", 0.09],
+    ["casual", 0.12],
     ["beginner", 0.21],
   ] as const)("gives %s's committed shares at its confirmed share %s", (level, shallow) => {
     expect(shallowShares(shallow)).toEqual(horizonStrengths[level].shares);

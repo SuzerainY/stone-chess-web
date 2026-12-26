@@ -37,8 +37,8 @@ export const horizonStrengths: Readonly<Record<HorizonLevelId, HorizonStrength>>
   casual: {
     kind: "horizon",
     shares: [
-      { horizon: 0, share: 0.09 },
-      { horizon: 1, share: 0.91 },
+      { horizon: 0, share: 0.12 },
+      { horizon: 1, share: 0.88 },
     ],
     topMoves: 4,
     temperatureCp: 40,
