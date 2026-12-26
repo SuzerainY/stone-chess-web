@@ -23,6 +23,7 @@ export type WatcherOptions = {
   readonly initialState: WatchState;
   readonly onChange: (state: WatchState) => void;
   readonly onProfile: (result: ProfileResult) => void;
+  readonly serverProfile: ProfileResult;
 };
 
 export type Watcher = {
@@ -68,6 +69,7 @@ export function createWatcher(options: WatcherOptions): Watcher {
   let drops = 0;
   let resumeAt = 0;
   let lastGameChecked = false;
+  let profileMissing = !options.serverProfile.ok;
 
   function dispatch(events: readonly WatchEvent[]): void {
     state = events.reduce(reduceWatch, state);
@@ -259,7 +261,7 @@ export function createWatcher(options: WatcherOptions): Watcher {
     return lastGameRated() ? { step: refreshProfile, delayMs: profileRefreshDelayMs } : polling(nextPollMs());
   }
 
-  async function refreshProfile(signal: AbortSignal): Promise<Next> {
+  async function readProfile(signal: AbortSignal, after: () => Next): Promise<Next> {
     const result = profileResultOf(await fetchJson(userUrl(options.username), signal));
     if (signal.aborted) {
       return polling(0);
@@ -269,8 +271,18 @@ export function createWatcher(options: WatcherOptions): Watcher {
     } else {
       backOff();
     }
-    return polling(nextPollMs());
+    return after();
   }
+
+  const refreshProfile: Step = (signal) => readProfile(signal, () => polling(nextPollMs()));
+
+  async function fillMissingProfile(signal: AbortSignal): Promise<Next> {
+    const next = await readProfile(signal, () => polling(0));
+    profileMissing = signal.aborted;
+    return next;
+  }
+
+  const firstStep = (): Next => (profileMissing ? { step: fillMissingProfile, delayMs: 0 } : polling(0));
 
   function hide(): void {
     visible = false;
@@ -289,7 +301,7 @@ export function createWatcher(options: WatcherOptions): Watcher {
       if (next) {
         visible = true;
         lastGameChecked = false;
-        schedule(polling(0));
+        schedule(firstStep());
       }
     },
     stop: hide,
