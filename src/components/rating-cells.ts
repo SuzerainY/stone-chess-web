@@ -11,7 +11,7 @@ type StatsCopy = LichessContent["stats"];
 export function ratingCells(profile: Profile, copy: StatsCopy): readonly RatingCell[] {
   return shownPerfs.flatMap((perf) => {
     const rating = profile.perfs[perf];
-    if (rating === undefined || rating.games === 0) {
+    if (rating === undefined) {
       return [];
     }
     return [{ label: copy.perfLabels[perf], value: rating.provisional ? copy.provisional : String(rating.rating) }];

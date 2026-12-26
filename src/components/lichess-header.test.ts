@@ -9,7 +9,7 @@ import type { Presence } from "@/lichess/watch";
 
 const heading = lichessContent.live.heading;
 const profiles: Readonly<Record<string, ProfileResult>> = {
-  rated: { ok: true, profile: { perfs: { blitz: { rating: 1893, games: 93, provisional: false } } } },
+  rated: { ok: true, profile: { perfs: { blitz: { rating: 1893, provisional: false } } } },
   unrated: { ok: true, profile: { perfs: {} } },
   unavailable: profileUnavailable,
 };
