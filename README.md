@@ -117,6 +117,12 @@ A check shown without a command is run by a script that a tooling PR adds before
     | Club | v0.3.0, 400 nodes | 6.92 | 4.26 | 5.20 | 67.2% / 21.9% / 10.9% |
     | Strong club | v0.4.0, 5,978 nodes | 2.71 | 2.68 | 3.66 | 51.8% / 22.6% / 25.6% |
     | Strong club | v0.3.0, 10,000 nodes | 2.85 | 2.52 | 3.34 | 48.0% / 27.2% / 24.8% |
+  - On v1.0.0, the error profile passed: Murphy found that neither trigger fired. It ran `gamereview match` on the first 200 games of Strong club's confirmation, at the v0.4.0 settings. Its games were played at 4,019 nodes, which stand in for 4,000. Club kept its limit and was not profiled. Rates are per 40 moves within ±400 cp:
+
+    | Level | Build | Blunders | Mistakes | Inaccuracies | Blunder share, phase 24–17 / 16–9 / 8–0 |
+    |---|---|---|---|---|---|
+    | Strong club | v1.0.0, 4,019 nodes | 3.02 | 2.69 | 3.70 | 57.0% / 24.5% / 18.5% |
+    | Strong club | v0.3.0, 10,000 nodes | 2.87 | 2.57 | 3.83 | 52.5% / 30.2% / 17.3% |
 - **Beginner and Casual as UCI engines.** `npm run -s level:engine -- --level <beginner|casual> [--shares <horizon>:<share>,...] --stone <stone binary>` plays the level over UCI on stdin and stdout with the site's own horizon picker, [src/play/horizon-pick.ts](src/play/horizon-pick.ts), so that fastchess can match it against other engines. Calibrating the two levels is a check of its own.
   - It runs the native build of the pinned tag, checked by its UCI name, with the site's desktop options. Its scores are the browser's: the native and wasm builds' bench node counts are equal, and the picker sends only `go depth D`.
   - Every legal move is searched from the opponent's side with the full game history, as on the site. The level ignores the clocks and `go`'s limits, and plays an only move without a search. It does not use the opening table, since a match starts from a book's openings.
@@ -133,6 +139,7 @@ A check shown without a command is run by a script that a tooling PR adds before
   - **Confirmation:** the rounded share on openings the bracket did not play, `--start 601 --games 800`. Then `npm run fit:ladder -- --confirm <confirmation points.tsv> <bracket points.tsv>...` passes (exit code 0) when Δ is within 50 Elo of the target and the confirmation's 95% interval holds the fit's prediction. A miss prints the refit with the confirmation's point, to confirm on unused openings.
   - **Calibrated values** (v0.4.0, 2026-12-21): Casual s 0.09, with a slope of −1,641 Elo a unit of share; Beginner s 0.21, with a slope of −689 (95%: −1,193 to −184) that is poorly known, and the knob may flatten above about 0.2.
   - **Calibrated values** (v1.0.0, 2026-12-25): Casual s 0.12. Its drift match measured −195.8 Elo over 1,400 games at 0.09, 54 above the target; the bracket at 0.09, 0.12 and 0.15 fits −1,770 Elo a unit of share (95%: −2,778 to −763) and crosses −250 at 0.118 (0.104 to 0.132), and the confirmation at 0.12 on openings 601 to 1000 measured −254.7 Elo (95%: −284.6 to −227.8).
+  - On v1.0.0, Beginner keeps s 0.21: against Casual at 0.12 it measured −227.6 Elo (95%: −260.1 to −198.2) over 600 games on openings 1 to 300, 22 from the target. Its drift match, against Casual at 0.09, had measured −260.5.
   - **Re-setting a level:** the first guess is s − Δ/slope, where Δ is the level's measured offset from its target, then a bracket of ±0.03 around it for Casual and ±0.05 for Beginner. If Beginner must play weaker and a higher s stops moving the result, take it to Murphy: T is its next knob, never the family.
   - Then the error profile, `gamereview match` on the games of each confirmation or re-check at the v0.4.0 settings: Stockfish 19 at 250,000 nodes a move, rechecks at 2,500,000, material phases 24–17 / 16–9 / 8–0, and rates per 40 moves within ±400 cp. Each level must blunder more often than its opponent in the same games: Casual at least 1.2 times as often as Club, and Beginner more often than Casual. Murphy reads the blunders for style.
   - **Blunder rates compare only within the same games.** An opponent's rate falls in lopsided games, because it spends them ahead: v0.3.0 at 400 nodes blundered 6.92 times per 40 moves against v0.4.0's Club, but 5.38 against Casual. A rate from one profile is never set against a rate from another.
@@ -146,6 +153,26 @@ A check shown without a command is run by a script that a tooling PR adds before
     | Beginner against Casual | Beginner | 1,225 | 8.69 | 4.24 | 4.44 | 1.54× (about 1.26–1.88) |
     | | Casual | 1,159 | 5.63 | 4.21 | 4.52 | |
 
+  - On v1.0.0, the levels' error profile passed. It ran on the first 100 games of Casual's confirmation at 0.12 and the first 200 of Beginner's re-check against it. Rates are per 40 moves within ±400 cp:
+
+    | Games | Player | Moves within ±400 | Blunders | Mistakes | Inaccuracies | Blunder ratio, 95% |
+    |---|---|---|---|---|---|---|
+    | Casual against v0.3.0 at 400 nodes | Casual | 1,315 | 7.85 | 4.17 | 4.20 | 1.43× (about 1.18–1.74) |
+    | | v0.3.0, 400 nodes | 1,256 | 5.48 | 4.04 | 4.62 | |
+    | Beginner against Casual | Beginner | 2,546 | 8.64 | 4.63 | 4.85 | 1.29× (about 1.14–1.47) |
+    | | Casual | 2,466 | 6.70 | 4.74 | 4.64 | |
+
+  - On v1.0.0, a scan of every picker game found no missed mate in 1 and no walk into a mate in 1 that another move avoided:
+
+    | Run | Games | Missed own mate in 1 | Walked into an avoidable mate in 1 |
+    |---|---|---|---|
+    | Casual's drift match, at 0.09 | 1,400 | 0 | 0 |
+    | Beginner's drift match, against Casual at 0.09 | 600 | 0 | 0 |
+    | Casual's bracket, at 0.09, 0.12 and 0.15 | 1,200 | 0 | 0 |
+    | Casual's confirmation, at 0.12 | 800 | 0 | 0 |
+    | Beginner's re-check, against Casual at 0.12 | 600 | 0 | 0 |
+
+  - Murphy's style read on v1.0.0: the style matches the labels.
   - Murphy's style read: greed (taking defended material and losing the capturer) and attacked pieces left unsaved rise the most from Club to Casual to Beginner, and missed tactics remain the largest kind of blunder at every level.
   - **Tuning Beginner's style:** if Beginner proves too solid tactically, raise its h0 share and tighten T at equal Elo, and confirm the pair with one bracket. Never change the family.
 
