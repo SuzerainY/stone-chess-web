@@ -107,6 +107,8 @@ A check shown without a command is run by a script that a tooling PR adds before
   - Club's new N must also pass Club's floor in the depth check.
   - On v0.4.0, Club is 260 nodes, at its floor: 8 of the 30 middlegame positions complete depth 2 there. Its bracket crosses 0 at about 213 nodes, below the floor, so Club takes the lowest N that passes it. The next evaluation change is expected to push Club below its floor, and then Club needs the horizon picker.
   - On v0.4.0, Strong club is 6,000 nodes, the fit's 5,978 rounded within the crossing's 95% interval, 5,755 to 6,210.
+  - On v1.0.0, Club keeps 260 nodes: its drift match measured Δ +28.7 Elo (95%: −3.9 to +61.9). Its floor is still 260 nodes: 9 of the 30 middlegame positions complete depth 2 there, 6 at 240, 3 at 220 and 2 at 200, so the next drift match that finds Club too strong moves it to the horizon picker.
+  - On v1.0.0, Strong club is 4,000 nodes, the fit's 4,019 rounded within the crossing's 95% interval, 3,860 to 4,184. Its drift match measured Δ +124.0 Elo at 6,000; the bracket at 2,900, 3,600 and 4,400 nodes fits +209 Elo a doubling, and the confirmation at 4,019 measured −1.9 Elo (95%: −16.1 to +12.3).
   - On v0.4.0, the error profile passed: Murphy found that neither trigger fired. It ran `gamereview match` on the first 200 games of each confirmation, with Stockfish 19 at 250,000 nodes a move and rechecks at 2,500,000. Strong club's games were played at 5,978 nodes, which stand in for 6,000. Rates are per 40 moves within ±400 cp:
 
     | Level | Build | Blunders | Mistakes | Inaccuracies | Blunder share, phase 24–17 / 16–9 / 8–0 |

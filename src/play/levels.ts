@@ -8,7 +8,7 @@ export type PlainStrength = { readonly kind: "nodeLimit"; readonly nodes: number
 
 export type Strength = PlainStrength | HorizonStrength;
 
-const levelNodeLimits = { club: 260, strongClub: 6_000 } as const;
+const levelNodeLimits = { club: 260, strongClub: 4_000 } as const;
 
 export function byLevel<T>(value: (level: LevelId) => T): Readonly<Record<LevelId, T>> {
   return {
