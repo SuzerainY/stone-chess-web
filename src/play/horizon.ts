@@ -28,7 +28,7 @@ export const glanceShareOfH1 = 0.1;
 
 export const seenBlunderCp = 200;
 
-const pieceCp: Readonly<ByRole<number>> = { pawn: 100, knight: 300, bishop: 300, rook: 500, queen: 900, king: 0 };
+export const pieceCp: Readonly<ByRole<number>> = { pawn: 100, knight: 300, bishop: 300, rook: 500, queen: 900, king: 0 };
 
 function mapNonEmpty<T, U>(items: NonEmpty<T>, map: (item: T) => U): NonEmpty<U> {
   const [first, ...rest] = items;
@@ -93,10 +93,12 @@ function clampCp(cp: number): number {
   return Math.min(scoreClampCp, Math.max(-scoreClampCp, cp));
 }
 
+export function sideMaterialCp(position: Chess, color: Color): number {
+  return ROLES.reduce((sum, role) => sum + pieceCp[role] * position.board.pieces(color, role).size(), 0);
+}
+
 export function materialCp(position: Chess, side: Color): number {
-  const count = (color: Color) =>
-    ROLES.reduce((sum, role) => sum + pieceCp[role] * position.board.pieces(color, role).size(), 0);
-  return count(side) - count(opposite(side));
+  return sideMaterialCp(position, side) - sideMaterialCp(position, opposite(side));
 }
 
 function isMateCp(cp: number): boolean {
