@@ -10,6 +10,8 @@ const stoneRelease = fileURLToPath(new URL("./stone-release.sh", import.meta.url
 
 const identity = ["-c", "user.name=test", "-c", "user.email=test@example.invalid"];
 
+const spawningTestTimeoutMs = 30_000;
+
 const folders: string[] = [];
 
 afterEach(() => {
@@ -44,5 +46,5 @@ describe("clone_stone", () => {
     const repository = repositoryTagged(["v1.0.0-rc.1", "v1.0.0"]);
     const clone = cloneStone(repository, "v1.0.0-rc.1");
     expect(git(clone, "tag").trim()).toBe("v1.0.0-rc.1");
-  });
+  }, spawningTestTimeoutMs);
 });
