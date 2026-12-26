@@ -5,7 +5,6 @@ import type { ByColor, NormalMove } from "chessops/types";
 import { playContent } from "@/content/play";
 import type { Engine, SearchOutcome } from "@/engine/engine";
 import { positionCommand } from "@/engine/uci";
-import { legalMoveCount } from "@/game/moves";
 import type { Line } from "@/game/rules";
 import { nodesAlong, type Path } from "@/game/tree";
 
@@ -35,7 +34,7 @@ import {
 } from "./game";
 import { levelStrengths } from "./levels";
 import { openingPositions } from "./opening-variety";
-import { isRecapture, replyDelayMs, type ReplyTiming } from "./pacing";
+import { replyDelayMs, replyFacts, type ReplyTiming } from "./pacing";
 import { seededRandom } from "./random";
 import { outcomeFor, withOutcome, type PlayRecord } from "./record";
 import { endSentence } from "./result-text";
@@ -183,11 +182,13 @@ export function createPlayController(deps: PlayDependencies): PlayController {
   }
 
   function replyTiming(game: PlayGame, current: StoneReply, now: number): ReplyTiming {
-    const stoneColor = game.settings.stoneColor;
+    const clock = game.clock;
     return {
       searchMs: now - current.startedAt,
-      stoneRemainingMs: game.clock === undefined ? undefined : remainingMs(game.clock, stoneColor, now),
-      topUpOnly: game.clock !== undefined && levelStrengths[game.settings.level].kind === "full",
+      clock:
+        clock === undefined
+          ? undefined
+          : { remainingMs: remainingMs(clock, game.settings.stoneColor, now), incrementMs: clock.control.incrementMs },
     };
   }
 
@@ -199,13 +200,9 @@ export function createPlayController(deps: PlayDependencies): PlayController {
       update({ engine: "failed" });
       return;
     }
-    const lastMove = nodesAlong(game.tree, game.path).at(-1)?.move;
-    const facts = {
-      legalMoves: legalMoveCount(line.current),
-      recapture: isRecapture(line, lastMove, move),
-      scoreGapCp: undefined,
-    };
-    const delay = replyDelayMs(facts, replyTiming(game, current, deps.now()), random());
+    const strength = levelStrengths[game.settings.level];
+    const facts = replyFacts(strength, line, nodesAlong(game.tree, game.path).at(-1)?.move, move);
+    const delay = replyDelayMs(strength, facts, replyTiming(game, current, deps.now()), random());
     current.cancelPacing = deps.after(delay, () => {
       if (job === current && view.game !== undefined) {
         job = undefined;

@@ -64,26 +64,23 @@ export function nodeLimit(strength: Strength): number | undefined {
   }
 }
 
-export type ReplyPacing = {
-  readonly minMs: number;
-  readonly maxMs: number;
-  readonly quickMs: number;
-  readonly fewMoves: number;
-  readonly manyMoves: number;
-  readonly closeGapCp: number;
-  readonly clearGapCp: number;
-  readonly complexityShare: number;
-  readonly clockFraction: number;
+export type ReplyKind = "mating" | "obvious" | "converting" | "opening" | "middlegame" | "ending";
+
+export type WaitBand = { readonly minMs: number; readonly maxMs: number };
+
+export const replyWaits: Readonly<Record<ReplyKind, WaitBand>> = {
+  mating: { minMs: 1_000, maxMs: 2_000 },
+  obvious: { minMs: 500, maxMs: 1_000 },
+  converting: { minMs: 1_000, maxMs: 1_500 },
+  opening: { minMs: 1_000, maxMs: 2_000 },
+  middlegame: { minMs: 2_000, maxMs: 5_000 },
+  ending: { minMs: 1_000, maxMs: 2_500 },
 };
 
-export const replyPacing: ReplyPacing = {
-  minMs: 600,
-  maxMs: 1_500,
-  quickMs: 300,
-  fewMoves: 10,
-  manyMoves: 40,
-  closeGapCp: 20,
-  clearGapCp: 100,
-  complexityShare: 0.5,
-  clockFraction: 40,
+export const replyPacing = { openingMoves: 6, clockFraction: 40, incrementShare: 0.8 } as const;
+
+export const pacedStrengths: Readonly<Record<Strength["kind"], boolean>> = {
+  horizon: true,
+  nodeLimit: true,
+  full: false,
 };

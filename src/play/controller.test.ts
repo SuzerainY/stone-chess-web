@@ -9,7 +9,7 @@ import { nodesAlong } from "@/game/tree";
 
 import { createPlayController, type PlayController } from "./controller";
 import { drawCheckGo } from "./draw-offer";
-import { replyPacing, type LevelId } from "./levels";
+import { replyWaits, type LevelId } from "./levels";
 import { nodeKey, tableMoves } from "./opening-table";
 import { openingPositions } from "./opening-variety";
 import { decodeRecord, type PlayRecord } from "./record";
@@ -111,7 +111,8 @@ describe("the play controller", () => {
     await flush();
     expect(sans(h.controller)).toEqual(["e4"]);
     expect(h.timers).toHaveLength(1);
-    expect(h.timers[0]?.ms).toBeGreaterThanOrEqual(600);
+    expect(h.timers[0]?.ms).toBeGreaterThanOrEqual(replyWaits.middlegame.minMs);
+    expect(h.timers[0]?.ms).toBeLessThan(replyWaits.middlegame.maxMs);
     h.timers[0]?.task();
     expect(sans(h.controller)).toEqual(["e4", "e5"]);
     expect(h.controller.view().announcement).toBe("Stone played e5.");
@@ -136,6 +137,42 @@ describe("the play controller", () => {
     expect(h.restarts()).toBe(0);
     h.timers[0]?.task();
     expect(sans(h.controller)).toEqual(["e4"]);
+  });
+
+  test.each([
+    ["the player leaves", (controller: PlayController) => controller.leave()],
+    ["the player takes back", (controller: PlayController) => controller.takeBack()],
+    [
+      "a new game starts",
+      (controller: PlayController) =>
+        controller.start({ stoneColor: "black", level: "club", control: "3+2" }, pastTheOpening),
+    ],
+  ])("cancels a paced reply when %s", async (_, act) => {
+    h.controller.move(e2e4);
+    h.answer({ kind: "move", move: e7e5, score: undefined });
+    await flush();
+    act(h.controller);
+    expect(h.timers[0]?.cancelled).toBe(true);
+    expect(h.restarts()).toBe(0);
+    h.timers[0]?.task();
+    expect(sans(h.controller)).not.toContain("e5");
+  });
+
+  test("caps the wait at a fortieth of Stone's time left and 0.8 of its increment", async () => {
+    h.controller.move(e2e4);
+    h.answer({ kind: "move", move: e7e5, score: undefined });
+    await flush();
+    h.timers[0]?.task();
+    h.controller.move(g1f3);
+    h.setNow(171_000);
+    h.answer({ kind: "move", move: { from: parseSquare("b8"), to: parseSquare("c6") }, score: undefined });
+    await flush();
+    expect(h.timers[1]?.ms).toBe(0);
+    h.timers[1]?.task();
+    h.controller.move({ from: parseSquare("f1"), to: parseSquare("b5") });
+    h.answer({ kind: "move", move: { from: parseSquare("a7"), to: parseSquare("a6") }, score: undefined });
+    await flush();
+    expect(h.timers[2]?.ms).toBe(12_000 / 40 + 0.8 * 2_000);
   });
 
   test("records the result once, under the game's level", () => {
@@ -244,20 +281,31 @@ describe("Stone's opening moves", () => {
     return last === undefined ? undefined : makeUci(last);
   }
 
-  test.each(["club", "strongClub", "full"] as const)(
-    "plays %s's reply to 1.e4 from the opening table, without a search, after the usual pacing",
+  async function tableReply(level: LevelId): Promise<Timer | undefined> {
+    const h = harness();
+    h.controller.start({ stoneColor: "black", level, control: "3+2" }, Chess.default());
+    h.controller.move(e2e4);
+    await flush();
+    expect(h.requests).toEqual([]);
+    expect(h.timers).toHaveLength(1);
+    const timer = h.timers[0];
+    timer?.task();
+    expect(tableUcis([e2e4], level)).toContain(lastUci(h.controller));
+    return timer;
+  }
+
+  test.each(["club", "strongClub"] as const)(
+    "plays %s's reply to 1.e4 from the opening table, without a search, after the opening wait",
     async (level) => {
-      const h = harness();
-      h.controller.start({ stoneColor: "black", level, control: "3+2" }, Chess.default());
-      h.controller.move(e2e4);
-      await flush();
-      expect(h.requests).toEqual([]);
-      expect(h.timers).toHaveLength(1);
-      expect(h.timers[0]?.ms).toBeGreaterThanOrEqual(replyPacing.minMs);
-      h.timers[0]?.task();
-      expect(tableUcis([e2e4], level)).toContain(lastUci(h.controller));
+      const timer = await tableReply(level);
+      expect(timer?.ms).toBeGreaterThanOrEqual(replyWaits.opening.minMs);
+      expect(timer?.ms).toBeLessThan(replyWaits.opening.maxMs);
     },
   );
+
+  test("plays full strength's reply to 1.e4 from the opening table, without a search or a wait", async () => {
+    expect((await tableReply("full"))?.ms).toBe(0);
+  });
 
   test("plays White's first move from the opening table as soon as the game starts", async () => {
     const h = harness();
