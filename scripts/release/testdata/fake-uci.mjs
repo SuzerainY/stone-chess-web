@@ -8,6 +8,7 @@ const script = {
   exitOn: "no-such-command",
   silentOn: "no-such-command",
   chatter: false,
+  uciDelayMs: 0,
   ...JSON.parse(process.argv[2] ?? "{}"),
 };
 
@@ -37,14 +38,16 @@ function search(go) {
   write("bestmove e2e4");
 }
 
+function handshake() {
+  if (script.name !== null) {
+    write(`id name ${script.name}`);
+  }
+  script.options.forEach(write);
+  write(script.chatter ? "uciok\ninfo string unasked" : "uciok");
+}
+
 const answers = {
-  uci: () => {
-    if (script.name !== null) {
-      write(`id name ${script.name}`);
-    }
-    script.options.forEach(write);
-    write(script.chatter ? "uciok\ninfo string unasked" : "uciok");
-  },
+  uci: () => setTimeout(handshake, script.uciDelayMs),
   isready: () => write("readyok"),
   position: (line) => {
     position = line;

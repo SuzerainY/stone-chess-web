@@ -137,14 +137,18 @@ export async function startUci(
   );
   child.stdin.on("error", (error) => fail(new Error(`${command}: write: ${error.message}`)));
 
-  function request(commands: readonly string[], done: (line: string) => boolean): Promise<readonly string[]> {
+  function request(
+    commands: readonly string[],
+    done: (line: string) => boolean,
+    limitMs: number = timeoutMs,
+  ): Promise<readonly string[]> {
     if (failure !== undefined) {
       return Promise.reject(failure);
     }
     return new Promise((resolve, reject) => {
       const timer = setTimeout(
-        () => fail(new Error(`${command}: no answer to ${JSON.stringify(commands.at(-1))} in ${timeoutMs} ms`)),
-        timeoutMs,
+        () => fail(new Error(`${command}: no answer to ${JSON.stringify(commands.at(-1))} in ${limitMs} ms`)),
+        limitMs,
       );
       waiter = { done, lines: [], resolve, reject, timer };
       child.stdin.write(commands.map((line) => `${line}\n`).join(""));
@@ -152,7 +156,7 @@ export async function startUci(
   }
 
   const isReady = (commands: readonly string[]) => request([...commands, "isready"], (line) => line === "readyok");
-  const handshake = await request(["uci"], (line) => line === "uciok");
+  const handshake = await request(["uci"], (line) => line === "uciok", answerTimeoutMs);
   const options = advertisedOptions(handshake);
   const name = engineName(handshake);
   if (name === undefined) {
