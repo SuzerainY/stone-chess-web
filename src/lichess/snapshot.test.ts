@@ -2,8 +2,8 @@ import { readFileSync } from "node:fs";
 
 import { afterEach, describe, expect, test, vi } from "vitest";
 
-import { lastGamesUrl, userUrl } from "./endpoints";
-import { profileCacheLife, profileLife, readLastGame, unavailableProfileLife, readProfile, snapshotUserAgent } from "./snapshot";
+import { lastGamesUrl } from "./endpoints";
+import { readSnapshot, snapshotUserAgent } from "./snapshot";
 
 const username = "StoneChessGo";
 const recorded = (name: string): string => readFileSync(new URL(`./testdata/${name}`, import.meta.url), "utf8");
@@ -20,11 +20,7 @@ function lichess(replies: Readonly<Record<string, () => Response>>) {
   return { requests, fetcher };
 }
 
-const profileReply = () => new Response(recorded("user.json"));
-const replies = {
-  [userUrl(username)]: profileReply,
-  [lastGamesUrl(username)]: () => new Response(recorded("last-games.ndjson")),
-};
+const replies = { [lastGamesUrl(username)]: () => new Response(recorded("last-games.ndjson")) };
 
 afterEach(() => {
   vi.restoreAllMocks();
@@ -32,61 +28,52 @@ afterEach(() => {
 
 const quiet = () => vi.spyOn(console, "warn").mockImplementation(() => undefined);
 
-describe("readProfile and readLastGame", () => {
-  test("send the site's User-Agent, and ask for the profile as JSON and the finished games as NDJSON", async () => {
+describe("readSnapshot", () => {
+  test("makes one request, for the finished games as NDJSON with the site's User-Agent, and none to the profile", async () => {
     const { requests, fetcher } = lichess(replies);
-    await readProfile(fetcher, username);
-    await readLastGame(fetcher, username);
+    await readSnapshot(fetcher, username);
     expect(requests).toEqual([
-      { url: userUrl(username), headers: { Accept: "application/json", "User-Agent": snapshotUserAgent } },
       { url: lastGamesUrl(username), headers: { Accept: "application/x-ndjson", "User-Agent": snapshotUserAgent } },
     ]);
   });
 
-  test("read the profile, and take the bot's newest finished game as the last game", async () => {
-    const { fetcher } = lichess(replies);
-    expect((await readProfile(fetcher, username)).ok).toBe(true);
-    expect((await readLastGame(fetcher, username))?.head.id).toBe("yCeAE9wC");
+  test("takes the bot's newest finished game as the last game, and its ratings from the same games", async () => {
+    const snapshot = await readSnapshot(lichess(replies).fetcher, username);
+    expect(snapshot.lastGame?.head.id).toBe("yCeAE9wC");
+    expect(snapshot.profile).toEqual({
+      ok: true,
+      profile: { perfs: { blitz: { rating: 2180, provisional: false }, rapid: { rating: 2323, provisional: false } } },
+    });
   });
 
-  test("have no last game when the finished games cannot be read", async () => {
+  test("has neither a last game nor ratings when the finished games cannot be read", async () => {
     quiet();
-    const { fetcher } = lichess({ [userUrl(username)]: profileReply });
-    expect(await readLastGame(fetcher, username)).toBeUndefined();
+    const snapshot = await readSnapshot(lichess({}).fetcher, username);
+    expect(snapshot).toEqual({ profile: { ok: false }, lastGame: undefined });
   });
 
-  test("log the status and URL of a refused request, and read the profile as unavailable", async () => {
+  test("has neither when the export does not parse", async () => {
+    const snapshot = await readSnapshot(lichess({ [lastGamesUrl(username)]: () => new Response("{oops") }).fetcher, username);
+    expect(snapshot).toEqual({ profile: { ok: false }, lastGame: undefined });
+  });
+
+  test("logs the status and URL of a refused request", async () => {
     const warn = quiet();
     const tooMany = () => new Response('{"error":"Too many requests"}', { status: 429 });
-    const profile = await readProfile(lichess({ [userUrl(username)]: tooMany }).fetcher, username);
-    expect(profile.ok).toBe(false);
-    expect(warn.mock.calls).toEqual([[`lichess: HTTP 429 from ${userUrl(username)}`]]);
+    await readSnapshot(lichess({ [lastGamesUrl(username)]: tooMany }).fetcher, username);
+    expect(warn.mock.calls).toEqual([[`lichess: HTTP 429 from ${lastGamesUrl(username)}`]]);
   });
 
-  test("log the URL and error of a request that gets no answer", async () => {
+  test("logs the URL and error of a request that gets no answer", async () => {
     const warn = quiet();
     const failing = async (): Promise<Response> => Promise.reject(new Error("timed out"));
-    expect((await readProfile(failing, username)).ok).toBe(false);
-    expect(warn.mock.calls).toEqual([[`lichess: no answer from ${userUrl(username)}: Error: timed out`]]);
+    await readSnapshot(failing, username);
+    expect(warn.mock.calls).toEqual([[`lichess: no answer from ${lastGamesUrl(username)}: Error: timed out`]]);
   });
 
-  test("log nothing when every request succeeds", async () => {
+  test("logs nothing when the request succeeds", async () => {
     const warn = quiet();
-    const { fetcher } = lichess(replies);
-    await readProfile(fetcher, username);
-    await readLastGame(fetcher, username);
+    await readSnapshot(lichess(replies).fetcher, username);
     expect(warn).not.toHaveBeenCalled();
-  });
-});
-
-describe("profileCacheLife", () => {
-  test("keeps a profile for five minutes, since ratings move slowly", () => {
-    expect(profileCacheLife({ ok: true, profile: { perfs: {} } })).toBe(profileLife);
-    expect(profileLife.revalidate).toBe(300);
-  });
-
-  test("keeps an unavailable profile only as long as the rest of the snapshot, so the next minute tries again", () => {
-    expect(profileCacheLife({ ok: false })).toBe(unavailableProfileLife);
-    expect(unavailableProfileLife).toEqual({ stale: 300, revalidate: 60, expire: 3600 });
   });
 });

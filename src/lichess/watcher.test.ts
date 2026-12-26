@@ -3,7 +3,9 @@ import { readFileSync } from "node:fs";
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 
 import { decodeCurrentGame } from "./current-game";
-import { profileResultOf, profileUnavailable, type ProfileResult } from "./profile";
+import { ratingsFromGames } from "./game-rating";
+import type { JsonObject } from "./json";
+import { profileUnavailable, type ProfileResult } from "./profile";
 import type { FinishedGame } from "./shown-game";
 import { boardPly, watchStateFrom, type WatchState } from "./watch";
 import {
@@ -11,7 +13,6 @@ import {
   failureWaitMs,
   firstReconnectMs,
   pollIntervalMs,
-  profileRefreshDelayMs,
   reconnectDelayMs,
   type Watcher,
 } from "./watcher";
@@ -31,7 +32,13 @@ const liveGame = fixture("live-game.ndjson");
 const userJson = text("user.json");
 const exportedGame = text("current-game-finished.json");
 const lastGames = text("last-games.ndjson");
-const shownProfile = profileResultOf(JSON.parse(userJson));
+const shownProfile = ratingsFromGames(
+  lastGames
+    .split("\n")
+    .filter((line) => line.trim() !== "")
+    .map((line) => JSON.parse(line) as JsonObject),
+  "stonechessgo",
+);
 
 function serverLastGame(): FinishedGame {
   const reading = decodeCurrentGame(JSON.parse(exportedGame), "stonechessgo");
@@ -360,11 +367,19 @@ describe("a profile the server could not read", () => {
     const h = begin(route({ status: () => statusReply() }), missing);
     await settle();
     expect(urlKinds(h)).toEqual(["user", "status", "last"]);
-    expect(h.profiles).toMatchObject([{ ok: true, profile: { perfs: { blitz: {} } } }]);
+    expect(h.profiles).toMatchObject([{ ok: true, profile: { perfs: { rapid: { rating: 2373 } } } }]);
     expect(h.callsTo(statusPath)).toEqual([0]);
   });
 
-  test("never reads the profile at the start when the server's profile was shown", async () => {
+  test("reads the profile from the browser when the server's ratings lack a speed", async () => {
+    const blitzOnly = { serverProfile: { ok: true, profile: { perfs: { blitz: { rating: 2180, provisional: false } } } } } as const;
+    const h = begin(route({ status: () => statusReply() }), blitzOnly);
+    await settle();
+    expect(urlKinds(h)).toEqual(["user", "status", "last"]);
+    expect(h.profiles).toMatchObject([{ ok: true, profile: { perfs: { rapid: { rating: 2373 } } } }]);
+  });
+
+  test("never reads the profile at the start when the server's ratings have every speed", async () => {
     const h = begin(route({ status: () => statusReply() }));
     await vi.advanceTimersByTimeAsync(pollIntervalMs);
     expect(userCalls(h)).toBe(0);
@@ -500,55 +515,68 @@ describe("streaming a game", () => {
     expect(h.last().board.kind).toBe("live");
   });
 
-  test("refreshes the profile 5 s after a rated game ends, then resumes polling 10 s later", async () => {
+  const finalExport = () => new Response(exportedGame.replaceAll(exportedId, finishedId));
+
+  test("updates the rating from the finished game's export, with no profile request, then polls 10 s later", async () => {
     let playing = true;
     const h = begin(
       route({
         status: () => statusReply(playing ? { id: finishedId } : undefined),
-        currentGame: () => endedExport(finishedId),
+        currentGame: finalExport,
         stream: () => closed(finishedGame),
       }),
     );
     await settle();
     playing = false;
-    await vi.advanceTimersByTimeAsync(profileRefreshDelayMs - 1);
-    expect(h.profiles).toEqual([]);
-    await vi.advanceTimersByTimeAsync(1);
-    expect(h.profiles).toMatchObject([{ ok: true }]);
+    expect(h.profiles).toEqual([
+      { ok: true, profile: { perfs: { blitz: { rating: 1887 - 4, provisional: false }, rapid: { rating: 2323, provisional: false } } } },
+    ]);
     await vi.advanceTimersByTimeAsync(pollIntervalMs);
-    expect(h.callsTo(statusPath)).toEqual([0, profileRefreshDelayMs + pollIntervalMs]);
-    expect(h.last()).toMatchObject({ presence: "online", lastGame: { head: { id: finishedId } } });
-  });
-
-  test("does not refresh the profile after a casual game", async () => {
-    const casual = new TextDecoder().decode(finishedGame).replaceAll('"rated":true', '"rated":false');
-    const h = begin(
-      route({
-        status: () => statusReply({ id: finishedId }),
-        currentGame: () => endedExport(finishedId),
-        stream: () => closed(encoder.encode(casual)),
-      }),
-    );
-    await vi.advanceTimersByTimeAsync(failureWaitMs);
+    expect(h.callsTo(statusPath)).toEqual([0, pollIntervalMs]);
     expect(urlKinds(h).filter((kind) => kind === "user")).toEqual([]);
   });
 
-  test("waits a full minute before the next poll when the profile refresh gets a 429", async () => {
+  test("adds a finished game's rating to the ratings the browser read for a visit", async () => {
     let playing = true;
     const h = begin(
       route({
         status: () => statusReply(playing ? { id: finishedId } : undefined),
-        currentGame: () => endedExport(finishedId),
+        currentGame: finalExport,
         stream: () => closed(finishedGame),
-        user: () => json({ error: "Too many requests" }, 429),
       }),
+      { serverProfile: profileUnavailable },
     );
     await settle();
     playing = false;
-    await vi.advanceTimersByTimeAsync(profileRefreshDelayMs + failureWaitMs - 1);
-    expect(h.callsTo(statusPath)).toEqual([0]);
-    await vi.advanceTimersByTimeAsync(1);
-    expect(h.callsTo(statusPath)).toEqual([0, profileRefreshDelayMs + failureWaitMs]);
+    expect(h.profiles.at(-1)).toEqual({
+      ok: true,
+      profile: { perfs: { rapid: { rating: 2373, provisional: true }, blitz: { rating: 1883, provisional: false } } },
+    });
+  });
+
+  test("keeps the ratings after a casual game", async () => {
+    const casual = (text: string) => text.replaceAll('"rated":true', '"rated":false');
+    const h = begin(
+      route({
+        status: () => statusReply({ id: finishedId }),
+        currentGame: () => new Response(casual(exportedGame.replaceAll(exportedId, finishedId))),
+        stream: () => closed(encoder.encode(casual(new TextDecoder().decode(finishedGame)))),
+      }),
+    );
+    await vi.advanceTimersByTimeAsync(failureWaitMs);
+    expect(h.profiles).toEqual([]);
+    expect(urlKinds(h).filter((kind) => kind === "user")).toEqual([]);
+  });
+
+  test("keeps the ratings when the finished game's export cannot be read", async () => {
+    const h = begin(
+      route({
+        status: () => statusReply({ id: finishedId }),
+        currentGame: () => json({ error: "Too many requests" }, 429),
+        stream: () => closed(finishedGame),
+      }),
+    );
+    await settle();
     expect(h.profiles).toEqual([]);
   });
 
@@ -563,7 +591,7 @@ describe("streaming a game", () => {
     );
     await settle();
     gameId = newId;
-    await vi.advanceTimersByTimeAsync(profileRefreshDelayMs + pollIntervalMs);
+    await vi.advanceTimersByTimeAsync(pollIntervalMs);
     expect(h.last().board).toMatchObject({ kind: "connecting", gameId: newId });
   });
 
@@ -594,7 +622,7 @@ describe("one request at a time", () => {
         stream: () => ({ chunks: [finishedGame.slice(0, 900), finishedGame.slice(900)], open: false, chunkDelayMs: 4_000 }),
         user: () => (minute % 2 === 0 ? json({ error: "Too many requests" }, 429) : new Response(userJson)),
       }),
-      { latencyMs: (call) => latencies[(call + offset) % latencies.length] ?? 0 },
+      { latencyMs: (call) => latencies[(call + offset) % latencies.length] ?? 0, serverProfile: profileUnavailable },
     );
     for (; minute < 12; minute += 1) {
       const hideAfterMs = 4_000 + minute * 4_300;
