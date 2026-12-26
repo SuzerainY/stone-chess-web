@@ -303,8 +303,18 @@ describe("Stone's opening moves", () => {
     },
   );
 
-  test("plays full strength's reply to 1.e4 from the opening table, without a search or a wait", async () => {
-    expect((await tableReply("full"))?.ms).toBe(0);
+  test("plays full strength's reply to 1.e4 from the opening table, without a search, after 1 s", async () => {
+    expect((await tableReply("full"))?.ms).toBe(1_000);
+  });
+
+  test("tops a quick full-strength search up to 0.6 s, counting the search's own time", async () => {
+    const h = harness();
+    h.controller.start({ stoneColor: "black", level: "full", control: "3+2" }, pastTheOpening);
+    h.controller.move(e2e4);
+    h.setNow(1_250);
+    h.answer({ kind: "move", move: e7e5, score: undefined });
+    await flush();
+    expect(h.timers[0]?.ms).toBe(350);
   });
 
   test("plays White's first move from the opening table as soon as the game starts", async () => {

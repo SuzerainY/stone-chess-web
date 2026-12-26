@@ -79,8 +79,4 @@ export const replyWaits: Readonly<Record<ReplyKind, WaitBand>> = {
 
 export const replyPacing = { openingMoves: 6, clockFraction: 40, incrementShare: 0.8 } as const;
 
-export const pacedStrengths: Readonly<Record<Strength["kind"], boolean>> = {
-  horizon: true,
-  nodeLimit: true,
-  full: false,
-};
+export const fullStrengthFloors = { tableMs: 1_000, searchedMs: 600 } as const;

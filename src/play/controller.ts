@@ -33,7 +33,7 @@ import {
   type PlaySettings,
 } from "./game";
 import { levelStrengths } from "./levels";
-import { openingPositions } from "./opening-variety";
+import { openingPositions, tableCandidates } from "./opening-variety";
 import { replyDelayMs, replyFacts, type ReplyTiming } from "./pacing";
 import { seededRandom } from "./random";
 import { outcomeFor, withOutcome, type PlayRecord } from "./record";
@@ -200,9 +200,10 @@ export function createPlayController(deps: PlayDependencies): PlayController {
       update({ engine: "failed" });
       return;
     }
-    const strength = levelStrengths[game.settings.level];
-    const facts = replyFacts(strength, line, nodesAlong(game.tree, game.path).at(-1)?.move, move);
-    const delay = replyDelayMs(strength, facts, replyTiming(game, current, deps.now()), random());
+    const level = game.settings.level;
+    const fromTable = tableCandidates(openingPositions, line.current, level).length > 0;
+    const facts = replyFacts(levelStrengths[level], line, nodesAlong(game.tree, game.path).at(-1)?.move, move, fromTable);
+    const delay = replyDelayMs(levelStrengths[level], facts, replyTiming(game, current, deps.now()), random());
     current.cancelPacing = deps.after(delay, () => {
       if (job === current && view.game !== undefined) {
         job = undefined;

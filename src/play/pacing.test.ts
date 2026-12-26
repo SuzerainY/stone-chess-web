@@ -19,6 +19,7 @@ const middlegame: ReplyFacts = {
   recapture: false,
   mates: false,
   converting: false,
+  fromTable: false,
 };
 const pacedLevels = ["beginner", "casual", "club", "strongClub"] as const satisfies readonly LevelId[];
 const randoms = [0, 0.25, 0.5, 0.75, 0.999];
@@ -42,7 +43,7 @@ function factsAt(level: LevelId, fen: string, ucis: readonly string[], reply: st
   if (move === undefined || !isNormal(move)) {
     throw new Error(`illegal test move ${reply}`);
   }
-  return replyFacts(levelStrengths[level], replay(start, moves), moves.at(-1), move);
+  return replyFacts(levelStrengths[level], replay(start, moves), moves.at(-1), move, false);
 }
 
 describe("replyKind", () => {
@@ -112,10 +113,20 @@ describe("replyDelayMs", () => {
     }
   });
 
-  test("adds no wait at full strength", () => {
+  test("tops full strength up to 0.6 s for a searched move and 1 s for a table move, whatever the band", () => {
     for (const random of randoms) {
-      expect(replyDelayMs(levelStrengths.full, middlegame, instant, random)).toBe(0);
+      expect(replyDelayMs(levelStrengths.full, middlegame, instant, random)).toBe(600);
+      expect(replyDelayMs(levelStrengths.full, { ...middlegame, mates: true }, instant, random)).toBe(600);
+      expect(replyDelayMs(levelStrengths.full, { ...middlegame, fromTable: true }, instant, random)).toBe(1_000);
     }
+    expect(replyDelayMs(levelStrengths.full, middlegame, { ...instant, searchMs: 250 }, 0.5)).toBe(350);
+    expect(replyDelayMs(levelStrengths.full, middlegame, { ...instant, searchMs: 3_000 }, 0.5)).toBe(0);
+    expect(replyDelayMs(levelStrengths.full, { ...middlegame, fromTable: true }, { ...instant, searchMs: 1 }, 0)).toBe(999);
+  });
+
+  test("caps full strength's floor at the same share of its clock", () => {
+    const clock = { remainingMs: 8_000, incrementMs: 0 };
+    expect(replyDelayMs(levelStrengths.full, { ...middlegame, fromTable: true }, { searchMs: 0, clock }, 0)).toBe(200);
   });
 
   test("counts the search's own time towards the wait", () => {

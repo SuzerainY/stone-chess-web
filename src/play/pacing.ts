@@ -4,7 +4,7 @@ import { legalMoveCount } from "@/game/moves";
 import { extend, type Line } from "@/game/rules";
 
 import { endingLimits, inConversion, materialPhase } from "./conversion";
-import { pacedStrengths, replyPacing, replyWaits, type ReplyKind, type Strength } from "./levels";
+import { fullStrengthFloors, replyPacing, replyWaits, type ReplyKind, type Strength } from "./levels";
 
 export type ReplyFacts = {
   readonly moveNumber: number;
@@ -13,6 +13,7 @@ export type ReplyFacts = {
   readonly recapture: boolean;
   readonly mates: boolean;
   readonly converting: boolean;
+  readonly fromTable: boolean;
 };
 
 export type StoneClock = { readonly remainingMs: number; readonly incrementMs: number };
@@ -43,6 +44,7 @@ export function replyFacts(
   line: Line,
   lastMove: NormalMove | undefined,
   reply: NormalMove,
+  fromTable: boolean,
 ): ReplyFacts {
   const stone = line.current.turn;
   return {
@@ -52,6 +54,7 @@ export function replyFacts(
     recapture: isRecapture(line, lastMove, reply),
     mates: extend(line, reply).current.isCheckmate(),
     converting: strength.kind === "horizon" && inConversion(line, stone),
+    fromTable,
   };
 }
 
@@ -66,7 +69,17 @@ function waitMs(facts: ReplyFacts, random: number): number {
   return band.minMs + (band.maxMs - band.minMs) * random;
 }
 
+function floorMs(facts: ReplyFacts): number {
+  return facts.fromTable ? fullStrengthFloors.tableMs : fullStrengthFloors.searchedMs;
+}
+
+const targetMs: Readonly<Record<Strength["kind"], (facts: ReplyFacts, random: number) => number>> = {
+  horizon: waitMs,
+  nodeLimit: waitMs,
+  full: floorMs,
+};
+
 export function replyDelayMs(strength: Strength, facts: ReplyFacts, timing: ReplyTiming, random: number): number {
-  const target = pacedStrengths[strength.kind] ? Math.min(waitMs(facts, random), capMs(timing.clock)) : 0;
+  const target = Math.min(targetMs[strength.kind](facts, random), capMs(timing.clock));
   return Math.max(0, target - timing.searchMs);
 }
