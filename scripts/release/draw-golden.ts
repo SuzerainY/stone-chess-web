@@ -232,8 +232,8 @@ export function drawsPass(results: readonly OfferResult[], pairs: readonly PairR
 
 const outcomeNotes: Readonly<Record<Outcome, string>> = {
   same: "",
-  expectedFlip: "expected flip",
-  sentinelHeld: "no flip, expected under the 50-move scaling",
+  expectedFlip: "sentinel flipped, as only the 50-move scaling should make it: take it to Murphy",
+  sentinelHeld: "sentinel held, as it should without the 50-move scaling",
   changed: "CHANGED",
 };
 

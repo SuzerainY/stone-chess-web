@@ -61,7 +61,7 @@ describe("playPgn", () => {
   });
 
   test.each([
-    ["strongClub", "Strong club", "Play Stone: Strong club (6,000 nodes)"],
+    ["strongClub", "Strong club", "Play Stone: Strong club (4,000 nodes)"],
     ["full", "Full strength in your browser", "Play Stone: Full strength in your browser"],
   ] as const)("records the %s level's node limit, from the level table, in the event", (level, label, event) => {
     const game = newGame({ ...stoneBlack, level }, Chess.default(), playedAt);
