@@ -6,6 +6,7 @@ import { positionCommand } from "@/engine/uci";
 import { legalMoves } from "@/game/moves";
 import { extend, type Line } from "@/game/rules";
 
+import { conversionGo, inConversion } from "./conversion";
 import {
   drawHorizon,
   endedCp,
@@ -92,6 +93,15 @@ async function scoreInTurn(scoring: Scoring, [first, ...rest]: NonEmpty<NormalMo
   return { kind: "scored", moves: scored };
 }
 
+async function convert(game: HorizonGame, search: StoneSearch): Promise<StoneChoice> {
+  const outcome = await search({
+    position: positionCommand(game.startFen, game.moves),
+    go: conversionGo,
+    rootTurn: game.line.current.turn,
+  });
+  return outcome.kind === "move" ? { kind: "move", move: outcome.move } : { kind: outcome.kind };
+}
+
 export async function pickByHorizon(
   game: HorizonGame,
   strength: HorizonStrength,
@@ -104,6 +114,9 @@ export async function pickByHorizon(
   }
   if (rest.length === 0) {
     return { kind: "move", move: first };
+  }
+  if (inConversion(game.line, game.line.current.turn)) {
+    return convert(game, search);
   }
   const scoring: Scoring = { game, horizon: drawHorizon(strength.shares, random()), search };
   const scored = await scoreInTurn(scoring, [first, ...rest]);
