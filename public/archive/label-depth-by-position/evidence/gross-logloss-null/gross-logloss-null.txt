@@ -1,0 +1,17 @@
+positions 48985510
+mean error at 5k 0.077545, mean gain 0.0018714 (2.413%)
+gross: label moved toward the result in 62.08% of positions, away in 33.72%, unchanged 4.20%
+gross gain 0.006922, gross loss 0.005050 a position; net is 27.04% of the gross gain
+mean squared change 0.0017328; gain / squared change 1.080 (1 if the 20k label is perfectly calibrated and 5k errors are its noise)
+log-loss at scale 120: 5k 0.421987, 20k 0.417419, cut 1.083%
+log-loss at scale 125: 5k 0.421402, 20k 0.416652, cut 1.127%
+log-loss at scale 130: 5k 0.421153, 20k 0.416227, cut 1.170%
+log-loss at scale 135: 5k 0.421189, 20k 0.416096, cut 1.209%
+log-loss at scale 140: 5k 0.421471, 20k 0.416217, cut 1.246%
+log-loss at scale 145: 5k 0.421964, 20k 0.416556, cut 1.281%
+log-loss at scale 150: 5k 0.422638, 20k 0.417083, cut 1.314%
+top 5.0% by change: 45.7% of the gain, 67.2% of the squared change
+top 10.0% by change: 62.8% of the gain, 80.1% of the squared change
+top 20.0% by change: 81.2% of the gain, 91.4% of the squared change
+top 30.0% by change: 90.4% of the gain, 96.2% of the squared change
+top 50.0% by change: 98.1% of the gain, 99.4% of the squared change

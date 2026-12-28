@@ -1,6 +1,7 @@
 import type { ArchiveHref, ExternalHref, InlineCode, Link } from "@/content/site";
 
 import type { MathNode } from "./math";
+import type { EvidenceLicence } from "./provenance";
 
 export type IsoDate = `${number}-${number}-${number}`;
 
@@ -13,6 +14,13 @@ export type EvidenceRef = {
   readonly file: string;
 };
 
+export type EvidenceSet = {
+  readonly set: string;
+  readonly licence: EvidenceLicence;
+};
+
+export type Strong = { readonly strong: string };
+
 export type Cite = { readonly cite: string };
 
 export type Ref = { readonly ref: string };
@@ -24,14 +32,21 @@ export type QuotedFigure = {
   readonly source: EvidenceRef;
 };
 
-export type PaperTextPart = string | Link | InlineCode | Cite | Ref | InlineMath | QuotedFigure;
+export type PaperTextPart = string | Link | InlineCode | Strong | Cite | Ref | InlineMath | QuotedFigure;
 
 export type PaperText = readonly PaperTextPart[];
+
+export type Interval = readonly [low: number, high: number];
 
 export type Bar = {
   readonly label: string;
   readonly value: number;
-  readonly interval?: readonly [number, number];
+  readonly interval?: Interval;
+};
+
+export type ReferenceLine = {
+  readonly label: string;
+  readonly value: number;
 };
 
 export type BarChart = {
@@ -39,11 +54,12 @@ export type BarChart = {
   readonly valueLabel: string;
   readonly unit: string;
   readonly bars: readonly [Bar, ...Bar[]];
+  readonly reference?: ReferenceLine;
 };
 
 export type SeriesKind = "measured" | "reference";
 
-export type Point = readonly [number, number];
+export type Point = readonly [x: number, y: number, interval?: Interval];
 
 export type Series = {
   readonly label: string;
@@ -115,18 +131,30 @@ export type Version = {
 export type AccountablePerson = {
   readonly name: string;
   readonly role: string;
+  readonly statement: string;
 };
 
-export type AgentContribution = {
+export type Agent = {
   readonly name: string;
   readonly role: string;
   readonly model: string;
-  readonly work: string;
+};
+
+export type Credit = {
+  readonly by: readonly [string, ...string[]];
+  readonly work: readonly [string, ...string[]];
+};
+
+export type CreditGroup = {
+  readonly context: string;
+  readonly credits: readonly [Credit, ...Credit[]];
 };
 
 export type Contributions = {
   readonly accountable: AccountablePerson;
-  readonly agents: readonly [AgentContribution, ...AgentContribution[]];
+  readonly disclosure: PaperText;
+  readonly agents: readonly [Agent, ...Agent[]];
+  readonly groups: readonly [CreditGroup, ...CreditGroup[]];
 };
 
 export type Paper = {
@@ -138,7 +166,10 @@ export type Paper = {
   readonly contributions: Contributions | undefined;
   readonly status: PaperStatus;
   readonly abstract: PaperText;
+  readonly findings: readonly PaperText[];
   readonly sections: readonly Section[];
+  readonly appendices: readonly Section[];
+  readonly evidence: readonly EvidenceSet[];
   readonly references: readonly Reference[];
   readonly versions: readonly [Version, ...Version[]];
 };
@@ -179,14 +210,18 @@ export function provenancePath(paper: Paper, source: EvidenceRef): ArchiveHref {
 
 export const provenanceFile = "provenance.json";
 
+export function allSections(paper: Paper): readonly Section[] {
+  return [...paper.sections, ...paper.appendices];
+}
+
 export function figures(paper: Paper): readonly (FigureBlock | TableBlock)[] {
-  return paper.sections.flatMap((section) =>
+  return allSections(paper).flatMap((section) =>
     section.blocks.filter((block): block is FigureBlock | TableBlock => block.kind === "figure" || block.kind === "table"),
   );
 }
 
 export function pendingBlocks(paper: Paper): readonly PendingBlock[] {
-  return paper.sections.flatMap((section) =>
+  return allSections(paper).flatMap((section) =>
     section.blocks.filter((block): block is PendingBlock => block.kind === "pending"),
   );
 }

@@ -1,4 +1,6 @@
-import type { AccountablePerson, AgentContribution, Paper, PaperKind, PaperStatus } from "@/archive/paper";
+import type { AccountablePerson, Agent, Paper, PaperKind, PaperStatus } from "@/archive/paper";
+import { codeLicences, dataLicences, type EvidenceLicence } from "@/archive/provenance";
+import { labelDepthByPosition } from "@/content/papers/label-depth-by-position";
 
 import type { ExternalHref, Link } from "./site";
 
@@ -19,7 +21,10 @@ export type ArchiveContent = {
     readonly abstract: string;
     readonly contributions: string;
     readonly accountable: (person: AccountablePerson) => string;
-    readonly agent: (agent: AgentContribution) => string;
+    readonly agent: (agent: Agent) => string;
+    readonly credited: (names: readonly string[]) => string;
+    readonly evidenceLicence: (licence: EvidenceLicence) => string;
+    readonly appendix: (letter: string) => string;
     readonly references: string;
     readonly accessed: (date: string) => string;
     readonly versions: string;
@@ -55,8 +60,11 @@ export const archiveContent: ArchiveContent = {
     licence: (licence) => `Text licensed ${licence}`,
     abstract: "Abstract",
     contributions: "Contributions",
-    accountable: (person) => `${person.name}, ${person.role}, is accountable for this page.`,
-    agent: (agent) => `${agent.name}, ${agent.role} — AI agent (${agent.model}): ${agent.work}`,
+    accountable: (person) => `${person.name}, ${person.role}.`,
+    agent: (agent) => `${agent.name}, ${agent.role} — AI agent (${agent.model})`,
+    credited: (names) => `${[names.slice(0, -1).join(", "), names.at(-1)].filter(Boolean).join(" and ")}:`,
+    evidenceLicence: (licence) => `Data ${dataLicences[licence.data]} · Code ${codeLicences[licence.code]}`,
+    appendix: (letter) => `Appendix ${letter}.`,
     references: "References",
     accessed: (date) => `accessed ${date}`,
     versions: "Version history",
@@ -75,4 +83,4 @@ export const archiveContent: ArchiveContent = {
   },
 };
 
-export const papers: readonly Paper[] = [];
+export const papers: readonly Paper[] = [labelDepthByPosition];

@@ -11,6 +11,9 @@ export function plainPart(part: PaperTextPart): string {
   if ("code" in part) {
     return part.code;
   }
+  if ("strong" in part) {
+    return part.strong;
+  }
   if ("math" in part) {
     return mathText(part.math);
   }

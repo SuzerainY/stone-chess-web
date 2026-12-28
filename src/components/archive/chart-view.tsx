@@ -1,10 +1,14 @@
 import { barLayout, lineLayout, tickText } from "@/archive/charts";
-import type { BarChart, Chart, LineChart, SeriesKind } from "@/archive/paper";
+import type { BarChart, Chart, Interval, LineChart, SeriesKind } from "@/archive/paper";
 
 const axisText = "fill-muted-foreground text-[11px]";
 const seriesStroke: Readonly<Record<SeriesKind, string>> = {
   measured: "stroke-foreground",
   reference: "stroke-muted-foreground",
+};
+const seriesFill: Readonly<Record<SeriesKind, string>> = {
+  measured: "fill-foreground",
+  reference: "fill-muted-foreground",
 };
 const seriesDash: Readonly<Record<SeriesKind, string | undefined>> = { measured: undefined, reference: "6 4" };
 
@@ -44,6 +48,22 @@ function BarChartView({ chart, title }: { chart: BarChart; title: string }) {
         </g>
       ))}
       <line x1={layout.zero} x2={layout.zero} y1={plot.top} y2={plot.bottom} className="stroke-foreground" />
+      {layout.reference === undefined ? null : (
+        <g>
+          <line
+            x1={layout.reference.x}
+            x2={layout.reference.x}
+            y1={plot.top}
+            y2={plot.bottom}
+            strokeWidth={1.5}
+            strokeDasharray={seriesDash.reference}
+            className={seriesStroke.reference}
+          />
+          <text x={layout.reference.x} y={plot.bottom + 18} textAnchor="middle" className={axisText}>
+            {layout.reference.label}
+          </text>
+        </g>
+      )}
     </svg>
   );
 }
@@ -80,14 +100,32 @@ function LineChartView({ chart, title }: { chart: LineChart; title: string }) {
         {chart.yLabel}
       </text>
       {layout.paths.map((path) => (
-        <path
-          key={path.label}
-          d={path.d}
-          fill="none"
-          strokeWidth={2}
-          strokeDasharray={seriesDash[path.kind]}
-          className={seriesStroke[path.kind]}
-        />
+        <g key={path.label}>
+          <path
+            d={path.d}
+            fill="none"
+            strokeWidth={2}
+            strokeDasharray={seriesDash[path.kind]}
+            className={seriesStroke[path.kind]}
+          />
+          {path.whiskers.map((whisker) => (
+            <line
+              key={whisker.x}
+              x1={whisker.x}
+              x2={whisker.x}
+              y1={whisker.y1}
+              y2={whisker.y2}
+              strokeWidth={1.5}
+              className={seriesStroke[path.kind]}
+            />
+          ))}
+          {path.dots.map((dot) => (
+            <circle key={dot.x} cx={dot.x} cy={dot.y} r={3} className={seriesFill[path.kind]} />
+          ))}
+          <text x={path.end.x} y={path.end.y + 4} className="fill-foreground text-[11px]">
+            {path.label}
+          </text>
+        </g>
       ))}
     </svg>
   );
@@ -116,17 +154,30 @@ function Legend({ chart }: { chart: LineChart }) {
   );
 }
 
+const withUnit = (value: number, unit: string) => `${tickText(value)}${unit}`;
+
+const intervalText = (interval: Interval | undefined, unit: string) =>
+  interval === undefined ? "" : interval.map((end) => withUnit(end, unit)).join(" to ");
+
+function barRows(chart: BarChart): string[][] {
+  const bars = chart.bars.map((bar) => [bar.label, withUnit(bar.value, chart.unit), intervalText(bar.interval, chart.unit)]);
+  const reference = chart.reference === undefined ? [] : [[chart.reference.label, withUnit(chart.reference.value, chart.unit), ""]];
+  return [...bars, ...reference];
+}
+
+function lineRows(chart: LineChart): string[][] {
+  return chart.series.flatMap((series) =>
+    series.points.map(([x, y, interval]) => [
+      series.label,
+      withUnit(x, chart.unit),
+      withUnit(y, chart.unit),
+      intervalText(interval, chart.unit),
+    ]),
+  );
+}
+
 function NumbersTable({ chart }: { chart: Chart }) {
-  const rows =
-    chart.kind === "bars"
-      ? chart.bars.map((bar) => [
-          bar.label,
-          `${tickText(bar.value)}${chart.unit}`,
-          bar.interval === undefined ? "" : bar.interval.map((end) => `${tickText(end)}${chart.unit}`).join(" to "),
-        ])
-      : chart.series.flatMap((series) =>
-          series.points.map(([x, y]) => [series.label, `${tickText(x)}${chart.unit}`, `${tickText(y)}${chart.unit}`]),
-        );
+  const rows = chart.kind === "bars" ? barRows(chart) : lineRows(chart);
   return (
     <table className="mt-2 w-full text-left text-xs tabular-nums">
       <tbody>

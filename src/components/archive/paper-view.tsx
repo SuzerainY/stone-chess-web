@@ -1,5 +1,5 @@
 import { bibtex } from "@/archive/citation";
-import { labels, referenceNumbers } from "@/archive/labels";
+import { appendixLetter, labels, referenceNumbers } from "@/archive/labels";
 import {
   evidencePath,
   firstPublished,
@@ -9,9 +9,11 @@ import {
   pageIds,
   type Block,
   type Contributions,
+  type CreditGroup,
   type FigureBlock,
   type Paper,
   type PendingBlock,
+  type Section,
   type TableBlock,
 } from "@/archive/paper";
 import { BibtexCopy } from "@/components/archive/bibtex-copy";
@@ -27,8 +29,9 @@ const quietLink = "text-muted-foreground underline underline-offset-4 hover:text
 type BlockProps<B> = { readonly block: B; readonly paper: Paper; readonly context: TextContext };
 
 function Evidence({ paper, block }: { paper: Paper; block: FigureBlock | TableBlock }) {
+  const licence = paper.evidence.find((entry) => entry.set === block.source.set)?.licence;
   return (
-    <p className="mt-2 text-xs">
+    <p className="mt-2 text-xs text-muted-foreground">
       <SiteLink href={provenancePath(paper, block.source)} className={quietLink}>
         {copy.evidence}
       </SiteLink>
@@ -36,6 +39,7 @@ function Evidence({ paper, block }: { paper: Paper; block: FigureBlock | TableBl
       <SiteLink href={evidencePath(paper, block.source)} className={quietLink}>
         {block.source.file}
       </SiteLink>
+      {licence === undefined ? null : ` · ${copy.evidenceLicence(licence)}`}
     </p>
   );
 }
@@ -150,15 +154,44 @@ function Byline({ paper }: { paper: Paper }) {
   );
 }
 
-function ContributionsView({ contributions }: { contributions: Contributions }) {
+function CreditGroupView({ group }: { group: CreditGroup }) {
   return (
     <>
-      <p className="mt-4 leading-7">{copy.accountable(contributions.accountable)}</p>
-      <ul className="mt-3 list-disc space-y-1 pl-6 text-sm leading-6 text-muted-foreground">
+      <h3 className="mt-5 font-medium">{group.context}</h3>
+      <ul className="mt-2 space-y-2 text-sm leading-6">
+        {group.credits.map((credit) => (
+          <li key={credit.by.join()}>
+            <span className="font-medium">{copy.credited(credit.by)}</span>
+            <ul className="mt-1 list-disc pl-6 text-muted-foreground">
+              {credit.work.map((work) => (
+                <li key={work}>{work}</li>
+              ))}
+            </ul>
+          </li>
+        ))}
+      </ul>
+    </>
+  );
+}
+
+function ContributionsView({ contributions, context }: { contributions: Contributions; context: TextContext }) {
+  return (
+    <>
+      <p className="mt-4 leading-7">
+        <span className="font-medium">{copy.accountable(contributions.accountable)}</span>{" "}
+        {contributions.accountable.statement}
+      </p>
+      <p className="mt-3 leading-7">
+        <PaperTextView text={contributions.disclosure} context={context} />
+      </p>
+      <ul className="mt-3 list-disc space-y-1 pl-6 text-sm leading-6">
         {contributions.agents.map((agent) => (
           <li key={agent.name}>{copy.agent(agent)}</li>
         ))}
       </ul>
+      {contributions.groups.map((group) => (
+        <CreditGroupView key={group.context} group={group} />
+      ))}
     </>
   );
 }
@@ -204,6 +237,21 @@ function Versions({ paper }: { paper: Paper }) {
 
 const sectionHeading = "mt-12 scroll-mt-20 text-xl font-semibold tracking-tight";
 
+type SectionProps = { section: Section; heading: string; paper: Paper; context: TextContext };
+
+function SectionView({ section, heading, paper, context }: SectionProps) {
+  return (
+    <section aria-labelledby={section.id}>
+      <h2 id={section.id} className={sectionHeading}>
+        {heading} {section.title}
+      </h2>
+      {section.blocks.map((block, index) => (
+        <BlockView key={index} block={block} paper={paper} context={context} />
+      ))}
+    </section>
+  );
+}
+
 export function PaperView({ paper, siteUrl }: { paper: Paper; siteUrl: string }) {
   const context: TextContext = { labels: labels(paper), citations: referenceNumbers(paper) };
   return (
@@ -220,23 +268,25 @@ export function PaperView({ paper, siteUrl }: { paper: Paper; siteUrl: string })
         <p className="mt-3 leading-7">
           <PaperTextView text={paper.abstract} context={context} />
         </p>
+        {paper.findings.length === 0 ? null : (
+          <ol className="mt-4 list-decimal space-y-2 pl-6 leading-7">
+            {paper.findings.map((finding, index) => (
+              <li key={index}>
+                <PaperTextView text={finding} context={context} />
+              </li>
+            ))}
+          </ol>
+        )}
       </section>
-      {paper.sections.map((section, number) => (
-        <section key={section.id} aria-labelledby={section.id}>
-          <h2 id={section.id} className={sectionHeading}>
-            {number + 1}. {section.title}
-          </h2>
-          {section.blocks.map((block, index) => (
-            <BlockView key={index} block={block} paper={paper} context={context} />
-          ))}
-        </section>
+      {paper.sections.map((section, index) => (
+        <SectionView key={section.id} section={section} heading={`${index + 1}.`} paper={paper} context={context} />
       ))}
       {paper.contributions === undefined ? null : (
         <section aria-labelledby={pageIds.contributions}>
           <h2 id={pageIds.contributions} className={sectionHeading}>
             {copy.contributions}
           </h2>
-          <ContributionsView contributions={paper.contributions} />
+          <ContributionsView contributions={paper.contributions} context={context} />
         </section>
       )}
       <section aria-labelledby={pageIds.references}>
@@ -245,6 +295,15 @@ export function PaperView({ paper, siteUrl }: { paper: Paper; siteUrl: string })
         </h2>
         <References paper={paper} />
       </section>
+      {paper.appendices.map((section, index) => (
+        <SectionView
+          key={section.id}
+          section={section}
+          heading={copy.appendix(appendixLetter(index))}
+          paper={paper}
+          context={context}
+        />
+      ))}
       <section aria-labelledby={pageIds.versions}>
         <h2 id={pageIds.versions} className={sectionHeading}>
           {copy.versions}

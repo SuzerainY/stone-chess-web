@@ -1,0 +1,61 @@
+depth-signals seed 1, one in 24 of 48985510 records, 2041949 sampled
+half A (chooses) 1022600 positions, half B (reports) 1019349, split by game
+forced (one legal move), never picked: 515 (0.03%)
+no previous depth: 55 (0.00%)
+next label usable: 2041215 (99.96%), of which cut by the hard limit 14065
+Murphy's trigger fires on 41.29% of positions
+half B games 579876, 1000 resamples by game
+
+pick 10% (share of half B's actual gain, 95% interval by game; share of its (p20-p5)^2)
+  ceiling: largest |p20-p5|                                              A          B   61.5% [ 60.2,  62.8]  change  80.0%
+  score movement                                                         A   13.7%  B   12.7% [ 11.6,  13.9]  change  17.0%
+  win-chance movement                                                    A   22.6%  B   22.1% [ 20.8,  23.5]  change  27.1%
+  best move changed                                                      A    9.2%  B    9.8% [  8.8,  10.7]  change  10.4%
+  next-ply swing                                                         A   35.4%  B   36.6% [ 35.2,  38.0]  change  26.9%
+  win-chance next-ply swing                                              A   46.3%  B   47.9% [ 46.4,  49.4]  change  37.2%
+  static-search gap                                                      A    8.0%  B    8.1% [  7.2,   9.0]  change  10.4%
+  win-chance static-search gap                                           A   20.2%  B   20.1% [ 18.9,  21.5]  change  24.9%
+  few legal moves                                                        A   10.0%  B    9.9% [  9.3,  10.6]  change   7.9%
+  few men                                                                A    5.7%  B    6.3% [  5.8,   6.7]  change   6.5%
+  score near zero                                                        A   11.9%  B   11.9% [ 10.7,  13.0]  change  13.9%
+  Murphy: moved >30 cp or changed                                        A   13.7%  B   12.7% [ 11.6,  13.9]  change  17.0%
+  best move changed either win-chance next-ply swing                     A   46.3%  B   47.9% [ 46.4,  49.4]  change  37.2%
+  random                                                                 A          B    9.6% [  8.7,  10.5]  change  10.1%
+  best on A: win-chance next-ply swing; runner-up on A: best move changed either win-chance next-ply swing
+  best minus runner-up on B [0.0, 0.0] points: no winner; level with it or ahead on B: best move changed either win-chance next-ply swing
+
+pick 20% (share of half B's actual gain, 95% interval by game; share of its (p20-p5)^2)
+  ceiling: largest |p20-p5|                                              A          B   80.7% [ 79.8,  81.5]  change  91.4%
+  score movement                                                         A   24.8%  B   25.1% [ 23.7,  26.4]  change  29.0%
+  win-chance movement                                                    A   37.4%  B   37.7% [ 36.3,  39.3]  change  42.0%
+  best move changed                                                      A   19.1%  B   19.7% [ 18.5,  20.9]  change  20.6%
+  next-ply swing                                                         A   49.1%  B   51.5% [ 50.0,  53.1]  change  39.1%
+  win-chance next-ply swing                                              A   59.3%  B   60.1% [ 58.5,  61.6]  change  50.4%
+  static-search gap                                                      A   20.1%  B   19.1% [ 17.9,  20.4]  change  23.6%
+  win-chance static-search gap                                           A   36.3%  B   36.9% [ 35.5,  38.4]  change  41.2%
+  few legal moves                                                        A   16.9%  B   17.7% [ 16.8,  18.7]  change  14.0%
+  few men                                                                A   12.1%  B   13.6% [ 12.8,  14.4]  change  13.1%
+  score near zero                                                        A   27.1%  B   26.4% [ 25.0,  27.9]  change  29.7%
+  Murphy: moved >30 cp or changed                                        A   24.8%  B   25.1% [ 23.7,  26.4]  change  29.0%
+  next-ply swing both win-chance next-ply swing                          A   58.4%  B   59.6% [ 58.1,  61.2]  change  48.3%
+  random                                                                 A          B   19.0% [ 17.8,  20.3]  change  20.5%
+  best on A: win-chance next-ply swing; runner-up on A: next-ply swing both win-chance next-ply swing
+  best minus runner-up on B [-0.2, 1.1] points: no winner; level with it or ahead on B: next-ply swing both win-chance next-ply swing
+
+pick 30% (share of half B's actual gain, 95% interval by game; share of its (p20-p5)^2)
+  ceiling: largest |p20-p5|                                              A          B   89.9% [ 89.4,  90.4]  change  96.2%
+  score movement                                                         A   35.4%  B   35.5% [ 34.1,  37.0]  change  39.8%
+  win-chance movement                                                    A   49.8%  B   50.7% [ 49.3,  52.2]  change  54.0%
+  best move changed                                                      A   29.1%  B   29.1% [ 27.7,  30.3]  change  30.6%
+  next-ply swing                                                         A   58.7%  B   60.1% [ 58.5,  61.7]  change  48.8%
+  win-chance next-ply swing                                              A   67.2%  B   68.5% [ 67.1,  70.0]  change  59.8%
+  static-search gap                                                      A   31.4%  B   31.3% [ 30.0,  32.8]  change  35.9%
+  win-chance static-search gap                                           A   50.3%  B   50.7% [ 49.3,  52.2]  change  53.9%
+  few legal moves                                                        A   24.5%  B   25.2% [ 24.1,  26.2]  change  20.8%
+  few men                                                                A   20.7%  B   21.9% [ 20.7,  22.9]  change  20.6%
+  score near zero                                                        A   42.9%  B   42.6% [ 41.2,  44.2]  change  45.5%
+  Murphy: moved >30 cp or changed                                        A   34.3%  B   35.3% [ 33.8,  36.6]  change  38.6%
+  win-chance next-ply swing either win-chance static-search gap          A   68.8%  B   69.0% [ 67.7,  70.4]  change  65.0%
+  random                                                                 A          B   29.5% [ 28.1,  31.0]  change  30.5%
+  best on A: win-chance next-ply swing either win-chance static-search gap; runner-up on A: win-chance next-ply swing
+  best minus runner-up on B [-0.9, 1.9] points: no winner; level with it or ahead on B: win-chance next-ply swing

@@ -1,0 +1,43 @@
+{
+  "producedBy": "Stone Chess engine session: a standalone analysis program reading both label files",
+  "commits": [
+    {
+      "label": "games and 5,000-node labels",
+      "sha": "8c2578b06be2c01fcd1ed35aebf09c31128a5aea"
+    },
+    {
+      "label": "20,000-node relabelling tool",
+      "sha": "8f14b2bcedf491cab689f16a22c190d03ac3d0d7"
+    }
+  ],
+  "command": "go run scale-and-concentration.go train.bin train-relabelled.bin (with scale-and-concentration.go.txt saved as scale-and-concentration.go)",
+  "licence": {
+    "data": "CC0-1.0",
+    "code": "MIT"
+  },
+  "programs": [
+    {
+      "file": "scale-and-concentration.go.txt",
+      "sha256": "dd546606f5283ef25caeb7c420d08c4cfcee288fe3a63513acc7970b44feb5e5"
+    }
+  ],
+  "inputs": [
+    {
+      "name": "train.bin (5,000-node labels)",
+      "bytes": 1567536320,
+      "sha256": "82ae9dd05109c38b3e99a95d623748425b175810ce3e8e2077f5d9870d9a68ce"
+    },
+    {
+      "name": "train-relabelled.bin (20,000-node labels)",
+      "bytes": 1567536320,
+      "sha256": "d7c68d85e060997f1340875f39d43d22f6b081d378169e1ab7ce737154374ca3"
+    }
+  ],
+  "outputs": [
+    {
+      "file": "scale-and-concentration.txt",
+      "sha256": "ca16befcfc4cef86414768467172b986d0c02c01470072277bb080bd441da2d2",
+      "date": "2026-12-28"
+    }
+  ]
+}

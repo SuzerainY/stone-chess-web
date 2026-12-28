@@ -23,6 +23,9 @@ function Part({ part, context }: { part: Exclude<PaperTextPart, string>; context
   if ("code" in part) {
     return <code className="rounded bg-muted px-1 py-0.5 font-mono text-[0.9em] text-foreground">{part.code}</code>;
   }
+  if ("strong" in part) {
+    return <strong className="font-semibold text-foreground">{part.strong}</strong>;
+  }
   if ("cite" in part) {
     return (
       <SiteLink href={`#${referenceAnchor(part.cite)}`} className={linkClass}>
