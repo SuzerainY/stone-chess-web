@@ -51,7 +51,7 @@ const question: Section = {
         text`${strong("C2.")} Labeling every position deeper gives a stronger net (${see("matches")}).`,
         text`${strong("C3.")} Cheap signals, known before the deep search, pick out the positions that gain (${see("trial")}).`,
         text`${strong("C4.")} The positions that gain belong to chess types that can be named (${see("next")}).`,
-        text`${strong("C5 and C6.")} At equal labeling cost, choosing depth by position gives better labels (C5) and a stronger net (C6), over several seeds (${see("next")}).`,
+        text`${strong("C5 and C6.")} At equal total compute, with the games included, choosing depth by position gives better labels (C5) and a stronger net (C6) (${see("next")}).`,
         text`${strong("C7.")} The result repeats with labels made by a net instead of a hand-written evaluation (${see("next")}).`,
       ],
     },
@@ -349,7 +349,7 @@ const matches: Section = {
         text`${strong("It is not a rating gain.")} It is not a result at any time control either. It was measured at a fixed 50,000 nodes a move.`,
         text`${strong("It covers labels from v1.0.0's hand-written evaluation only,")} on these 48,985,510 positions. Whether net-made labels gain the same is C7.`,
         text`${strong("The spread is not over starting weights.")} All seeds share the same starting weights, so the spread between seeds covers data order and GPU rounding only. It may understate the real variation between trainings, and t may be too high. The direction is safe: all 12 pairs are positive.`,
-        text`${strong("It is not at equal cost.")} The 20k labels cost more nodes to make (${see("setup")}). Whether choosing depth by position gives the same strength for fewer nodes is C5 and C6.`,
+        text`${strong("It is not at equal cost.")} The 20k labels cost more nodes to make (${see("setup")}). Whether choosing depth by position makes a stronger net at equal total compute is C5 and C6.`,
         text`${strong("It is one depth for every position.")} It says nothing yet about which positions earned the gain.`,
       ],
     },
@@ -500,7 +500,7 @@ const next: Section = {
     },
     {
       kind: "paragraph",
-      text: text`${strong("Depth by position at equal cost, and with net labels (C5 to C7).")} The test that could support choosing depth by position is a match: nets trained on labels of mixed depth against nets labeled at one uniform limit with the same mean nodes, over several seeds, under a rule written before anything runs. Beating 5,000-node labels would not count, because ${see("matches")} already shows that uniform 20,000 does. Braun's results are a warning: a learned per-position search allocator made AlphaZero-style chess training worse than a fixed budget ${cite("braun")}. The label measurement will be repeated on a small scale with labels made by net 1. Whether the matches will be repeated with such labels is open.`,
+      text: text`${strong("Depth by position, and with net labels (C5 to C7).")} Nothing here shows that choosing depth by position makes a stronger net. Only matches can settle that, at equal total compute with the games included. Those tests are being designed. Each one's rule will be public in the engine repository's roadmap before it runs, and its result will be published whichever way it goes. Braun's results are a warning: a learned per-position search allocator made AlphaZero-style chess training worse than a fixed budget ${cite("braun")}. The label measurement will also be repeated with labels made by net 1.`,
     },
     {
       kind: "paragraph",
@@ -519,7 +519,7 @@ const limits: Section = {
         text`${strong("One engine, one evaluation.")} The labels come from v1.0.0's hand-written evaluation. A net may gain from depth in different places (C7).`,
         text`${strong("The games are the 5k search's own.")} The 5k search played the games whose results we score against. Results are noisy, and a draw scored 0.5 may hide a won position.`,
         text`${strong("The concentration is a ceiling,")} and most of it follows from the null model (${see("concentration")}).`,
-        text`${strong("A better label is not a stronger net.")} Better labels can be harder for a net to learn (${see("earlier-work")}). For one depth for every position, ${see("matches")} found stronger nets at 50,000 nodes a move. For depth by position, only the matches described in ${see("next")} can settle it.`,
+        text`${strong("A better label is not a stronger net.")} Better labels can be harder for a net to learn (${see("earlier-work")}). For one depth for every position, ${see("matches")} found stronger nets at 50,000 nodes a move. For depth by position, only matches at equal total compute can settle it (${see("next")}).`,
         text`${strong("Exclusions shape the sample.")} Checks, captures, mates, large scores and late fifty-move positions are left out. The finding says nothing about them.`,
         text`${strong("The move counts in ")}${see("deeper-labels")}${strong(" are pseudo-legal.")}`,
         text`${strong("The measure is against the result alone,")} not against net 1's training target (${see("setup")}).`,
@@ -576,7 +576,7 @@ const earlierWork: Section = {
         text`${strong("Choosing positions by depth change.")} dangi12012 suggested choosing positions by how much their score changes between depths. Our ceiling measures that choice after the fact (${see("concentration")}). The positions with the largest change carry most of the gain, but much of that is what uneven label changes would produce by themselves.`,
         text`${strong("Choosing the positions cheaply.")} Picking by the score's swing to the next ply captured 47.9% of the gain with 10% of positions. The board signals the idea started from did no better than random, or worse (${see("what-didnt-work")}).`,
         text`${strong("Unstable positions.")} Several sources drop positions where the search and the static evaluation or quiescence search disagree. We don't filter on that gap, though we do drop positions in check and those whose best move is a capture or promotion. So we could ask whether such positions gain from deeper search. In the trial, the win-chance gap between static evaluation and search captured ${byTrial("20.1%")} of the gain at 10%, against 9.6% for random picks.`,
-        text`${strong("Allocating search by position.")} Braun found that a learned per-position allocator made AlphaZero-style chess training worse than a fixed budget. In Wu's paper (KataGo), the gain came from a random, not a chosen, split. Our trial shows only that labels move closer to the results of 5,000-node games. Until a match against a uniform limit with the same mean nodes is run (${see("next")}), nothing here shows that choosing depth by position makes a stronger net.`,
+        text`${strong("Allocating search by position.")} Braun found that a learned per-position allocator made AlphaZero-style chess training worse than a fixed budget. In Wu's paper (KataGo), the gain came from a random, not a chosen, split. Our trial shows only that labels move closer to the results of 5,000-node games. Until a match at equal total compute is run (${see("next")}), nothing here shows that choosing depth by position makes a stronger net.`,
       ],
     },
     {
@@ -709,7 +709,7 @@ export const labelDepthByPosition: Paper = {
       {
         context: "In the paper's session",
         agents: [
-          { name: "Angela", role: "product lead", model: "Claude Opus 5.5" },
+          { name: "Angela", role: "product lead", model: "Claude Opus 5.5 and 5.6" },
           { name: "Chad", role: "lead developer", model: "Claude Opus 5.5" },
           { name: "Murphy", role: "chess consultant", model: "Claude Opus 5.5" },
         ],
@@ -917,5 +917,5 @@ export const labelDepthByPosition: Paper = {
       accessed: "2026-12-28",
     },
   ],
-  versions: [{ date: "2026-12-28", summary: "First draft: the label measurement, the 12-seed matches and the trial." }],
+  versions: [{ date: "2026-12-28", summary: "Preliminary draft, on hold for more experiments: the label measurement, the 12-seed matches and the trial." }],
 };

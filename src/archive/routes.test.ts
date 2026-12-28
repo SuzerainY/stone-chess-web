@@ -1,9 +1,9 @@
-import { existsSync, readdirSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 
 import { describe, expect, test } from "vitest";
 
-import { papers } from "@/content/archive";
+import { archiveContent, papers } from "@/content/archive";
 
 import { paperProblems } from "./checks";
 import { evidenceReader, evidenceRoot } from "./evidence";
@@ -11,6 +11,15 @@ import { evidenceReader, evidenceRoot } from "./evidence";
 const archiveRoutes = join(process.cwd(), "src", "app", "archive");
 const sharedRoutes = new Set(["feed.xml"]);
 const paperRouteFiles = ["page.tsx", "opengraph-image.tsx"] as const;
+
+const evidenceReadme = "README.md";
+
+const readme = (slug: string) => {
+  const path = join(evidenceRoot(slug), evidenceReadme);
+  return existsSync(path) ? readFileSync(path, "utf8") : "";
+};
+
+const statusNotices = Object.values(archiveContent.statusNotices).filter((notice) => notice !== undefined);
 
 const routeFolders = readdirSync(archiveRoutes, { withFileTypes: true })
   .filter((entry) => entry.isDirectory() && !sharedRoutes.has(entry.name))
@@ -33,5 +42,15 @@ describe("archive papers", () => {
       paperProblems(paper, evidenceReader(evidenceRoot(paper.slug))).map((problem) => `${paper.slug}: ${problem}`),
     );
     expect(problems).toEqual([]);
+  });
+
+  test("explain their evidence folder in a README that carries the paper's status notice and no other", () => {
+    const wrong = papers.filter((paper) => {
+      const text = readme(paper.slug);
+      const notice = archiveContent.statusNotices[paper.status];
+      const shown = statusNotices.filter((candidate) => text.includes(candidate));
+      return text === "" || shown.join() !== (notice ?? "");
+    });
+    expect(wrong.map((paper) => paper.slug)).toEqual([]);
   });
 });

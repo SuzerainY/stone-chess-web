@@ -23,6 +23,7 @@ import { ChartView } from "@/components/archive/chart-view";
 import { MathView } from "@/components/archive/math-view";
 import { PaperTextView, referenceAnchor, type TextContext } from "@/components/archive/paper-text";
 import { SiteLink } from "@/components/site-link";
+import { Badge } from "@/components/ui/badge";
 import { archiveContent } from "@/content/archive";
 
 const copy = archiveContent.labels;
@@ -265,19 +266,46 @@ function SectionView({ section, heading, paper, context }: SectionProps) {
   );
 }
 
+function StatusBadge({ paper }: { paper: Paper }) {
+  return archiveContent.statusNotices[paper.status] === undefined ? null : (
+    <Badge variant="outline">{archiveContent.statusLabels[paper.status]}</Badge>
+  );
+}
+
+function StatusNotice({ paper }: { paper: Paper }) {
+  const notice = archiveContent.statusNotices[paper.status];
+  return notice === undefined ? null : (
+    <p role="note" className="mt-3 font-medium">
+      {notice}
+    </p>
+  );
+}
+
+function PaperHeading({ paper }: { paper: Paper }) {
+  return (
+    <>
+      <p className="text-sm font-medium text-muted-foreground">
+        {archiveContent.kindLabels[paper.kind]} · {archiveContent.statusLabels[paper.status]}
+      </p>
+      <div className="mt-2 flex flex-wrap items-center gap-3">
+        <h1 className="text-3xl font-semibold tracking-tight text-balance">{paper.title}</h1>
+        <StatusBadge paper={paper} />
+      </div>
+      <Byline paper={paper} />
+    </>
+  );
+}
+
 export function PaperView({ paper, siteUrl }: { paper: Paper; siteUrl: string }) {
   const context: TextContext = { labels: labels(paper), citations: referenceNumbers(paper) };
   return (
     <article className="max-w-3xl">
-      <p className="text-sm font-medium text-muted-foreground">
-        {archiveContent.kindLabels[paper.kind]} · {archiveContent.statusLabels[paper.status]}
-      </p>
-      <h1 className="mt-2 text-3xl font-semibold tracking-tight text-balance">{paper.title}</h1>
-      <Byline paper={paper} />
+      <PaperHeading paper={paper} />
       <section aria-labelledby={pageIds.abstract} className="mt-8 rounded-xl border bg-muted/40 p-6">
         <h2 id={pageIds.abstract} className="font-semibold tracking-tight">
           {copy.abstract}
         </h2>
+        <StatusNotice paper={paper} />
         <p className="mt-3 leading-7">
           <PaperTextView text={paper.abstract} context={context} />
         </p>
@@ -327,7 +355,7 @@ export function PaperView({ paper, siteUrl }: { paper: Paper; siteUrl: string })
         <h2 id={pageIds.cite} className={sectionHeading}>
           {copy.cite}
         </h2>
-        <BibtexCopy bibtex={bibtex(paper, siteUrl)} copyLabel={copy.copy} copiedLabel={copy.copied} />
+        <BibtexCopy bibtex={bibtex(paper, siteUrl, archiveContent.statusNotices[paper.status])} copyLabel={copy.copy} copiedLabel={copy.copied} />
       </section>
     </article>
   );

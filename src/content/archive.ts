@@ -13,6 +13,9 @@ export type ArchiveContent = {
   readonly author: string;
   readonly kindLabels: Readonly<Record<PaperKind, string>>;
   readonly statusLabels: Readonly<Record<PaperStatus, string>>;
+  readonly statusNotices: Readonly<Record<PaperStatus, string | undefined>>;
+  readonly markedTitle: (paper: Paper) => string;
+  readonly markedDescription: (paper: Paper, description: string) => string;
   readonly labels: {
     readonly version: (version: number) => string;
     readonly published: (date: string) => string;
@@ -41,6 +44,20 @@ export type ArchiveContent = {
   };
 };
 
+const statusLabels: Readonly<Record<PaperStatus, string>> = {
+  draft: "Draft",
+  "in-progress": "In progress",
+  complete: "Complete",
+};
+
+const statusNotices: Readonly<Record<PaperStatus, string | undefined>> = {
+  draft:
+    "Draft: preliminary results. More experiments are planned before publication, " +
+    "and the text and conclusions may change.",
+  "in-progress": undefined,
+  complete: undefined,
+};
+
 const repository = "https://github.com/SuzerainY/stone-chess-web";
 
 export const archiveContent: ArchiveContent = {
@@ -53,7 +70,11 @@ export const archiveContent: ArchiveContent = {
   feed: { label: "Atom feed", href: "/archive/feed.xml" },
   author: "Stone Chess",
   kindLabels: { note: "Research note", paper: "Paper" },
-  statusLabels: { draft: "Draft", "in-progress": "In progress", complete: "Complete" },
+  statusLabels,
+  statusNotices,
+  markedTitle: (paper) =>
+    statusNotices[paper.status] === undefined ? paper.title : `${statusLabels[paper.status]}: ${paper.title}`,
+  markedDescription: (paper, description) => [statusNotices[paper.status], description].filter(Boolean).join(" "),
   labels: {
     version: (version) => `Version ${version}`,
     published: (date) => `First published ${date}`,

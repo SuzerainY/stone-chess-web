@@ -12,7 +12,24 @@ const html = renderToStaticMarkup(createElement(PaperView, { paper: fixturePaper
 const markup = (text: string) => renderToStaticMarkup(createElement(Fragment, null, text));
 const contributions = fixturePaper.contributions as Contributions;
 
+const draftHtml = renderToStaticMarkup(
+  createElement(PaperView, { paper: { ...fixturePaper, status: "draft" }, siteUrl: "https://stonechess.com" }),
+);
+
 describe("PaperView", () => {
+  test("labels a draft beside its title and opens its summary with the draft notice", () => {
+    const notice = markup(archiveContent.statusNotices.draft ?? "");
+    const title = draftHtml.indexOf("</h1>");
+    expect(draftHtml.indexOf(">Draft</span>")).toBeGreaterThan(title);
+    expect(draftHtml.indexOf(notice)).toBeGreaterThan(draftHtml.indexOf(`id="${pageIds.abstract}"`));
+    expect(draftHtml.indexOf(notice)).toBeLessThan(draftHtml.indexOf(markup(copy.contributions)));
+  });
+
+  test("shows no draft label or notice on a paper that is not a draft", () => {
+    expect(html).not.toContain('role="note"');
+    expect(html).not.toContain(">Draft</span>");
+  });
+
   test.each([...fixturePaper.sections.map((section) => section.id), ...Object.values(pageIds)])(
     "gives %s an anchor",
     (id) => {
