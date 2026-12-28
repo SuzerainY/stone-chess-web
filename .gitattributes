@@ -4,3 +4,6 @@ src/lichess/testdata/** text eol=lf
 scripts/*.sh text eol=lf
 # The engine build is served byte for byte as built, so its SHA256SUMS hold in every checkout.
 public/engine/** -text
+# Archive evidence is kept byte for byte, so the SHA-256 in each provenance.json holds in every checkout.
+public/archive/** -text
+src/archive/testdata/evidence/** -text

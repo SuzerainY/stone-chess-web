@@ -1,0 +1,192 @@
+import type { ArchiveHref, ExternalHref, InlineCode, Link } from "@/content/site";
+
+import type { MathNode } from "./math";
+
+export type IsoDate = `${number}-${number}-${number}`;
+
+export type PaperStatus = "draft" | "in-progress" | "complete";
+
+export type PaperKind = "note" | "paper";
+
+export type EvidenceRef = {
+  readonly set: string;
+  readonly file: string;
+};
+
+export type Cite = { readonly cite: string };
+
+export type Ref = { readonly ref: string };
+
+export type InlineMath = { readonly math: MathNode };
+
+export type QuotedFigure = {
+  readonly figure: string;
+  readonly source: EvidenceRef;
+};
+
+export type PaperTextPart = string | Link | InlineCode | Cite | Ref | InlineMath | QuotedFigure;
+
+export type PaperText = readonly PaperTextPart[];
+
+export type Bar = {
+  readonly label: string;
+  readonly value: number;
+  readonly interval?: readonly [number, number];
+};
+
+export type BarChart = {
+  readonly kind: "bars";
+  readonly valueLabel: string;
+  readonly unit: string;
+  readonly bars: readonly [Bar, ...Bar[]];
+};
+
+export type SeriesKind = "measured" | "reference";
+
+export type Point = readonly [number, number];
+
+export type Series = {
+  readonly label: string;
+  readonly kind: SeriesKind;
+  readonly points: readonly [Point, Point, ...Point[]];
+};
+
+export type LineChart = {
+  readonly kind: "lines";
+  readonly xLabel: string;
+  readonly yLabel: string;
+  readonly unit: string;
+  readonly series: readonly [Series, ...Series[]];
+};
+
+export type Chart = BarChart | LineChart;
+
+export type FigureBlock = {
+  readonly kind: "figure";
+  readonly id: string;
+  readonly caption: PaperText;
+  readonly chart: Chart;
+  readonly source: EvidenceRef;
+};
+
+export type TableBlock = {
+  readonly kind: "table";
+  readonly id: string;
+  readonly caption: PaperText;
+  readonly columns: readonly [string, ...string[]];
+  readonly rows: readonly (readonly string[])[];
+  readonly source: EvidenceRef;
+};
+
+export type PendingBlock = {
+  readonly kind: "pending";
+  readonly what: PaperText;
+  readonly rule: PaperText;
+  readonly ruleFixed: IsoDate;
+};
+
+export type Block =
+  | { readonly kind: "paragraph"; readonly text: PaperText }
+  | { readonly kind: "list"; readonly items: readonly PaperText[] }
+  | { readonly kind: "equation"; readonly math: MathNode }
+  | FigureBlock
+  | TableBlock
+  | PendingBlock;
+
+export type Section = {
+  readonly id: string;
+  readonly title: string;
+  readonly blocks: readonly Block[];
+};
+
+export type Reference = {
+  readonly id: string;
+  readonly authors: string;
+  readonly title: string;
+  readonly href: ExternalHref;
+  readonly accessed: IsoDate;
+};
+
+export type Version = {
+  readonly date: IsoDate;
+  readonly summary: string;
+};
+
+export type AccountablePerson = {
+  readonly name: string;
+  readonly role: string;
+};
+
+export type AgentContribution = {
+  readonly name: string;
+  readonly role: string;
+  readonly model: string;
+  readonly work: string;
+};
+
+export type Contributions = {
+  readonly accountable: AccountablePerson;
+  readonly agents: readonly [AgentContribution, ...AgentContribution[]];
+};
+
+export type Paper = {
+  readonly slug: string;
+  readonly kind: PaperKind;
+  readonly title: string;
+  readonly authors: string | undefined;
+  readonly license: string | undefined;
+  readonly contributions: Contributions | undefined;
+  readonly status: PaperStatus;
+  readonly abstract: PaperText;
+  readonly sections: readonly Section[];
+  readonly references: readonly Reference[];
+  readonly versions: readonly [Version, ...Version[]];
+};
+
+export const requiredSections = ["limits", "what-didnt-work"] as const;
+
+export const pageIds = {
+  abstract: "abstract",
+  contributions: "contributions",
+  references: "references",
+  versions: "versions",
+  cite: "cite",
+} as const;
+
+export function firstPublished(paper: Paper): IsoDate {
+  return paper.versions[0].date;
+}
+
+export function lastUpdated(paper: Paper): IsoDate {
+  return paper.versions.at(-1)?.date ?? firstPublished(paper);
+}
+
+export function versionNumber(paper: Paper): number {
+  return paper.versions.length;
+}
+
+export function paperPath(paper: Paper): ArchiveHref {
+  return `/archive/${paper.slug}`;
+}
+
+export function evidencePath(paper: Paper, source: EvidenceRef): ArchiveHref {
+  return `/archive/${paper.slug}/evidence/${source.set}/${source.file}`;
+}
+
+export function provenancePath(paper: Paper, source: EvidenceRef): ArchiveHref {
+  return evidencePath(paper, { set: source.set, file: provenanceFile });
+}
+
+export const provenanceFile = "provenance.json";
+
+export function figures(paper: Paper): readonly (FigureBlock | TableBlock)[] {
+  return paper.sections.flatMap((section) =>
+    section.blocks.filter((block): block is FigureBlock | TableBlock => block.kind === "figure" || block.kind === "table"),
+  );
+}
+
+export function pendingBlocks(paper: Paper): readonly PendingBlock[] {
+  return paper.sections.flatMap((section) =>
+    section.blocks.filter((block): block is PendingBlock => block.kind === "pending"),
+  );
+}

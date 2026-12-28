@@ -1,0 +1,6 @@
+synthetic fixture for the archive's tests, not a measurement
+band        positions  share  gain %
+few men          400  40.0%   4.20%
+many men         600  60.0%   1.50%
+all             1000 100.0%   2.58%
+concentration: 10% of positions hold 63% of the gain
