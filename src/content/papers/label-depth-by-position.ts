@@ -37,7 +37,7 @@ const question: Section = {
   blocks: [
     {
       kind: "paragraph",
-      text: text`A training position for an NNUE net is labelled with a search score. The deeper the search, the more each label costs. Must every position get the same depth? Or do some positions gain much more than others from a deeper search, so that their labels deserve more depth?`,
+      text: text`A training position for an NNUE net is labeled with a search score. The deeper the search, the more each label costs. Must every position get the same depth? Or do some positions gain much more than others from a deeper search, so that their labels deserve more depth?`,
     },
     {
       kind: "paragraph",
@@ -48,10 +48,10 @@ const question: Section = {
       items: [
         text`${strong("C0.")} Deeper labels predict game results better (${see("deeper-labels")}).`,
         text`${strong("C1.")} The gain is concentrated in a few positions (${see("concentration")}).`,
-        text`${strong("C2.")} Labelling every position deeper gives a stronger net (${see("matches")}).`,
+        text`${strong("C2.")} Labeling every position deeper gives a stronger net (${see("matches")}).`,
         text`${strong("C3.")} Cheap signals, known before the deep search, pick out the positions that gain (${see("trial")}).`,
         text`${strong("C4.")} The positions that gain belong to chess types that can be named (${see("next")}).`,
-        text`${strong("C5 and C6.")} At equal labelling cost, choosing depth by position gives better labels (C5) and a stronger net (C6), over several seeds (${see("next")}).`,
+        text`${strong("C5 and C6.")} At equal labeling cost, choosing depth by position gives better labels (C5) and a stronger net (C6), over several seeds (${see("next")}).`,
         text`${strong("C7.")} The result repeats with labels made by a net instead of a hand-written evaluation (${see("next")}).`,
       ],
     },
@@ -75,7 +75,7 @@ const history: Section = {
         text`${strong("The owner's idea, by 09:27:55.")} Murphy, working in the engine session, remarked on mixing depths in one net's training. The owner took that up and proposed going deeper or shallower by position, for example deeper with few pieces or few legal moves, and with forced lines left out. His message reached the engine session by 09:27:55 (15:27:55 UTC).`,
         text`${strong("The measurement starts, 09:28:11.")} The first measuring program dates from 09:28:11.`,
         text`${strong("A second trigger, 09:30:17.")} Murphy, working in the engine session, proposed going deeper where "the 5,000-node search hasn't settled". He wrote that "the data partly supports" the owner's idea, so he had already seen early figures. This trigger is therefore not independent of the data. The trial tests it on a fresh split of games, under a rule fixed beforehand (${see("trial")}).`,
-        text`${strong("The saved results, 09:31.")} ${see("deeper-labels")} and ${see("concentration")} report them: 48,985,510 self-play positions labelled a second time at 20,000 nodes.`,
+        text`${strong("The saved results, 09:31.")} ${see("deeper-labels")} and ${see("concentration")} report them: 48,985,510 self-play positions labeled a second time at 20,000 nodes.`,
         text`${strong("The 12-seed run")} started at 09:39:50.`,
         text`${strong("The trial's tool")} was committed as ${code("2dfc948")} at 09:45:14.`,
         text`${strong("Types first, 10:11:59.")} The owner asked for position types to be defined before any data is sliced by type.`,
@@ -124,7 +124,7 @@ const setup: Section = {
     },
     {
       kind: "paragraph",
-      text: text`${strong("Labels.")} The 5k label has a soft limit of 5,000 nodes and a hard limit of 20,000. Its search averaged ${byTotals("7,429.5")} nodes over the trial's ${byTotals("2,041,949")} sampled positions. A search checks its node limit only from depth 2, so in rare cases a label uses more nodes than its hard limit; the trial records the real count for each sampled position. An earlier test run measured the 20k label at 3.9 times the 5k cost, but not on this data. The 20k label has a soft limit of 20,000 nodes and a hard limit of 80,000. The relabelling averaged ${byRelabel("29,560")} nodes and depth ${byRelabel("8.62")}. The label files' SHA-256 hashes are in each analysis's provenance.`,
+      text: text`${strong("Labels.")} The 5k label has a soft limit of 5,000 nodes and a hard limit of 20,000. Its search averaged ${byTotals("7,429.5")} nodes over the trial's ${byTotals("2,041,949")} sampled positions. A search checks its node limit only from depth 2, so in rare cases a label uses more nodes than its hard limit; the trial records the real count for each sampled position. An earlier test run measured the 20k label at 3.9 times the 5k cost, but not on this data. The 20k label has a soft limit of 20,000 nodes and a hard limit of 80,000. The relabeling averaged ${byRelabel("29,560")} nodes and depth ${byRelabel("8.62")}. The label files' SHA-256 hashes are in each analysis's provenance.`,
     },
     {
       kind: "paragraph",
@@ -171,7 +171,7 @@ const deeperLabels: Section = {
     },
     {
       kind: "paragraph",
-      text: text`${see("label-error")} gives the cut. With each set's own best squared-error scale (130 for both, fitted on one position in eight), the squared errors are ${byScale("0.077281")} and ${byScale("0.075497")}, a cut of 2.31%. The log-loss scales were tried on all positions, from 120 to 150 in steps of 5. The cut of ${byType("2.41%")} comes from one relabelling, measured by three analysis programs. That checks the arithmetic, not the finding.`,
+      text: text`${see("label-error")} gives the cut. With each set's own best squared-error scale (130 for both, fitted on one position in eight), the squared errors are ${byScale("0.077281")} and ${byScale("0.075497")}, a cut of 2.31%. The log-loss scales were tried on all positions, from 120 to 150 in steps of 5. The cut of ${byType("2.41%")} comes from one relabeling, measured by three analysis programs. That checks the arithmetic, not the finding.`,
     },
     {
       kind: "paragraph",
@@ -179,7 +179,7 @@ const deeperLabels: Section = {
     },
     {
       kind: "paragraph",
-      text: text`${strong("The results are from games played at 5,000 nodes.")} Relabelling makes the score deeper, but the result stays as the shallower search's game produced it. So the 2.41%, the shares in ${see("concentration")} and the trial in ${see("trial")} all measure agreement with the outcomes of 5,000-node play.`,
+      text: text`${strong("The results are from games played at 5,000 nodes.")} Relabeling makes the score deeper, but the result stays as the shallower search's game produced it. So the 2.41%, the shares in ${see("concentration")} and the trial in ${see("trial")} all measure agreement with the outcomes of 5,000-node play.`,
     },
     {
       kind: "paragraph",
@@ -481,7 +481,7 @@ const trial: Section = {
       kind: "list",
       items: [
         text`${strong("The labels come from v1.0.0's hand-written evaluation,")} not from a net.`,
-        text`${strong("The error is measured against games played at 5,000 nodes.")} Relabelling makes the score deeper but leaves the result as the shallower search's game produced it (${see("limits")}).`,
+        text`${strong("The error is measured against games played at 5,000 nodes.")} Relabeling makes the score deeper but leaves the result as the shallower search's game produced it (${see("limits")}).`,
         text`${strong("The next-ply signal is not fully independent of the result.")} Its score comes from later in the same game, and that game produced the result. A check that uses no results at all is the share of the squared label change, the "change" column in the trial's report. On it, next-ply swing picks ${byTrial("37.2%")} of the squared change with 10% of positions, against ${byTrial("10.1%")} for random picks.`,
         text`${strong("Some next-ply scores are imperfect.")} ${byTrial("14,065")} of ${byTrial("2,041,215")} came from searches cut by the hard limit. A mate as the next score is clipped to ±1,500.`,
         text`${strong("Better labels are not yet stronger nets.")} The trial shows where labels move closer to the results of 5,000-node games, not that a net trained on mixed depths is stronger (${see("next")}).`,
@@ -500,11 +500,11 @@ const next: Section = {
     },
     {
       kind: "paragraph",
-      text: text`${strong("Depth by position at equal cost, and with net labels (C5 to C7).")} The test that could support choosing depth by position is a match: nets trained on labels of mixed depth against nets labelled at one uniform limit with the same mean nodes, over several seeds, under a rule written before anything runs. Beating 5,000-node labels would not count, because ${see("matches")} already shows that uniform 20,000 does. Braun's results are a warning: a learned per-position search allocator made AlphaZero-style chess training worse than a fixed budget ${cite("braun")}. The label measurement will be repeated on a small scale with labels made by net 1. Whether the matches will be repeated with such labels is open.`,
+      text: text`${strong("Depth by position at equal cost, and with net labels (C5 to C7).")} The test that could support choosing depth by position is a match: nets trained on labels of mixed depth against nets labeled at one uniform limit with the same mean nodes, over several seeds, under a rule written before anything runs. Beating 5,000-node labels would not count, because ${see("matches")} already shows that uniform 20,000 does. Braun's results are a warning: a learned per-position search allocator made AlphaZero-style chess training worse than a fixed budget ${cite("braun")}. The label measurement will be repeated on a small scale with labels made by net 1. Whether the matches will be repeated with such labels is open.`,
     },
     {
       kind: "paragraph",
-      text: text`${strong("The depth of the games.")} A test of games played at 20,000 nodes against games played at 5,000 nodes, both labelled with 20,000-node scores. It addresses the limit that results come from 5,000-node play (${see("limits")}). Its rule is fixed in the engine repository's roadmap, section "The second net learns from the first net's games and scores" ${cite("stone-roadmap")}. No games have been played for it yet.`,
+      text: text`${strong("The depth of the games.")} A test of games played at 20,000 nodes against games played at 5,000 nodes, both labeled with 20,000-node scores. It addresses the limit that results come from 5,000-node play (${see("limits")}). Its rule is fixed in the engine repository's roadmap, section "The second net learns from the first net's games and scores" ${cite("stone-roadmap")}. No games have been played for it yet.`,
     },
   ],
 };
@@ -546,19 +546,19 @@ const earlierWork: Section = {
     },
     {
       kind: "paragraph",
-      text: text`${strong("How deep to label, and evidence that deeper can be worse.")} AndrewGrant wrote "My strongest nets are with 40k nodes per move", and 80k nodes lost Elo. Mixing the two data sets also failed, and he concluded that "80k nodes data is too accurate it seems to be trained on" ${cite("andrewgrant")}. In the same thread, Rebel labelled at fixed depth 6, and found that depth 7 "gave no improvement"; he added that the best depth depends on the evaluation. chrisw suggested depth 9 as a start. jstanback scores Wasp's positions with a 35K-node search, and noted Andrew's finding that deeper scoring was worse. The Stockfish nnue-pytorch wiki describes depth 9 for self-play data as "still … the sweet spot", and says "Better evaluations don't always give better results" ${cite("nnue-pytorch")}.`,
+      text: text`${strong("How deep to label, and evidence that deeper can be worse.")} AndrewGrant wrote "My strongest nets are with 40k nodes per move", and 80k nodes lost Elo. Mixing the two data sets also failed, and he concluded that "80k nodes data is too accurate it seems to be trained on" ${cite("andrewgrant")}. In the same thread, Rebel labeled at fixed depth 6, and found that depth 7 "gave no improvement"; he added that the best depth depends on the evaluation. chrisw suggested depth 9 as a start. jstanback scores Wasp's positions with a 35K-node search, and noted Andrew's finding that deeper scoring was worse. The Stockfish nnue-pytorch wiki describes depth 9 for self-play data as "still … the sweet spot", and says "Better evaluations don't always give better results" ${cite("nnue-pytorch")}.`,
     },
     {
       kind: "paragraph",
-      text: text`${strong("Relabelling self-play data with a deeper search.")} gladius: "Current best data uses generated games with a fair bit of randomness, then rescored using a d9 pass after the fact" ${cite("gladius")}. connor_mcmonigle argued that rescoring at fixed depth saves no time over playing fixed-depth games; in the same thread, MikeB described Stockfish data chosen where the static evaluation differs from the searched one ${cite("connor-mcmonigle")}. In Stockfish PR #4295, data was filtered with a depth-6 multipv-2 search, dropping positions where either of the two best moves is a capture. It was also rescored with tablebases ${cite("linrock")}.`,
+      text: text`${strong("Relabeling self-play data with a deeper search.")} gladius: "Current best data uses generated games with a fair bit of randomness, then rescored using a d9 pass after the fact" ${cite("gladius")}. connor_mcmonigle argued that rescoring at fixed depth saves no time over playing fixed-depth games; in the same thread, MikeB described Stockfish data chosen where the static evaluation differs from the searched one ${cite("connor-mcmonigle")}. In Stockfish PR #4295, data was filtered with a depth-6 multipv-2 search, dropping positions where either of the two best moves is a capture. It was also rescored with tablebases ${cite("linrock")}.`,
     },
     {
       kind: "paragraph",
-      text: text`${strong("Spending search unevenly across moves in self-play.")} Wu's "playout cap randomization" runs a full search on a random proportion p of turns (0.25 in the main run), with only those turns recorded for training, and a fast search on the rest. The paper reports that it "clearly outperforms a wide variety of possible fixed values of playouts". The choice is random, not made by position ${cite("wu")}. Braun's AlphaZero-style chess self-play, not NNUE labelling, tried allocating search per position. A learned allocator "trailed comparable non-adaptive training by roughly 60–100 ladder Elo". The authors note that "Easy-to-predict targets can agree with deeper search while teaching little beyond what the network already knows". A concentration-based stopping rule "tended to stop in the very region where more search was useful". The design they kept applies one fixed visit cap, raised in stages, to every recorded move ${cite("braun")}.`,
+      text: text`${strong("Spending search unevenly across moves in self-play.")} Wu's "playout cap randomization" runs a full search on a random proportion p of turns (0.25 in the main run), with only those turns recorded for training, and a fast search on the rest. The paper reports that it "clearly outperforms a wide variety of possible fixed values of playouts". The choice is random, not made by position ${cite("wu")}. Braun's AlphaZero-style chess self-play, not NNUE labeling, tried allocating search per position. A learned allocator "trailed comparable non-adaptive training by roughly 60–100 ladder Elo". The authors note that "Easy-to-predict targets can agree with deeper search while teaching little beyond what the network already knows". A concentration-based stopping rule "tended to stop in the very region where more search was useful". The design they kept applies one fixed visit cap, raised in stages, to every recorded move ${cite("braun")}.`,
     },
     {
       kind: "paragraph",
-      text: text`${strong("Choosing training positions by disagreement.")} Leela Chess Zero's run T60 (started 26 July 2019) "Introduced value focus", and later "Introduced 'diff focus' with q_weight 6.0…"; the page does not define them ${cite("lczero-history")}. Hans Ekbrand's wiki describes value focus as favouring positions with large "Q-deltas": a net trained this way "was much better at finding tactics than its stem net"; a cap was added to "counter the bias towards tactical positions"; and at 10,000 nodes, the cap settings could not be told apart in strength ${cite("ekbrand")}. In general machine learning, Katharopoulos and Fleuret spend more training compute on informative samples ${cite("katharopoulos")}.`,
+      text: text`${strong("Choosing training positions by disagreement.")} Leela Chess Zero's run T60 (started 26 July 2019) "Introduced value focus", and later "Introduced 'diff focus' with q_weight 6.0…"; the page does not define them ${cite("lczero-history")}. Hans Ekbrand's wiki describes value focus as favoring positions with large "Q-deltas": a net trained this way "was much better at finding tactics than its stem net"; a cap was added to "counter the bias towards tactical positions"; and at 10,000 nodes, the cap settings could not be told apart in strength ${cite("ekbrand")}. In general machine learning, Katharopoulos and Fleuret spend more training compute on informative samples ${cite("katharopoulos")}.`,
     },
     {
       kind: "paragraph",
@@ -601,7 +601,7 @@ const reproducibility: Section = {
         text`${strong("Commits:")} the games and 5,000-node scores by ${code("8c2578b06be2c01fcd1ed35aebf09c31128a5aea")}; the 20,000-node second search by a tool built at ${code("8f14b2bcedf491cab689f16a22c190d03ac3d0d7")}; the 12-seed run's rule ${code("33ea413")} (#298) and engine ${code("d695a6b705c851c3fb87fdea7419ed6b322e344e")} (with only the net replaced); the trial tool ${code("e555925")}.`,
         text`${strong("Determinism, 5k:")} the trial stops unless a repeated 5k search reproduces the score, depth and best move exactly.`,
         text`${strong("Determinism, 20k:")} 1,015 positions drawn by seed 2 were searched again at 13:57:21, and every 20,000-node score was reproduced. All 48 example positions' scores were reproduced too. The examples were picked at 13:57:31 and written at 14:02:58.`,
-        text`The 2.41% comes from one relabelling; it is not an independent repeat.`,
+        text`The 2.41% comes from one relabeling; it is not an independent repeat.`,
       ],
     },
     { kind: "paragraph", text: text`${strong("Rules and looks:")}` },
@@ -765,7 +765,7 @@ export const labelDepthByPosition: Paper = {
     ],
   },
   status: "draft",
-  abstract: text`We labelled ${byType("48,985,510")} of Stone's own self-play positions twice, with searches of 5,000 and 20,000 nodes, and asked which positions gain from the deeper label. The findings so far are listed below, each with the conditions it holds under.`,
+  abstract: text`We labeled ${byType("48,985,510")} of Stone's own self-play positions twice, with searches of 5,000 and 20,000 nodes, and asked which positions gain from the deeper label. The findings so far are listed below, each with the conditions it holds under.`,
   findings: [
     text`${strong("Uniform 20,000-node labels beat 5,000-node labels.")} Nets trained on uniform 20,000-node labels beat nets trained on 5,000-node labels by a mean of ${bySeeds("+47.72")} nElo over 12 pairs (95% interval ${bySeeds("+39.53")} to ${bySeeds("+55.91")}), at 50,000 fixed nodes a move, with labels from v1.0.0's hand-written evaluation. It is not a rating gain, and the deeper labels cost more to make (${see("matches")}).`,
     text`${strong("The signals the idea started from failed.")} Picking positions with few legal moves captured no more of the gain than random picks, and less at 30%; picking by few men captured less at every size (${see("what-didnt-work")}).`,
