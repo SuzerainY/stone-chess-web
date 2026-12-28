@@ -1,0 +1,27 @@
+{
+  "producedBy": "Stone Chess engine session: the relabelling tool's summary of the 20,000-node second search, for the train set and the validation set. Its code is the engine repository at the commits below.",
+  "commits": [
+    {
+      "label": "games and 5,000-node labels",
+      "sha": "8c2578b06be2c01fcd1ed35aebf09c31128a5aea"
+    },
+    {
+      "label": "20,000-node relabelling tool",
+      "sha": "8f14b2bcedf491cab689f16a22c190d03ac3d0d7"
+    }
+  ],
+  "command": "the relabelling tool built at 8f14b2b, run over the 5,000-node games and labels; it writes summary.txt beside the relabelled files",
+  "licence": {
+    "data": "CC0-1.0",
+    "code": "MIT"
+  },
+  "programs": [],
+  "inputs": [],
+  "outputs": [
+    {
+      "file": "summary.txt",
+      "sha256": "3333c2af028c2310bedcb35c336a23c2574b4aa4986a0fe548d02fe84c81309d",
+      "date": "2026-12-28"
+    }
+  ]
+}

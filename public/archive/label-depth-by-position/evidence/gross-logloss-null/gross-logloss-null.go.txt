@@ -1,0 +1,96 @@
+package main
+
+import (
+	"bufio"
+	"encoding/binary"
+	"fmt"
+	"io"
+	"math"
+	"os"
+)
+
+const bins = 20000
+
+type bin struct{ n, gain, sq, up, down float64 }
+
+func loss(p, r float64) float64 { return -(r*math.Log(p) + (1-r)*math.Log(1-p)) }
+
+func main() {
+	fa, e := os.Open(os.Args[1])
+	if e != nil {
+		panic(e)
+	}
+	fb, e := os.Open(os.Args[2])
+	if e != nil {
+		panic(e)
+	}
+	a, b := bufio.NewReaderSize(fa, 1<<22), bufio.NewReaderSize(fb, 1<<22)
+	var ra, rb [32]byte
+	scales := []float64{120, 125, 130, 135, 140, 145, 150}
+	ll := [2][]float64{make([]float64, len(scales)), make([]float64, len(scales))}
+	h := make([]bin, bins+1)
+	n := 0.0
+	var gain, sq, up, down, err5 float64
+	helped, hurt, same := 0.0, 0.0, 0.0
+	const cap = 1e-9
+	for {
+		if _, e := io.ReadFull(a, ra[:]); e == io.EOF {
+			break
+		} else if e != nil {
+			panic(e)
+		}
+		if _, e := io.ReadFull(b, rb[:]); e != nil {
+			panic(e)
+		}
+		s5 := float64(int16(binary.LittleEndian.Uint16(ra[24:])))
+		s20 := float64(int16(binary.LittleEndian.Uint16(rb[24:])))
+		r := float64(ra[26]) / 2
+		for i, s := range scales {
+			for k, v := range [2]float64{s5, s20} {
+				p := math.Min(1-cap, math.Max(cap, 1/(1+math.Exp(-v/s))))
+				ll[k][i] += loss(p, r)
+			}
+		}
+		p5, p20 := 1/(1+math.Exp(-s5/145)), 1/(1+math.Exp(-s20/145))
+		g := (p5-r)*(p5-r) - (p20-r)*(p20-r)
+		d := math.Abs(p20 - p5)
+		err5 += (p5 - r) * (p5 - r)
+		x := &h[int(d*bins)]
+		x.n++
+		x.gain += g
+		x.sq += d * d
+		n++
+		gain += g
+		sq += d * d
+		switch {
+		case g > 0:
+			up += g
+			x.up += g
+			helped++
+		case g < 0:
+			down -= g
+			x.down -= g
+			hurt++
+		default:
+			same++
+		}
+	}
+	fmt.Printf("positions %.0f\nmean error at 5k %.6f, mean gain %.7f (%.3f%%)\n", n, err5/n, gain/n, 100*gain/err5)
+	fmt.Printf("gross: label moved toward the result in %.2f%% of positions, away in %.2f%%, unchanged %.2f%%\n", 100*helped/n, 100*hurt/n, 100*same/n)
+	fmt.Printf("gross gain %.6f, gross loss %.6f a position; net is %.2f%% of the gross gain\n", up/n, down/n, 100*gain/up)
+	fmt.Printf("mean squared change %.7f; gain / squared change %.3f (1 if the 20k label is perfectly calibrated and 5k errors are its noise)\n", sq/n, gain/sq)
+	for i, s := range scales {
+		fmt.Printf("log-loss at scale %.0f: 5k %.6f, 20k %.6f, cut %.3f%%\n", s, ll[0][i]/n, ll[1][i]/n, 100*(1-ll[1][i]/ll[0][i]))
+	}
+	var cn, cg, cs float64
+	marks := []float64{0.05, 0.1, 0.2, 0.3, 0.5}
+	for i := bins; i >= 0 && len(marks) > 0; i-- {
+		cn += h[i].n
+		cg += h[i].gain
+		cs += h[i].sq
+		if cn >= marks[0]*n {
+			fmt.Printf("top %.1f%% by change: %.1f%% of the gain, %.1f%% of the squared change\n", 100*cn/n, 100*cg/gain, 100*cs/sq)
+			marks = marks[1:]
+		}
+	}
+}

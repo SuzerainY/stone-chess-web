@@ -1,6 +1,6 @@
 import { describe, expect, test } from "vitest";
 
-import { barLayout, lineLayout, niceScale } from "./charts";
+import { barLayout, endLabelSpacing, lineLayout, niceScale, spreadLabels } from "./charts";
 
 describe("niceScale", () => {
   test.each([
@@ -38,6 +38,10 @@ describe("barLayout", () => {
     expect(many?.whisker).toBeUndefined();
   });
 
+  test("has no reference line unless the chart names one", () => {
+    expect(layout.reference).toBeUndefined();
+  });
+
   test("labels each bar with its value and unit, one row each", () => {
     expect(layout.rows.map((row) => [row.valueText, row.y])).toEqual([
       ["4%", 0],
@@ -67,5 +71,62 @@ describe("lineLayout", () => {
 
   test("keeps each series' kind for its stroke", () => {
     expect(layout.paths.map((path) => path.kind)).toEqual(["measured", "reference"]);
+  });
+});
+
+describe("barLayout with a reference line", () => {
+  const layout = barLayout({
+    kind: "bars",
+    valueLabel: "nElo",
+    unit: "",
+    bars: [{ label: "seed 2", value: 40 }],
+    reference: { label: "Rule", value: 5 },
+  });
+
+  test("puts the reference line at its value on the bars' scale", () => {
+    const scale = (layout.rows[0]?.width ?? 0) / 40;
+    expect(layout.reference?.x).toBeCloseTo(layout.zero + 5 * scale);
+    expect(layout.reference?.label).toBe("Rule");
+  });
+});
+
+describe("lineLayout with intervals", () => {
+  const layout = lineLayout({
+    kind: "lines",
+    xLabel: "Picked",
+    yLabel: "Share of the gain",
+    unit: "%",
+    series: [{ label: "Signal", kind: "measured", points: [[10, 50, [40, 120]], [30, 70]] }],
+  });
+  const [path] = layout.paths;
+
+  test("widens the scale to hold every interval", () => {
+    expect(Number.parseFloat(layout.yTicks.at(-1)?.text ?? "0")).toBeGreaterThanOrEqual(120);
+  });
+
+  test("draws a whisker only where a point has an interval, spanning it", () => {
+    expect(path?.whiskers).toHaveLength(1);
+    expect(path?.whiskers[0]?.x).toBe(path?.dots[0]?.x);
+    expect(path?.whiskers[0]?.y1).toBeGreaterThan(path?.dots[0]?.y ?? 0);
+    expect(path?.whiskers[0]?.y2).toBeLessThan(path?.dots[0]?.y ?? 0);
+  });
+
+  test("marks every point and labels the series just past its last point", () => {
+    expect(path?.dots).toHaveLength(2);
+    expect(path?.end.y).toBe(path?.dots[1]?.y);
+    expect(path?.end.x).toBeGreaterThan(path?.dots[1]?.x ?? 0);
+  });
+});
+
+describe("spreadLabels", () => {
+  test("leaves labels that are far enough apart where they are", () => {
+    expect(spreadLabels([100, 10, 50])).toEqual([100, 10, 50]);
+  });
+
+  test("pushes crowded labels down, keeping their order and each at least the spacing apart", () => {
+    const placed = spreadLabels([20, 14, 10]);
+    expect(placed[2]).toBe(10);
+    expect(placed[1]).toBe(10 + endLabelSpacing);
+    expect(placed[0]).toBe(10 + 2 * endLabelSpacing);
   });
 });

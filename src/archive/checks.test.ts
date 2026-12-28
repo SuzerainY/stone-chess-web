@@ -1,7 +1,8 @@
 import { describe, expect, test } from "vitest";
 
 import { paperProblems, type EvidenceReader } from "./checks";
-import type { Block, Paper, Section } from "./paper";
+import type { Block, Contributions, CreditGroup, Paper, Section } from "./paper";
+import type { EvidenceLicence } from "./provenance";
 import { fixtureEvidence, fixturePaper } from "./testdata/fixture-paper";
 
 function withSection(paper: Paper, id: string, blocks: readonly Block[]): Paper {
@@ -19,7 +20,23 @@ function limitsSaying(text: (Block & { kind: "paragraph" })["text"]): Paper {
 const method = fixturePaper.sections[0] as Section;
 const results = fixturePaper.sections[1] as Section;
 const gain = { set: "gain", file: "gain.txt" };
-const contributions = fixturePaper.contributions;
+const contributions = fixturePaper.contributions as Contributions;
+const [paperSession, engineSession] = contributions.groups;
+const firstGroup = paperSession as CreditGroup;
+const [angela, ...otherAgents] = firstGroup.agents;
+const where = firstGroup.context;
+
+function withContributions(changes: Partial<Contributions>): Paper {
+  return { ...fixturePaper, contributions: { ...contributions, ...changes } };
+}
+
+function withFirstGroup(changes: Partial<CreditGroup>): Paper {
+  return withContributions({ groups: [{ ...firstGroup, ...changes }, ...(engineSession ? [engineSession] : [])] });
+}
+
+function withResults(change: (block: Block) => Block): Paper {
+  return withSection(fixturePaper, "results", results.blocks.map(change));
+}
 
 const brokenPapers: readonly (readonly [string, Paper, string])[] = [
   ["a slug with capitals", { ...fixturePaper, slug: "Label-Depth" }, "slug Label-Depth"],
@@ -28,11 +45,35 @@ const brokenPapers: readonly (readonly [string, Paper, string])[] = [
   ["no contribution statement past draft", { ...fixturePaper, contributions: undefined }, "contribution statement"],
   [
     "a contribution statement with no accountable name",
-    {
-      ...fixturePaper,
-      contributions: contributions && { ...contributions, accountable: { name: " ", role: "project owner" } },
-    },
+    withContributions({ accountable: { ...contributions.accountable, name: " " } }),
     "names the accountable person",
+  ],
+  [
+    "an accountable person with no statement",
+    withContributions({ accountable: { ...contributions.accountable, statement: "" } }),
+    "says what the accountable person did",
+  ],
+  ["no disclosure of what the agents are", withContributions({ disclosure: [] }), "says what the AI agents are"],
+  [
+    "an AI agent credited with no work",
+    withFirstGroup({ credits: [{ by: ["Angela"], work: ["all of it"] }] }),
+    `${where}: Chad has no description of work`,
+  ],
+  [
+    "work credited to an agent not listed in that session",
+    withFirstGroup({ agents: [angela, ...otherAgents.slice(1)] }),
+    `${where}: Chad is credited but not listed`,
+  ],
+  [
+    "blank credited work",
+    withFirstGroup({ credits: [{ by: ["Angela", "Chad", "Murphy"], work: [" "] }] }),
+    `${where}: a credited piece of work is blank`,
+  ],
+  ["an agent listed twice in a session", withFirstGroup({ agents: [angela, angela, ...otherAgents] }), `${where}: Angela is listed twice`],
+  [
+    "a session listed twice",
+    withContributions({ groups: [firstGroup, firstGroup] }),
+    `${where} is listed twice`,
   ],
   [
     "versions out of order",
@@ -82,13 +123,67 @@ const brokenPapers: readonly (readonly [string, Paper, string])[] = [
     '"2.59%" is not in gain.txt',
   ],
   [
-    "a table cell that is not in its source",
-    withSection(
-      fixturePaper,
-      "results",
-      results.blocks.map((block) => (block.kind === "table" ? { ...block, rows: [["few men", "401", "4.20%"]] } : block)),
+    "a number in a table cell that is not in its source",
+    withResults((block) => (block.kind === "table" ? { ...block, rows: [["few men", "401 (4.20%)"]] } : block)),
+    "gain-by-men: 401 is not in gain.txt",
+  ],
+  [
+    "a derived cell that does not follow from its operands",
+    withResults((block) =>
+      block.kind === "table"
+        ? { ...block, rows: [[{ value: "2.80%", derivation: { kind: "difference", of: [4.2, 1.5], label: "Gap" } }]] }
+        : block,
     ),
-    '"401" is not in gain.txt',
+    "gain-by-men: 2.80% does not follow from its derivation",
+  ],
+  [
+    "a derived cell whose operand is not in its source",
+    withResults((block) =>
+      block.kind === "table"
+        ? { ...block, rows: [[{ value: "2.71%", derivation: { kind: "difference", of: [4.21, 1.5], label: "Gap" } }]] }
+        : block,
+    ),
+    "gain-by-men: 4.21 is not in gain.txt",
+  ],
+  [
+    "a bar whose value is not in its source",
+    withResults((block) =>
+      block.kind === "figure" && block.chart.kind === "bars"
+        ? { ...block, chart: { ...block.chart, bars: [{ label: "few men", value: 4.3 }] } }
+        : block,
+    ),
+    "gain-bars: 4.3 is not in gain.txt",
+  ],
+  [
+    "a point interval that misses its value",
+    withResults((block) =>
+      block.kind === "figure" && block.chart.kind === "lines"
+        ? {
+            ...block,
+            chart: {
+              ...block.chart,
+              series: [{ label: "Measured", kind: "measured", points: [[0, 0], [10, 63, [80, 100]]] }],
+            },
+          }
+        : block,
+    ),
+    "concentration: the interval of Measured at 10 does not contain its value",
+  ],
+  ["evidence with no licence on the page", { ...fixturePaper, evidence: [] }, "evidence set gain has no licence"],
+  [
+    "a licence for evidence never used",
+    { ...fixturePaper, evidence: [...fixturePaper.evidence, { set: "other", licence: { data: "CC0-1.0", code: "MIT" } }] },
+    "evidence set other is never used",
+  ],
+  [
+    "a page licence that differs from the provenance",
+    { ...fixturePaper, evidence: [{ set: "gain", licence: { data: "CC0-1.0", code: "Apache-2.0" } as unknown as EvidenceLicence }] },
+    "gain: page and provenance licences differ",
+  ],
+  [
+    "an appendix using a section's id",
+    { ...fixturePaper, appendices: [{ id: "limits", title: "x", blocks: [] }] },
+    "the id limits is used twice",
   ],
   [
     "a quoted source that is not an output",
@@ -96,15 +191,11 @@ const brokenPapers: readonly (readonly [string, Paper, string])[] = [
     "gain/gain.go.txt is not an output in its provenance",
   ],
   [
-    "an interval that misses its value",
-    withSection(
-      fixturePaper,
-      "results",
-      results.blocks.map((block) =>
-        block.kind === "figure" && block.chart.kind === "bars"
-          ? { ...block, chart: { ...block.chart, bars: [{ label: "few men", value: 4.2, interval: [1, 2] }] } }
-          : block,
-      ),
+    "a bar interval that misses its value",
+    withResults((block) =>
+      block.kind === "figure" && block.chart.kind === "bars"
+        ? { ...block, chart: { ...block.chart, bars: [{ label: "few men", value: 4.2, interval: [1, 2] }] } }
+        : block,
     ),
     "gain-bars: the interval of few men does not contain its value",
   ],
@@ -129,17 +220,16 @@ describe("paperProblems", () => {
   });
 
   test.each([
-    ["name", { name: " " }],
     ["role", { role: "" }],
     ["model", { model: "" }],
-    ["description", { work: " " }],
   ])("reports an AI contribution with no %s", (field, blanked) => {
-    const [first, ...rest] = contributions?.agents ?? [];
-    const paper: Paper = {
-      ...fixturePaper,
-      contributions: contributions && first && { ...contributions, agents: [{ ...first, ...blanked }, ...rest] },
-    };
-    expect(paperProblems(paper, fixtureEvidence)).toEqual([`AI contribution 1 has no ${field}`]);
+    const paper = withFirstGroup({ agents: [{ ...angela, ...blanked }, ...otherAgents] });
+    expect(paperProblems(paper, fixtureEvidence)).toEqual([`${where}: AI contribution 1 has no ${field}`]);
+  });
+
+  test("reports an AI contribution with no name", () => {
+    const paper = withFirstGroup({ agents: [{ ...angela, name: " " }, ...otherAgents] });
+    expect(paperProblems(paper, fixtureEvidence)).toContain(`${where}: AI contribution 1 has no name`);
   });
 
   test.each(brokenPapers)("reports %s", (_, paper, problem) => {
@@ -154,6 +244,13 @@ describe("paperProblems", () => {
       { label: "web", href: "https://example.org/home/page" },
     ]);
     expect(paperProblems(linked, fixtureEvidence)).toEqual([]);
+  });
+
+  test("matches a quoted count written with thousands separators against the plain digits in its source", () => {
+    expect(paperProblems(limitsSaying([{ figure: "1,000", source: gain }]), fixtureEvidence)).toEqual([]);
+    expect(paperProblems(limitsSaying([{ figure: "1,001", source: gain }]), fixtureEvidence)).toContain(
+      '"1,001" is not in gain.txt',
+    );
   });
 
   test("reports evidence whose bytes no longer match the provenance", () => {

@@ -1,0 +1,36 @@
+package main
+
+import ("bufio";"encoding/binary";"fmt";"io";"math";"math/bits";"os")
+
+func main() {
+	fa, _ := os.Open(os.Args[1]); fb, _ := os.Open(os.Args[2])
+	ra, rb := bufio.NewReaderSize(fa, 1<<22), bufio.NewReaderSize(fb, 1<<22)
+	ks := []float64{}
+	for k := 90.0; k <= 220; k += 5 { ks = append(ks, k) }
+	la, lb := make([]float64, len(ks)), make([]float64, len(ks))
+	var x, y [32]byte
+	n := 0.0
+	const B = 401
+	var cnt, gain [B]float64
+	q3 := 0.0; q := 0.0; total := 0
+	for ; ; total++ {
+		if _, e := io.ReadFull(ra, x[:]); e != nil { break }
+		io.ReadFull(rb, y[:])
+		s, t, r := float64(int16(binary.LittleEndian.Uint16(x[24:]))), float64(int16(binary.LittleEndian.Uint16(y[24:]))), float64(x[26])/2
+		p, u := 1/(1+math.Exp(-s/145)), 1/(1+math.Exp(-t/145))
+		i := min(int(math.Abs(p-u)*1000), B-1)
+		cnt[i]++; gain[i] += (p-r)*(p-r) - (u-r)*(u-r)
+		if bits.OnesCount64(binary.LittleEndian.Uint64(x[:8])) <= 12 { q++ }
+		if math.Abs(s) <= 300 { q3++ }
+		if total%8 != 0 { continue }
+		n++
+		for j, k := range ks { a, b := 1/(1+math.Exp(-s/k))-r, 1/(1+math.Exp(-t/k))-r; la[j] += a * a; lb[j] += b * b }
+	}
+	best := func(l []float64) (float64, float64) { m, k := 1e18, 0.0; for j := range l { if l[j] < m { m, k = l[j], ks[j] } }; return k, m / n }
+	ka, ea := best(la); kb, eb := best(lb)
+	fmt.Printf("best scale 5k %.0f error %.6f; best scale 20k %.0f error %.6f; gain at own scales x1e5 %.1f\n", ka, ea, kb, eb, 1e5*(ea-eb))
+	fmt.Printf("12 men or fewer %.1f%%; score within 300 %.1f%%\n", 100*q/float64(total), 100*q3/float64(total))
+	all := 0.0; for _, g := range gain { all += g }
+	c, g := 0.0, 0.0; next := []float64{.05, .1, .2, .3, .5}
+	for i := B - 1; i >= 0; i-- { c += cnt[i]; g += gain[i]; for len(next) > 0 && c/float64(total) >= next[0] { fmt.Printf("most-changed %.0f%% of positions (win chance moved %.1f points or more): %.0f%% of the total gain\n", 100*c/float64(total), float64(i)/10, 100*g/all); next = next[1:] } }
+}

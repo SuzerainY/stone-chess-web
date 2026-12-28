@@ -1,4 +1,6 @@
-import type { AccountablePerson, AgentContribution, Paper, PaperKind, PaperStatus } from "@/archive/paper";
+import type { AccountablePerson, Agent, Paper, PaperKind, PaperStatus } from "@/archive/paper";
+import { codeLicences, dataLicences, type EvidenceLicence } from "@/archive/provenance";
+import { labelDepthByPosition } from "@/content/papers/label-depth-by-position";
 
 import type { ExternalHref, Link } from "./site";
 
@@ -11,6 +13,9 @@ export type ArchiveContent = {
   readonly author: string;
   readonly kindLabels: Readonly<Record<PaperKind, string>>;
   readonly statusLabels: Readonly<Record<PaperStatus, string>>;
+  readonly statusNotices: Readonly<Record<PaperStatus, string | undefined>>;
+  readonly markedTitle: (paper: Paper) => string;
+  readonly markedDescription: (paper: Paper, description: string) => string;
   readonly labels: {
     readonly version: (version: number) => string;
     readonly published: (date: string) => string;
@@ -19,7 +24,11 @@ export type ArchiveContent = {
     readonly abstract: string;
     readonly contributions: string;
     readonly accountable: (person: AccountablePerson) => string;
-    readonly agent: (agent: AgentContribution) => string;
+    readonly agent: (agent: Agent) => string;
+    readonly credited: (names: readonly string[]) => string;
+    readonly evidenceLicence: (licence: EvidenceLicence) => string;
+    readonly appendix: (letter: string) => string;
+    readonly derivation: (label: string, formula: string, value: string) => string;
     readonly references: string;
     readonly accessed: (date: string) => string;
     readonly versions: string;
@@ -35,6 +44,20 @@ export type ArchiveContent = {
   };
 };
 
+const statusLabels: Readonly<Record<PaperStatus, string>> = {
+  draft: "Draft",
+  "in-progress": "In progress",
+  complete: "Complete",
+};
+
+const statusNotices: Readonly<Record<PaperStatus, string | undefined>> = {
+  draft:
+    "Draft: preliminary results. More experiments are planned before publication, " +
+    "and the text and conclusions may change.",
+  "in-progress": undefined,
+  complete: undefined,
+};
+
 const repository = "https://github.com/SuzerainY/stone-chess-web";
 
 export const archiveContent: ArchiveContent = {
@@ -47,7 +70,11 @@ export const archiveContent: ArchiveContent = {
   feed: { label: "Atom feed", href: "/archive/feed.xml" },
   author: "Stone Chess",
   kindLabels: { note: "Research note", paper: "Paper" },
-  statusLabels: { draft: "Draft", "in-progress": "In progress", complete: "Complete" },
+  statusLabels,
+  statusNotices,
+  markedTitle: (paper) =>
+    statusNotices[paper.status] === undefined ? paper.title : `${statusLabels[paper.status]}: ${paper.title}`,
+  markedDescription: (paper, description) => [statusNotices[paper.status], description].filter(Boolean).join(" "),
   labels: {
     version: (version) => `Version ${version}`,
     published: (date) => `First published ${date}`,
@@ -55,8 +82,12 @@ export const archiveContent: ArchiveContent = {
     licence: (licence) => `Text licensed ${licence}`,
     abstract: "Abstract",
     contributions: "Contributions",
-    accountable: (person) => `${person.name}, ${person.role}, is accountable for this page.`,
-    agent: (agent) => `${agent.name}, ${agent.role} — AI agent (${agent.model}): ${agent.work}`,
+    accountable: (person) => `${person.name}, ${person.role}.`,
+    agent: (agent) => `${agent.name}, ${agent.role} — AI agent (${agent.model})`,
+    credited: (names) => `${[names.slice(0, -1).join(", "), names.at(-1)].filter(Boolean).join(" and ")}:`,
+    evidenceLicence: (licence) => `Data ${dataLicences[licence.data]} · Code ${codeLicences[licence.code]}`,
+    appendix: (letter) => `Appendix ${letter}.`,
+    derivation: (label, formula, value) => `${label}: ${formula} = ${value}`,
     references: "References",
     accessed: (date) => `accessed ${date}`,
     versions: "Version history",
@@ -75,4 +106,4 @@ export const archiveContent: ArchiveContent = {
   },
 };
 
-export const papers: readonly Paper[] = [];
+export const papers: readonly Paper[] = [labelDepthByPosition];

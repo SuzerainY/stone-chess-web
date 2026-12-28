@@ -1,4 +1,4 @@
-import type { BarChart, LineChart, SeriesKind } from "./paper";
+import type { BarChart, LineChart, Point, SeriesKind } from "./paper";
 
 export type Tick = { readonly at: number; readonly text: string };
 
@@ -44,6 +44,7 @@ export type BarLayout = {
   readonly plot: { readonly left: number; readonly right: number; readonly top: number; readonly bottom: number };
   readonly rowHeight: number;
   readonly zero: number;
+  readonly reference: { readonly x: number; readonly label: string } | undefined;
   readonly rows: readonly BarRow[];
   readonly ticks: readonly Tick[];
 };
@@ -55,7 +56,8 @@ const axisHeight = 28;
 const valueRoom = 64;
 
 export function barLayout(chart: BarChart): BarLayout {
-  const values = chart.bars.flatMap((bar) => [bar.value, ...(bar.interval ?? [])]);
+  const references = chart.reference === undefined ? [] : [chart.reference.value];
+  const values = [...chart.bars.flatMap((bar) => [bar.value, ...(bar.interval ?? [])]), ...references];
   const scale = niceScale(Math.min(...values), Math.max(...values));
   const plot = { left: barLabelWidth, right: barWidth - valueRoom, top: 0, bottom: chart.bars.length * barRowHeight };
   const x = project(scale, plot.left, plot.right);
@@ -69,10 +71,20 @@ export function barLayout(chart: BarChart): BarLayout {
     whisker: bar.interval === undefined ? undefined : { x1: x(bar.interval[0]), x2: x(bar.interval[1]) },
   }));
   const ticks = scale.ticks.map((tick) => ({ at: x(tick), text: `${tickText(tick)}${chart.unit}` }));
-  return { width: barWidth, height: plot.bottom + axisHeight, plot, rowHeight: barRowHeight, zero, rows, ticks };
+  const reference = chart.reference === undefined ? undefined : { x: x(chart.reference.value), label: chart.reference.label };
+  return { width: barWidth, height: plot.bottom + axisHeight, plot, rowHeight: barRowHeight, zero, reference, rows, ticks };
 }
 
-export type LinePath = { readonly label: string; readonly kind: SeriesKind; readonly d: string };
+export type Whisker = { readonly x: number; readonly y1: number; readonly y2: number };
+
+export type LinePath = {
+  readonly label: string;
+  readonly kind: SeriesKind;
+  readonly d: string;
+  readonly dots: readonly { readonly x: number; readonly y: number }[];
+  readonly whiskers: readonly Whisker[];
+  readonly end: { readonly x: number; readonly y: number };
+};
 
 export type LineLayout = {
   readonly width: number;
@@ -84,14 +96,31 @@ export type LineLayout = {
 };
 
 const lineSize = { width: 640, height: 360 } as const;
-const lineMargin = { left: 64, right: 16, top: 12, bottom: 48 } as const;
+const lineMargin = { left: 64, right: 168, top: 12, bottom: 48 } as const;
+const endLabelGap = 6;
+export const endLabelSpacing = 13;
+
+export function spreadLabels(ys: readonly number[]): readonly number[] {
+  const order = ys.map((y, index) => ({ y, index })).toSorted((a, b) => a.y - b.y);
+  const placed = new Map<number, number>();
+  let floor = Number.NEGATIVE_INFINITY;
+  for (const { y, index } of order) {
+    floor = Math.max(y, floor + endLabelSpacing);
+    placed.set(index, floor);
+  }
+  return ys.map((y, index) => placed.get(index) ?? y);
+}
 
 const coordinate = (value: number) => Number(value.toFixed(2));
 
+const pointYs = ([, py, interval]: Point) => [py, ...(interval ?? [])];
+
 export function lineLayout(chart: LineChart): LineLayout {
   const points = chart.series.flatMap((series) => series.points);
-  const xScale = niceScale(Math.min(...points.map(([px]) => px)), Math.max(...points.map(([px]) => px)));
-  const yScale = niceScale(Math.min(...points.map(([, py]) => py)), Math.max(...points.map(([, py]) => py)));
+  const xs = points.map(([px]) => px);
+  const ys = points.flatMap(pointYs);
+  const xScale = niceScale(Math.min(...xs), Math.max(...xs));
+  const yScale = niceScale(Math.min(...ys), Math.max(...ys));
   const plot = {
     left: lineMargin.left,
     right: lineSize.width - lineMargin.right,
@@ -100,17 +129,26 @@ export function lineLayout(chart: LineChart): LineLayout {
   };
   const x = project(xScale, plot.left, plot.right);
   const y = project(yScale, plot.bottom, plot.top);
-  const paths = chart.series.map((series) => ({
-    label: series.label,
-    kind: series.kind,
-    d: series.points
-      .map(([px, py], index) => `${index === 0 ? "M" : "L"}${coordinate(x(px))} ${coordinate(y(py))}`)
-      .join(" "),
-  }));
+  const paths = chart.series.map((series) => {
+    const last = series.points.at(-1) ?? series.points[0];
+    return {
+      label: series.label,
+      kind: series.kind,
+      d: series.points
+        .map(([px, py], index) => `${index === 0 ? "M" : "L"}${coordinate(x(px))} ${coordinate(y(py))}`)
+        .join(" "),
+      dots: series.points.map(([px, py]) => ({ x: x(px), y: y(py) })),
+      whiskers: series.points.flatMap(([px, , interval]) =>
+        interval === undefined ? [] : [{ x: x(px), y1: y(interval[0]), y2: y(interval[1]) }],
+      ),
+      end: { x: x(last[0]) + endLabelGap, y: y(last[1]) },
+    };
+  });
+  const endYs = spreadLabels(paths.map((path) => path.end.y));
   return {
     ...lineSize,
     plot,
-    paths,
+    paths: paths.map((path, index) => ({ ...path, end: { ...path.end, y: endYs[index] ?? path.end.y } })),
     xTicks: xScale.ticks.map((tick) => ({ at: x(tick), text: `${tickText(tick)}${chart.unit}` })),
     yTicks: yScale.ticks.map((tick) => ({ at: y(tick), text: `${tickText(tick)}${chart.unit}` })),
   };

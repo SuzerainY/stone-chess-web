@@ -1,0 +1,99 @@
+package main
+
+import "fmt"
+
+type pairRule int
+
+const (
+	either pairRule = iota
+	both
+	summed
+	numPairRules
+)
+
+var pairRuleNames = [numPairRules]string{"either", "both", "rank sum"}
+
+type pair struct {
+	x, y signal
+	rule pairRule
+}
+
+func (p pair) String() string {
+	return fmt.Sprintf("%s %s %s", signalNames[p.x], pairRuleNames[p.rule], signalNames[p.y])
+}
+
+func allPairs() []pair {
+	var pairs []pair
+	for x := range numBase {
+		for y := x + 1; y < numBase; y++ {
+			for rule := range numPairRules {
+				pairs = append(pairs, pair{x, y, rule})
+			}
+		}
+	}
+	return pairs
+}
+
+type half struct {
+	ps    []position
+	ranks [numBase][]float64
+}
+
+func newHalf(ps []position) *half {
+	h := &half{ps: ps}
+	for s := range numBase {
+		h.ranks[s] = percentiles(strengths(ps, s))
+	}
+	return h
+}
+
+func (h *half) pairKey(p pair) []float64 {
+	rx, ry := h.ranks[p.x], h.ranks[p.y]
+	key := make([]float64, len(rx))
+	for i := range key {
+		key[i] = [numPairRules]float64{max(rx[i], ry[i]), min(rx[i], ry[i]), rx[i] + ry[i]}[p.rule]
+	}
+	return key
+}
+
+type candidate struct {
+	name string
+	key  func(h *half) []float64
+}
+
+func singleCandidates() []candidate {
+	var cs []candidate
+	for s := range numSignals {
+		cs = append(cs, candidate{signalNames[s], func(h *half) []float64 { return strengths(h.ps, s) }})
+	}
+	return cs
+}
+
+func pairCandidate(p pair) candidate {
+	return candidate{p.String(), func(h *half) []float64 { return h.pairKey(p) }}
+}
+
+func bestPairOn(a *half, q float64) (pair, float64) {
+	var best pair
+	bestShare := -1e18
+	for _, p := range allPairs() {
+		if s := share(a.ps, picked(a.ps, a.pairKey(p), q), gainOf); s > bestShare {
+			best, bestShare = p, s
+		}
+	}
+	return best, bestShare
+}
+
+func rankedOn(a *half, cs []candidate, q float64) ([]int, []float64) {
+	shares := make([]float64, len(cs))
+	order := make([]int, len(cs))
+	for i, c := range cs {
+		shares[i], order[i] = share(a.ps, picked(a.ps, c.key(a), q), gainOf), i
+	}
+	for i := 1; i < len(order); i++ {
+		for j := i; j > 0 && shares[order[j]] > shares[order[j-1]]; j-- {
+			order[j], order[j-1] = order[j-1], order[j]
+		}
+	}
+	return order, shares
+}

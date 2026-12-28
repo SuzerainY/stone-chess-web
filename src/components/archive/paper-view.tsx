@@ -1,5 +1,6 @@
 import { bibtex } from "@/archive/citation";
-import { labels, referenceNumbers } from "@/archive/labels";
+import { cellText, formula, isDerived } from "@/archive/derivation";
+import { appendixLetter, labels, referenceNumbers } from "@/archive/labels";
 import {
   evidencePath,
   firstPublished,
@@ -9,9 +10,12 @@ import {
   pageIds,
   type Block,
   type Contributions,
+  type DerivedCell,
+  type CreditGroup,
   type FigureBlock,
   type Paper,
   type PendingBlock,
+  type Section,
   type TableBlock,
 } from "@/archive/paper";
 import { BibtexCopy } from "@/components/archive/bibtex-copy";
@@ -19,6 +23,7 @@ import { ChartView } from "@/components/archive/chart-view";
 import { MathView } from "@/components/archive/math-view";
 import { PaperTextView, referenceAnchor, type TextContext } from "@/components/archive/paper-text";
 import { SiteLink } from "@/components/site-link";
+import { Badge } from "@/components/ui/badge";
 import { archiveContent } from "@/content/archive";
 
 const copy = archiveContent.labels;
@@ -27,8 +32,9 @@ const quietLink = "text-muted-foreground underline underline-offset-4 hover:text
 type BlockProps<B> = { readonly block: B; readonly paper: Paper; readonly context: TextContext };
 
 function Evidence({ paper, block }: { paper: Paper; block: FigureBlock | TableBlock }) {
+  const licence = paper.evidence.find((entry) => entry.set === block.source.set)?.licence;
   return (
-    <p className="mt-2 text-xs">
+    <p className="mt-2 text-xs text-muted-foreground">
       <SiteLink href={provenancePath(paper, block.source)} className={quietLink}>
         {copy.evidence}
       </SiteLink>
@@ -36,6 +42,7 @@ function Evidence({ paper, block }: { paper: Paper; block: FigureBlock | TableBl
       <SiteLink href={evidencePath(paper, block.source)} className={quietLink}>
         {block.source.file}
       </SiteLink>
+      {licence === undefined ? null : ` · ${copy.evidenceLicence(licence)}`}
     </p>
   );
 }
@@ -61,6 +68,16 @@ function FigureView({ block, paper, context }: BlockProps<FigureBlock>) {
   );
 }
 
+function Derivations({ cells }: { cells: readonly DerivedCell[] }) {
+  return cells.length === 0 ? null : (
+    <ul className="mt-2 space-y-0.5 text-xs text-muted-foreground tabular-nums">
+      {cells.map((cell) => (
+        <li key={cell.value}>{copy.derivation(cell.derivation.label, formula(cell.derivation), cell.value)}</li>
+      ))}
+    </ul>
+  );
+}
+
 function TableView({ block, paper, context }: BlockProps<TableBlock>) {
   return (
     <div id={block.id} className="my-8 scroll-mt-20 overflow-x-auto">
@@ -79,16 +96,17 @@ function TableView({ block, paper, context }: BlockProps<TableBlock>) {
         </thead>
         <tbody>
           {block.rows.map((cells) => (
-            <tr key={cells.join("|")} className="border-t">
+            <tr key={cells.map(cellText).join("|")} className="border-t">
               {cells.map((cell, index) => (
                 <td key={index} className="py-1.5 pr-4">
-                  {cell}
+                  {cellText(cell)}
                 </td>
               ))}
             </tr>
           ))}
         </tbody>
       </table>
+      <Derivations cells={block.rows.flat().filter(isDerived)} />
       <Evidence paper={paper} block={block} />
     </div>
   );
@@ -150,15 +168,44 @@ function Byline({ paper }: { paper: Paper }) {
   );
 }
 
-function ContributionsView({ contributions }: { contributions: Contributions }) {
+function CreditGroupView({ group }: { group: CreditGroup }) {
   return (
     <>
-      <p className="mt-4 leading-7">{copy.accountable(contributions.accountable)}</p>
-      <ul className="mt-3 list-disc space-y-1 pl-6 text-sm leading-6 text-muted-foreground">
-        {contributions.agents.map((agent) => (
+      <h3 className="mt-5 font-medium">{group.context}</h3>
+      <ul className="mt-2 list-disc space-y-1 pl-6 text-sm leading-6">
+        {group.agents.map((agent) => (
           <li key={agent.name}>{copy.agent(agent)}</li>
         ))}
       </ul>
+      <ul className="mt-3 space-y-2 text-sm leading-6">
+        {group.credits.map((credit) => (
+          <li key={credit.by.join()}>
+            <span className="font-medium">{copy.credited(credit.by)}</span>
+            <ul className="mt-1 list-disc pl-6 text-muted-foreground">
+              {credit.work.map((work) => (
+                <li key={work}>{work}</li>
+              ))}
+            </ul>
+          </li>
+        ))}
+      </ul>
+    </>
+  );
+}
+
+function ContributionsView({ contributions, context }: { contributions: Contributions; context: TextContext }) {
+  return (
+    <>
+      <p className="mt-4 leading-7">
+        <span className="font-medium">{copy.accountable(contributions.accountable)}</span>{" "}
+        {contributions.accountable.statement}
+      </p>
+      <p className="mt-3 leading-7">
+        <PaperTextView text={contributions.disclosure} context={context} />
+      </p>
+      {contributions.groups.map((group) => (
+        <CreditGroupView key={group.context} group={group} />
+      ))}
     </>
   );
 }
@@ -204,39 +251,83 @@ function Versions({ paper }: { paper: Paper }) {
 
 const sectionHeading = "mt-12 scroll-mt-20 text-xl font-semibold tracking-tight";
 
+type SectionProps = { section: Section; heading: string; paper: Paper; context: TextContext };
+
+function SectionView({ section, heading, paper, context }: SectionProps) {
+  return (
+    <section aria-labelledby={section.id}>
+      <h2 id={section.id} className={sectionHeading}>
+        {heading} {section.title}
+      </h2>
+      {section.blocks.map((block, index) => (
+        <BlockView key={index} block={block} paper={paper} context={context} />
+      ))}
+    </section>
+  );
+}
+
+function StatusBadge({ paper }: { paper: Paper }) {
+  return archiveContent.statusNotices[paper.status] === undefined ? null : (
+    <Badge variant="outline">{archiveContent.statusLabels[paper.status]}</Badge>
+  );
+}
+
+function StatusNotice({ paper }: { paper: Paper }) {
+  const notice = archiveContent.statusNotices[paper.status];
+  return notice === undefined ? null : (
+    <p role="note" className="mt-3 font-medium">
+      {notice}
+    </p>
+  );
+}
+
+function PaperHeading({ paper }: { paper: Paper }) {
+  return (
+    <>
+      <p className="text-sm font-medium text-muted-foreground">
+        {archiveContent.kindLabels[paper.kind]} · {archiveContent.statusLabels[paper.status]}
+      </p>
+      <div className="mt-2 flex flex-wrap items-center gap-3">
+        <h1 className="text-3xl font-semibold tracking-tight text-balance">{paper.title}</h1>
+        <StatusBadge paper={paper} />
+      </div>
+      <Byline paper={paper} />
+    </>
+  );
+}
+
 export function PaperView({ paper, siteUrl }: { paper: Paper; siteUrl: string }) {
   const context: TextContext = { labels: labels(paper), citations: referenceNumbers(paper) };
   return (
     <article className="max-w-3xl">
-      <p className="text-sm font-medium text-muted-foreground">
-        {archiveContent.kindLabels[paper.kind]} · {archiveContent.statusLabels[paper.status]}
-      </p>
-      <h1 className="mt-2 text-3xl font-semibold tracking-tight text-balance">{paper.title}</h1>
-      <Byline paper={paper} />
+      <PaperHeading paper={paper} />
       <section aria-labelledby={pageIds.abstract} className="mt-8 rounded-xl border bg-muted/40 p-6">
         <h2 id={pageIds.abstract} className="font-semibold tracking-tight">
           {copy.abstract}
         </h2>
+        <StatusNotice paper={paper} />
         <p className="mt-3 leading-7">
           <PaperTextView text={paper.abstract} context={context} />
         </p>
+        {paper.findings.length === 0 ? null : (
+          <ol className="mt-4 list-decimal space-y-2 pl-6 leading-7">
+            {paper.findings.map((finding, index) => (
+              <li key={index}>
+                <PaperTextView text={finding} context={context} />
+              </li>
+            ))}
+          </ol>
+        )}
       </section>
-      {paper.sections.map((section, number) => (
-        <section key={section.id} aria-labelledby={section.id}>
-          <h2 id={section.id} className={sectionHeading}>
-            {number + 1}. {section.title}
-          </h2>
-          {section.blocks.map((block, index) => (
-            <BlockView key={index} block={block} paper={paper} context={context} />
-          ))}
-        </section>
+      {paper.sections.map((section, index) => (
+        <SectionView key={section.id} section={section} heading={`${index + 1}.`} paper={paper} context={context} />
       ))}
       {paper.contributions === undefined ? null : (
         <section aria-labelledby={pageIds.contributions}>
           <h2 id={pageIds.contributions} className={sectionHeading}>
             {copy.contributions}
           </h2>
-          <ContributionsView contributions={paper.contributions} />
+          <ContributionsView contributions={paper.contributions} context={context} />
         </section>
       )}
       <section aria-labelledby={pageIds.references}>
@@ -245,6 +336,15 @@ export function PaperView({ paper, siteUrl }: { paper: Paper; siteUrl: string })
         </h2>
         <References paper={paper} />
       </section>
+      {paper.appendices.map((section, index) => (
+        <SectionView
+          key={section.id}
+          section={section}
+          heading={copy.appendix(appendixLetter(index))}
+          paper={paper}
+          context={context}
+        />
+      ))}
       <section aria-labelledby={pageIds.versions}>
         <h2 id={pageIds.versions} className={sectionHeading}>
           {copy.versions}
@@ -255,7 +355,7 @@ export function PaperView({ paper, siteUrl }: { paper: Paper; siteUrl: string })
         <h2 id={pageIds.cite} className={sectionHeading}>
           {copy.cite}
         </h2>
-        <BibtexCopy bibtex={bibtex(paper, siteUrl)} copyLabel={copy.copy} copiedLabel={copy.copied} />
+        <BibtexCopy bibtex={bibtex(paper, siteUrl, archiveContent.statusNotices[paper.status])} copyLabel={copy.copy} copiedLabel={copy.copied} />
       </section>
     </article>
   );

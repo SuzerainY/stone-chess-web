@@ -1,0 +1,81 @@
+package main
+
+import (
+	"math/bits"
+	"slices"
+)
+
+const (
+	resamples = 1000
+	bootSeed  = 0x626f6f74737472
+	lowTail   = 0.025
+)
+
+type interval struct {
+	low, high float64
+}
+
+type resampler struct {
+	games  int
+	groups []int
+}
+
+func newResampler(ps []position) *resampler {
+	index := map[int]int{}
+	r := &resampler{groups: make([]int, len(ps))}
+	for i := range ps {
+		g, ok := index[ps[i].game]
+		if !ok {
+			g = len(index)
+			index[ps[i].game] = g
+		}
+		r.groups[i] = g
+	}
+	r.games = len(index)
+	return r
+}
+
+func (r *resampler) shares(ps []position, rules [][]bool) [][]float64 {
+	cols := len(rules) + 1
+	sums := make([]float64, r.games*cols)
+	for i := range ps {
+		row := sums[r.groups[i]*cols:]
+		row[0] += ps[i].gain
+		for c, chosen := range rules {
+			if chosen[i] {
+				row[c+1] += ps[i].gain
+			}
+		}
+	}
+	out := make([][]float64, len(rules))
+	total := make([]float64, cols)
+	state := uint64(bootSeed)
+	for range resamples {
+		clear(total)
+		for range r.games {
+			state += 0x9e3779b97f4a7c15
+			g, _ := bits.Mul64(splitmix(state), uint64(r.games))
+			for c, v := range sums[int(g)*cols : int(g)*cols+cols] {
+				total[c] += v
+			}
+		}
+		for c := range rules {
+			out[c] = append(out[c], total[c+1]/total[0])
+		}
+	}
+	return out
+}
+
+func intervalOf(samples []float64) interval {
+	sorted := slices.Sorted(slices.Values(samples))
+	low := int(lowTail * float64(len(sorted)))
+	return interval{sorted[low], sorted[len(sorted)-1-low]}
+}
+
+func differenceInterval(a, b []float64) interval {
+	d := make([]float64, len(a))
+	for i := range a {
+		d[i] = a[i] - b[i]
+	}
+	return intervalOf(d)
+}

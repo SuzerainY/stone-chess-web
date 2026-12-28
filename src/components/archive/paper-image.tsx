@@ -43,5 +43,5 @@ export function paperImage(slug: string) {
 
 export function paperImageAlt(slug: string): string {
   const paper = visiblePaper(slug);
-  return paper === undefined ? `${site.name}. ${site.tagline}` : `${paper.title}. ${site.name}`;
+  return paper === undefined ? `${site.name}. ${site.tagline}` : `${archiveContent.markedTitle(paper)}. ${site.name}`;
 }

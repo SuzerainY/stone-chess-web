@@ -2,7 +2,7 @@ import { createElement, Fragment } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, test } from "vitest";
 
-import { pageIds } from "@/archive/paper";
+import { pageIds, type Contributions } from "@/archive/paper";
 import { fixturePaper } from "@/archive/testdata/fixture-paper";
 import { PaperView } from "@/components/archive/paper-view";
 import { archiveContent } from "@/content/archive";
@@ -10,9 +10,26 @@ import { archiveContent } from "@/content/archive";
 const copy = archiveContent.labels;
 const html = renderToStaticMarkup(createElement(PaperView, { paper: fixturePaper, siteUrl: "https://stonechess.com" }));
 const markup = (text: string) => renderToStaticMarkup(createElement(Fragment, null, text));
-const agents = fixturePaper.contributions?.agents ?? [];
+const contributions = fixturePaper.contributions as Contributions;
+
+const draftHtml = renderToStaticMarkup(
+  createElement(PaperView, { paper: { ...fixturePaper, status: "draft" }, siteUrl: "https://stonechess.com" }),
+);
 
 describe("PaperView", () => {
+  test("labels a draft beside its title and opens its summary with the draft notice", () => {
+    const notice = markup(archiveContent.statusNotices.draft ?? "");
+    const title = draftHtml.indexOf("</h1>");
+    expect(draftHtml.indexOf(">Draft</span>")).toBeGreaterThan(title);
+    expect(draftHtml.indexOf(notice)).toBeGreaterThan(draftHtml.indexOf(`id="${pageIds.abstract}"`));
+    expect(draftHtml.indexOf(notice)).toBeLessThan(draftHtml.indexOf(markup(copy.contributions)));
+  });
+
+  test("shows no draft label or notice on a paper that is not a draft", () => {
+    expect(html).not.toContain('role="note"');
+    expect(html).not.toContain(">Draft</span>");
+  });
+
   test.each([...fixturePaper.sections.map((section) => section.id), ...Object.values(pageIds)])(
     "gives %s an anchor",
     (id) => {
@@ -46,12 +63,45 @@ describe("PaperView", () => {
     expect(html).toContain(markup(copy.rule("2026-12-27")));
   });
 
-  test("names the accountable person", () => {
-    expect(html).toContain(markup(copy.accountable({ name: "A. Owner", role: "project owner" })));
+  test("names the accountable person and what they answer for", () => {
+    expect(html).toContain(markup(copy.accountable(contributions.accountable)));
+    expect(html).toContain(markup(contributions.accountable.statement));
   });
 
-  test.each(agents)("names $name as an AI agent with its role, model and work", (agent) => {
-    expect(html).toContain(markup(`${agent.name}, ${agent.role} — AI agent (${agent.model}): ${agent.work}`));
+  test("says what the AI agents are", () => {
+    expect(html).toContain(markup("The agents are AI models working under role briefs, not people."));
+  });
+
+  test.each(contributions.groups.flatMap((group) => group.agents))("names $name as an AI agent with its role and model", (agent) => {
+    expect(html).toContain(markup(`${agent.name}, ${agent.role} — AI agent (${agent.model})`));
+  });
+
+  test("gives each session's agents their own model", () => {
+    expect(html).toContain(markup("Angela, product lead — AI agent (two language models)"));
+    expect(html).toContain(markup("Angela, product lead — AI agent (a language model)"));
+  });
+
+  test("credits each piece of work to the agents who did it, by session", () => {
+    expect(html).toContain(markup("In the engine session"));
+    expect(html).toContain(markup("Angela, Chad and Murphy:"));
+    expect(html).toContain(markup("checked the hashes"));
+  });
+
+  test("states each figure's data and code licences beside its evidence", () => {
+    expect(html).toContain(markup("Data CC0 1.0 · Code MIT"));
+  });
+
+  test("shows a derived cell's value with its derivation under the table", () => {
+    expect(html).toContain(markup("Gap = few men less many men: 4.2 − 1.5 = 2.70%"));
+  });
+
+  test("opens with the findings", () => {
+    expect(html.indexOf("Few men gain most")).toBeLessThan(html.indexOf(' id="method"'));
+  });
+
+  test("letters appendices after the references", () => {
+    expect(html).toContain(markup("Appendix A. Rule for example positions"));
+    expect(html.indexOf(' id="example-rule"')).toBeGreaterThan(html.indexOf(' id="references"'));
   });
 
   test("offers BibTeX naming the accountable person", () => {

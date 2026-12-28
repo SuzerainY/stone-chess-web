@@ -1,6 +1,6 @@
 import { describe, expect, test } from "vitest";
 
-import { labels, referenceNumbers } from "./labels";
+import { appendixLetter, labels, referenceNumbers } from "./labels";
 import { fixturePaper } from "./testdata/fixture-paper";
 
 describe("labels", () => {
@@ -13,7 +13,12 @@ describe("labels", () => {
       "gain-by-men": "Table 1",
       "gain-bars": "Figure 1",
       concentration: "Figure 2",
+      "example-rule": "Appendix A",
     });
+  });
+
+  test("letters appendices in order", () => {
+    expect([0, 1, 2].map(appendixLetter)).toEqual(["A", "B", "C"]);
   });
 
   test("numbers references in the order they are listed", () => {

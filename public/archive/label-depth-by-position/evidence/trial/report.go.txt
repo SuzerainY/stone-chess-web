@@ -1,0 +1,110 @@
+package main
+
+import (
+	"fmt"
+	"io"
+	"strings"
+)
+
+type facts struct {
+	rows, forced, noPrevious, withNext, nextCut, murphyFired int
+	halves                                                   [2]int
+}
+
+func splitHalves(rows []row) ([2][]position, facts) {
+	var halves [2][]position
+	f := facts{rows: len(rows)}
+	for i := range rows {
+		p := positionOf(&rows[i])
+		halves[p.half] = append(halves[p.half], p)
+		f.halves[p.half]++
+		f.forced += int(indicator(p.forced))
+		f.noPrevious += int(indicator(!rows[i].hasPrevious))
+		f.withNext += int(indicator(rows[i].hasNext))
+		f.nextCut += int(indicator(rows[i].hasNext && rows[i].nextCut))
+		f.murphyFired += int(indicator(p.strength[murphy] >= firedStep))
+	}
+	return halves, f
+}
+
+func percent(n, of int) float64 {
+	return 100 * float64(n) / float64(max(of, 1))
+}
+
+func analyse(w io.Writer, m meta, rows []row) {
+	halves, f := splitHalves(rows)
+	fmt.Fprintf(w, "depth-signals seed %d, one in %d of %d records, %d sampled\n", m.seed, m.oneIn, m.records, m.sampled)
+	fmt.Fprintf(w, "half A (chooses) %d positions, half B (reports) %d, split by game\n", f.halves[0], f.halves[1])
+	fmt.Fprintf(w, "forced (one legal move), never picked: %d (%.2f%%)\n", f.forced, percent(f.forced, f.rows))
+	fmt.Fprintf(w, "no previous depth: %d (%.2f%%)\n", f.noPrevious, percent(f.noPrevious, f.rows))
+	fmt.Fprintf(w, "next label usable: %d (%.2f%%), of which cut by the hard limit %d\n",
+		f.withNext, percent(f.withNext, f.rows), f.nextCut)
+	fmt.Fprintf(w, "Murphy's trigger fires on %.2f%% of positions\n", percent(f.murphyFired, f.rows))
+	a, b := newHalf(halves[0]), newHalf(halves[1])
+	rs := newResampler(b.ps)
+	fmt.Fprintf(w, "half B games %d, %d resamples by game\n", rs.games, resamples)
+	for _, q := range picks {
+		writePick(w, a, b, rs, q)
+	}
+}
+
+func writePick(w io.Writer, a, b *half, rs *resampler, q float64) {
+	singles := singleCandidates()
+	bestPair, _ := bestPairOn(a, q)
+	contenders := append(append([]candidate{}, singles[:random]...), pairCandidate(bestPair))
+	order, sharesA := rankedOn(a, contenders, q)
+	rules := [][]bool{picked(b.ps, ceilingKey(b.ps), q)}
+	for _, c := range contenders {
+		rules = append(rules, picked(b.ps, c.key(b), q))
+	}
+	rules = append(rules, picked(b.ps, singles[random].key(b), q))
+	samples := rs.shares(b.ps, rules)
+	fmt.Fprintf(w, "\npick %.0f%% (share of half B's actual gain, 95%% interval by game; share of its (p20-p5)^2)\n", 100*q)
+	row := func(name string, i int, shareA string) {
+		ci := intervalOf(samples[i])
+		fmt.Fprintf(w, "  %-70s A %7s  B %6.1f%% [%5.1f, %5.1f]  change %5.1f%%\n", name, shareA,
+			100*share(b.ps, rules[i], gainOf), 100*ci.low, 100*ci.high, 100*share(b.ps, rules[i], changeOf))
+	}
+	row("ceiling: largest |p20-p5|", 0, "")
+	for i, c := range contenders {
+		row(c.name, i+1, fmt.Sprintf("%.1f%%", 100*sharesA[i]))
+	}
+	row(signalNames[random], len(rules)-1, "")
+	writeVerdict(w, contenders, order, samples)
+}
+
+type verdict struct {
+	winner bool
+	tied   []int
+	gap    interval
+}
+
+func judge(first, second int, samples [][]float64) verdict {
+	v := verdict{gap: differenceInterval(samples[first], samples[second])}
+	v.winner = v.gap.low > 0
+	if v.winner {
+		return v
+	}
+	for c := range samples {
+		if d := differenceInterval(samples[first], samples[c]); c != first && d.low <= 0 {
+			v.tied = append(v.tied, c)
+		}
+	}
+	return v
+}
+
+func writeVerdict(w io.Writer, contenders []candidate, order []int, samples [][]float64) {
+	first, second := order[0], order[1]
+	v := judge(first, second, samples[1:len(contenders)+1])
+	fmt.Fprintf(w, "  best on A: %s; runner-up on A: %s\n  best minus runner-up on B [%.1f, %.1f] points: ",
+		contenders[first].name, contenders[second].name, 100*v.gap.low, 100*v.gap.high)
+	if v.winner {
+		fmt.Fprintf(w, "winner %s\n", contenders[first].name)
+		return
+	}
+	names := make([]string, 0, len(v.tied))
+	for _, c := range v.tied {
+		names = append(names, contenders[c].name)
+	}
+	fmt.Fprintf(w, "no winner; level with it or ahead on B: %s\n", strings.Join(names, "; "))
+}

@@ -1,20 +1,28 @@
 import { createHash } from "node:crypto";
 
+import { follows, isDerived } from "./derivation";
 import { labels } from "./labels";
 import {
+  allSections,
   figures,
   pageIds,
   pendingBlocks,
   provenanceFile,
   requiredSections,
-  type AgentContribution,
+  type Agent,
   type Block,
+  type Chart,
   type Contributions,
+  type CreditGroup,
   type EvidenceRef,
+  type FigureBlock,
+  type Interval,
   type Paper,
   type PaperText,
   type PaperTextPart,
   type QuotedFigure,
+  type TableBlock,
+  type TableCell,
 } from "./paper";
 import { parseProvenance, type Provenance } from "./provenance";
 
@@ -45,7 +53,12 @@ function blockTexts(block: Block): readonly PaperText[] {
 }
 
 function allParts(paper: Paper): readonly PaperTextPart[] {
-  const texts = [paper.abstract, ...paper.sections.flatMap((section) => section.blocks.flatMap(blockTexts))];
+  const texts = [
+    paper.abstract,
+    ...paper.findings,
+    ...allSections(paper).flatMap((section) => section.blocks.flatMap(blockTexts)),
+    paper.contributions?.disclosure ?? [],
+  ];
   return texts.flat();
 }
 
@@ -59,17 +72,35 @@ function duplicates(values: readonly string[]): readonly string[] {
 
 const blank = (value: string) => value.trim() === "";
 
-function agentProblems(agent: AgentContribution, index: number): string[] {
-  const fields = { name: agent.name, role: agent.role, model: agent.model, description: agent.work };
+function agentProblems(context: string, agent: Agent, index: number): string[] {
+  const fields = { name: agent.name, role: agent.role, model: agent.model };
   return Object.entries(fields)
     .filter(([, value]) => blank(value))
-    .map(([field]) => `AI contribution ${index + 1} has no ${field}`);
+    .map(([field]) => `${context}: AI contribution ${index + 1} has no ${field}`);
+}
+
+function groupProblems({ context, agents, credits }: CreditGroup): string[] {
+  const names = agents.map((agent) => agent.name);
+  const credited = new Set(credits.flatMap((credit) => credit.by));
+  return [
+    ...agents.flatMap((agent, index) => agentProblems(context, agent, index)),
+    ...[...credited].filter((name) => !names.includes(name)).map((name) => `${context}: ${name} is credited but not listed`),
+    ...names
+      .filter((name) => !blank(name) && !credited.has(name))
+      .map((name) => `${context}: ${name} has no description of work`),
+    ...(credits.some((credit) => credit.work.some(blank)) ? [`${context}: a credited piece of work is blank`] : []),
+    ...duplicates(names).map((name) => `${context}: ${name} is listed twice`),
+  ];
 }
 
 function contributionProblems(contributions: Contributions): string[] {
+  const { accountable } = contributions;
   return [
-    ...(blank(contributions.accountable.name) ? ["the contribution statement names the accountable person"] : []),
-    ...contributions.agents.flatMap(agentProblems),
+    ...(blank(accountable.name) ? ["the contribution statement names the accountable person"] : []),
+    ...(blank(accountable.statement) ? ["the contribution statement says what the accountable person did"] : []),
+    ...(contributions.disclosure.length === 0 ? ["the contribution statement says what the AI agents are"] : []),
+    ...contributions.groups.flatMap(groupProblems),
+    ...duplicates(contributions.groups.map((group) => group.context)).map((context) => `${context} is listed twice`),
   ];
 }
 
@@ -96,11 +127,12 @@ function metadataProblems(paper: Paper): string[] {
 }
 
 function structureProblems(paper: Paper): string[] {
-  const sectionIds = paper.sections.map((section) => section.id);
+  const sectionIds = allSections(paper).map((section) => section.id);
+  const bodyIds = paper.sections.map((section) => section.id);
   const blockIds = figures(paper).map((block) => block.id);
   const pending = pendingBlocks(paper);
   return [
-    ...requiredSections.filter((id) => !sectionIds.includes(id)).map((id) => `the required section ${id} is missing`),
+    ...requiredSections.filter((id) => !bodyIds.includes(id)).map((id) => `the required section ${id} is missing`),
     ...duplicates([...sectionIds, ...blockIds, ...Object.values(pageIds)]).map((id) => `the id ${id} is used twice`),
     ...duplicates(paper.references.map((reference) => reference.id)).map((id) => `reference ${id} is listed twice`),
     ...(paper.status === "complete" && pending.length > 0 ? ["a complete paper still has pending results"] : []),
@@ -140,7 +172,7 @@ function sha256(content: Buffer): string {
 }
 
 function hashProblems(set: string, provenance: Provenance, read: EvidenceReader): string[] {
-  const hashed = [provenance.program, ...provenance.outputs];
+  const hashed = [...provenance.programs, ...provenance.outputs];
   return hashed.flatMap(({ file, sha256: expected }) => {
     const content = read({ set, file });
     if (content === undefined) {
@@ -156,7 +188,7 @@ function provenanceProblems(set: string, read: EvidenceReader): string[] {
   if (provenance === undefined) {
     return [`${set}/${provenanceFile} is missing or incomplete`];
   }
-  const texts = [source, ...[provenance.program, ...provenance.outputs].map(({ file }) => read({ set, file }))];
+  const texts = [source, ...[...provenance.programs, ...provenance.outputs].map(({ file }) => read({ set, file }))];
   return [
     ...hashProblems(set, provenance, read),
     ...(texts.some((text) => text !== undefined && machinePath.test(text.toString("utf8")))
@@ -171,9 +203,65 @@ function listedProblems(source: EvidenceRef, read: EvidenceReader): string[] {
   return listed.includes(source.file) ? [] : [`${source.set}/${source.file} is not an output in its provenance`];
 }
 
+const numberPattern = /\d[\d,]*(?:\.\d+)?/g;
+
+function numbersIn(text: string): readonly number[] {
+  return [...text.matchAll(numberPattern)].map(([token]) => Number(token.replaceAll(",", "")));
+}
+
+function chartNumbers(chart: Chart): readonly number[] {
+  if (chart.kind === "bars") {
+    const bars = chart.bars.flatMap((bar) => [bar.value, ...(bar.interval ?? [])]);
+    return [...bars, ...(chart.reference === undefined ? [] : [chart.reference.value])];
+  }
+  return chart.series.flatMap((series) => series.points.flatMap(([x, y, interval]) => [x, y, ...(interval ?? [])]));
+}
+
+const cellNumbers = (cell: TableCell): readonly number[] => (isDerived(cell) ? cell.derivation.of : numbersIn(cell));
+
+function blockNumbers(block: FigureBlock | TableBlock): readonly number[] {
+  return block.kind === "figure" ? chartNumbers(block.chart) : block.rows.flat().flatMap(cellNumbers);
+}
+
+function derivationProblems(paper: Paper): string[] {
+  return figures(paper).flatMap((block) =>
+    block.kind === "table"
+      ? block.rows
+          .flat()
+          .filter(isDerived)
+          .filter((cell) => !follows(cell))
+          .map((cell) => `${block.id}: ${cell.value} does not follow from its derivation`)
+      : [],
+  );
+}
+
+function numberProblems(block: FigureBlock | TableBlock, read: EvidenceReader): string[] {
+  const found = new Set(numbersIn(read(block.source)?.toString("utf8") ?? ""));
+  const missing = [...new Set(blockNumbers(block).map(Math.abs))].filter((value) => !found.has(value));
+  return missing.map((value) => `${block.id}: ${value} is not in ${block.source.file}`);
+}
+
+function licenceProblems(paper: Paper, sets: readonly string[], read: EvidenceReader): string[] {
+  const declared = new Map(paper.evidence.map((entry) => [entry.set, entry.licence]));
+  const stated = (set: string) => parseProvenance(read({ set, file: provenanceFile })?.toString("utf8") ?? "")?.licence;
+  const differs = (set: string) => {
+    const [paperLicence, provenanceLicence] = [declared.get(set), stated(set)];
+    return provenanceLicence !== undefined && JSON.stringify(paperLicence) !== JSON.stringify(provenanceLicence);
+  };
+  return [
+    ...sets.filter((set) => !declared.has(set)).map((set) => `evidence set ${set} has no licence on the page`),
+    ...[...declared.keys()].filter((set) => !sets.includes(set)).map((set) => `evidence set ${set} is never used`),
+    ...sets.filter((set) => declared.has(set) && differs(set)).map((set) => `${set}: page and provenance licences differ`),
+  ];
+}
+
+const ungrouped = (quote: string) => quote.replaceAll(/(?<=\d),(?=\d{3}(?!\d))/g, "");
+
 function quoted(source: EvidenceRef, quotes: readonly string[], read: EvidenceReader): string[] {
   const text = read(source)?.toString("utf8") ?? "";
-  return quotes.filter((quote) => !text.includes(quote)).map((quote) => `"${quote}" is not in ${source.file}`);
+  return quotes
+    .filter((quote) => !text.includes(quote) && !text.includes(ungrouped(quote)))
+    .map((quote) => `"${quote}" is not in ${source.file}`);
 }
 
 function evidenceProblems(paper: Paper, parts: readonly PaperTextPart[], read: EvidenceReader): string[] {
@@ -181,26 +269,33 @@ function evidenceProblems(paper: Paper, parts: readonly PaperTextPart[], read: E
   const quotes: readonly QuotedFigure[] = partsWith(parts, "figure");
   const sources = [...blocks.map((block) => block.source), ...quotes.map((quote) => quote.source)];
   const sets = [...new Set(sources.map((source) => source.set))];
-  const cells = blocks.flatMap((block) =>
-    block.kind === "table" ? [{ source: block.source, quotes: block.rows.flat().filter((c) => /\d/.test(c)) }] : [],
-  );
   return [
     ...sets.flatMap((set) => provenanceProblems(set, read)),
+    ...licenceProblems(paper, sets, read),
     ...sources.flatMap((source) => listedProblems(source, read)),
     ...quotes.flatMap((quote) => quoted(quote.source, [quote.figure], read)),
-    ...cells.flatMap((cell) => quoted(cell.source, cell.quotes, read)),
+    ...blocks.flatMap((block) => numberProblems(block, read)),
   ];
 }
 
+const outside = (value: number, interval: Interval | undefined) =>
+  interval !== undefined && !(interval[0] <= value && value <= interval[1]);
+
+function intervalProblems(chart: Chart): readonly string[] {
+  if (chart.kind === "bars") {
+    return chart.bars.filter((bar) => outside(bar.value, bar.interval)).map((bar) => bar.label);
+  }
+  return chart.series.flatMap((series) =>
+    series.points.filter(([, y, interval]) => outside(y, interval)).map(([x]) => `${series.label} at ${x}`),
+  );
+}
+
 function chartProblems(paper: Paper): string[] {
-  return figures(paper).flatMap((block) => {
-    if (block.kind !== "figure" || block.chart.kind !== "bars") {
-      return [];
-    }
-    return block.chart.bars
-      .filter(({ value, interval }) => interval !== undefined && !(interval[0] <= value && value <= interval[1]))
-      .map((bar) => `${block.id}: the interval of ${bar.label} does not contain its value`);
-  });
+  return figures(paper).flatMap((block) =>
+    block.kind === "figure"
+      ? intervalProblems(block.chart).map((label) => `${block.id}: the interval of ${label} does not contain its value`)
+      : [],
+  );
 }
 
 export function paperProblems(paper: Paper, read: EvidenceReader): readonly string[] {
@@ -212,6 +307,7 @@ export function paperProblems(paper: Paper, read: EvidenceReader): readonly stri
     ...referenceProblems(paper, parts),
     ...evidenceProblems(paper, parts, read),
     ...chartProblems(paper),
+    ...derivationProblems(paper),
     ...(machinePath.test(JSON.stringify(paper)) ? ["the paper holds a machine path"] : []),
   ];
 }

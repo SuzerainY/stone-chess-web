@@ -16,13 +16,13 @@ export function paperMetadata(slug: string): Metadata {
   if (paper === undefined) {
     return {};
   }
-  const title = `${paper.title} · ${site.name}`;
-  const description = plainText(paper.abstract);
+  const title = archiveContent.markedTitle(paper);
+  const description = archiveContent.markedDescription(paper, plainText(paper.abstract));
   return {
-    title,
+    title: `${title} · ${site.name}`,
     description,
     alternates: { types: { "application/atom+xml": archiveContent.feed.href } },
-    openGraph: { type: "article", siteName: site.name, title: paper.title, description },
+    openGraph: { type: "article", siteName: site.name, title, description },
   };
 }
 

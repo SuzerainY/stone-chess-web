@@ -1,0 +1,34 @@
+{
+  "producedBy": "Stone Chess engine session: totals over the label-depth trial's sampled signals",
+  "commits": [
+    {
+      "label": "trial tool",
+      "sha": "e5559258035d281607539f7942fcb75f693e41ee"
+    }
+  ],
+  "command": "python trial_totals.py signals.tsv",
+  "licence": {
+    "data": "CC0-1.0",
+    "code": "MIT"
+  },
+  "programs": [
+    {
+      "file": "trial_totals.py",
+      "sha256": "f20f58ec1359d1b8dfc817817159c9f3d38df210c60a2dcaf21fe35873da039d"
+    }
+  ],
+  "inputs": [
+    {
+      "name": "signals.tsv",
+      "bytes": 163591610,
+      "sha256": "081d221d25b873ecbc7cf7ac4866b6980dd024d307c75dba7ea11756ff5b62ec"
+    }
+  ],
+  "outputs": [
+    {
+      "file": "trial-totals.txt",
+      "sha256": "f92e38032f17b83e724211863e79147767d1d6df19b87564edb004959122b7aa",
+      "date": "2026-12-28"
+    }
+  ]
+}

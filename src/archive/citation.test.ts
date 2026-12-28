@@ -6,7 +6,7 @@ import { fixturePaper } from "./testdata/fixture-paper";
 
 describe("bibtex", () => {
   test("cites the page as a versioned web document by Stone Chess, naming who is accountable in the note", () => {
-    expect(bibtex(fixturePaper, "https://stonechess.com")).toBe(
+    expect(bibtex(fixturePaper, "https://stonechess.com", undefined)).toBe(
       [
         "@misc{stonechess-label-depth-fixture,",
         "  title = {{A fixture paper for the archive's tests}},",
@@ -20,8 +20,14 @@ describe("bibtex", () => {
   });
 
   test("escapes BibTeX's special characters and drops braces", () => {
-    const entry = bibtex({ ...fixturePaper, title: "50% of {gain} & more_x" }, "https://stonechess.com");
+    const entry = bibtex({ ...fixturePaper, title: "50% of {gain} & more_x" }, "https://stonechess.com", undefined);
     expect(entry).toContain("title = {{50\\% of gain \\& more\\_x}}");
+  });
+
+  test("leads the note with the paper's status notice when it has one", () => {
+    expect(bibtex(fixturePaper, "https://stonechess.com", "Draft: preliminary results.")).toContain(
+      "note = {Draft: preliminary results. Version 2, updated 2026-12-29. Accountable: A. Owner (project owner)}",
+    );
   });
 });
 

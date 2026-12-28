@@ -17,15 +17,36 @@ export const fixturePaper: Paper = {
   authors: "Stone Chess",
   license: "CC BY 4.0",
   contributions: {
-    accountable: { name: "A. Owner", role: "project owner" },
-    agents: [
-      { name: "Angela", role: "product lead", model: "a language model", work: "framed the question" },
-      { name: "Chad", role: "lead developer", model: "a language model", work: "built the figures" },
-      { name: "Murphy", role: "chess consultant", model: "a language model", work: "read the results" },
+    accountable: { name: "A. Owner", role: "project owner", statement: "Approves this page and answers for it." },
+    disclosure: ["The agents are AI models working under role briefs, not people."],
+    groups: [
+      {
+        context: "In the paper's session",
+        agents: [
+          { name: "Angela", role: "product lead", model: "a language model" },
+          { name: "Chad", role: "lead developer", model: "a language model" },
+          { name: "Murphy", role: "chess consultant", model: "a language model" },
+        ],
+        credits: [
+          { by: ["Angela"], work: ["framed the question"] },
+          { by: ["Chad"], work: ["built the figures", "checked the hashes"] },
+          { by: ["Murphy"], work: ["read the results"] },
+        ],
+      },
+      {
+        context: "In the engine session",
+        agents: [
+          { name: "Angela", role: "product lead", model: "two language models" },
+          { name: "Chad", role: "lead developer", model: "a language model" },
+          { name: "Murphy", role: "chess consultant", model: "a language model" },
+        ],
+        credits: [{ by: ["Angela", "Chad", "Murphy"], work: ["ran the self-play"] }],
+      },
     ],
   },
   status: "in-progress",
   abstract: ["Deeper labels cut the error by ", { figure: "2.58%", source: gain }, " on synthetic data."],
+  findings: [["Few men gain most; see ", { ref: "gain-by-men" }, "."]],
   sections: [
     {
       id: "method",
@@ -65,6 +86,11 @@ export const fixturePaper: Paper = {
           rows: [
             ["few men", "400", "4.20%"],
             ["many men", "600", "1.50%"],
+            [
+              "gap",
+              "",
+              { value: "2.70%", derivation: { kind: "difference", of: [4.2, 1.5], label: "Gap = few men less many men" } },
+            ],
           ],
           source: gain,
         },
@@ -80,6 +106,7 @@ export const fixturePaper: Paper = {
               { label: "few men", value: 4.2, interval: [3.9, 4.5] },
               { label: "many men", value: 1.5 },
             ],
+            reference: { label: "Rule", value: 2 },
           },
           source: gain,
         },
@@ -93,8 +120,8 @@ export const fixturePaper: Paper = {
             yLabel: "Gain",
             unit: "%",
             series: [
-              { label: "Measured", kind: "measured", points: [[0, 0], [10, 63], [100, 100]] },
-              { label: "Null model", kind: "reference", points: [[0, 0], [100, 100]] },
+              { label: "Measured", kind: "measured", points: [[0, 0], [10, 63, [60, 66]], [100, 100]] },
+              { label: "Null model", kind: "reference", points: [[0, 0], [10, 80], [100, 100]] },
             ],
           },
           source: gain,
@@ -110,6 +137,14 @@ export const fixturePaper: Paper = {
     { id: "limits", title: "Limits", blocks: [{ kind: "paragraph", text: ["The data are synthetic."] }] },
     { id: "what-didnt-work", title: "What didn't work", blocks: [{ kind: "paragraph", text: ["Nothing yet."] }] },
   ],
+  appendices: [
+    {
+      id: "example-rule",
+      title: "Rule for example positions",
+      blocks: [{ kind: "paragraph", text: ["Examples are drawn once, by a fixed seed."] }],
+    },
+  ],
+  evidence: [{ set: "gain", licence: { data: "CC0-1.0", code: "MIT" } }],
   references: [
     {
       id: "talkchess",

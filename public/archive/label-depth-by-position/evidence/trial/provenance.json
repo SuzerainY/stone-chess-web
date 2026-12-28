@@ -1,0 +1,77 @@
+{
+  "producedBy": "Stone Chess engine session, label-depth trial. report.txt is the output of the analysis command below. reading-before-run.md was written by hand at 13:34:01, before the trial ran. events.txt and results.sha256 were written by the trial's run scripts, not by the analysis command.",
+  "commits": [
+    {
+      "label": "games and 5,000-node labels",
+      "sha": "8c2578b06be2c01fcd1ed35aebf09c31128a5aea"
+    },
+    {
+      "label": "20,000-node relabelling tool",
+      "sha": "8f14b2bcedf491cab689f16a22c190d03ac3d0d7"
+    },
+    {
+      "label": "trial tool",
+      "sha": "e5559258035d281607539f7942fcb75f693e41ee"
+    }
+  ],
+  "command": "go mod init depthtrial && go run . signals.tsv > report.txt (in a folder holding each *.go.txt saved as *.go; Go 1.27)",
+  "licence": {
+    "data": "CC0-1.0",
+    "code": "MIT"
+  },
+  "programs": [
+    {
+      "file": "main.go.txt",
+      "sha256": "137a34267e1462676a9a6bfee9aa66c41aae2e2b00077c6c80b2409813a0d2c1"
+    },
+    {
+      "file": "read.go.txt",
+      "sha256": "cb6c7fe461315532465b71079dc03ab730d642ea74297f5af4ba18317bd7236d"
+    },
+    {
+      "file": "trial.go.txt",
+      "sha256": "9de4545ae67d456aa5cbf122e43f44dbfc91a6c24cc9927be3dfb25f822d4b7a"
+    },
+    {
+      "file": "choose.go.txt",
+      "sha256": "01ff73370b801b246561a57d7181b6122bc92730daf1df08394085e2363a9584"
+    },
+    {
+      "file": "boot.go.txt",
+      "sha256": "bcc3bca7a7c7b21061a7e19aa308054b305306b6d157b69c4a01d2cd96e1cf07"
+    },
+    {
+      "file": "report.go.txt",
+      "sha256": "ebcb41e270058f6d9f971a49a8c8849b537c0cc148188639fcbb50ee7f6b255f"
+    }
+  ],
+  "inputs": [
+    {
+      "name": "signals.tsv",
+      "bytes": 163591610,
+      "sha256": "081d221d25b873ecbc7cf7ac4866b6980dd024d307c75dba7ea11756ff5b62ec"
+    }
+  ],
+  "outputs": [
+    {
+      "file": "report.txt",
+      "sha256": "513e12dc792fd63b148deb27952ae18166168be1617b5ca6b5437d9320c9276f",
+      "date": "2026-12-28"
+    },
+    {
+      "file": "reading-before-run.md",
+      "sha256": "9a89052074fa34d87640cb8610ee6c96cac4d66678583c747d86f44998ed449e",
+      "date": "2026-12-28"
+    },
+    {
+      "file": "results.sha256",
+      "sha256": "903ecb9e1492d531cd0ba698acbddc7c62d5e4c56659f8f86241d0af22182ed4",
+      "date": "2026-12-28"
+    },
+    {
+      "file": "events.txt",
+      "sha256": "8539adadc020b318863f809e0e5f1e62373b9c21cda1ba26769cabb0b2809842",
+      "date": "2026-12-28"
+    }
+  ]
+}
