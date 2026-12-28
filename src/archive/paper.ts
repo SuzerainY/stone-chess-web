@@ -85,12 +85,25 @@ export type FigureBlock = {
   readonly source: EvidenceRef;
 };
 
+export type Derivation = {
+  readonly kind: "difference" | "relative-cut";
+  readonly of: readonly [number, number];
+  readonly label: string;
+};
+
+export type DerivedCell = {
+  readonly value: string;
+  readonly derivation: Derivation;
+};
+
+export type TableCell = string | DerivedCell;
+
 export type TableBlock = {
   readonly kind: "table";
   readonly id: string;
   readonly caption: PaperText;
   readonly columns: readonly [string, ...string[]];
-  readonly rows: readonly (readonly string[])[];
+  readonly rows: readonly (readonly TableCell[])[];
   readonly source: EvidenceRef;
 };
 
@@ -147,13 +160,13 @@ export type Credit = {
 
 export type CreditGroup = {
   readonly context: string;
+  readonly agents: readonly [Agent, ...Agent[]];
   readonly credits: readonly [Credit, ...Credit[]];
 };
 
 export type Contributions = {
   readonly accountable: AccountablePerson;
   readonly disclosure: PaperText;
-  readonly agents: readonly [Agent, ...Agent[]];
   readonly groups: readonly [CreditGroup, ...CreditGroup[]];
 };
 

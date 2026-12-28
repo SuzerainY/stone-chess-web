@@ -55,8 +55,13 @@ describe("PaperView", () => {
     expect(html).toContain(markup("The agents are AI models working under role briefs, not people."));
   });
 
-  test.each(contributions.agents)("names $name as an AI agent with its role and model", (agent) => {
+  test.each(contributions.groups.flatMap((group) => group.agents))("names $name as an AI agent with its role and model", (agent) => {
     expect(html).toContain(markup(`${agent.name}, ${agent.role} — AI agent (${agent.model})`));
+  });
+
+  test("gives each session's agents their own model", () => {
+    expect(html).toContain(markup("Angela, product lead — AI agent (two language models)"));
+    expect(html).toContain(markup("Angela, product lead — AI agent (a language model)"));
   });
 
   test("credits each piece of work to the agents who did it, by session", () => {
@@ -67,6 +72,10 @@ describe("PaperView", () => {
 
   test("states each figure's data and code licences beside its evidence", () => {
     expect(html).toContain(markup("Data CC0 1.0 · Code MIT"));
+  });
+
+  test("shows a derived cell's value with its derivation under the table", () => {
+    expect(html).toContain(markup("Gap = few men less many men: 4.2 − 1.5 = 2.70%"));
   });
 
   test("opens with the findings", () => {

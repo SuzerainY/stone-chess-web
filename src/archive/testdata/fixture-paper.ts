@@ -19,21 +19,29 @@ export const fixturePaper: Paper = {
   contributions: {
     accountable: { name: "A. Owner", role: "project owner", statement: "Approves this page and answers for it." },
     disclosure: ["The agents are AI models working under role briefs, not people."],
-    agents: [
-      { name: "Angela", role: "product lead", model: "a language model" },
-      { name: "Chad", role: "lead developer", model: "a language model" },
-      { name: "Murphy", role: "chess consultant", model: "a language model" },
-    ],
     groups: [
       {
         context: "In the paper's session",
+        agents: [
+          { name: "Angela", role: "product lead", model: "a language model" },
+          { name: "Chad", role: "lead developer", model: "a language model" },
+          { name: "Murphy", role: "chess consultant", model: "a language model" },
+        ],
         credits: [
           { by: ["Angela"], work: ["framed the question"] },
           { by: ["Chad"], work: ["built the figures", "checked the hashes"] },
           { by: ["Murphy"], work: ["read the results"] },
         ],
       },
-      { context: "In the engine session", credits: [{ by: ["Angela", "Chad", "Murphy"], work: ["ran the self-play"] }] },
+      {
+        context: "In the engine session",
+        agents: [
+          { name: "Angela", role: "product lead", model: "two language models" },
+          { name: "Chad", role: "lead developer", model: "a language model" },
+          { name: "Murphy", role: "chess consultant", model: "a language model" },
+        ],
+        credits: [{ by: ["Angela", "Chad", "Murphy"], work: ["ran the self-play"] }],
+      },
     ],
   },
   status: "in-progress",
@@ -78,6 +86,11 @@ export const fixturePaper: Paper = {
           rows: [
             ["few men", "400", "4.20%"],
             ["many men", "600", "1.50%"],
+            [
+              "gap",
+              "",
+              { value: "2.70%", derivation: { kind: "difference", of: [4.2, 1.5], label: "Gap = few men less many men" } },
+            ],
           ],
           source: gain,
         },

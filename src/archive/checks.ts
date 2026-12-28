@@ -1,5 +1,6 @@
 import { createHash } from "node:crypto";
 
+import { follows, isDerived } from "./derivation";
 import { labels } from "./labels";
 import {
   allSections,
@@ -12,6 +13,7 @@ import {
   type Block,
   type Chart,
   type Contributions,
+  type CreditGroup,
   type EvidenceRef,
   type FigureBlock,
   type Interval,
@@ -20,6 +22,7 @@ import {
   type PaperTextPart,
   type QuotedFigure,
   type TableBlock,
+  type TableCell,
 } from "./paper";
 import { parseProvenance, type Provenance } from "./provenance";
 
@@ -69,22 +72,24 @@ function duplicates(values: readonly string[]): readonly string[] {
 
 const blank = (value: string) => value.trim() === "";
 
-function agentProblems(agent: Agent, index: number): string[] {
+function agentProblems(context: string, agent: Agent, index: number): string[] {
   const fields = { name: agent.name, role: agent.role, model: agent.model };
   return Object.entries(fields)
     .filter(([, value]) => blank(value))
-    .map(([field]) => `AI contribution ${index + 1} has no ${field}`);
+    .map(([field]) => `${context}: AI contribution ${index + 1} has no ${field}`);
 }
 
-function creditProblems(contributions: Contributions): string[] {
-  const names = contributions.agents.map((agent) => agent.name);
-  const credits = contributions.groups.flatMap((group) => group.credits);
+function groupProblems({ context, agents, credits }: CreditGroup): string[] {
+  const names = agents.map((agent) => agent.name);
   const credited = new Set(credits.flatMap((credit) => credit.by));
   return [
-    ...[...credited].filter((name) => !names.includes(name)).map((name) => `${name} is credited but not listed`),
-    ...names.filter((name) => !blank(name) && !credited.has(name)).map((name) => `${name} has no description of work`),
-    ...(credits.some((credit) => credit.work.some(blank)) ? ["a credited piece of work is blank"] : []),
-    ...duplicates(names).map((name) => `${name} is listed twice`),
+    ...agents.flatMap((agent, index) => agentProblems(context, agent, index)),
+    ...[...credited].filter((name) => !names.includes(name)).map((name) => `${context}: ${name} is credited but not listed`),
+    ...names
+      .filter((name) => !blank(name) && !credited.has(name))
+      .map((name) => `${context}: ${name} has no description of work`),
+    ...(credits.some((credit) => credit.work.some(blank)) ? [`${context}: a credited piece of work is blank`] : []),
+    ...duplicates(names).map((name) => `${context}: ${name} is listed twice`),
   ];
 }
 
@@ -94,8 +99,8 @@ function contributionProblems(contributions: Contributions): string[] {
     ...(blank(accountable.name) ? ["the contribution statement names the accountable person"] : []),
     ...(blank(accountable.statement) ? ["the contribution statement says what the accountable person did"] : []),
     ...(contributions.disclosure.length === 0 ? ["the contribution statement says what the AI agents are"] : []),
-    ...contributions.agents.flatMap(agentProblems),
-    ...creditProblems(contributions),
+    ...contributions.groups.flatMap(groupProblems),
+    ...duplicates(contributions.groups.map((group) => group.context)).map((context) => `${context} is listed twice`),
   ];
 }
 
@@ -212,8 +217,22 @@ function chartNumbers(chart: Chart): readonly number[] {
   return chart.series.flatMap((series) => series.points.flatMap(([x, y, interval]) => [x, y, ...(interval ?? [])]));
 }
 
+const cellNumbers = (cell: TableCell): readonly number[] => (isDerived(cell) ? cell.derivation.of : numbersIn(cell));
+
 function blockNumbers(block: FigureBlock | TableBlock): readonly number[] {
-  return block.kind === "figure" ? chartNumbers(block.chart) : block.rows.flat().flatMap(numbersIn);
+  return block.kind === "figure" ? chartNumbers(block.chart) : block.rows.flat().flatMap(cellNumbers);
+}
+
+function derivationProblems(paper: Paper): string[] {
+  return figures(paper).flatMap((block) =>
+    block.kind === "table"
+      ? block.rows
+          .flat()
+          .filter(isDerived)
+          .filter((cell) => !follows(cell))
+          .map((cell) => `${block.id}: ${cell.value} does not follow from its derivation`)
+      : [],
+  );
 }
 
 function numberProblems(block: FigureBlock | TableBlock, read: EvidenceReader): string[] {
@@ -288,6 +307,7 @@ export function paperProblems(paper: Paper, read: EvidenceReader): readonly stri
     ...referenceProblems(paper, parts),
     ...evidenceProblems(paper, parts, read),
     ...chartProblems(paper),
+    ...derivationProblems(paper),
     ...(machinePath.test(JSON.stringify(paper)) ? ["the paper holds a machine path"] : []),
   ];
 }

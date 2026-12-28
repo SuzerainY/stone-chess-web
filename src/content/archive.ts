@@ -25,6 +25,7 @@ export type ArchiveContent = {
     readonly credited: (names: readonly string[]) => string;
     readonly evidenceLicence: (licence: EvidenceLicence) => string;
     readonly appendix: (letter: string) => string;
+    readonly derivation: (label: string, formula: string, value: string) => string;
     readonly references: string;
     readonly accessed: (date: string) => string;
     readonly versions: string;
@@ -65,6 +66,7 @@ export const archiveContent: ArchiveContent = {
     credited: (names) => `${[names.slice(0, -1).join(", "), names.at(-1)].filter(Boolean).join(" and ")}:`,
     evidenceLicence: (licence) => `Data ${dataLicences[licence.data]} · Code ${codeLicences[licence.code]}`,
     appendix: (letter) => `Appendix ${letter}.`,
+    derivation: (label, formula, value) => `${label}: ${formula} = ${value}`,
     references: "References",
     accessed: (date) => `accessed ${date}`,
     versions: "Version history",

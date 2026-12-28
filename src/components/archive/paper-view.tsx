@@ -1,4 +1,5 @@
 import { bibtex } from "@/archive/citation";
+import { cellText, formula, isDerived } from "@/archive/derivation";
 import { appendixLetter, labels, referenceNumbers } from "@/archive/labels";
 import {
   evidencePath,
@@ -9,6 +10,7 @@ import {
   pageIds,
   type Block,
   type Contributions,
+  type DerivedCell,
   type CreditGroup,
   type FigureBlock,
   type Paper,
@@ -65,6 +67,16 @@ function FigureView({ block, paper, context }: BlockProps<FigureBlock>) {
   );
 }
 
+function Derivations({ cells }: { cells: readonly DerivedCell[] }) {
+  return cells.length === 0 ? null : (
+    <ul className="mt-2 space-y-0.5 text-xs text-muted-foreground tabular-nums">
+      {cells.map((cell) => (
+        <li key={cell.value}>{copy.derivation(cell.derivation.label, formula(cell.derivation), cell.value)}</li>
+      ))}
+    </ul>
+  );
+}
+
 function TableView({ block, paper, context }: BlockProps<TableBlock>) {
   return (
     <div id={block.id} className="my-8 scroll-mt-20 overflow-x-auto">
@@ -83,16 +95,17 @@ function TableView({ block, paper, context }: BlockProps<TableBlock>) {
         </thead>
         <tbody>
           {block.rows.map((cells) => (
-            <tr key={cells.join("|")} className="border-t">
+            <tr key={cells.map(cellText).join("|")} className="border-t">
               {cells.map((cell, index) => (
                 <td key={index} className="py-1.5 pr-4">
-                  {cell}
+                  {cellText(cell)}
                 </td>
               ))}
             </tr>
           ))}
         </tbody>
       </table>
+      <Derivations cells={block.rows.flat().filter(isDerived)} />
       <Evidence paper={paper} block={block} />
     </div>
   );
@@ -158,7 +171,12 @@ function CreditGroupView({ group }: { group: CreditGroup }) {
   return (
     <>
       <h3 className="mt-5 font-medium">{group.context}</h3>
-      <ul className="mt-2 space-y-2 text-sm leading-6">
+      <ul className="mt-2 list-disc space-y-1 pl-6 text-sm leading-6">
+        {group.agents.map((agent) => (
+          <li key={agent.name}>{copy.agent(agent)}</li>
+        ))}
+      </ul>
+      <ul className="mt-3 space-y-2 text-sm leading-6">
         {group.credits.map((credit) => (
           <li key={credit.by.join()}>
             <span className="font-medium">{copy.credited(credit.by)}</span>
@@ -184,11 +202,6 @@ function ContributionsView({ contributions, context }: { contributions: Contribu
       <p className="mt-3 leading-7">
         <PaperTextView text={contributions.disclosure} context={context} />
       </p>
-      <ul className="mt-3 list-disc space-y-1 pl-6 text-sm leading-6">
-        {contributions.agents.map((agent) => (
-          <li key={agent.name}>{copy.agent(agent)}</li>
-        ))}
-      </ul>
       {contributions.groups.map((group) => (
         <CreditGroupView key={group.context} group={group} />
       ))}

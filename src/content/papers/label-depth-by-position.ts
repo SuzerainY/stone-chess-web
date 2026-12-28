@@ -87,7 +87,7 @@ const history: Section = {
     },
     {
       kind: "paragraph",
-      text: text`The idea is not new (${see("earlier-work")}). This work may add a measurement on one engine's data, rules fixed before each test, matches between nets, and published definitions of the types.`,
+      text: text`The idea is not new (${see("earlier-work")}). This work may add a measurement on one engine's data, rules fixed before each test, and matches between nets; published definitions of the types are to follow (${see("next")}).`,
     },
   ],
 };
@@ -143,9 +143,29 @@ const deeperLabels: Section = {
       caption: text`The error of each label set against the game results, on all 48,985,510 positions.`,
       columns: ["Measure", "5k label", "20k label", "Cut"],
       rows: [
-        ["Squared error, scale 145", "0.077545", "0.077545 less a gain of 0.0018714", "2.413%"],
+        [
+          "Squared error, scale 145",
+          "0.077545",
+          {
+            value: "0.075674",
+            derivation: {
+              kind: "difference",
+              of: [0.077545, 0.0018714],
+              label: "20k squared error = 5k error less the gain",
+            },
+          },
+          "2.413%",
+        ],
         ["Log-loss, scale 145", "0.421964", "0.416556", "1.281%"],
-        ["Log-loss, each set's best scale (130 for 5k, 135 for 20k)", "0.421153", "0.416096", "—"],
+        [
+          "Log-loss, each set's best scale (130 for 5k, 135 for 20k)",
+          "0.421153",
+          "0.416096",
+          {
+            value: "1.20%",
+            derivation: { kind: "relative-cut", of: [0.421153, 0.416096], label: "Best-scale log-loss cut" },
+          },
+        ],
       ],
       source: gross,
     },
@@ -372,7 +392,7 @@ const trial: Section = {
     },
     {
       kind: "paragraph",
-      text: text`${strong("Sample.")} The sample is one training position in 24 (seed 1), ${byTrial("2,041,949")} positions, split by game into two halves: half A, ${byTrial("1,022,600")} positions, chooses the signals; half B, ${byTrial("1,019,349")} positions from ${byTrial("579,876")} games, reports them. Every position was searched again at 5,000 nodes. The trial stops unless that search reproduces the stored score, depth and best move exactly. Positions with only one legal move (${byTrial("515 (0.03%)")}) stay in the totals but are never picked.`,
+      text: text`${strong("Sample.")} The sample is one training position in 24 (seed 1), ${byTrial("2,041,949")} positions, split by game into two halves: half A, ${byTrial("1,022,600")} positions, chooses the signals; half B, ${byTrial("1,019,349")} positions from ${byTrial("579,876")} games, reports them. Every position was searched again at 5,000 nodes. The trial stops unless that search reproduces the stored score, depth and best move exactly. Positions with only one legal move (${byTrial("515")}, or ${byTrial("0.03%")}) stay in the totals but are never picked.`,
     },
     {
       kind: "paragraph",
@@ -685,14 +705,14 @@ export const labelDepthByPosition: Paper = {
         "He proposed choosing label depth by position. He approves this paper and takes responsibility for its content. He is the only person who worked on it.",
     },
     disclosure: text`All other work was done by three AI agents. Each is Claude, a model made by Anthropic, running under its own role brief. The agents' names are role names, not people. Murphy is a persona: a chess-consultant agent with no human credentials. No human grandmaster or other human chess expert checked the definitions, judged the positions or reviewed the chess claims. The same three agents worked in two working sessions: the paper's session and the engine session.`,
-    agents: [
-      { name: "Angela", role: "product lead", model: "Claude Opus 5.5" },
-      { name: "Chad", role: "lead developer", model: "Claude Opus 5.5" },
-      { name: "Murphy", role: "chess consultant", model: "Claude Opus 5.5" },
-    ],
     groups: [
       {
         context: "In the paper's session",
+        agents: [
+          { name: "Angela", role: "product lead", model: "Claude Opus 5.5" },
+          { name: "Chad", role: "lead developer", model: "Claude Opus 5.5" },
+          { name: "Murphy", role: "chess consultant", model: "Claude Opus 5.5" },
+        ],
         credits: [
           {
             by: ["Angela"],
@@ -722,6 +742,11 @@ export const labelDepthByPosition: Paper = {
       },
       {
         context: "In the engine session",
+        agents: [
+          { name: "Angela", role: "product lead", model: "Claude Opus 5.5 and 5.6" },
+          { name: "Chad", role: "lead developer", model: "Claude Opus 5.5" },
+          { name: "Murphy", role: "chess consultant", model: "Claude Opus 5.5" },
+        ],
         credits: [
           {
             by: ["Angela", "Chad", "Murphy"],
@@ -742,9 +767,9 @@ export const labelDepthByPosition: Paper = {
   status: "draft",
   abstract: text`We labelled ${byType("48,985,510")} of Stone's own self-play positions twice, with searches of 5,000 and 20,000 nodes, and asked which positions gain from the deeper label. The findings so far are listed below, each with the conditions it holds under.`,
   findings: [
-    text`${strong("Uniform 20,000-node labels beat 5,000-node labels.")} Nets trained on them won by a mean of ${bySeeds("+47.72")} nElo over 12 seeds (95% interval ${bySeeds("+39.53")} to ${bySeeds("+55.91")}), at 50,000 fixed nodes a move, with labels from v1.0.0's hand-written evaluation (${see("matches")}).`,
-    text`${strong("The signals the idea started from failed.")} Picking positions with few legal moves or few men captured no more of the gain than random picks, and at some sizes less (${see("what-didnt-work")}).`,
-    text`${strong("A free signal picks much of the gain.")} Picking 10% of positions by the win chance's swing to the next ply captured ${byTrial("47.9%")} of the gain, against ${byTrial("9.6%")} for random picks and a ceiling of ${byTrial("61.5%")}. Here the gain means labels moving closer to the results of 5,000-node games. No net has been trained on mixed depths (${see("trial")}).`,
+    text`${strong("Uniform 20,000-node labels beat 5,000-node labels.")} Nets trained on uniform 20,000-node labels beat nets trained on 5,000-node labels by a mean of ${bySeeds("+47.72")} nElo over 12 pairs (95% interval ${bySeeds("+39.53")} to ${bySeeds("+55.91")}), at 50,000 fixed nodes a move, with labels from v1.0.0's hand-written evaluation. It is not a rating gain, and the deeper labels cost more to make (${see("matches")}).`,
+    text`${strong("The signals the idea started from failed.")} Picking positions with few legal moves captured no more of the gain than random picks, and less at 30%; picking by few men captured less at every size (${see("what-didnt-work")}).`,
+    text`${strong("A signal that costs no extra search picks much of the gain.")} On held-out games, picking 10% of positions by the win chance's swing to the next ply captured ${byTrial("47.9%")} of the gain, against ${byTrial("9.6%")} for random picks and a ceiling of ${byTrial("61.5%")}. Here the gain means labels moving closer to the results of 5,000-node games. The labels are from v1.0.0's hand-written evaluation. No net has been trained on mixed depths (${see("trial")}).`,
   ],
   sections: [
     question,
@@ -822,7 +847,7 @@ export const labelDepthByPosition: Paper = {
     },
     {
       id: "braun",
-      authors: "Braun",
+      authors: "Bertil Braun",
       title:
         "Engineering Efficient Self-Play Chess: Search, Replay, and Throughput Under Limited Compute, arXiv 2609.37447, section 4.1.3 (27 September 2026)",
       href: "https://arxiv.org/html/2609.37447v1",
@@ -851,7 +876,7 @@ export const labelDepthByPosition: Paper = {
     },
     {
       id: "tan",
-      authors: "Tan and Watkinson Medina",
+      authors: "Daniel Tan and Neftali Watkinson Medina",
       title: "Study of the Proper NNUE Dataset, arXiv 2412.17948, section 6 (23 December 2024)",
       href: "https://arxiv.org/html/2412.17948v1",
       accessed: "2026-12-28",

@@ -1,7 +1,7 @@
 import { describe, expect, test } from "vitest";
 
 import { paperProblems, type EvidenceReader } from "./checks";
-import type { Block, Contributions, Paper, Section } from "./paper";
+import type { Block, Contributions, CreditGroup, Paper, Section } from "./paper";
 import type { EvidenceLicence } from "./provenance";
 import { fixtureEvidence, fixturePaper } from "./testdata/fixture-paper";
 
@@ -21,10 +21,17 @@ const method = fixturePaper.sections[0] as Section;
 const results = fixturePaper.sections[1] as Section;
 const gain = { set: "gain", file: "gain.txt" };
 const contributions = fixturePaper.contributions as Contributions;
-const [angela, ...otherAgents] = contributions.agents;
+const [paperSession, engineSession] = contributions.groups;
+const firstGroup = paperSession as CreditGroup;
+const [angela, ...otherAgents] = firstGroup.agents;
+const where = firstGroup.context;
 
 function withContributions(changes: Partial<Contributions>): Paper {
   return { ...fixturePaper, contributions: { ...contributions, ...changes } };
+}
+
+function withFirstGroup(changes: Partial<CreditGroup>): Paper {
+  return withContributions({ groups: [{ ...firstGroup, ...changes }, ...(engineSession ? [engineSession] : [])] });
 }
 
 function withResults(change: (block: Block) => Block): Paper {
@@ -49,20 +56,25 @@ const brokenPapers: readonly (readonly [string, Paper, string])[] = [
   ["no disclosure of what the agents are", withContributions({ disclosure: [] }), "says what the AI agents are"],
   [
     "an AI agent credited with no work",
-    withContributions({ groups: [{ context: "Here", credits: [{ by: ["Angela"], work: ["all of it"] }] }] }),
-    "Chad has no description of work",
+    withFirstGroup({ credits: [{ by: ["Angela"], work: ["all of it"] }] }),
+    `${where}: Chad has no description of work`,
   ],
   [
-    "work credited to an agent not listed",
-    withContributions({ agents: [angela, ...otherAgents.slice(1)] }),
-    "Chad is credited but not listed",
+    "work credited to an agent not listed in that session",
+    withFirstGroup({ agents: [angela, ...otherAgents.slice(1)] }),
+    `${where}: Chad is credited but not listed`,
   ],
   [
     "blank credited work",
-    withContributions({ groups: [{ context: "Here", credits: [{ by: ["Angela", "Chad", "Murphy"], work: [" "] }] }] }),
-    "a credited piece of work is blank",
+    withFirstGroup({ credits: [{ by: ["Angela", "Chad", "Murphy"], work: [" "] }] }),
+    `${where}: a credited piece of work is blank`,
   ],
-  ["an agent listed twice", withContributions({ agents: [angela, angela, ...otherAgents] }), "Angela is listed twice"],
+  ["an agent listed twice in a session", withFirstGroup({ agents: [angela, angela, ...otherAgents] }), `${where}: Angela is listed twice`],
+  [
+    "a session listed twice",
+    withContributions({ groups: [firstGroup, firstGroup] }),
+    `${where} is listed twice`,
+  ],
   [
     "versions out of order",
     {
@@ -114,6 +126,24 @@ const brokenPapers: readonly (readonly [string, Paper, string])[] = [
     "a number in a table cell that is not in its source",
     withResults((block) => (block.kind === "table" ? { ...block, rows: [["few men", "401 (4.20%)"]] } : block)),
     "gain-by-men: 401 is not in gain.txt",
+  ],
+  [
+    "a derived cell that does not follow from its operands",
+    withResults((block) =>
+      block.kind === "table"
+        ? { ...block, rows: [[{ value: "2.80%", derivation: { kind: "difference", of: [4.2, 1.5], label: "Gap" } }]] }
+        : block,
+    ),
+    "gain-by-men: 2.80% does not follow from its derivation",
+  ],
+  [
+    "a derived cell whose operand is not in its source",
+    withResults((block) =>
+      block.kind === "table"
+        ? { ...block, rows: [[{ value: "2.71%", derivation: { kind: "difference", of: [4.21, 1.5], label: "Gap" } }]] }
+        : block,
+    ),
+    "gain-by-men: 4.21 is not in gain.txt",
   ],
   [
     "a bar whose value is not in its source",
@@ -193,13 +223,13 @@ describe("paperProblems", () => {
     ["role", { role: "" }],
     ["model", { model: "" }],
   ])("reports an AI contribution with no %s", (field, blanked) => {
-    const paper = withContributions({ agents: [{ ...angela, ...blanked }, ...otherAgents] });
-    expect(paperProblems(paper, fixtureEvidence)).toEqual([`AI contribution 1 has no ${field}`]);
+    const paper = withFirstGroup({ agents: [{ ...angela, ...blanked }, ...otherAgents] });
+    expect(paperProblems(paper, fixtureEvidence)).toEqual([`${where}: AI contribution 1 has no ${field}`]);
   });
 
   test("reports an AI contribution with no name", () => {
-    const paper = withContributions({ agents: [{ ...angela, name: " " }, ...otherAgents] });
-    expect(paperProblems(paper, fixtureEvidence)).toContain("AI contribution 1 has no name");
+    const paper = withFirstGroup({ agents: [{ ...angela, name: " " }, ...otherAgents] });
+    expect(paperProblems(paper, fixtureEvidence)).toContain(`${where}: AI contribution 1 has no name`);
   });
 
   test.each(brokenPapers)("reports %s", (_, paper, problem) => {
