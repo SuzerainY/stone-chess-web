@@ -26,9 +26,6 @@ export function Download() {
         <p>
           <RichText content={site.download.note} />
         </p>
-        <p>
-          <RichText content={site.download.caveat} />
-        </p>
       </div>
     </section>
   );

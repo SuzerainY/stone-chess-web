@@ -21,13 +21,6 @@ function ChallengeButton({ hidden }: { hidden: boolean }) {
   );
 }
 
-function Challenge({ presence }: { presence: Presence | undefined }) {
-  if (presence === "offline") {
-    return <p className="flex min-h-9 items-center text-sm text-muted-foreground">{copy.offline}</p>;
-  }
-  return <ChallengeButton hidden={presence === undefined} />;
-}
-
 function GameButton({ shown }: { shown: ShownGame }) {
   switch (shown.kind) {
     case "live":
@@ -51,7 +44,7 @@ export function LichessActions({ presence, shown }: { presence: Presence | undef
   return (
     <div className="flex flex-col gap-3">
       <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap">
-        <Challenge presence={presence} />
+        <ChallengeButton hidden={presence === undefined || presence === "offline"} />
         <GameButton shown={shown} />
       </div>
       <p className="text-xs text-muted-foreground">{copy.challengeTerms}</p>
