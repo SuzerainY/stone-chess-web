@@ -49,7 +49,7 @@ function PlayerRow({ game, color, isBot }: PlayerRowProps) {
       <th scope="row" className="py-1.5 pr-2 text-left font-medium">
         <span className="flex min-w-0 items-center gap-2">
           <ColorSquare color={color} />
-          {isBot || player.title === undefined ? null : (
+          {player.title === undefined ? null : (
             <span className="shrink-0 rounded-sm bg-muted px-1 font-mono text-[0.7rem] font-semibold">{player.title}</span>
           )}
           <span className="min-w-0 wrap-anywhere">{player.name}</span>

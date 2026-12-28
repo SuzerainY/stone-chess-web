@@ -78,7 +78,6 @@ export type SiteContent = {
     readonly heading: string;
     readonly steps: readonly RichText[];
     readonly note: RichText;
-    readonly caveat: RichText;
   };
   readonly roadmap: {
     readonly heading: string;
@@ -128,8 +127,9 @@ export const site: SiteContent = {
   about: {
     heading: "About the project",
     body: [
-      "Stone is written from scratch and learns only from its own games, never from people's games or other engines' judgement. " +
-        "A change to how it plays is kept only if it passes a test match against the previous version. " +
+      "Stone is a UCI chess engine written from scratch in Go. " +
+        "It uses alpha-beta search with our own handcrafted evaluation (HCE); its first neural net (NNUE), " +
+        "trained on positions scored by that evaluation, is planned for v2.0.0. " +
         "It is built by one person with ",
       { label: "a small team of AI agents", href: teamAnchor },
       ".",
@@ -140,7 +140,7 @@ export const site: SiteContent = {
     body: [
       "Stone is in ",
       { label: "Phase 5 of the roadmap", href: roadmapAnchor },
-      ". Its latest release, v1.0.0, plays at about 2885 on the CCRL Blitz scale by our own estimate, about 200 points stronger than v0.4.0.",
+      ". Its latest release, v1.0.0, plays at about 2885 on the CCRL Blitz scale by our own estimate.",
     ],
   },
   download: {
@@ -165,7 +165,6 @@ export const site: SiteContent = {
       { code: "chmod +x" },
       " first. If your browser warns about the file, keep it. If Stone won't start, your processor may lack AVX2, or Windows Smart App Control may be blocking it.",
     ],
-    caveat: ["Stone is still far below the strength of top engines such as Stockfish."],
   },
   roadmap: {
     heading: "Roadmap",
