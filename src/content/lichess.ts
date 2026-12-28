@@ -58,7 +58,6 @@ export type LichessContent = {
     readonly watchLive: string;
     readonly replay: string;
     readonly challenge: ExternalLink;
-    readonly offline: string;
     readonly challengeTerms: string;
     readonly columns: Readonly<Record<"player" | "rating" | "material" | "clock", string>>;
     readonly playersCaption: string;
@@ -119,8 +118,6 @@ export const lichessContent: LichessContent = {
     watchLive: "Watch live on Lichess",
     replay: "Replay on Lichess",
     challenge: { label: "Challenge StoneChessGo on Lichess", href: "https://lichess.org/?user=StoneChessGo#friend" },
-    offline:
-      "Offline now. Until StoneChessGo gets its own machine, it shares our development PC and goes offline during long test runs.",
     challengeTerms: "Takes challenges at 3–15 min + 0–10 s increment, rated or casual, standard chess only.",
     columns: { player: "Player", rating: "Rating", material: "Material", clock: "Clock" },
     playersCaption: "Players",
