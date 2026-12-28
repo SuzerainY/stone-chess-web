@@ -1,0 +1,126 @@
+import { join } from "node:path";
+
+import { evidenceReader } from "../evidence";
+import { fn, frac, mi, mn, mo, row, sub } from "../math";
+import type { EvidenceRef, Paper } from "../paper";
+
+export const fixtureEvidence = evidenceReader(join(__dirname, "evidence"));
+
+const gain: EvidenceRef = { set: "gain", file: "gain.txt" };
+
+const sigmoid = fn("σ", frac(mi("s"), mn("145")));
+
+export const fixturePaper: Paper = {
+  slug: "label-depth-fixture",
+  kind: "note",
+  title: "A fixture paper for the archive's tests",
+  authors: "Stone Chess",
+  license: "CC BY 4.0",
+  contributions: {
+    accountable: { name: "A. Owner", role: "project owner" },
+    agents: [
+      { name: "Angela", role: "product lead", model: "a language model", work: "framed the question" },
+      { name: "Chad", role: "lead developer", model: "a language model", work: "built the figures" },
+      { name: "Murphy", role: "chess consultant", model: "a language model", work: "read the results" },
+    ],
+  },
+  status: "in-progress",
+  abstract: ["Deeper labels cut the error by ", { figure: "2.58%", source: gain }, " on synthetic data."],
+  sections: [
+    {
+      id: "method",
+      title: "Method",
+      blocks: [
+        {
+          kind: "paragraph",
+          text: [
+            "A label's win chance is ",
+            { math: sigmoid },
+            ", compared with the result as in ",
+            { cite: "talkchess" },
+            "; see ",
+            { ref: "gain-by-men" },
+            ", ",
+            { ref: "gain-bars" },
+            ", ",
+            { ref: "concentration" },
+            " and the ",
+            { label: "limits", href: "#limits" },
+            ".",
+          ],
+        },
+        { kind: "equation", math: row(sub(mi("E"), mi("k")), mo("="), sigmoid) },
+        { kind: "list", items: [["Positions come from ", { label: "Play", href: "/play" }, " games."]] },
+      ],
+    },
+    {
+      id: "results",
+      title: "Results",
+      blocks: [
+        {
+          kind: "table",
+          id: "gain-by-men",
+          caption: ["Gain by men."],
+          columns: ["Band", "Positions", "Gain"],
+          rows: [
+            ["few men", "400", "4.20%"],
+            ["many men", "600", "1.50%"],
+          ],
+          source: gain,
+        },
+        {
+          kind: "figure",
+          id: "gain-bars",
+          caption: ["Gain by men, with an interval for few men."],
+          chart: {
+            kind: "bars",
+            valueLabel: "Gain",
+            unit: "%",
+            bars: [
+              { label: "few men", value: 4.2, interval: [3.9, 4.5] },
+              { label: "many men", value: 1.5 },
+            ],
+          },
+          source: gain,
+        },
+        {
+          kind: "figure",
+          id: "concentration",
+          caption: ["Share of the gain held by the most-changed positions."],
+          chart: {
+            kind: "lines",
+            xLabel: "Positions",
+            yLabel: "Gain",
+            unit: "%",
+            series: [
+              { label: "Measured", kind: "measured", points: [[0, 0], [10, 63], [100, 100]] },
+              { label: "Null model", kind: "reference", points: [[0, 0], [100, 100]] },
+            ],
+          },
+          source: gain,
+        },
+        {
+          kind: "pending",
+          what: ["Whether deeper labels make a stronger net."],
+          rule: ["Adopt 20k if the mean is at least +5 nElo with one-sided t of at least 1.796."],
+          ruleFixed: "2026-12-27",
+        },
+      ],
+    },
+    { id: "limits", title: "Limits", blocks: [{ kind: "paragraph", text: ["The data are synthetic."] }] },
+    { id: "what-didnt-work", title: "What didn't work", blocks: [{ kind: "paragraph", text: ["Nothing yet."] }] },
+  ],
+  references: [
+    {
+      id: "talkchess",
+      authors: "A TalkChess poster",
+      title: "Training on positions whose score changes between depths",
+      href: "https://talkchess.com/",
+      accessed: "2026-12-28",
+    },
+  ],
+  versions: [
+    { date: "2026-12-28", summary: "First version." },
+    { date: "2026-12-29", summary: "Added the 12-seed result." },
+  ],
+};

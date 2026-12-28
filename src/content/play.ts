@@ -30,7 +30,6 @@ export type PlayContent = {
   readonly description: string;
   readonly heading: string;
   readonly intro: string;
-  readonly home: string;
   readonly loading: string;
   readonly engineFailed: string;
   readonly colors: Readonly<Record<Color, string>>;
@@ -104,7 +103,6 @@ export const playContent: PlayContent = {
   intro:
     "Stone runs in your browser, so your games stay on this device unless you copy or share them. There are no hints: analysis is one click away once the game ends. " +
       "From the starting position, Stone's first move is picked at random from a short list, so games vary.",
-  home: "Stone Chess home",
   loading: "Loading Stone…",
   engineFailed: "Stone stopped unexpectedly in this browser. Start a new game to restart it.",
   colors: { white: "White", black: "Black" },

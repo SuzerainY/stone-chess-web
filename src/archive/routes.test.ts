@@ -1,0 +1,37 @@
+import { existsSync, readdirSync } from "node:fs";
+import { join } from "node:path";
+
+import { describe, expect, test } from "vitest";
+
+import { papers } from "@/content/archive";
+
+import { paperProblems } from "./checks";
+import { evidenceReader, evidenceRoot } from "./evidence";
+
+const archiveRoutes = join(process.cwd(), "src", "app", "archive");
+const sharedRoutes = new Set(["feed.xml"]);
+const paperRouteFiles = ["page.tsx", "opengraph-image.tsx"] as const;
+
+const routeFolders = readdirSync(archiveRoutes, { withFileTypes: true })
+  .filter((entry) => entry.isDirectory() && !sharedRoutes.has(entry.name))
+  .map((entry) => entry.name);
+
+describe("archive papers", () => {
+  test("have one route folder each, and every route folder is a paper", () => {
+    expect(routeFolders.toSorted()).toEqual(papers.map((paper) => paper.slug).toSorted());
+  });
+
+  test("route folders hold a page and its card", () => {
+    const missing = routeFolders.flatMap((folder) =>
+      paperRouteFiles.filter((file) => !existsSync(join(archiveRoutes, folder, file))).map((file) => `${folder}/${file}`),
+    );
+    expect(missing).toEqual([]);
+  });
+
+  test("pass every check against their committed evidence", () => {
+    const problems = papers.flatMap((paper) =>
+      paperProblems(paper, evidenceReader(evidenceRoot(paper.slug))).map((problem) => `${paper.slug}: ${problem}`),
+    );
+    expect(problems).toEqual([]);
+  });
+});
