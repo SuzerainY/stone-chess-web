@@ -39,7 +39,7 @@ export function PaperRoute({ slug }: { slug: string }) {
   return (
     <>
       <SubpageHeader />
-      <main className="mx-auto w-full max-w-5xl flex-1 px-6 pt-10 pb-16">
+      <main className="mx-auto w-full max-w-5xl flex-1 px-6 pt-10 pb-16 print:max-w-none print:p-0">
         <PaperView paper={paper} siteUrl={site.url} pdf={pdf} />
       </main>
       <SiteFooter links={archiveFooterLinks} />

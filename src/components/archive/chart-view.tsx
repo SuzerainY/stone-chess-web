@@ -59,7 +59,7 @@ function BarChartView({ chart, title }: { chart: BarChart; title: string }) {
             strokeDasharray={seriesDash.reference}
             className={seriesStroke.reference}
           />
-          <text x={layout.reference.x} y={plot.bottom + 18} textAnchor="middle" className={axisText}>
+          <text x={layout.reference.x} y={plot.bottom + 34} textAnchor="middle" className={axisText}>
             {layout.reference.label}
           </text>
         </g>
