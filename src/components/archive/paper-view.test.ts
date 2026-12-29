@@ -116,12 +116,12 @@ describe("PaperView", () => {
   });
 
   test.each(contributions.groups.flatMap((group) => group.agents))("names $name as an AI agent with its role and model", (agent) => {
-    expect(html).toContain(markup(`${agent.name}, ${agent.role} — AI agent (${agent.model})`));
+    expect(html).toContain(markup(`${agent.name}, ${agent.role} (AI agent, ${agent.model})`));
   });
 
   test("gives each session's agents their own model", () => {
-    expect(html).toContain(markup("Angela, product lead — AI agent (two language models)"));
-    expect(html).toContain(markup("Angela, product lead — AI agent (a language model)"));
+    expect(html).toContain(markup("Angela, product lead (AI agent, two language models)"));
+    expect(html).toContain(markup("Angela, product lead (AI agent, a language model)"));
   });
 
   test("credits each piece of work to the agents who did it, by session", () => {

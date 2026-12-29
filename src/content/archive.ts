@@ -104,7 +104,7 @@ export const archiveContent: ArchiveContent = {
     abstract: "Abstract",
     contributions: "Contributions",
     accountable: (person) => `${person.name}, ${person.role}.`,
-    agent: (agent) => `${agent.name}, ${agent.role} — AI agent (${agent.model})`,
+    agent: (agent) => `${agent.name}, ${agent.role} (AI agent, ${agent.model})`,
     credited: (names) => `${[names.slice(0, -1).join(", "), names.at(-1)].filter(Boolean).join(" and ")}:`,
     evidenceLicence: (licence) => `Data ${dataLicences[licence.data]} · Code ${codeLicences[licence.code]}`,
     appendix: (letter) => `Appendix ${letter}.`,
