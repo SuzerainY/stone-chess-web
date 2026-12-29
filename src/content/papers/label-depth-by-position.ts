@@ -496,7 +496,7 @@ const next: Section = {
   blocks: [
     {
       kind: "paragraph",
-      text: text`${strong("Position types (C4).")} The owner has approved a list of position types, and it is frozen. No gain or error by type has been looked at. The paper will quote the list only by its released version, with its fingerprint, the data set and the sample, once the tagger that applies it is merged and tagged.`,
+      text: text`${strong("Position types (C4).")} The owner has approved a draft list of position types, and its wording is still being checked. The list will be frozen as version 1.0.0 before any gain or error by type is looked at; none has been so far. The paper's results by type will use only that version, quoted with its fingerprint, the data set and the sample.`,
     },
     {
       kind: "paragraph",
