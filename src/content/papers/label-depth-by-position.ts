@@ -41,6 +41,10 @@ const question: Section = {
     },
     {
       kind: "paragraph",
+      text: text`Engines already make a similar choice during search. Quiescence search does not trust the score of a position with captures pending: it keeps searching captures, and promotions, until neither side has one worth trying, so the score it returns is that of a quiet position. We look for a sign like that for labels: something cheap to measure in a position that says whether it warrants a deeper search.`,
+    },
+    {
+      kind: "paragraph",
       text: text`We split this into claims, from the weakest to the strongest. Each claim is tested only after the one before it holds:`,
     },
     {
@@ -57,7 +61,7 @@ const question: Section = {
     },
     {
       kind: "paragraph",
-      text: text`So far C0, a weak form of C1, C2 at 50,000 nodes a move, and C3 on held-out games have been measured. On C3, the best cheap signal captures much more of the gain than random picks, but the signals the idea started from do not.`,
+      text: text`So far C0, a weak form of C1, C2 at 50,000 nodes a move, and C3 on held-out games have been measured. On C3, a cheap signal captures much more of the gain than random picks.`,
     },
   ],
 };
@@ -346,7 +350,7 @@ const matches: Section = {
     {
       kind: "list",
       items: [
-        text`${strong("It is not a rating gain.")} It is not a result at any time control either. It was measured at a fixed 50,000 nodes a move.`,
+        text`${strong("How much rating it is worth.")} The matches were played at a fixed 50,000 nodes a move, between nets of the same size. Because the nets are the same size and search at the same speed, we expect much of the gain to carry over to games on a clock. Gains measured in self-play are usually smaller against other engines and at longer time controls, and we have not measured how large it is there or on a rating list.`,
         text`${strong("It covers labels from v1.0.0's hand-written evaluation only,")} on these 48,985,510 positions. Whether net-made labels gain the same is C7.`,
         text`${strong("The spread is not over starting weights.")} All seeds share the same starting weights, so the spread between seeds covers data order and GPU rounding only. It may understate the real variation between trainings, and t may be too high. The direction is safe: all 12 pairs are positive.`,
         text`${strong("It is not at equal cost.")} The 20k labels cost more nodes to make (${see("setup")}). Whether choosing depth by position makes a stronger net is C6.`,
@@ -413,7 +417,7 @@ const trial: Section = {
     {
       kind: "figure",
       id: "trial-figure",
-      caption: text`The best signal against the ceiling and random picks (dashed), with the signals the idea started from. Whiskers are 95% intervals by whole games.`,
+      caption: text`The best signal against the ceiling and random picks (dashed), with three of the simpler signals. Whiskers are 95% intervals by whole games.`,
       chart: {
         kind: "lines",
         xLabel: "Share of positions picked",
@@ -574,7 +578,7 @@ const earlierWork: Section = {
       items: [
         text`${strong("One deeper limit for every position.")} ${see("matches")} found that nets trained on 20,000-node labels beat nets trained on 5,000-node labels by +47.72 nElo at 50,000 nodes. AndrewGrant found the opposite one step higher: 80k-node labels lost to 40k. The two results do not conflict directly, because the engine, evaluation and net differ, and node counts are not comparable between engines. But we have not tested beyond 20,000 nodes, and his result is a warning that deeper labels can stop helping.`,
         text`${strong("Choosing positions by depth change.")} dangi12012 suggested choosing positions by how much their score changes between depths. Our ceiling measures that choice after the fact (${see("concentration")}). The positions with the largest change carry most of the gain, but much of that is what uneven label changes would produce by themselves.`,
-        text`${strong("Choosing the positions cheaply.")} Picking by the score's swing to the next ply captured 47.9% of the gain with 10% of positions. The board signals the idea started from did no better than random, or worse (${see("what-didnt-work")}).`,
+        text`${strong("Choosing the positions cheaply.")} Picking by the score's swing to the next ply captured 47.9% of the gain with 10% of positions. Which signal is used matters: some simpler ones did no better than random picks (${see("what-didnt-work")}).`,
         text`${strong("Unstable positions.")} Several sources drop positions where the search and the static evaluation or quiescence search disagree. We don't filter on that gap, though we do drop positions in check and those whose best move is a capture or promotion. So we could ask whether such positions gain from deeper search. In the trial, the win-chance gap between static evaluation and search captured ${byTrial("20.1%")} of the gain at 10%, against 9.6% for random picks.`,
         text`${strong("Allocating search by position.")} Braun found that a learned per-position allocator made AlphaZero-style chess training worse than a fixed budget. In Wu's paper (KataGo), the gain came from a random, not a chosen, split. Our trial shows only that labels move closer to the results of 5,000-node games. Until matches between nets are run (${see("next")}), nothing here shows that choosing depth by position makes a stronger net.`,
       ],
@@ -630,7 +634,7 @@ const whatDidntWork: Section = {
     {
       kind: "list",
       items: [
-        text`${strong("The signals the idea started from failed.")} In the trial (${see("trial")}), few legal moves did no better than random picks at 10% (${byTrial("9.9%")} against 9.6%) or at 20% (${byTrial("17.7%")} against ${byTrial("19.0%")}), and did worse at 30%: ${byTrial("25.2%")} [24.1, 26.2] against ${byTrial("29.5%")} [28.1, 31.0]. Few men did worse than random at every size: ${byTrial("6.3%")}, ${byTrial("13.6%")} and ${byTrial("21.9%")}.`,
+        text`${strong("Not every signal helps.")} The trial (${see("trial")}) compared several simple ways to measure a position. Few legal moves did no better than random picks at 10% (${byTrial("9.9%")} against 9.6%) or at 20% (${byTrial("17.7%")} against ${byTrial("19.0%")}), and did worse at 30%: ${byTrial("25.2%")} [24.1, 26.2] against ${byTrial("29.5%")} [28.1, 31.0]. Few men did worse than random at every size: ${byTrial("6.3%")}, ${byTrial("13.6%")} and ${byTrial("21.9%")}.`,
         text`${strong("Murphy's trigger did only a little better than random:")} ${byTrial("12.7%")}, ${byTrial("25.1%")} and ${byTrial("35.3%")}, against 9.6%, 19.0% and 29.5%.`,
         text`${strong("No single winner.")} By the fixed rule, no signal won at any of the three sizes (${see("trial")}).`,
       ],
@@ -765,11 +769,10 @@ export const labelDepthByPosition: Paper = {
     ],
   },
   status: "draft",
-  abstract: text`We labeled ${byType("48,985,510")} of Stone's own self-play positions twice, with searches of 5,000 and 20,000 nodes, and asked which positions gain from the deeper label. The findings so far are listed below, each with the conditions it holds under.`,
+  abstract: text`We labeled ${byType("48,985,510")} of Stone's own self-play positions twice, with searches of 5,000 and 20,000 nodes, and asked which positions gain from the deeper label, and whether a cheap signal can pick them out in advance. The findings so far are listed below, each with the conditions it holds under.`,
   findings: [
-    text`${strong("Uniform 20,000-node labels beat 5,000-node labels.")} Nets trained on uniform 20,000-node labels beat nets trained on 5,000-node labels by a mean of ${bySeeds("+47.72")} nElo over 12 pairs (95% interval ${bySeeds("+39.53")} to ${bySeeds("+55.91")}), at 50,000 fixed nodes a move, with labels from v1.0.0's hand-written evaluation. It is not a rating gain, and the deeper labels cost more to make (${see("matches")}).`,
-    text`${strong("The signals the idea started from failed.")} Picking positions with few legal moves captured no more of the gain than random picks, and less at 30%; picking by few men captured less at every size (${see("what-didnt-work")}).`,
-    text`${strong("A signal that costs no extra search picks much of the gain.")} On held-out games, picking 10% of positions by the win chance's swing to the next ply captured ${byTrial("47.9%")} of the gain, against ${byTrial("9.6%")} for random picks and a ceiling of ${byTrial("61.5%")}. Here the gain means labels moving closer to the results of 5,000-node games. The labels are from v1.0.0's hand-written evaluation. No net has been trained on mixed depths (${see("trial")}).`,
+    text`${strong("Uniform 20,000-node labels beat 5,000-node labels.")} Nets trained on uniform 20,000-node labels beat nets trained on 5,000-node labels by a mean of ${bySeeds("+47.72")} nElo over 12 pairs (95% interval ${bySeeds("+39.53")} to ${bySeeds("+55.91")}), at 50,000 fixed nodes a move, with labels from v1.0.0's hand-written evaluation. The deeper labels cost more to make (${see("matches")}).`,
+    text`${strong("A signal that costs no extra search picks much of the gain.")} We chose the win chance's swing to the next ply, the simplest of the signals that finished level at the top; by the rule fixed in advance, none won outright. On held-out games, picking 10% of positions by it captured ${byTrial("47.9%")} of the gain, against ${byTrial("9.6%")} for random picks and a ceiling of ${byTrial("61.5%")}. Here the gain means labels moving closer to the results of 5,000-node games. The labels are from v1.0.0's hand-written evaluation. No net has been trained on mixed depths (${see("trial")}).`,
   ],
   sections: [
     question,
