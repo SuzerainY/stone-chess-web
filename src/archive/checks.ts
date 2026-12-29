@@ -104,6 +104,12 @@ function contributionProblems(contributions: Contributions): string[] {
   ];
 }
 
+function publicationProblems(paper: Paper): string[] {
+  return paper.published === undefined || paper.versions.some((version) => version.date === paper.published)
+    ? []
+    : [`no version is dated ${paper.published}, the day the paper was published`];
+}
+
 function metadataProblems(paper: Paper): string[] {
   const draft = paper.status === "draft";
   const dates = paper.versions.map((version) => version.date);
@@ -122,6 +128,7 @@ function metadataProblems(paper: Paper): string[] {
     ...(dates.every((date, index) => index === 0 || (dates[index - 1] ?? date) <= date)
       ? []
       : ["versions are not in date order"]),
+    ...publicationProblems(paper),
     ...paper.versions.filter((version) => version.summary.trim() === "").map((v) => `version ${v.date} has no summary`),
   ];
 }

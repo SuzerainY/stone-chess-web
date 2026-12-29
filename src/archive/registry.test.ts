@@ -2,10 +2,10 @@ import { describe, expect, test } from "vitest";
 
 import type { Paper } from "./paper";
 import { draftsSwitch, shownPaper, shownPapers } from "./registry";
-import { fixturePaper } from "./testdata/fixture-paper";
+import { fixtureDraft, fixturePaper } from "./testdata/fixture-paper";
 
 const older: Paper = { ...fixturePaper, slug: "older", versions: [{ date: "2026-11-01", summary: "a" }] };
-const draft: Paper = { ...fixturePaper, slug: "draft", status: "draft" };
+const draft: Paper = { ...fixtureDraft, slug: "draft" };
 const papers = [older, draft, fixturePaper];
 
 describe("shownPapers", () => {

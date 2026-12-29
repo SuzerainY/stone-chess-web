@@ -3,8 +3,8 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, test } from "vitest";
 
 import { pageIds, type Contributions } from "@/archive/paper";
+import { fixtureDraft, fixturePaper } from "@/archive/testdata/fixture-paper";
 import { commit } from "@/archive/text";
-import { fixturePaper } from "@/archive/testdata/fixture-paper";
 import { PaperView } from "@/components/archive/paper-view";
 import { archiveContent } from "@/content/archive";
 
@@ -14,7 +14,7 @@ const markup = (text: string) => renderToStaticMarkup(createElement(Fragment, nu
 const contributions = fixturePaper.contributions as Contributions;
 
 const draftHtml = renderToStaticMarkup(
-  createElement(PaperView, { paper: { ...fixturePaper, status: "draft" }, siteUrl: "https://stonechess.com" }),
+  createElement(PaperView, { paper: fixtureDraft, siteUrl: "https://stonechess.com" }),
 );
 
 describe("PaperView", () => {
@@ -24,6 +24,13 @@ describe("PaperView", () => {
     expect(draftHtml.indexOf(">Draft</span>")).toBeGreaterThan(title);
     expect(draftHtml.indexOf(notice)).toBeGreaterThan(draftHtml.indexOf(`id="${pageIds.abstract}"`));
     expect(draftHtml.indexOf(notice)).toBeLessThan(draftHtml.indexOf(markup(copy.contributions)));
+  });
+
+  test("dates a draft from its first draft, and a published paper from its publication", () => {
+    expect(draftHtml).toContain("First drafted 2026-12-28, updated 2026-12-29");
+    expect(draftHtml).not.toContain("First published");
+    expect(html).toContain("First published 2026-12-29, updated 2026-12-29");
+    expect(html).not.toContain("First drafted");
   });
 
   test("shows no draft label or notice on a paper that is not a draft", () => {

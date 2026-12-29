@@ -1,6 +1,6 @@
 import { describe, expect, test } from "vitest";
 
-import { fixturePaper } from "@/archive/testdata/fixture-paper";
+import { fixtureDraft, fixturePaper } from "@/archive/testdata/fixture-paper";
 import { archiveContent } from "@/content/archive";
 
 const copy = archiveContent.labels;
@@ -15,7 +15,7 @@ describe("archive copy", () => {
   });
 
   test("marks a draft's title and description with its status, and leaves other papers' alone", () => {
-    const draft = { ...fixturePaper, status: "draft" } as const;
+    const draft = fixtureDraft;
     expect(archiveContent.markedTitle(draft)).toBe(`Draft: ${fixturePaper.title}`);
     expect(archiveContent.markedDescription(draft, "Abstract.")).toBe(`${archiveContent.statusNotices.draft} Abstract.`);
     expect(archiveContent.markedTitle(fixturePaper)).toBe(fixturePaper.title);
