@@ -9,6 +9,7 @@ import {
   versionNumber,
   pageIds,
   type Block,
+  type BoardsBlock,
   type Contributions,
   type DerivedCell,
   type CreditGroup,
@@ -23,6 +24,7 @@ import { ChartView } from "@/components/archive/chart-view";
 import { MathView } from "@/components/archive/math-view";
 import { PaperTextView, referenceAnchor, type TextContext } from "@/components/archive/paper-text";
 import { SiteLink } from "@/components/site-link";
+import { sideToMove, StaticBoard } from "@/components/static-board";
 import { Badge } from "@/components/ui/badge";
 import { archiveContent } from "@/content/archive";
 
@@ -127,6 +129,27 @@ function PendingView({ block, context }: Omit<BlockProps<PendingBlock>, "paper">
   );
 }
 
+function BoardsView({ block, context }: Omit<BlockProps<BoardsBlock>, "paper">) {
+  return (
+    <figure className="my-8">
+      <ul className="grid gap-6 sm:grid-cols-3">
+        {block.boards.map((board) => (
+          <li key={board.name}>
+            <StaticBoard fen={board.fen} label={copy.board(board.name, sideToMove(board.fen))} />
+            <h3 className="mt-3 font-medium">{board.name}</h3>
+            <p className="mt-1 text-sm leading-6 text-muted-foreground">
+              <PaperTextView text={board.text} context={context} />
+            </p>
+          </li>
+        ))}
+      </ul>
+      <figcaption className="mt-4 text-sm leading-6 text-muted-foreground">
+        <PaperTextView text={block.note} context={context} />
+      </figcaption>
+    </figure>
+  );
+}
+
 function BlockView({ block, paper, context }: BlockProps<Block>) {
   switch (block.kind) {
     case "paragraph":
@@ -151,6 +174,8 @@ function BlockView({ block, paper, context }: BlockProps<Block>) {
       return <FigureView block={block} paper={paper} context={context} />;
     case "table":
       return <TableView block={block} paper={paper} context={context} />;
+    case "boards":
+      return <BoardsView block={block} context={context} />;
     case "pending":
       return <PendingView block={block} context={context} />;
   }

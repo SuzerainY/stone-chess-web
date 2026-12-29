@@ -86,6 +86,15 @@ const brokenPapers: readonly (readonly [string, Paper, string])[] = [
     },
     "versions are not in date order",
   ],
+  [
+    "a board whose position is not legal",
+    withResults(() => ({
+      kind: "boards",
+      note: ["x"],
+      boards: [{ name: "No kings", fen: "8/8/8/8/8/8/8/8 w - - 0 1", text: ["x"] }],
+    })),
+    "the board of No kings is not a legal position",
+  ],
   ["a version date that is not a date", { ...fixturePaper, versions: [{ date: "2026-13-45", summary: "a" }] }, "2026-13-45"],
   [
     "a citation in the abstract",

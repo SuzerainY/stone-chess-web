@@ -114,12 +114,25 @@ export type PendingBlock = {
   readonly ruleFixed: IsoDate;
 };
 
+export type ExampleBoard = {
+  readonly name: string;
+  readonly fen: string;
+  readonly text: PaperText;
+};
+
+export type BoardsBlock = {
+  readonly kind: "boards";
+  readonly note: PaperText;
+  readonly boards: readonly [ExampleBoard, ...ExampleBoard[]];
+};
+
 export type Block =
   | { readonly kind: "paragraph"; readonly text: PaperText }
   | { readonly kind: "list"; readonly items: readonly PaperText[] }
   | { readonly kind: "equation"; readonly math: MathNode }
   | FigureBlock
   | TableBlock
+  | BoardsBlock
   | PendingBlock;
 
 export type Section = {

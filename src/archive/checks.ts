@@ -1,5 +1,8 @@
 import { createHash } from "node:crypto";
 
+import { Chess } from "chessops/chess";
+import { parseFen } from "chessops/fen";
+
 import { follows, isDerived } from "./derivation";
 import { labels } from "./labels";
 import {
@@ -47,6 +50,8 @@ function blockTexts(block: Block): readonly PaperText[] {
     case "figure":
     case "table":
       return [block.caption];
+    case "boards":
+      return [block.note, ...block.boards.map((board) => board.text)];
     case "pending":
       return [block.what, block.rule];
   }
@@ -126,6 +131,14 @@ function metadataProblems(paper: Paper): string[] {
   ];
 }
 
+function boardProblems(paper: Paper): string[] {
+  return allSections(paper)
+    .flatMap((section) => section.blocks)
+    .flatMap((block) => (block.kind === "boards" ? block.boards : []))
+    .filter((board) => parseFen(board.fen).chain((setup) => Chess.fromSetup(setup)).isErr)
+    .map((board) => `the board of ${board.name} is not a legal position`);
+}
+
 function structureProblems(paper: Paper): string[] {
   const sectionIds = allSections(paper).map((section) => section.id);
   const bodyIds = paper.sections.map((section) => section.id);
@@ -135,6 +148,7 @@ function structureProblems(paper: Paper): string[] {
     ...requiredSections.filter((id) => !bodyIds.includes(id)).map((id) => `the required section ${id} is missing`),
     ...duplicates([...sectionIds, ...blockIds, ...Object.values(pageIds)]).map((id) => `the id ${id} is used twice`),
     ...duplicates(paper.references.map((reference) => reference.id)).map((id) => `reference ${id} is listed twice`),
+    ...boardProblems(paper),
     ...(paper.status === "complete" && pending.length > 0 ? ["a complete paper still has pending results"] : []),
     ...pending.filter((block) => !isDate(block.ruleFixed)).map((block) => `pending rule date ${block.ruleFixed}`),
     ...paper.references.filter((reference) => !isDate(reference.accessed)).map((r) => `reference ${r.id} access date`),
