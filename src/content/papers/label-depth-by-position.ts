@@ -37,7 +37,7 @@ const question: Section = {
   blocks: [
     {
       kind: "paragraph",
-      text: text`A training position for an NNUE net is labeled with a search score. The deeper the search, the more each label costs. Must every position get the same depth? Or do some positions gain much more than others from a deeper search, so that their labels deserve more depth?`,
+      text: text`A training position for an NNUE net is labeled with a search score. The deeper the search, the more each label costs. Must every position get the same depth? Or do some positions, which we can cheaply identify, gain more than others from a deeper search, so that we can allocate additional search cost for labeling to the positions that are worth it?`,
     },
     {
       kind: "paragraph",
