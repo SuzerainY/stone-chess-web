@@ -14,7 +14,7 @@ export function BibtexCopy({ bibtex, copyLabel, copiedLabel }: BibtexCopyProps) 
   const [copied, setCopied] = useState(false);
   return (
     <div className="mt-3">
-      <pre className="overflow-x-auto rounded-lg border bg-muted/40 p-4 font-mono text-xs leading-5 print:overflow-visible print:whitespace-pre-wrap">{bibtex}</pre>
+      <pre className="overflow-x-auto rounded-lg border bg-muted/40 p-4 font-mono text-xs leading-5 print:break-inside-avoid print:overflow-visible print:whitespace-pre-wrap">{bibtex}</pre>
       <button
         type="button"
         className={`${buttonVariants({ variant: "outline", size: "sm" })} mt-2 print:hidden`}
