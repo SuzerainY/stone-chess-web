@@ -5,7 +5,7 @@ import { plainText } from "@/archive/citation";
 import { pdfFileName, pdfPath } from "@/archive/paper";
 import { sitePdf } from "@/archive/paper-pdf";
 import { paperDigest, paperDigestMeta } from "@/archive/pdf";
-import { visiblePaper } from "@/archive/published";
+import { archivePaper } from "@/archive/published";
 import { PaperView } from "@/components/archive/paper-view";
 import { SiteFooter } from "@/components/site-footer";
 import { SubpageHeader } from "@/components/subpage-header";
@@ -15,7 +15,7 @@ import { site } from "@/content/site";
 export const archiveFooterLinks = [site.links.github, site.links.lichess, archiveContent.link];
 
 export function paperMetadata(slug: string): Metadata {
-  const paper = visiblePaper(slug);
+  const paper = archivePaper(slug);
   if (paper === undefined) {
     return {};
   }
@@ -31,7 +31,7 @@ export function paperMetadata(slug: string): Metadata {
 }
 
 export function PaperRoute({ slug }: { slug: string }) {
-  const paper = visiblePaper(slug);
+  const paper = archivePaper(slug);
   if (paper === undefined) {
     notFound();
   }

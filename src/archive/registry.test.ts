@@ -1,30 +1,23 @@
 import { describe, expect, test } from "vitest";
 
 import type { Paper } from "./paper";
-import { draftsSwitch, shownPaper, shownPapers } from "./registry";
+import { newestFirst, paperWithSlug } from "./registry";
 import { fixtureDraft, fixturePaper } from "./testdata/fixture-paper";
 
 const older: Paper = { ...fixturePaper, slug: "older", versions: [{ date: "2026-11-01", summary: "a" }] };
 const draft: Paper = { ...fixtureDraft, slug: "draft" };
-const papers = [older, draft, fixturePaper];
+const papers = [older, fixturePaper, draft];
 
-describe("shownPapers", () => {
-  test("leaves drafts out unless the build turns them on", () => {
-    expect(shownPapers(papers, {}).map((paper) => paper.slug)).toEqual(["label-depth-fixture", "older"]);
-    expect(shownPapers(papers, { [draftsSwitch]: "0" }).map((paper) => paper.slug)).not.toContain("draft");
-    expect(shownPapers(papers, { [draftsSwitch]: "1" }).map((paper) => paper.slug)).toContain("draft");
+describe("newestFirst", () => {
+  test("lists the most recently updated first, drafts included", () => {
+    expect(newestFirst(papers).map((paper) => paper.slug)).toEqual(["draft", "label-depth-fixture", "older"]);
   });
+});
 
-  test("lists the most recently updated first", () => {
-    expect(shownPapers(papers, { [draftsSwitch]: "1" }).map((paper) => paper.slug)).toEqual([
-      "draft",
-      "label-depth-fixture",
-      "older",
-    ]);
-  });
-
-  test("finds a shown paper by slug, and no draft by default", () => {
-    expect(shownPaper(papers, {}, "older")).toBe(older);
-    expect(shownPaper(papers, {}, "draft")).toBeUndefined();
+describe("paperWithSlug", () => {
+  test("finds any paper by its slug, a draft included", () => {
+    expect(paperWithSlug(papers, "older")).toBe(older);
+    expect(paperWithSlug(papers, "draft")).toBe(draft);
+    expect(paperWithSlug(papers, "nowhere")).toBeUndefined();
   });
 });

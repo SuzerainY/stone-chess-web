@@ -1,10 +1,17 @@
 import { describe, expect, test } from "vitest";
 
+import { archiveContent } from "@/content/archive";
+
 import { atomFeed, xmlEscape } from "./feed";
 import type { Paper } from "./paper";
-import { fixturePaper } from "./testdata/fixture-paper";
+import { fixtureDraft, fixturePaper } from "./testdata/fixture-paper";
 
-const head = { siteUrl: "https://stonechess.com", title: "Stone Chess · Archive", author: "Stone Chess" };
+const head = {
+  siteUrl: "https://stonechess.com",
+  title: "Stone Chess · Archive",
+  author: "Stone Chess",
+  titled: archiveContent.markedTitle,
+};
 const older: Paper = { ...fixturePaper, slug: "older", title: "Older <note>", versions: [{ date: "2026-11-01", summary: "a" }] };
 
 describe("atomFeed", () => {
@@ -26,6 +33,10 @@ describe("atomFeed", () => {
   test("summarises a first version with the abstract and a later one with its change", () => {
     expect(feed).toContain("<summary>Deeper labels cut the error by 2.58% on synthetic data.</summary>");
     expect(feed).toContain("<summary>Added the 12-seed result.</summary>");
+  });
+
+  test("marks a draft in its title", () => {
+    expect(atomFeed([fixtureDraft], head, "/archive/feed.xml")).toContain(`<title>${xmlEscape(`Draft: ${fixtureDraft.title}`)}, version 1</title>`);
   });
 
   test("escapes titles", () => {

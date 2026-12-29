@@ -1,6 +1,5 @@
 import Image from "next/image";
 
-import { visiblePapers } from "@/archive/published";
 import { GitHubMark } from "@/components/brand-icons";
 import { SiteLink } from "@/components/site-link";
 import { ThemeToggle } from "@/components/theme-toggle";
@@ -9,8 +8,9 @@ import crown from "@/assets/stone-chess-crown.png";
 import { archiveContent } from "@/content/archive";
 import { site } from "@/content/site";
 
+const nav = [...site.nav, archiveContent.link];
+
 export function SiteHeader() {
-  const nav = visiblePapers().length > 0 ? [...site.nav, archiveContent.link] : site.nav;
   return (
     <header className="sticky top-0 z-10 border-b bg-background/80 backdrop-blur-sm">
       <div className="mx-auto flex h-(--header-height) max-w-5xl items-center justify-between px-6">

@@ -2,7 +2,7 @@ import { ImageResponse } from "next/og";
 
 import SiteImage from "@/app/opengraph-image";
 import { lastUpdated, versionNumber, type Paper } from "@/archive/paper";
-import { visiblePaper } from "@/archive/published";
+import { archivePaper } from "@/archive/published";
 import { graphite, ogBackground, ogSize } from "@/components/og-theme";
 import { archiveContent } from "@/content/archive";
 import { site } from "@/content/site";
@@ -37,11 +37,11 @@ function paperCard(paper: Paper) {
 }
 
 export function paperImage(slug: string) {
-  const paper = visiblePaper(slug);
+  const paper = archivePaper(slug);
   return paper === undefined ? SiteImage() : paperCard(paper);
 }
 
 export function paperImageAlt(slug: string): string {
-  const paper = visiblePaper(slug);
+  const paper = archivePaper(slug);
   return paper === undefined ? `${site.name}. ${site.tagline}` : `${archiveContent.markedTitle(paper)}. ${site.name}`;
 }

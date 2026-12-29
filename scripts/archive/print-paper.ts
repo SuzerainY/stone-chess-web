@@ -32,7 +32,7 @@ type Devtools = {
 async function checkServedContent(paper: Paper, url: string): Promise<void> {
   const response = await fetch(url);
   if (!response.ok) {
-    throw new Error(`${url} answered ${response.status}; a draft needs a server built with ARCHIVE_DRAFTS=1`);
+    throw new Error(`${url} answered ${response.status}`);
   }
   if (pageDigest(await response.text()) !== paperDigest(paper, site.url)) {
     throw new Error(`${url} was built from different content than this checkout; rebuild and restart it`);
