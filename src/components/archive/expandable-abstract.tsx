@@ -27,7 +27,7 @@ export function ExpandableAbstract({ label, paperTitle, actions, children }: Exp
         {actions}
       </div>
       <Collapsible.Panel keepMounted hiddenUntilFound>
-        <div className="mt-4 max-w-3xl border-t pt-1">{children}</div>
+        <div className="passages mt-4 max-w-3xl border-t pt-1">{children}</div>
       </Collapsible.Panel>
     </Collapsible.Root>
   );

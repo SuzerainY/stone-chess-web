@@ -38,7 +38,7 @@ type BlockProps<B> = { readonly block: B; readonly paper: Paper; readonly contex
 function Evidence({ paper, block }: { paper: Paper; block: FigureBlock | TableBlock }) {
   const licence = paper.evidence.find((entry) => entry.set === block.source.set)?.licence;
   return (
-    <p className="mt-2 text-xs text-muted-foreground">
+    <p className="mt-2 text-left text-xs text-muted-foreground">
       <SiteLink href={provenancePath(paper, block.source)} className={quietLink}>
         {copy.evidence}
       </SiteLink>
@@ -86,7 +86,7 @@ function TableView({ block, paper, context }: BlockProps<TableBlock>) {
   return (
     <div id={block.id} className="my-8 scroll-mt-20 break-inside-avoid overflow-x-auto print:overflow-visible">
       <table className="w-full text-left text-sm tabular-nums">
-        <caption className="mb-3 caption-top text-left text-sm leading-6 text-muted-foreground">
+        <caption className="mb-3 caption-top text-justify hyphens-auto text-sm leading-6 text-muted-foreground">
           <Caption block={block} context={context} />
         </caption>
         <thead>
@@ -139,7 +139,7 @@ function BoardsView({ block, context }: Omit<BlockProps<BoardsBlock>, "paper">) 
           <li key={board.name} className="break-inside-avoid">
             <StaticBoard fen={board.fen} label={copy.board(board.name, sideToMove(board.fen))} />
             <h3 className="mt-3 font-medium">{board.name}</h3>
-            <p className="mt-1 text-sm leading-6 text-muted-foreground">
+            <p className="mt-1 text-left text-sm leading-6 text-muted-foreground">
               <PaperTextView text={board.text} context={context} />
             </p>
           </li>
@@ -191,7 +191,7 @@ function Byline({ paper }: { paper: Paper }) {
     paper.license === undefined ? undefined : copy.licence(paper.license),
   ];
   return (
-    <p className="mt-3 text-sm text-muted-foreground">{parts.filter((part) => part !== undefined).join(" · ")}</p>
+    <p className="mt-3 text-left text-sm text-muted-foreground">{parts.filter((part) => part !== undefined).join(" · ")}</p>
   );
 }
 
@@ -323,7 +323,7 @@ type PaperViewProps = { readonly paper: Paper; readonly siteUrl: string; readonl
 export function PaperView({ paper, siteUrl, pdf }: PaperViewProps) {
   const context = textContext(paper, "");
   return (
-    <article className="max-w-3xl min-w-0 print:max-w-none">
+    <article className="passages max-w-3xl min-w-0 print:max-w-none">
       <PaperHeading paper={paper} url={`${siteUrl}${paperPath(paper)}`} pdf={pdf} />
       <section aria-labelledby={pageIds.abstract} className="mt-8 rounded-xl border bg-muted/40 p-6">
         <h2 id={pageIds.abstract} className="font-semibold tracking-tight">

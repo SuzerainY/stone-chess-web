@@ -50,7 +50,7 @@ const featureMark = {
   pending: CircleIcon,
 } as const satisfies Record<FeatureState, LucideIcon>;
 
-const featureList = "mt-1 text-sm leading-6";
+const featureList = "passages mt-1 text-sm leading-6";
 
 function FeatureList({ features, className }: { features: readonly string[]; className: string }) {
   return (
@@ -68,7 +68,7 @@ function TrackedFeatureItem({ feature }: { feature: TrackedFeature }) {
   return (
     <li className="flex gap-2">
       <Mark className="mt-1 size-4 shrink-0" aria-hidden />
-      <span>
+      <span className="flex-1">
         <span className="sr-only">{site.roadmap.featureLabels[feature.state]} </span>
         {feature.label}
       </span>
@@ -95,7 +95,7 @@ function PhaseFeatures({ phase, className }: { phase: RoadmapPhase; className: s
 }
 
 function PhaseResult({ result, className }: { result: string | undefined; className: string }) {
-  return result === undefined ? null : <p className={`mt-3 text-sm leading-6 ${className}`}>{result}</p>;
+  return result === undefined ? null : <p className={`passages mt-3 text-sm leading-6 ${className}`}>{result}</p>;
 }
 
 function PhaseTarget({ target }: { target: string | undefined }) {
@@ -178,7 +178,7 @@ export function Roadmap() {
       <h2 id="roadmap-heading" className="text-2xl font-semibold tracking-tight">
         {site.roadmap.heading}
       </h2>
-      <p className="mt-4 max-w-3xl text-muted-foreground">{site.roadmap.intro}</p>
+      <p className="passages mt-4 max-w-3xl text-muted-foreground">{site.roadmap.intro}</p>
       <ol className="mt-6 max-w-3xl">
         {site.roadmap.phases.map((phase) => (
           <PhaseItem key={phase.number} phase={phase} />

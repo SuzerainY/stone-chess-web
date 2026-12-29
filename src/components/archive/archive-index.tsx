@@ -50,7 +50,7 @@ export function ArchiveIndex({ entries, siteUrl }: ArchiveIndexProps) {
   return (
     <>
       <h1 className="text-3xl font-semibold tracking-tight">{archiveContent.title}</h1>
-      <p className="mt-3 max-w-3xl text-muted-foreground">{archiveContent.intro}</p>
+      <p className="passages mt-3 max-w-3xl text-muted-foreground">{archiveContent.intro}</p>
       <p className="mt-2 text-sm">
         <SiteLink href={archiveContent.feed.href} className="text-muted-foreground underline underline-offset-4">
           {archiveContent.feed.label}

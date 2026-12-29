@@ -7,9 +7,17 @@ const linkClass = "font-medium text-foreground underline underline-offset-4";
 
 export const referenceAnchor = (id: string) => `ref-${id}`;
 
+const longestUnbrokenCode = 24;
+
+const codeWrap = (code: string) => (code.length > longestUnbrokenCode ? "break-all" : "wrap-anywhere");
+
 function Part({ part, context }: { part: Exclude<PaperTextPart, string>; context: TextContext }) {
   if ("code" in part) {
-    const shown = <code className="rounded bg-muted px-1 wrap-anywhere py-0.5 font-mono text-[0.9em] text-foreground">{part.code}</code>;
+    const shown = (
+      <code className={`rounded bg-muted px-1 py-0.5 font-mono text-[0.9em] text-foreground ${codeWrap(part.code)}`}>
+        {part.code}
+      </code>
+    );
     return "href" in part ? (
       <SiteLink href={part.href} className={linkClass}>
         {shown}

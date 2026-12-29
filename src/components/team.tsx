@@ -34,7 +34,7 @@ function MemberCard({ member }: { member: TeamMember }) {
         </CardAction>
       </CardHeader>
       <CardContent className="leading-6 text-muted-foreground">
-        <p>{member.bio}</p>
+        <p className="passages">{member.bio}</p>
         <MemberLinkedIn member={member} />
       </CardContent>
     </Card>
@@ -47,7 +47,7 @@ export function Team() {
       <h2 id="team-heading" className="text-2xl font-semibold tracking-tight">
         {site.team.heading}
       </h2>
-      <p className="mt-4 text-muted-foreground">{site.team.intro}</p>
+      <p className="passages mt-4 text-muted-foreground">{site.team.intro}</p>
       <div className="mt-6 grid gap-3 sm:grid-cols-2">
         {site.team.members.map((member) => (
           <MemberCard key={member.name} member={member} />
