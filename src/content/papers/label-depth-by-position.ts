@@ -492,7 +492,7 @@ const trial: Section = {
 
 const next: Section = {
   id: "next",
-  title: "Next",
+  title: "Next Steps",
   blocks: [
     {
       kind: "paragraph",
