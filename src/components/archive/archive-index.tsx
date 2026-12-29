@@ -1,5 +1,5 @@
 import { plainText } from "@/archive/citation";
-import { firstPublished, lastUpdated, paperPath, versionNumber, type Paper } from "@/archive/paper";
+import { paperPath, versionNumber, type Paper } from "@/archive/paper";
 import { SiteLink } from "@/components/site-link";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardAction, CardContent, CardDescription, CardHeader } from "@/components/ui/card";
@@ -29,9 +29,7 @@ function Entry({ paper }: { paper: Paper }) {
         </CardHeader>
         <CardContent>
           <p className="line-clamp-3 leading-6">{plainText(paper.abstract)}</p>
-          <p className="mt-3 text-muted-foreground">
-            {copy.published(firstPublished(paper))}, {copy.updated(lastUpdated(paper))}
-          </p>
+          <p className="mt-3 text-muted-foreground">{archiveContent.dateline(paper)}</p>
         </CardContent>
       </Card>
     </li>

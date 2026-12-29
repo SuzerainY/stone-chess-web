@@ -1,4 +1,12 @@
-import type { AccountablePerson, Agent, Paper, PaperKind, PaperStatus } from "@/archive/paper";
+import {
+  firstDrafted,
+  lastUpdated,
+  type AccountablePerson,
+  type Agent,
+  type Paper,
+  type PaperKind,
+  type PaperStatus,
+} from "@/archive/paper";
 import { codeLicences, dataLicences, type EvidenceLicence } from "@/archive/provenance";
 import { labelDepthByPosition } from "@/content/papers/label-depth-by-position";
 
@@ -16,10 +24,9 @@ export type ArchiveContent = {
   readonly statusNotices: Readonly<Record<PaperStatus, string | undefined>>;
   readonly markedTitle: (paper: Paper) => string;
   readonly markedDescription: (paper: Paper, description: string) => string;
+  readonly dateline: (paper: Paper) => string;
   readonly labels: {
     readonly version: (version: number) => string;
-    readonly published: (date: string) => string;
-    readonly updated: (date: string) => string;
     readonly licence: (licence: string) => string;
     readonly abstract: string;
     readonly contributions: string;
@@ -75,10 +82,13 @@ export const archiveContent: ArchiveContent = {
   markedTitle: (paper) =>
     statusNotices[paper.status] === undefined ? paper.title : `${statusLabels[paper.status]}: ${paper.title}`,
   markedDescription: (paper, description) => [statusNotices[paper.status], description].filter(Boolean).join(" "),
+  dateline: (paper) => {
+    const first =
+      paper.status === "draft" ? `First drafted ${firstDrafted(paper)}` : `First published ${paper.published}`;
+    return `${first}, updated ${lastUpdated(paper)}`;
+  },
   labels: {
     version: (version) => `Version ${version}`,
-    published: (date) => `First published ${date}`,
-    updated: (date) => `updated ${date}`,
     licence: (licence) => `Text licensed ${licence}`,
     abstract: "Abstract",
     contributions: "Contributions",
