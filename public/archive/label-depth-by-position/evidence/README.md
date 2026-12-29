@@ -1,4 +1,4 @@
-# Evidence for "Which positions need a deeper label?"
+# Evidence for "Measuring how the impact of search depth varies by position type"
 
 Draft: preliminary results. More experiments are planned before publication, and the text and conclusions may change.
 
