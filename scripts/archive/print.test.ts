@@ -2,7 +2,7 @@ import { describe, expect, test } from "vitest";
 
 import { paperDigestMeta } from "@/archive/pdf";
 
-import { devtoolsAddress, isPdf, launchArgs, pageDigest, printOptions, siteLinksScript } from "./print";
+import { devtoolsAddress, isPdf, launchArgs, pageDigest, printOptions, siteLinksScript, styledScript } from "./print";
 
 const digest = "a".repeat(64);
 
@@ -38,6 +38,22 @@ describe("the browser", () => {
     const script = siteLinksScript("https://stonechess.com");
     expect(script).toContain("document.fonts.ready");
     expect(script).toContain(`a[href^="/"]`);
+  });
+});
+
+describe("the style check", () => {
+  const loaded = { cssRules: [{}] };
+  const run = (sheets: readonly unknown[]) =>
+    new Function("document", `return ${styledScript}`)({ querySelectorAll: () => sheets.map((sheet) => ({ sheet })) }) as boolean;
+
+  test("passes a page whose stylesheets all loaded", () => {
+    expect(run([loaded, loaded])).toBe(true);
+  });
+
+  test("fails a page with a missing stylesheet, or with none", () => {
+    expect(run([loaded, null])).toBe(false);
+    expect(run([loaded, { cssRules: [] }])).toBe(false);
+    expect(run([])).toBe(false);
   });
 });
 
