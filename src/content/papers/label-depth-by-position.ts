@@ -350,7 +350,7 @@ const matches: Section = {
     {
       kind: "list",
       items: [
-        text`${strong("How much rating it is worth.")} The matches were played at a fixed 50,000 nodes a move, between nets of the same size. Because the nets are the same size and search at the same speed, we expect much of the gain to carry over to games on a clock. Gains measured in self-play are usually smaller against other engines and at longer time controls, and we have not measured how large it is there or on a rating list.`,
+        text`${strong("How much rating it is worth.")} The matches were played at a fixed 50,000 nodes a move, between nets of the same size. Because the nets have the same size and architecture, they should search at about the same speed, so we expect much of the gain to carry over to games on a clock. Gains measured in self-play are usually smaller against other engines and at longer time controls, and we have not measured how large it is there or on a rating list.`,
         text`${strong("It covers labels from v1.0.0's hand-written evaluation only,")} on these 48,985,510 positions. Whether net-made labels gain the same is C7.`,
         text`${strong("The spread is not over starting weights.")} All seeds share the same starting weights, so the spread between seeds covers data order and GPU rounding only. It may understate the real variation between trainings, and t may be too high. The direction is safe: all 12 pairs are positive.`,
         text`${strong("It is not at equal cost.")} The 20k labels cost more nodes to make (${see("setup")}). Whether choosing depth by position makes a stronger net is C6.`,
@@ -500,7 +500,43 @@ const next: Section = {
   blocks: [
     {
       kind: "paragraph",
-      text: text`${strong("Position types (C4).")} The owner has approved a draft list of position types, and its wording is still being checked. The list will be frozen as version 1.0.0 before any gain or error by type is looked at; none has been so far. The paper's results by type will use only that version, quoted with its fingerprint, the data set and the sample.`,
+      text: text`${strong("Position types (C4).")} The owner has approved a draft list of position types, and its wording and rules are still being checked. The list will be frozen as version 1.0.0 before any gain or error by type is looked at; none has been so far. The paper's results by type will use only that version, quoted with its fingerprint, the data set and the sample.`,
+    },
+    {
+      kind: "boards",
+      note: text`Six examples of the position types we will test, from draft 0.2.0 of the list; the wording may still change. They are examples only, picked because they are easy to recognize, and each position was constructed to illustrate its type rather than taken from our data. We have not yet measured which types gain most from a deeper label. A later version of this paper will report that.`,
+      boards: [
+        {
+          name: "Opposite bishops",
+          fen: "4k3/8/4b3/8/2P5/1PB5/6K1/8 w - - 0 1",
+          text: text`Each side has one bishop, and they move on different colors.`,
+        },
+        {
+          name: "Isolated queen pawn",
+          fen: "r1bq1rk1/pp2bppp/2n1pn2/8/3P4/2NB1N2/PP3PPP/R1BQ1RK1 w - - 0 9",
+          text: text`A lone d-pawn with no friendly pawn beside it.`,
+        },
+        {
+          name: "Open center",
+          fen: "r2q1rk1/pp2bppp/2n2n2/2p5/2P5/2N2N2/PP3PPP/R1BQ1RK1 w - - 0 10",
+          text: text`No pawns on the d- and e-files in a middlegame.`,
+        },
+        {
+          name: "Space edge",
+          fen: "r1bqk2r/pp1nbppp/2n1p3/2ppPP2/3P4/2P2N2/PP4PP/RNBQKB1R b KQkq - 0 8",
+          text: text`In a middlegame, one side has at least two pawns on the c- to f-files in the opponent's half of the board, and the other side has none there.`,
+        },
+        {
+          name: "Kings opposite wings",
+          fen: "2kr3r/pppq1ppp/2n1bn2/2b1p3/4P3/1BNP1N2/PPPBQPPP/R4RK1 w - - 0 10",
+          text: text`The kings have castled on opposite sides.`,
+        },
+        {
+          name: "Rook ending",
+          fen: "3r2k1/5ppp/8/8/8/8/5PPP/3R2K1 w - - 0 1",
+          text: text`Only rooks and pawns are left.`,
+        },
+      ],
     },
     {
       kind: "paragraph",
@@ -648,7 +684,7 @@ const exampleRule: Section = {
   blocks: [
     {
       kind: "paragraph",
-      text: text`Fixed 28 December 2026, before the trial's output existed. Times are those of the engine session's hashed copies, UTC−6.`,
+      text: text`Fixed 28 December 2026, before the trial's output existed. Times are those of the engine session's hashed copies, UTC−6. This draft does not show the positions yet.`,
     },
     {
       kind: "paragraph",
@@ -769,11 +805,12 @@ export const labelDepthByPosition: Paper = {
     ],
   },
   status: "draft",
-  abstract: text`We labeled ${byType("48,985,510")} of Stone's own self-play positions twice, with searches of 5,000 and 20,000 nodes, and asked which positions gain from the deeper label, and whether a cheap signal can pick them out in advance. The findings so far are listed below, each with the conditions it holds under.`,
+  abstract: text`We labeled ${byType("48,985,510")} of Stone's own self-play positions twice, with searches of 5,000 and 20,000 nodes, and asked which positions gain from the deeper label, and whether a cheap signal can pick them out in advance. The findings so far are listed below, each with the conditions it holds under. Results by position type are not in this draft.`,
   findings: [
     text`${strong("Uniform 20,000-node labels beat 5,000-node labels.")} Nets trained on uniform 20,000-node labels beat nets trained on 5,000-node labels by a mean of ${bySeeds("+47.72")} nElo over 12 pairs (95% interval ${bySeeds("+39.53")} to ${bySeeds("+55.91")}), at 50,000 fixed nodes a move, with labels from v1.0.0's hand-written evaluation. The deeper labels cost more to make (${see("matches")}).`,
-    text`${strong("A signal that costs no extra search picks much of the gain.")} We chose the win chance's swing to the next ply, the simplest of the signals that finished level at the top; by the rule fixed in advance, none won outright. On held-out games, picking 10% of positions by it captured ${byTrial("47.9%")} of the gain, against ${byTrial("9.6%")} for random picks and a ceiling of ${byTrial("61.5%")}. Here the gain means labels moving closer to the results of 5,000-node games. The labels are from v1.0.0's hand-written evaluation. No net has been trained on mixed depths (${see("trial")}).`,
+    text`${strong("A signal that costs no extra search picks much of the gain.")} Positions where the win chance swings most on the next ply account for a major share of the gain. When we compared 5,000-node and 20,000-node labels on held-out games, the 10% of positions with the largest swing, measured from 5,000-node scores alone, captured ${byTrial("47.9%")} of the gain, against ${byTrial("9.6%")} for random picks and a ceiling of ${byTrial("61.5%")}. Several signals tied for best, so we chose the simplest. The gain measures labels moving closer to the win, draw or loss results of 5,000-node games. The labels are from v1.0.0's hand-written evaluation (${see("trial")}).`,
   ],
+  outlook: text`Next, we plan to test whether Elo can be cheaply found by identifying the positions worth searching deeper during labeling for a mixed-depth training dataset (${see("next")}).`,
   sections: [
     question,
     history,
