@@ -206,7 +206,7 @@ export function ChartView({ chart, title, numbersLabel }: { chart: Chart; title:
           <Legend chart={chart} />
         </>
       )}
-      <details className="mt-2 text-sm">
+      <details className="mt-2 text-sm print:hidden">
         <summary className="cursor-pointer text-muted-foreground">{numbersLabel}</summary>
         <NumbersTable chart={chart} />
       </details>

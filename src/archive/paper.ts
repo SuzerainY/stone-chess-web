@@ -239,6 +239,14 @@ export function paperPath(paper: Paper): ArchiveHref {
   return `/archive/${paper.slug}`;
 }
 
+export function pdfPath(paper: Paper): ArchiveHref {
+  return `/archive/${paper.slug}/paper.pdf`;
+}
+
+export function pdfFileName(paper: Paper): string {
+  return `stone-chess-${paper.slug}.pdf`;
+}
+
 export function evidencePath(paper: Paper, source: EvidenceRef): ArchiveHref {
   return `/archive/${paper.slug}/evidence/${source.set}/${source.file}`;
 }

@@ -26,6 +26,19 @@ describe("archive copy", () => {
     expect(archiveContent.statusNotices.draft).toMatch(/^Draft: preliminary results\./);
   });
 
+  test("asks whoever copies a paper's link to credit its authors, naming its license", () => {
+    expect(copy.linkCopied("Stone Chess", "CC BY 4.0")).toBe(
+      "Link copied. If you quote or reuse this paper, please credit Stone Chess. Its text is licensed CC BY 4.0.",
+    );
+    expect(copy.linkCopied("Stone Chess", undefined)).toBe(
+      "Link copied. If you quote or reuse this paper, please credit Stone Chess.",
+    );
+  });
+
+  test("gives the link to copy by hand when the clipboard fails", () => {
+    expect(copy.linkNotCopied("https://stonechess.com/archive/x")).toContain("https://stonechess.com/archive/x");
+  });
+
   test("states data and code licences by their full names", () => {
     expect(copy.evidenceLicence({ data: "CC0-1.0", code: "MIT" })).toBe("Data CC0 1.0 · Code MIT");
   });

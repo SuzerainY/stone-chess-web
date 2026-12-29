@@ -41,6 +41,12 @@ export type ArchiveContent = {
     readonly versions: string;
     readonly history: (slug: string) => Link<ExternalHref>;
     readonly cite: string;
+    readonly share: string;
+    readonly copyLink: string;
+    readonly downloadPdf: string;
+    readonly linkCopied: (credit: string, license: string | undefined) => string;
+    readonly linkNotCopied: (url: string) => string;
+    readonly onlineAt: (url: string) => string;
     readonly copy: string;
     readonly copied: string;
     readonly evidence: string;
@@ -107,6 +113,18 @@ export const archiveContent: ArchiveContent = {
       href: `${repository}/commits/main/src/content/papers/${slug}.ts`,
     }),
     cite: "Cite this",
+    share: "Share",
+    copyLink: "Copy link",
+    downloadPdf: "Download PDF",
+    linkCopied: (credit, license) =>
+      [
+        `Link copied. If you quote or reuse this paper, please credit ${credit}.`,
+        license === undefined ? undefined : `Its text is licensed ${license}.`,
+      ]
+        .filter(Boolean)
+        .join(" "),
+    linkNotCopied: (url) => `The link couldn't be copied. Here it is to copy by hand: ${url}`,
+    onlineAt: (url) => `Online at ${url}`,
     copy: "Copy BibTeX",
     copied: "Copied",
     evidence: "Data, code and hashes",

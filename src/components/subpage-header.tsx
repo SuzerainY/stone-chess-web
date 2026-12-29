@@ -7,7 +7,7 @@ import { site } from "@/content/site";
 
 export function SubpageHeader() {
   return (
-    <header className="sticky top-0 z-10 border-b bg-background/80 backdrop-blur-sm">
+    <header className="sticky top-0 z-10 border-b bg-background/80 backdrop-blur-sm print:hidden">
       <div className="mx-auto flex h-(--header-height) max-w-5xl items-center justify-between px-6">
         <SiteLink
           href="/"

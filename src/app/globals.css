@@ -96,3 +96,15 @@
     @apply font-sans;
   }
 }
+
+@page {
+  size: letter;
+  margin: 1in;
+}
+
+@media print {
+  .cg-wrap {
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+}
