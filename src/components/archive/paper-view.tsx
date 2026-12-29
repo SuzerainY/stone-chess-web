@@ -3,8 +3,6 @@ import { cellText, formula, isDerived } from "@/archive/derivation";
 import { appendixLetter, labels, referenceNumbers } from "@/archive/labels";
 import {
   evidencePath,
-  firstPublished,
-  lastUpdated,
   provenancePath,
   versionNumber,
   pageIds,
@@ -185,7 +183,7 @@ function Byline({ paper }: { paper: Paper }) {
   const parts = [
     paper.authors,
     copy.version(versionNumber(paper)),
-    `${copy.published(firstPublished(paper))}, ${copy.updated(lastUpdated(paper))}`,
+    archiveContent.dateline(paper),
     paper.license === undefined ? undefined : copy.licence(paper.license),
   ];
   return (
