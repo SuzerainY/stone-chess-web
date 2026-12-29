@@ -360,6 +360,11 @@ export function PaperView({ paper, siteUrl, pdf }: PaperViewProps) {
             ))}
           </ol>
         )}
+        {paper.outlook === undefined ? null : (
+          <p className="mt-4 leading-7">
+            <PaperTextView text={paper.outlook} context={context} />
+          </p>
+        )}
       </section>
       {paper.sections.map((section, index) => (
         <SectionView key={section.id} section={section} heading={`${index + 1}.`} paper={paper} context={context} />

@@ -61,6 +61,7 @@ function allParts(paper: Paper): readonly PaperTextPart[] {
   const texts = [
     paper.abstract,
     ...paper.findings,
+    ...(paper.outlook === undefined ? [] : [paper.outlook]),
     ...allSections(paper).flatMap((section) => section.blocks.flatMap(blockTexts)),
     paper.contributions?.disclosure ?? [],
   ];

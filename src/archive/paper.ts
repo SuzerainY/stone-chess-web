@@ -194,6 +194,7 @@ type PaperContent = {
   readonly contributions: Contributions | undefined;
   readonly abstract: PaperText;
   readonly findings: readonly PaperText[];
+  readonly outlook: PaperText | undefined;
   readonly sections: readonly Section[];
   readonly appendices: readonly Section[];
   readonly evidence: readonly EvidenceSet[];

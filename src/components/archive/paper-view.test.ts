@@ -136,6 +136,12 @@ describe("PaperView", () => {
     expect(html.indexOf("Few men gain most")).toBeLessThan(html.indexOf(' id="method"'));
   });
 
+  test("closes the abstract with the outlook, after the findings", () => {
+    const outlook = html.indexOf("Next, we will test deeper labels.");
+    expect(outlook).toBeGreaterThan(html.indexOf("Few men gain most"));
+    expect(outlook).toBeLessThan(html.indexOf(' id="method"'));
+  });
+
   test("letters appendices after the references", () => {
     expect(html).toContain(markup("Appendix A. Rule for example positions"));
     expect(html.indexOf(' id="example-rule"')).toBeGreaterThan(html.indexOf(' id="references"'));

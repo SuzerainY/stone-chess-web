@@ -48,6 +48,7 @@ export const fixturePaper: PublishedPaper = {
   published: "2026-12-29",
   abstract: ["Deeper labels cut the error by ", { figure: "2.58%", source: gain }, " on synthetic data."],
   findings: [["Few men gain most; see ", { ref: "gain-by-men" }, "."]],
+  outlook: ["Next, we will test deeper labels."],
   sections: [
     {
       id: "method",
