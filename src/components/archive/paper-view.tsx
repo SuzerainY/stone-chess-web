@@ -12,6 +12,7 @@ import {
   type BoardScore,
   type Contributions,
   type DerivedCell,
+  type ExampleBoard,
   type CreditGroup,
   type FigureBlock,
   type Paper,
@@ -134,18 +135,18 @@ function PendingView({ block, context }: Omit<BlockProps<PendingBlock>, "paper">
 }
 
 function boardColumns(boards: number): string {
-  if (boards === 1) return "mx-auto max-w-64 grid-cols-1";
-  if (boards === 2) return "mx-auto max-w-xl sm:gap-x-6";
-  return boards === 4 ? "sm:grid-cols-4" : "sm:grid-cols-3 sm:gap-x-6";
+  if (boards === 1) return "grid-cols-1";
+  if (boards === 2) return "grid-cols-2 sm:gap-x-6";
+  return boards === 4 ? "grid-cols-2 sm:grid-cols-4" : "grid-cols-2 sm:grid-cols-3 sm:gap-x-6";
 }
 
 function BoardScoresView({ scores, context }: { scores: readonly BoardScore[]; context: TextContext }) {
   return (
-    <dl className="mt-2 text-left text-sm leading-6">
+    <dl className="mt-2">
       {scores.map((row) => (
         <div key={row.search}>
-          <dt className="text-muted-foreground">{row.search}</dt>
-          <dd className="font-medium tabular-nums">
+          <dt>{row.search}</dt>
+          <dd className="font-medium text-foreground tabular-nums">
             <PaperTextView text={row.score} context={context} />
           </dd>
         </div>
@@ -154,23 +155,33 @@ function BoardScoresView({ scores, context }: { scores: readonly BoardScore[]; c
   );
 }
 
+function BoardView({ board, context, beside }: { board: ExampleBoard; context: TextContext; beside: boolean }) {
+  const side = sideToMove(board.fen);
+  return (
+    <li className={cn("break-inside-avoid", beside && "sm:grid sm:grid-cols-2 sm:items-center sm:gap-x-6")}>
+      <StaticBoard fen={board.fen} lastMove={board.lastMove} label={copy.board(board.name, side)} />
+      <div className={cn("mt-3 text-left text-sm leading-6 text-muted-foreground", beside && "sm:mt-0")}>
+        <h3 className="text-base font-medium text-foreground">{board.name}</h3>
+        <p>{copy.toMove(side)}</p>
+        {board.scores && <BoardScoresView scores={board.scores} context={context} />}
+        <p className="mt-1">
+          <PaperTextView text={board.text} context={context} />
+        </p>
+      </div>
+    </li>
+  );
+}
+
 function BoardsView({ block, context }: Omit<BlockProps<BoardsBlock>, "paper">) {
+  const { boards, note } = block;
   return (
     <figure className="my-8">
       <figcaption className="mb-4 break-after-avoid text-sm leading-6 text-muted-foreground">
-        <PaperTextView text={block.note} context={context} />
+        <PaperTextView text={note} context={context} />
       </figcaption>
-      <ul className={cn("grid grid-cols-2 gap-x-4 gap-y-6", boardColumns(block.boards.length))}>
-        {block.boards.map((board) => (
-          <li key={board.name} className="break-inside-avoid">
-            <StaticBoard fen={board.fen} lastMove={board.lastMove} label={copy.board(board.name, sideToMove(board.fen))} />
-            <h3 className="mt-3 font-medium">{board.name}</h3>
-            <p className="text-left text-sm text-muted-foreground">{copy.toMove(sideToMove(board.fen))}</p>
-            {board.scores && <BoardScoresView scores={board.scores} context={context} />}
-            <p className="mt-1 text-left text-sm leading-6 text-muted-foreground">
-              <PaperTextView text={board.text} context={context} />
-            </p>
-          </li>
+      <ul className={cn("grid gap-x-4 gap-y-6", boardColumns(boards.length))}>
+        {boards.map((board) => (
+          <BoardView key={board.name} board={board} context={context} beside={boards.length === 1} />
         ))}
       </ul>
     </figure>
