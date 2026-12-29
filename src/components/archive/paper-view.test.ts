@@ -3,6 +3,7 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, test } from "vitest";
 
 import { pageIds, type Contributions } from "@/archive/paper";
+import { commit } from "@/archive/text";
 import { fixturePaper } from "@/archive/testdata/fixture-paper";
 import { PaperView } from "@/components/archive/paper-view";
 import { archiveContent } from "@/content/archive";
@@ -51,6 +52,13 @@ describe("PaperView", () => {
   test("writes maths as MathML", () => {
     expect(html).toContain("<math");
     expect(html).toContain('<math display="block"');
+  });
+
+  test("links a commit to the engine repository, and shows it as code", () => {
+    const paper = { ...fixturePaper, abstract: ["Built at ", commit("33ea413"), "."] };
+    expect(renderToStaticMarkup(createElement(PaperView, { paper, siteUrl: "https://stonechess.com" }))).toMatch(
+      /<a [^>]*href="https:\/\/github\.com\/SuzerainY\/stone-chess-go\/commit\/33ea413"[^>]*><code[^>]*>33ea413<\/code><\/a>/,
+    );
   });
 
   test("links a citation to its numbered reference", () => {

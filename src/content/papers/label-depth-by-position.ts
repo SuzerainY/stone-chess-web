@@ -1,7 +1,7 @@
 import { fn, frac, mi, mn, mo, row, sup } from "@/archive/math";
 import type { Bar, EvidenceRef, Paper, Section } from "@/archive/paper";
 import type { EvidenceLicence } from "@/archive/provenance";
-import { cite, code, math, quoting, see, strong, text } from "@/archive/text";
+import { cite, code, commit, math, pullRequest, quoting, release, see, strong, text } from "@/archive/text";
 
 const gainByType: EvidenceRef = { set: "gain-by-type", file: "gain-by-type.txt" };
 const concentration: EvidenceRef = { set: "scale-and-concentration", file: "scale-and-concentration.txt" };
@@ -70,14 +70,14 @@ const history: Section = {
     {
       kind: "list",
       items: [
-        text`${strong("Choosing one node limit.")} A match rule for choosing one node limit for every net was fixed in commit ${code("abf992c")} at 08:44:51 and merged as ${code("33ea413")} (#298) at 08:50:49. Two 5k nets trained with the same seed had already played each other before the rule was fixed. That is why the rule asks for 12 pairs.`,
+        text`${strong("Choosing one node limit.")} A match rule for choosing one node limit for every net was fixed in commit ${code("abf992c")} at 08:44:51 and merged as ${commit("33ea413ab88fd4ec48676c48249a7caf66d07f6a", "33ea413")} (${pullRequest(298)}) at 08:50:49. Two 5k nets trained with the same seed had already played each other before the rule was fixed. That is why the rule asks for 12 pairs.`,
         text`${strong("What had been seen before the idea.")} One summary comparing the two label sets: 95.8% of scores changed, by 36 cp on average, and 17% changed by more than 50 cp. Nothing had been broken down by position. As far as the engine session knows, nobody had yet looked at the gain position by position.`,
         text`${strong("The owner's idea, by 09:27:55.")} Murphy, working in the engine session, remarked on mixing depths in one net's training. The owner took that up and proposed going deeper or shallower by position, for example deeper with few pieces or few legal moves, and with forced lines left out. His message reached the engine session by 09:27:55 (15:27:55 UTC).`,
         text`${strong("The measurement starts, 09:28:11.")} The first measuring program dates from 09:28:11.`,
         text`${strong("A second trigger, 09:30:17.")} Murphy, working in the engine session, proposed going deeper where "the 5,000-node search hasn't settled". He wrote that "the data partly supports" the owner's idea, so he had already seen early figures. This trigger is therefore not independent of the data. The trial tests it on a fresh split of games, under a rule fixed beforehand (${see("trial")}).`,
         text`${strong("The saved results, 09:31.")} ${see("deeper-labels")} and ${see("concentration")} report them: 48,985,510 self-play positions labeled a second time at 20,000 nodes.`,
         text`${strong("The 12-seed run")} started at 09:39:50.`,
-        text`${strong("The trial's tool")} was committed as ${code("2dfc948")} at 09:45:14.`,
+        text`${strong("The trial's tool")} was committed as ${commit("2dfc94897667b84b4d65a2eaf8a0684471088f64", "2dfc948")} at 09:45:14.`,
         text`${strong("Types first, 10:11:59.")} The owner asked for position types to be defined before any data is sliced by type.`,
       ],
     },
@@ -98,7 +98,7 @@ const setup: Section = {
   blocks: [
     {
       kind: "paragraph",
-      text: text`${strong("Engine and evaluation.")} Both label sets were made by Stone ${code("v1.0.0")}'s hand-written evaluation and search: engine ${code("1.0.1-0.20261225193149-8c2578b06be2")}, bench ${byRelabel("2388584")}, evaluation hash ${code("18bc51bf…7533e03")}. No net made these labels.`,
+      text: text`${strong("Engine and evaluation.")} Both label sets were made by Stone ${release("v1.0.0")}'s hand-written evaluation and search: engine ${commit("8c2578b06be2c01fcd1ed35aebf09c31128a5aea", "1.0.1-0.20261225193149-8c2578b06be2")}, bench ${byRelabel("2388584")}, evaluation hash ${code("18bc51bf…7533e03")}. No net made these labels.`,
     },
     {
       kind: "paragraph",
@@ -311,7 +311,7 @@ const matches: Section = {
     },
     {
       kind: "paragraph",
-      text: text`${strong("The rule, fixed before any game")} (${code("abf992c")}, 08:44:51; #298): adopt 20k if the mean over the twelve pairs is at least +5 nElo with a one-sided t of at least ${bySeeds("1.796")}. It passed. The run finished at 13:26:13.`,
+      text: text`${strong("The rule, fixed before any game")} (${code("abf992c")}, 08:44:51; ${pullRequest(298)}): adopt 20k if the mean over the twelve pairs is at least +5 nElo with a one-sided t of at least ${bySeeds("1.796")}. It passed. The run finished at 13:26:13.`,
     },
     {
       kind: "paragraph",
@@ -598,7 +598,7 @@ const reproducibility: Section = {
       kind: "list",
       items: [
         text`${strong("Inputs:")} the label files' SHA-256, the engine string, bench and evaluation hash (${see("setup")}), and the games, with their hash list.`,
-        text`${strong("Commits:")} the games and 5,000-node scores by ${code("8c2578b06be2c01fcd1ed35aebf09c31128a5aea")}; the 20,000-node second search by a tool built at ${code("8f14b2bcedf491cab689f16a22c190d03ac3d0d7")}; the 12-seed run's rule ${code("33ea413")} (#298) and engine ${code("d695a6b705c851c3fb87fdea7419ed6b322e344e")} (with only the net replaced); the trial tool ${code("e555925")}.`,
+        text`${strong("Commits:")} the games and 5,000-node scores by ${commit("8c2578b06be2c01fcd1ed35aebf09c31128a5aea")}; the 20,000-node second search by a tool built at ${commit("8f14b2bcedf491cab689f16a22c190d03ac3d0d7")}; the 12-seed run's rule ${commit("33ea413ab88fd4ec48676c48249a7caf66d07f6a", "33ea413")} (${pullRequest(298)}) and engine ${commit("d695a6b705c851c3fb87fdea7419ed6b322e344e")} (with only the net replaced); the trial tool ${commit("e5559258035d281607539f7942fcb75f693e41ee", "e555925")}.`,
         text`${strong("Determinism, 5k:")} the trial stops unless a repeated 5k search reproduces the score, depth and best move exactly.`,
         text`${strong("Determinism, 20k:")} 1,015 positions drawn by seed 2 were searched again at 13:57:21, and every 20,000-node score was reproduced. All 48 example positions' scores were reproduced too. The examples were picked at 13:57:31 and written at 14:02:58.`,
         text`The 2.41% comes from one relabeling; it is not an independent repeat.`,
@@ -608,8 +608,8 @@ const reproducibility: Section = {
     {
       kind: "list",
       items: [
-        text`the match rule: ${code("abf992c")} at 08:44:51, merged as ${code("33ea413")} (#298) at 08:50:49;`,
-        text`the trial: commit ${code("e555925")}, built on ${code("2dfc948")} (09:45:14). The program's SHA-256 (${code("training-trial.exe")}) is ${code("626e2637843fd7cfd287965f2f47cd9bf71d8e538eee36aa1c87ec970cdb4386")}. Its full hash list, which includes the record of ${see("example-rule")}, was fixed at 11:01:21, before any output existed. An earlier list is kept, and the signal-choosing and judging files have not changed since it;`,
+        text`the match rule: ${code("abf992c")} at 08:44:51, merged as ${commit("33ea413ab88fd4ec48676c48249a7caf66d07f6a", "33ea413")} (${pullRequest(298)}) at 08:50:49;`,
+        text`the trial: commit ${commit("e5559258035d281607539f7942fcb75f693e41ee", "e555925")}, built on ${commit("2dfc94897667b84b4d65a2eaf8a0684471088f64", "2dfc948")} (09:45:14). The program's SHA-256 (${code("training-trial.exe")}) is ${code("626e2637843fd7cfd287965f2f47cd9bf71d8e538eee36aa1c87ec970cdb4386")}. Its full hash list, which includes the record of ${see("example-rule")}, was fixed at 11:01:21, before any output existed. An earlier list is kept, and the signal-choosing and judging files have not changed since it;`,
         text`looks before a result: the only ones so far are the engine session's two single-match results seen during the 12-seed run (${see("matches")});`,
         text`looks after a result: one exploratory look on half A after the trial, at mixing the next ply's score into the label. It is not evidence, and it stays out of the findings;`,
         text`the trial's outputs, by SHA-256, are in its ${code("results.sha256")}: the report ${code("513e12dc792fd63b148deb27952ae18166168be1617b5ca6b5437d9320c9276f")} and the signals ${code("081d221d25b873ecbc7cf7ac4866b6980dd024d307c75dba7ea11756ff5b62ec")} among them;`,

@@ -32,7 +32,9 @@ export type QuotedFigure = {
   readonly source: EvidenceRef;
 };
 
-export type PaperTextPart = string | Link | InlineCode | Strong | Cite | Ref | InlineMath | QuotedFigure;
+export type CodeLink = InlineCode & { readonly href: ExternalHref };
+
+export type PaperTextPart = string | Link | InlineCode | CodeLink | Strong | Cite | Ref | InlineMath | QuotedFigure;
 
 export type PaperText = readonly PaperTextPart[];
 
