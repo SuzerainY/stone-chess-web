@@ -130,7 +130,7 @@ function PendingView({ block, context }: Omit<BlockProps<PendingBlock>, "paper">
 function BoardsView({ block, context }: Omit<BlockProps<BoardsBlock>, "paper">) {
   return (
     <figure className="my-8">
-      <ul className="grid gap-6 sm:grid-cols-3">
+      <ul className="grid grid-cols-2 gap-x-4 gap-y-6 sm:grid-cols-3 sm:gap-x-6">
         {block.boards.map((board) => (
           <li key={board.name}>
             <StaticBoard fen={board.fen} label={copy.board(board.name, sideToMove(board.fen))} />
