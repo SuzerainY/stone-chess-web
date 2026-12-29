@@ -1,0 +1,21 @@
+diff --git a/cmd/training/main.go b/cmd/training/main.go
+index f536eb7..9652d24 100644
+--- a/cmd/training/main.go
++++ b/cmd/training/main.go
+@@ -16,7 +16,7 @@ type command struct {
+ 
+ var errUsage = errors.New(
+ 	"usage: training book|book-check|games|games-summary|games-pgn|label-replay|labels-summary|attack-starts|" +
+-		"positions|netdata|net-shuffle|relabel|depth-signals|label-check|texel-k|texel-fit|shelter-residuals|" +
++		"positions|netdata|net-shuffle|relabel|depth-signals|label-check|example-positions|texel-k|texel-fit|shelter-residuals|" +
+ 		"residuals|imbalance-positions|imbalance-label|imbalance-probe|drawn-positions|drawn-label|drawn-probe " +
+ 		"[arguments]")
+ 
+@@ -35,6 +35,7 @@ var commands = []command{
+ 	{"relabel", relabelNetData},
+ 	{"depth-signals", writeDepthSignals},
+ 	{"label-check", checkLabels},
++	{"example-positions", writeExamplePositions},
+ 	{"texel-k", fitK},
+ 	{"texel-fit", fitWeights},
+ 	{"shelter-residuals", checkShelter},

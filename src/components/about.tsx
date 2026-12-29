@@ -8,7 +8,7 @@ export function About() {
         <h2 id="about" className="text-2xl font-semibold tracking-tight">
           {site.about.heading}
         </h2>
-        <p className="mt-6 leading-7 text-muted-foreground">
+        <p className="passages mt-6 leading-7 text-muted-foreground">
           <RichText content={site.about.body} />
         </p>
       </div>
@@ -16,7 +16,7 @@ export function About() {
         <h2 id="status" className="font-semibold tracking-tight">
           {site.status.heading}
         </h2>
-        <p className="mt-3 text-sm leading-6 text-muted-foreground">
+        <p className="passages mt-3 text-sm leading-6 text-muted-foreground">
           <RichText content={site.status.body} />
         </p>
       </aside>

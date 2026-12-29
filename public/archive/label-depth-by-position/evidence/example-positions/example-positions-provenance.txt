@@ -1,0 +1,72 @@
+How example-positions.tsv and example-positions.txt were made
+
+What they are: the label-depth trial's 48 example positions, in draw order, with every column of the trial's
+examples.tsv unchanged, then White's view, the next ply (move played, FEN after it, the stored 5,000-node score
+there, its depth, nodes and best move from a repeated search, the static evaluation there), the trial's
+win-chance next-ply swing, and whether the position is in half B's top 10% by that swing. No position was drawn
+again: the 48 are those of examples.tsv, in its order.
+
+Program: example-positions.go.txt, saved as cmd/training/examplepositions.go in stone-chess-go at commit
+fad12e5212c726d1d5970b82ecc926845032a9d8 (the commit training-labelcheck.exe was built from), with
+example-positions-main.diff.txt applied to cmd/training/main.go to add the subcommand. Built with go1.27.4,
+GOAMD64=v1, as the labeller and the trial were. The engine code it searches with is the trial's; its
+evaluation and search packages are the same as v1.0.0's (git diff v1.0.0 8f14b2b changes only
+internal/board/changes.go and tests, which the search does not use), and the program refuses to run unless
+its bench and evaluation fingerprint equal the games' header.
+
+Command, run from the labelling folder with GOMAXPROCS=2:
+  training example-positions -examples 2026-12-28-label-depth-trial/examples.tsv
+    -signals 2026-12-28-label-depth-trial/signals/signals.tsv -relabelled 2026-12-25-v1.0.0/relabel-20k
+    -out <new folder> 2026-12-25-v1.0.0/games-50m
+It printed: examples 48, half B 1019349, top tenth holds 47.9% of half B's gain, every check passed
+
+How it works: it walks the games and the relabel's records in order as label-check does, and keeps the 48
+records named by examples.tsv. For each it searches the position again at the run's limits (soft 5,000, hard
+20,000 nodes, a cleared 16 MB table), and the next position too when the game goes on. Each search must give
+back the stored score, depth, cut flag and the move the game played, or the program stops. It rebuilds half B's
+top 10% by the win-chance next-ply swing from signals.tsv with the trial's halves, order and tie hash, and
+stops unless that tenth holds 47.9% of half B's gain, as report.txt says.
+
+What it checks, and stops on if any differs: for each example, the FEN, side, result, game, kind, fork and ply;
+the 5,000-node score and depth stored in the game; the repeated search's best move, nodes, previous depth, score
+and best move; the 20,000-node score from the relabel; the static evaluation, legal moves and men; the next
+score and next-cut against examples.tsv and against signals.tsv; that the move played is legal; and that the
+next position's static evaluation agrees between the two ways it is computed.
+
+Independent check: example_positions_check.py, run with python-chess 2.0 as
+  python example_positions_check.py example-positions.tsv example-positions.txt
+    ../../labelling/2026-12-28-label-depth-trial/signals/signals.tsv
+Its output is example-positions-check.txt. It replays each move with python-chess and compares the FEN after
+it, works out White's view, the win chances and the swing again, rebuilds the top 10% in Python, checks that
+every figure of each block is in the text file, and checks that neither file holds a path.
+
+Views: every score column names its view. Columns of examples.tsv (score-5k, score-20k, static,
+previous-score, next-score) are from the side to move at the position, as the trial wrote them; next-*-next-mover
+columns are from the side to move at the next position; *-white columns are White's. The *-pct columns are
+White's win chance, 1/(1+exp(-cp/145)) of the White centipawns beside them, in percent to one decimal.
+
+None of the 48 next scores is a mate, beyond 1,500 cp, or cut by the hard limit, and every game goes on after
+the move played; the columns and the text would say so if one were.
+
+SHA-256 of the inputs:
+8f76afbc1594694724077c71a7f880581d9d872161d6d61335a1ca4e6e2d4038  labelling/2026-12-28-label-depth-trial/examples.tsv
+081d221d25b873ecbc7cf7ac4866b6980dd024d307c75dba7ea11756ff5b62ec  labelling/2026-12-28-label-depth-trial/signals/signals.tsv
+513e12dc792fd63b148deb27952ae18166168be1617b5ca6b5437d9320c9276f  labelling/2026-12-28-label-depth-trial/report.txt
+82ae9dd05109c38b3e99a95d623748425b175810ce3e8e2077f5d9870d9a68ce  labelling/2026-12-25-v1.0.0/relabel-20k/train.bin
+d7c68d85e060997f1340875f39d43d22f6b081d378169e1ab7ce737154374ca3  labelling/2026-12-25-v1.0.0/relabel-20k/train-relabelled.bin
+3333c2af028c2310bedcb35c336a23c2574b4aa4986a0fe548d02fe84c81309d  labelling/2026-12-25-v1.0.0/relabel-20k/summary.txt
+6d686ad8a0189b4bd73b0755db4f32e677869a933b8fe2207cea28b08ccde64f  labelling/2026-12-25-v1.0.0/games-50m/header.txt
+4a975da0283388fe7c7b3cef93f223da78fa5baac8fec82a4a33ad3cf82a6fa6  labelling/2026-12-25-v1.0.0/games-50m/SHA256SUMS
+(all 1,704 game chunks were checked against SHA256SUMS before this was written; the trial's results.sha256
+still holds)
+
+SHA-256 of the programs:
+9529d7b963143c0a2630031ee9f52711b9efda873406f5e713c10006a6dd96a2  example-positions.go.txt
+33da0be09c8f5cf256c41b499a363bc78474005c36be43542ae47ebf37a59597  example-positions-main.diff.txt
+89bee20026e36550352bb141a0c2df29de24e80b65c5152febe59c9048206582  training.exe built as above (not kept here)
+69b4d6ba321edd50a605e4ad5152bdbe026f4eb77afc3db8a20cc161c526d6c4  example_positions_check.py
+
+SHA-256 of the outputs:
+8aced8a158644c2fd87533738abc798662729b479af5e65d7438774464d56029  example-positions.tsv
+f317df0cf7ca954789e88bcb81f4db0f4d7627a754b04c442fe28ec5e2782ab1  example-positions.txt
+078691efa5a010a80494c70fed5d2ea20a802eb549a86068fa6bf89e48a72d5a  example-positions-check.txt

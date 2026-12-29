@@ -14,6 +14,8 @@ import type { ExternalHref, Link } from "./site";
 
 export type ArchiveContent = {
   readonly link: Link<"/archive">;
+  readonly backLink: Link<"/archive">;
+  readonly contentsLabel: string;
   readonly title: string;
   readonly description: string;
   readonly intro: string;
@@ -53,6 +55,7 @@ export type ArchiveContent = {
     readonly numbers: string;
     readonly pending: string;
     readonly board: (name: string, sideToMove: string) => string;
+    readonly toMove: (side: string) => string;
     readonly rule: (date: string) => string;
     readonly reference: string;
   };
@@ -76,6 +79,8 @@ const repository = "https://github.com/SuzerainY/stone-chess-web";
 
 export const archiveContent: ArchiveContent = {
   link: { label: "Archive", href: "/archive" },
+  backLink: { label: "Return to Archive", href: "/archive" },
+  contentsLabel: "On this page",
   title: "Archive",
   description: "Papers and notes on how Stone Chess is built and tested, with the data behind every figure.",
   intro:
@@ -100,7 +105,7 @@ export const archiveContent: ArchiveContent = {
     abstract: "Abstract",
     contributions: "Contributions",
     accountable: (person) => `${person.name}, ${person.role}.`,
-    agent: (agent) => `${agent.name}, ${agent.role} — AI agent (${agent.model})`,
+    agent: (agent) => `${agent.name}, ${agent.role} (AI agent, ${agent.model})`,
     credited: (names) => `${[names.slice(0, -1).join(", "), names.at(-1)].filter(Boolean).join(" and ")}:`,
     evidenceLicence: (licence) => `Data ${dataLicences[licence.data]} · Code ${codeLicences[licence.code]}`,
     appendix: (letter) => `Appendix ${letter}.`,
@@ -131,6 +136,7 @@ export const archiveContent: ArchiveContent = {
     numbers: "The numbers",
     pending: "Result pending",
     board: (name, sideToMove) => `Example of ${name}, ${sideToMove} to move`,
+    toMove: (side) => `${side} to move`,
     rule: (date) => `Rule fixed ${date}, before the result`,
     reference: "Reference",
   },

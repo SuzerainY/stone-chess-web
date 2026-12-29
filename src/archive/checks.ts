@@ -2,6 +2,7 @@ import { createHash } from "node:crypto";
 
 import { Chess } from "chessops/chess";
 import { parseFen } from "chessops/fen";
+import { opposite, parseSquare } from "chessops/util";
 
 import { follows, isDerived } from "./derivation";
 import { labels } from "./labels";
@@ -18,6 +19,7 @@ import {
   type Contributions,
   type CreditGroup,
   type EvidenceRef,
+  type ExampleBoard,
   type FigureBlock,
   type Interval,
   type Paper,
@@ -51,7 +53,7 @@ function blockTexts(block: Block): readonly PaperText[] {
     case "table":
       return [block.caption];
     case "boards":
-      return [block.note, ...block.boards.map((board) => board.text)];
+      return [block.note, ...block.boards.flatMap((board) => [board.text, ...(board.scores ?? []).map((row) => row.score)])];
     case "pending":
       return [block.what, block.rule];
   }
@@ -139,12 +141,23 @@ function metadataProblems(paper: Paper): string[] {
   ];
 }
 
+function lastMoveFits({ fen, lastMove }: ExampleBoard): boolean {
+  if (lastMove === undefined) return true;
+  const { board, turn } = parseFen(fen).unwrap();
+  const [from, to] = lastMove;
+  return !board.occupied.has(parseSquare(from)) && board.getColor(parseSquare(to)) === opposite(turn);
+}
+
+function boardProblem(board: ExampleBoard): string[] {
+  if (parseFen(board.fen).chain((setup) => Chess.fromSetup(setup)).isErr) return [`the board of ${board.name} is not a legal position`];
+  return lastMoveFits(board) ? [] : [`the last move on the board of ${board.name} does not lead to its position`];
+}
+
 function boardProblems(paper: Paper): string[] {
   return allSections(paper)
     .flatMap((section) => section.blocks)
     .flatMap((block) => (block.kind === "boards" ? block.boards : []))
-    .filter((board) => parseFen(board.fen).chain((setup) => Chess.fromSetup(setup)).isErr)
-    .map((board) => `the board of ${board.name} is not a legal position`);
+    .flatMap(boardProblem);
 }
 
 function structureProblems(paper: Paper): string[] {

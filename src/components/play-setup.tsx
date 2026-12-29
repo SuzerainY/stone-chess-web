@@ -95,7 +95,7 @@ function StrengthNote() {
           className="size-4 shrink-0 text-muted-foreground transition-transform group-open/strength:rotate-90 motion-reduce:transition-none"
         />
       </summary>
-      <p className="mt-2 max-w-prose text-muted-foreground">
+      <p className="passages mt-2 max-w-prose text-muted-foreground">
         <RichText content={copy.strength.body} />
       </p>
     </details>

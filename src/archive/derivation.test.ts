@@ -26,7 +26,7 @@ describe("derivations", () => {
     ["1.20%", cut, true],
     ["1.2%", cut, true],
     ["1.21%", cut, false],
-    ["—", cut, false],
+    ["n/a", cut, false],
   ] as const)("accept %s for its derivation only at the shown precision", (value, derivation, expected) => {
     expect(follows({ value, derivation })).toBe(expected);
   });

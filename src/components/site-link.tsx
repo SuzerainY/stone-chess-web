@@ -1,6 +1,6 @@
 import type { ComponentProps } from "react";
 
-import type { ExternalHref, Href } from "@/content/site";
+import type { Href } from "@/content/site";
 
 type SiteLinkProps = Omit<ComponentProps<"a">, "href" | "target" | "rel"> & {
   readonly href: Href;
@@ -9,10 +9,11 @@ type SiteLinkProps = Omit<ComponentProps<"a">, "href" | "target" | "rel"> & {
 const newTab = { target: "_blank", rel: "noopener noreferrer" } as const;
 const sameTab = {} as const;
 
-function isExternal(href: Href): href is ExternalHref {
-  return href.startsWith("https://");
-}
+const archiveFile = /^\/archive\/.+\.\w+$/;
 
-export function SiteLink({ href, ...props }: SiteLinkProps) {
-  return <a {...props} href={href} {...(isExternal(href) ? newTab : sameTab)} />;
+const leavesThePage = (href: Href) => href.startsWith("https://") || archiveFile.test(href);
+
+export function SiteLink({ href, download, ...props }: SiteLinkProps) {
+  const opening = download === undefined && leavesThePage(href) ? newTab : sameTab;
+  return <a {...props} href={href} download={download} {...opening} />;
 }

@@ -88,7 +88,7 @@ Any change to a paper file makes its PDF out of date. The Share menu then stops 
 4. Commit `archive-pdf/<slug>.pdf` and `archive-pdf/manifest.json` with the change that made them.
 5. Build again to see the download in the Share menu.
 
-PDFs are US Letter with 1-inch margins, set in `src/app/globals.css`. They are served from `/archive/<slug>/paper.pdf`.
+PDFs are US Letter with half-inch margins, set in `src/app/globals.css`. They are served from `/archive/<slug>/paper.pdf`. A running server looks for them only when it starts, so restart it after printing to see the download.
 
 ## Updating Stone
 

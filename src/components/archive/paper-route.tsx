@@ -2,13 +2,15 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 
 import { plainText } from "@/archive/citation";
-import { pdfFileName, pdfPath } from "@/archive/paper";
-import { sitePdf } from "@/archive/paper-pdf";
+import { contents } from "@/archive/contents";
+import { isPrinted } from "@/archive/paper-pdf";
 import { paperDigest, paperDigestMeta } from "@/archive/pdf";
 import { archivePaper } from "@/archive/published";
+import { BackToArchive, PaperContents } from "@/components/archive/paper-contents";
+import { sharePdf } from "@/components/archive/paper-share";
 import { PaperView } from "@/components/archive/paper-view";
 import { SiteFooter } from "@/components/site-footer";
-import { SubpageHeader } from "@/components/subpage-header";
+import { SiteHeader } from "@/components/site-header";
 import { archiveContent } from "@/content/archive";
 import { site } from "@/content/site";
 
@@ -35,12 +37,20 @@ export function PaperRoute({ slug }: { slug: string }) {
   if (paper === undefined) {
     notFound();
   }
-  const pdf = sitePdf(paper) === undefined ? undefined : { href: pdfPath(paper), fileName: pdfFileName(paper) };
+  const pdf = sharePdf(paper, isPrinted(paper));
   return (
     <>
-      <SubpageHeader />
-      <main className="mx-auto w-full max-w-5xl flex-1 px-6 pt-10 pb-16 print:max-w-none print:p-0">
-        <PaperView paper={paper} siteUrl={site.url} pdf={pdf} />
+      <SiteHeader current="/archive" />
+      <main className="mx-auto w-full max-w-5xl flex-1 px-6 pt-10 pb-16 print:max-w-none print:p-px">
+        <BackToArchive link={archiveContent.backLink} className="mb-6 inline-flex lg:hidden print:hidden" />
+        <div className="lg:grid lg:grid-cols-[13rem_minmax(0,1fr)] lg:items-start lg:gap-12 print:block">
+          <PaperContents
+            entries={contents(paper, archiveContent.labels)}
+            label={archiveContent.contentsLabel}
+            back={archiveContent.backLink}
+          />
+          <PaperView paper={paper} siteUrl={site.url} pdf={pdf} />
+        </div>
       </main>
       <SiteFooter links={archiveFooterLinks} />
     </>

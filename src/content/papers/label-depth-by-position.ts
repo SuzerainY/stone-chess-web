@@ -1,6 +1,7 @@
 import { fn, frac, mi, mn, mo, row, sup } from "@/archive/math";
-import type { Bar, EvidenceRef, Paper, Section } from "@/archive/paper";
+import type { Bar, EvidenceRef, ExampleBoard, Paper, PaperText, Section } from "@/archive/paper";
 import type { EvidenceLicence } from "@/archive/provenance";
+import type { Link } from "@/content/site";
 import { cite, code, commit, math, pullRequest, quoting, release, see, strong, text } from "@/archive/text";
 
 const gainByType: EvidenceRef = { set: "gain-by-type", file: "gain-by-type.txt" };
@@ -10,6 +11,7 @@ const report: EvidenceRef = { set: "trial", file: "report.txt" };
 const seeds: EvidenceRef = { set: "seeds", file: "node-limit-seeds.txt" };
 const relabel: EvidenceRef = { set: "relabel", file: "summary.txt" };
 const totals: EvidenceRef = { set: "trial-totals", file: "trial-totals.txt" };
+const examples: EvidenceRef = { set: "example-positions", file: "example-positions.txt" };
 
 const byType = quoting(gainByType);
 const byScale = quoting(concentration);
@@ -18,6 +20,22 @@ const byTrial = quoting(report);
 const bySeeds = quoting(seeds);
 const byRelabel = quoting(relabel);
 const byTotals = quoting(totals);
+const byExamples = quoting(examples);
+
+type StoneScore = readonly [centipawns: string, winChance: string];
+
+const stoneScore = ([centipawns, winChance]: StoneScore): PaperText =>
+  text`${byExamples(`${centipawns} cp`)} (${byExamples(`${winChance}%`)})`;
+
+const drawn = (number: number, fen: string, fiveThousand: StoneScore, twentyThousand: StoneScore, result: string): ExampleBoard => ({
+  name: `Example ${number}`,
+  fen,
+  scores: [
+    { search: "5,000 nodes", score: stoneScore(fiveThousand) },
+    { search: "20,000 nodes", score: stoneScore(twentyThousand) },
+  ],
+  text: [result],
+});
 
 const openLicence: EvidenceLicence = { data: "CC0-1.0", code: "MIT" };
 
@@ -37,11 +55,29 @@ const question: Section = {
   blocks: [
     {
       kind: "paragraph",
-      text: text`A training position for an NNUE net is labeled with a search score. The deeper the search, the more each label costs. Must every position get the same depth? Or do some positions gain much more than others from a deeper search, so that their labels deserve more depth?`,
+      text: text`A training position for an NNUE net is labeled with a search score. The deeper the search, the more each label costs. Must every position get the same depth? Or do some positions, which we can cheaply identify, gain more than others from a deeper search, so that we can allocate additional search cost for labeling to the positions that are worth it?`,
     },
     {
       kind: "paragraph",
       text: text`Engines already make a similar choice during search. Quiescence search does not trust the score of a position with captures pending: it keeps searching captures, and promotions, until neither side has one worth trying, so the score it returns is that of a quiet position. We look for a sign like that for labels: something cheap to measure in a position that says whether it warrants a deeper search.`,
+    },
+    {
+      kind: "boards",
+      note: text`Why a search does not stop in the middle of an exchange. The highlighted squares show the last move. Both boards are illustrations, not positions from our data.`,
+      boards: [
+        {
+          name: "A capture pending",
+          fen: "rnbqkbnr/ppp1pppp/8/3P4/8/8/PPPP1PPP/RNBQKBNR b KQkq - 0 2",
+          lastMove: ["e4", "d5"],
+          text: text`After 1.e4 d5 2.exd5, White is a pawn up, but Black is about to take back. A score that counts the extra pawn would mislead, so quiescence search keeps going.`,
+        },
+        {
+          name: "Quiet again",
+          fen: "rnb1kbnr/ppp1pppp/8/3q4/8/8/PPPP1PPP/RNBQKBNR w KQkq - 0 3",
+          lastMove: ["d8", "d5"],
+          text: text`After 2...Qxd5, material is level and White has nothing to capture. The search can stop here and score the position.`,
+        },
+      ],
     },
     {
       kind: "paragraph",
@@ -61,7 +97,7 @@ const question: Section = {
     },
     {
       kind: "paragraph",
-      text: text`So far C0, a weak form of C1, C2 at 50,000 nodes a move, and C3 on held-out games have been measured. On C3, a cheap signal captures much more of the gain than random picks.`,
+      text: text`So far C0, a weak form of C1, C2 at 50,000 nodes a move, and C3 on held-out games (set aside to check the signals, and not used to choose them) have been measured. On C3, a cheap signal captures much more of the gain than random picks.`,
     },
   ],
 };
@@ -84,10 +120,6 @@ const history: Section = {
         text`${strong("The trial's tool")} was committed as ${commit("2dfc94897667b84b4d65a2eaf8a0684471088f64", "2dfc948")} at 09:45:14.`,
         text`${strong("Types first, 10:11:59.")} The owner asked for position types to be defined before any data is sliced by type.`,
       ],
-    },
-    {
-      kind: "paragraph",
-      text: text`The owner's idea came before the measurement, by minutes. The gap does not matter, but the order does: his idea was not found by searching the data for a pattern, and the data was used afterwards to check it.`,
     },
     {
       kind: "paragraph",
@@ -121,6 +153,17 @@ const setup: Section = {
     {
       kind: "paragraph",
       text: text`${strong("Positions.")} Left out: the first 16 plies of each game; positions where the side to move is in check; positions where a capture or promotion was the move played, which was also the 5k search's best move; a halfmove clock of 70 or more; repeated positions and duplicates; mate scores and scores beyond 1,500; dead rook-pawn draws; and any label cut short by its hard limit at either depth. At most 30 positions are taken from each game, at least 2 plies apart. About 1 game in 100 is held out for validation, and a few games with rare imbalances are held out.`,
+    },
+    {
+      kind: "boards",
+      note: text`A dead rook-pawn draw, one of the kinds of position left out. This is an illustration, not a position from our data.`,
+      boards: [
+        {
+          name: "A dead draw",
+          fen: "k7/8/1K6/P7/8/8/8/2B5 w - - 0 1",
+          text: text`White is a bishop and a pawn up, but the bishop cannot control a8, the corner where the pawn would promote, so Black's king cannot be driven out. In positions like this, the engine's score can look winning although the game is a draw.`,
+        },
+      ],
     },
     {
       kind: "paragraph",
@@ -228,6 +271,18 @@ const deeperLabels: Section = {
       text: text`The move count in ${see("gain-by-group")} is pseudo-legal: it ignores pins and castling. The trial uses legal moves.`,
     },
     {
+      kind: "boards",
+      note: text`How the two counts differ. This is an illustration, not a position from our data.`,
+      boards: [
+        {
+          name: "A pinned knight",
+          fen: "rnbqk2r/pppp1ppp/4pn2/8/1bPP4/2N5/PP2PPPP/R1BQKBNR w KQkq - 2 4",
+          lastMove: ["f8", "b4"],
+          text: text`The bishop on b4 pins the knight on c3 to White's king, so the knight has no legal move. A pseudo-legal count includes its five moves anyway: 32 moves here, against 27 legal ones.`,
+        },
+      ],
+    },
+    {
       kind: "paragraph",
       text: text`Of the positions with 6 to 10 moves, 96.4% have 12 men or fewer. Few moves might therefore only mark a late ending. But the other ${byType("52,091")} positions in that group, with 13 men or more, still show a 7.8% cut, against 1.59% to 3.47% for the rows with 13 to 28 men. This hints that the number of moves matters beyond the stage of the game. It is not proof. The trial (${see("trial")}) and the position types (${see("next")}) must separate the two.`,
     },
@@ -241,6 +296,36 @@ const concentrationSection: Section = {
     {
       kind: "paragraph",
       text: text`Sort the positions by how far the win chance moved between the two labels. The most-changed 5% moved by at least ${byScale("8.0 points")}, 10% by ${byScale("5.6 points")}, 20% by ${byScale("3.4 points")}, 30% by ${byScale("2.3 points")}, and half by about 1.0 point. ${see("concentration-table")} and ${see("concentration-figure")} give the share of the gain they hold.`,
+    },
+    {
+      kind: "paragraph",
+      text: text`Here is one such position from Stone's own games, drawn at random (${see("example-rule")}), and the position one ply later. It is among the 10% whose labels changed most, and also among the 10% whose win chance swung most on the next ply. At 5,000 nodes, Stone gave White a ${byExamples("46.7%")} win chance; at 20,000 nodes, ${byExamples("35.3%")}. One ply later, a 5,000-node search already gave ${byExamples("39.0%")}, most of the way to the deeper score.`,
+    },
+    {
+      kind: "boards",
+      note: text`Example 1, before and after Black's move. Scores are in centipawns from White's view, with White's win chance in parentheses. The highlighted squares show the move. The game was drawn.`,
+      boards: [
+        {
+          name: "The position",
+          fen: "rn2kb1r/pp3p1p/2pp1npP/3Pp1B1/P5b1/2NB2N1/1PP3P1/R3K2R b KQkq - 2 15",
+          scores: [
+            { search: "Stone at 5,000 nodes", score: stoneScore(["-19", "46.7"]) },
+            { search: "Stone at 20,000 nodes", score: stoneScore(["-88", "35.3"]) },
+          ],
+          text: text`The deeper search moved White's win chance by about 11 points.`,
+        },
+        {
+          name: "One ply later",
+          fen: "rn2k2r/pp2bp1p/2pp1npP/3Pp1B1/P5b1/2NB2N1/1PP3P1/R3K2R w KQkq - 3 16",
+          lastMove: ["f8", "e7"],
+          scores: [{ search: "Stone at 5,000 nodes", score: stoneScore(["-65", "39.0"]) }],
+          text: text`After 15...Be7, the win chance has swung ${byExamples("7.8 percentage points")} (from unrounded values). The game's own search had already made this score, so the sign costs nothing extra.`,
+        },
+      ],
+    },
+    {
+      kind: "paragraph",
+      text: text`One position shows what the swing looks like. It does not show that the swing predicts the gain; ${see("trial")} measures that.`,
     },
     {
       kind: "table",
@@ -280,6 +365,26 @@ const concentrationSection: Section = {
     {
       kind: "paragraph",
       text: text`What the data supports is therefore narrow. ${strong("A few positions' labels change a lot, and those few carry most of the gain.")} Sorting by the size of the change makes concentration close to automatic, so this is not evidence of a special kind of position. It is also a ceiling: which positions change is known only after the deep search. ${see("trial")} asks whether the change can be predicted. Whether it follows chess types is next (${see("next")}).`,
+    },
+    {
+      kind: "boards",
+      note: text`The first four positions drawn from the 10% whose labels changed most. Scores are in centipawns from White's view, with White's win chance in parentheses.`,
+      boards: [
+        drawn(1, "rn2kb1r/pp3p1p/2pp1npP/3Pp1B1/P5b1/2NB2N1/1PP3P1/R3K2R b KQkq - 2 15", ["-19", "46.7"], ["-88", "35.3"], "The game was drawn."),
+        drawn(2, "2kr4/1p1b1pbN/p1n1p2n/6P1/2PpP2p/P2P4/1P2B1P1/R4R1K b - - 0 19", ["+68", "61.5"], ["+127", "70.6"], "The game was drawn."),
+        drawn(3, "r1b1qknr/ppp3b1/3p4/1B2np1p/8/2N1P2Q/PPP2PPP/R1B2RK1 b - - 0 16", ["-134", "28.4"], ["-177", "22.8"], "The game was drawn."),
+        drawn(4, "r1bq1rk1/1pp2pb1/5n1p/p2pn3/P7/1Q2PPPN/1PPN3P/R1B1KB1R w KQ - 0 13", ["-74", "37.5"], ["-33", "44.3"], "Black won the game."),
+      ],
+    },
+    {
+      kind: "boards",
+      note: text`The first four positions drawn from the other 90%, shown the same way. The draw's rule and all 48 positions are in ${see("example-rule")}.`,
+      boards: [
+        drawn(25, "1r3r1k/p5pp/3q1p2/1Npp4/P3p1Q1/3nP1P1/1P1N1PKP/6R1 b - - 3 26", ["-415", "5.4"], ["-444", "4.5"], "Black won the game."),
+        drawn(26, "8/2p2p1k/1p2n3/1P5p/3rPr1P/4QBK1/8/8 w - - 4 57", ["-120", "30.4"], ["-117", "30.9"], "Black won the game."),
+        drawn(27, "1rb1kbnr/p1pp1ppp/4pq2/1p6/2PPPB2/5nPP/PP2NK2/RN1Q1B1R b k - 3 9", ["-115", "31.2"], ["-116", "31.0"], "Black won the game."),
+        drawn(28, "1k6/1p3p1p/3r1p1P/pPbNp3/2P1P1b1/5N2/2P3P1/1K2R3 b - - 1 31", ["-7", "48.8"], ["-5", "49.1"], "Black won the game."),
+      ],
     },
     {
       kind: "paragraph",
@@ -359,7 +464,7 @@ const matches: Section = {
     },
     {
       kind: "paragraph",
-      text: text`${strong("Score scale, a possible confound.")} Search margins are in score units, so a large change in the scale of the nets' scores could explain part of the gain. On ${bySeeds("494,520")} held-out positions, the slope of label on net averaged ${bySeeds("1.0305")} for the 5,000-node nets and ${bySeeds("1.0058")} for the 20,000-node nets. The deeper-label nets' scores are therefore about 2.5% larger. This is an indirect measure. It makes a large scale effect unlikely, but it does not rule out a small one.`,
+      text: text`${strong("Score scale, a possible confound.")} Search margins are in score units, so a large change in the scale of the nets' scores could explain part of the gain. On ${bySeeds("494,520")} positions held out for validation, the slope of label on net averaged ${bySeeds("1.0305")} for the 5,000-node nets and ${bySeeds("1.0058")} for the 20,000-node nets. The deeper-label nets' scores are therefore about 2.5% larger. This is an indirect measure. It makes a large scale effect unlikely, but it does not rule out a small one.`,
     },
     {
       kind: "paragraph",
@@ -474,7 +579,7 @@ const trial: Section = {
     },
     {
       kind: "paragraph",
-      text: text`${strong("What it shows.")} A cheap signal does predict much of the gain. Picking 10% of positions by win-chance next-ply swing captures ${byTrial("47.9%")} of the gain, against ${byTrial("9.6%")} for random picks and a ceiling of ${byTrial("61.5%")}. That signal is how far the win chance moves from this position's 5,000-node score to the next ply's 5,000-node score in the same game. Our engine searches every move of its own games and stores the score, so the next position's score is already there and the signal costs no extra search. 734 of the 2,041,949 positions had no next score.`,
+      text: text`${strong("What it shows.")} A cheap signal does predict much of the gain. Picking 10% of positions by win-chance next-ply swing captures ${byTrial("47.9%")} of the gain, against ${byTrial("9.6%")} for random picks and a ceiling of ${byTrial("61.5%")}. That signal is how far the win chance moves from this position's 5,000-node score to the next ply's 5,000-node score in the same game. Our engine searches every move of its own games and stores the score, so the next position's score is already there and the signal costs no extra search. 734 of the 2,041,949 positions had no next score. The two boards near the start of ${see("concentration")} show one such swing.`,
     },
     {
       kind: "paragraph",
@@ -496,7 +601,7 @@ const trial: Section = {
 
 const next: Section = {
   id: "next",
-  title: "Next",
+  title: "Next Steps",
   blocks: [
     {
       kind: "paragraph",
@@ -504,7 +609,7 @@ const next: Section = {
     },
     {
       kind: "boards",
-      note: text`Six examples of the position types we will test, from draft 0.2.0 of the list; the wording may still change. They are examples only, picked because they are easy to recognize, and each position was constructed to illustrate its type rather than taken from our data. We have not yet measured which types gain most from a deeper label. A later version of this paper will report that.`,
+      note: text`Six examples of the position types we will test, from draft 0.3.0 of the list; the wording may still change. They are examples only, picked because they are easy to recognize, and each position was constructed to illustrate its type rather than taken from our data. We have not yet measured which types gain most from a deeper label. A later version of this paper will report that.`,
       boards: [
         {
           name: "Opposite bishops",
@@ -519,12 +624,12 @@ const next: Section = {
         {
           name: "Open center",
           fen: "r2q1rk1/pp2bppp/2n2n2/2p5/2P5/2N2N2/PP3PPP/R1BQ1RK1 w - - 0 10",
-          text: text`No pawns on the d- and e-files in a middlegame.`,
+          text: text`In a middlegame, there is no pawn of either side on the d- or e-file.`,
         },
         {
           name: "Space edge",
           fen: "r1bqk2r/pp1nbppp/2n1p3/2ppPP2/3P4/2P2N2/PP4PP/RNBQKB1R b KQkq - 0 8",
-          text: text`In a middlegame, one side has at least two pawns on the c- to f-files in the opponent's half of the board, and the other side has none there.`,
+          text: text`In a middlegame, one side has at least two pawns on the c- to f-files that have crossed into the opponent's half, and the other side has none on those files that have crossed.`,
         },
         {
           name: "Kings opposite wings",
@@ -678,13 +783,17 @@ const whatDidntWork: Section = {
   ],
 };
 
+const examplesFolder = "/archive/label-depth-by-position/evidence/example-positions";
+const examplesAsText: Link = { label: "text", href: `${examplesFolder}/example-positions.txt` };
+const examplesAsTable: Link = { label: "a table", href: `${examplesFolder}/example-positions.tsv` };
+
 const exampleRule: Section = {
   id: "example-rule",
   title: "Rule for example positions",
   blocks: [
     {
       kind: "paragraph",
-      text: text`Fixed 28 December 2026, before the trial's output existed. Times are those of the engine session's hashed copies, UTC−6. This draft does not show the positions yet.`,
+      text: text`Fixed 28 December 2026, before the trial's output existed. Times are those of the engine session's hashed copies, UTC−6.`,
     },
     {
       kind: "paragraph",
@@ -719,6 +828,14 @@ const exampleRule: Section = {
     {
       kind: "paragraph",
       text: text`${strong("Use in the paper.")} All 48 positions are published in draw order. The body shows the first 4 of each group, in draw order, not a hand-picked set. A position may be discussed in words, but it may not be replaced. The type definitions are not tuned on these positions. The tagger's blind check uses a separate draw with its own seed string.`,
+    },
+    {
+      kind: "paragraph",
+      text: text`${strong("The pair one ply apart.")} ${see("concentration")} also shows one of these positions beside the position one ply later. Its rule was added on 28 December 2026, after the trial, by the paper's session, before that session had seen any of the 48. It takes the first position in the top group, in draw order, that is also in half B's top 10% by win-chance next-ply swing; if there were none, the first such position in the rest group. That is Example 1, the first position drawn.`,
+    },
+    {
+      kind: "paragraph",
+      text: text`${strong("The 48 positions")} are published in draw order, with the move played, the next position and every score from White's view, as ${examplesAsText} and as ${examplesAsTable}. Examples 1 to 24 are the top group, and 25 to 48 the rest group.`,
     },
     {
       kind: "paragraph",
@@ -805,10 +922,10 @@ export const labelDepthByPosition: Paper = {
     ],
   },
   status: "draft",
-  abstract: text`We labeled ${byType("48,985,510")} of Stone's own self-play positions twice, with searches of 5,000 and 20,000 nodes, and asked which positions gain from the deeper label, and whether a cheap signal can pick them out in advance. The findings so far are listed below, each with the conditions it holds under. Results by position type are not in this draft.`,
+  abstract: text`A deeper search can give a training position a better label, but it costs more. We ask whether some positions, which we can cheaply identify, gain more than others from a deeper search, so that the additional search cost can go to the positions that are worth it. To find out, we labeled ${byType("48,985,510")} of Stone's own self-play positions twice, with searches of 5,000 and 20,000 nodes. The findings so far are listed below, each with the conditions it holds under. Results by position type are not in this draft.`,
   findings: [
     text`${strong("Uniform 20,000-node labels beat 5,000-node labels.")} Nets trained on uniform 20,000-node labels beat nets trained on 5,000-node labels by a mean of ${bySeeds("+47.72")} nElo over 12 pairs (95% interval ${bySeeds("+39.53")} to ${bySeeds("+55.91")}), at 50,000 fixed nodes a move, with labels from v1.0.0's hand-written evaluation. The deeper labels cost more to make (${see("matches")}).`,
-    text`${strong("A signal that costs no extra search picks much of the gain.")} Positions where the win chance swings most on the next ply account for a major share of the gain. When we compared 5,000-node and 20,000-node labels on held-out games, the 10% of positions with the largest swing, measured from 5,000-node scores alone, captured ${byTrial("47.9%")} of the gain, against ${byTrial("9.6%")} for random picks and a ceiling of ${byTrial("61.5%")}. Several signals tied for best, so we chose the simplest. The gain measures labels moving closer to the win, draw or loss results of 5,000-node games. The labels are from v1.0.0's hand-written evaluation (${see("trial")}).`,
+    text`${strong("A signal that costs no extra search picks much of the gain.")} Positions where the win chance swings most on the next ply account for a major share of the gain. When we compared 5,000-node and 20,000-node labels on held-out games (set aside to check the signals, and not used to choose them), the 10% of positions with the largest swing, measured from 5,000-node scores alone, captured ${byTrial("47.9%")} of the gain, against ${byTrial("9.6%")} for random picks and a ceiling of ${byTrial("61.5%")}. Several signals tied for best, so we chose the simplest. The gain measures labels moving closer to the win, draw or loss results of 5,000-node games. The labels are from v1.0.0's hand-written evaluation (${see("trial")}).`,
   ],
   outlook: text`Next, we plan to test whether Elo can be cheaply found by identifying the positions worth searching deeper during labeling for a mixed-depth training dataset (${see("next")}).`,
   sections: [
@@ -834,6 +951,7 @@ export const labelDepthByPosition: Paper = {
     { set: "seeds", licence: openLicence },
     { set: "relabel", licence: openLicence },
     { set: "trial-totals", licence: openLicence },
+    { set: "example-positions", licence: openLicence },
   ],
   references: [
     {

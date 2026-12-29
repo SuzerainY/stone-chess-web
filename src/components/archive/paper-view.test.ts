@@ -18,10 +18,11 @@ const draftHtml = renderToStaticMarkup(
 );
 
 describe("PaperView", () => {
-  test("labels a draft beside its title and opens its summary with the draft notice", () => {
+  test("labels a draft above its title and opens its summary with the draft notice", () => {
     const notice = markup(archiveContent.statusNotices.draft ?? "");
-    const title = draftHtml.indexOf("</h1>");
-    expect(draftHtml.indexOf(">Draft</span>")).toBeGreaterThan(title);
+    const label = draftHtml.indexOf(">Draft</span>");
+    expect(label).toBeGreaterThan(-1);
+    expect(label).toBeLessThan(draftHtml.indexOf("<h1"));
     expect(draftHtml.indexOf(notice)).toBeGreaterThan(draftHtml.indexOf(`id="${pageIds.abstract}"`));
     expect(draftHtml.indexOf(notice)).toBeLessThan(draftHtml.indexOf(markup(copy.contributions)));
   });
@@ -46,11 +47,11 @@ describe("PaperView", () => {
   );
 
   test("offers a Share menu by the byline, kept out of print, with the page's own address for print", () => {
-    expect(html).toContain(`>${copy.share}</button>`);
-    expect(html).toContain('<div class="mt-4 print:hidden">');
+    expect(html).toContain(`${copy.share}</button>`);
+    expect(html).toContain('<div class="mt-4 flex flex-wrap items-center gap-2 print:hidden">');
     expect(html).toContain('aria-haspopup="menu"');
     expect(html).toContain(markup(copy.onlineAt("https://stonechess.com/archive/label-depth-fixture")));
-    expect(html.indexOf(`>${copy.share}</button>`)).toBeLessThan(html.indexOf(`id="${pageIds.abstract}"`));
+    expect(html.indexOf(`${copy.share}</button>`)).toBeLessThan(html.indexOf(`id="${pageIds.abstract}"`));
   });
 
   test("numbers figures and tables apart, and titles each chart for screen readers", () => {
@@ -58,6 +59,11 @@ describe("PaperView", () => {
     expect(html).toContain("<title>Figure 1</title>");
     expect(html).toContain("<title>Figure 2</title>");
     expect(html).toContain('<div id="gain-by-men"');
+  });
+
+  test("captions a figure above its chart, as a table is captioned", () => {
+    const figure = html.slice(html.indexOf('<figure id="gain-bars"'));
+    expect(figure.indexOf("<figcaption")).toBeLessThan(figure.indexOf("<svg"));
   });
 
   test("dashes the reference curve so it reads apart from the measured one", () => {
@@ -81,6 +87,28 @@ describe("PaperView", () => {
     expect(drawn).toContain('<piece class="black king" style="left:50%;top:0%"></piece>');
     expect(drawn).toContain('<piece class="white king" style="left:50%;top:87.5%"></piece>');
     expect(drawn).toContain("Drawn for clarity.");
+  });
+
+  test("shows a board's last move, whose turn it is and its scores", () => {
+    const boards: Block = {
+      kind: "boards",
+      note: ["One move."],
+      boards: [
+        {
+          name: "King step",
+          fen: "4k3/8/8/8/8/8/4K3/8 b - - 1 1",
+          lastMove: ["e1", "e2"],
+          scores: [{ search: "5,000 nodes", score: ["+0.40"] }],
+          text: ["The king moved."],
+        },
+      ],
+    };
+    const paper = { ...fixturePaper, appendices: [{ id: "boards", title: "Boards", blocks: [boards] }] };
+    const drawn = renderToStaticMarkup(createElement(PaperView, { paper, siteUrl: "https://stonechess.com", pdf: undefined }));
+    expect(drawn).toContain('<square class="last-move" style="left:50%;top:87.5%"></square>');
+    expect(drawn).toContain('<square class="last-move" style="left:50%;top:75%"></square>');
+    expect(drawn).toContain("Black to move</p>");
+    expect(drawn).toMatch(/<dt[^>]*>5,000 nodes<\/dt><dd[^>]*>\+0\.40<\/dd>/);
   });
 
   test("links a commit to the engine repository, and shows it as code", () => {
@@ -110,12 +138,12 @@ describe("PaperView", () => {
   });
 
   test.each(contributions.groups.flatMap((group) => group.agents))("names $name as an AI agent with its role and model", (agent) => {
-    expect(html).toContain(markup(`${agent.name}, ${agent.role} — AI agent (${agent.model})`));
+    expect(html).toContain(markup(`${agent.name}, ${agent.role} (AI agent, ${agent.model})`));
   });
 
   test("gives each session's agents their own model", () => {
-    expect(html).toContain(markup("Angela, product lead — AI agent (two language models)"));
-    expect(html).toContain(markup("Angela, product lead — AI agent (a language model)"));
+    expect(html).toContain(markup("Angela, product lead (AI agent, two language models)"));
+    expect(html).toContain(markup("Angela, product lead (AI agent, a language model)"));
   });
 
   test("credits each piece of work to the agents who did it, by session", () => {

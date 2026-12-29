@@ -1,4 +1,6 @@
-import type { ArchiveHref, ExternalHref, InlineCode, Link } from "@/content/site";
+import type { ArchiveHref, PaperHref, ExternalHref, InlineCode, Link } from "@/content/site";
+
+import type { SquareName } from "chessops/types";
 
 import type { MathNode } from "./math";
 import type { EvidenceLicence } from "./provenance";
@@ -116,9 +118,16 @@ export type PendingBlock = {
   readonly ruleFixed: IsoDate;
 };
 
+export type BoardScore = {
+  readonly search: string;
+  readonly score: PaperText;
+};
+
 export type ExampleBoard = {
   readonly name: string;
   readonly fen: string;
+  readonly lastMove?: readonly [from: SquareName, to: SquareName];
+  readonly scores?: readonly [BoardScore, ...BoardScore[]];
   readonly text: PaperText;
 };
 
@@ -236,7 +245,7 @@ export function versionNumber(paper: Paper): number {
   return paper.versions.length;
 }
 
-export function paperPath(paper: Paper): ArchiveHref {
+export function paperPath(paper: Paper): PaperHref {
   return `/archive/${paper.slug}`;
 }
 

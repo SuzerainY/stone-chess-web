@@ -1,20 +1,23 @@
-import type { Labels } from "@/archive/labels";
+import type { TextContext } from "@/archive/labels";
 import type { PaperText, PaperTextPart } from "@/archive/paper";
 import { MathView } from "@/components/archive/math-view";
 import { SiteLink } from "@/components/site-link";
-
-export type TextContext = {
-  readonly labels: Labels;
-  readonly citations: ReadonlyMap<string, number>;
-};
 
 const linkClass = "font-medium text-foreground underline underline-offset-4";
 
 export const referenceAnchor = (id: string) => `ref-${id}`;
 
+const longestUnbrokenCode = 24;
+
+const codeWrap = (code: string) => (code.length > longestUnbrokenCode ? "break-all" : "wrap-anywhere");
+
 function Part({ part, context }: { part: Exclude<PaperTextPart, string>; context: TextContext }) {
   if ("code" in part) {
-    const shown = <code className="rounded bg-muted px-1 py-0.5 font-mono text-[0.9em] text-foreground">{part.code}</code>;
+    const shown = (
+      <code className={`rounded bg-muted px-1 py-0.5 font-mono text-[0.9em] text-foreground ${codeWrap(part.code)}`}>
+        {part.code}
+      </code>
+    );
     return "href" in part ? (
       <SiteLink href={part.href} className={linkClass}>
         {shown}
@@ -35,14 +38,14 @@ function Part({ part, context }: { part: Exclude<PaperTextPart, string>; context
   }
   if ("cite" in part) {
     return (
-      <SiteLink href={`#${referenceAnchor(part.cite)}`} className={linkClass}>
+      <SiteLink href={`${context.page}#${referenceAnchor(part.cite)}`} className={linkClass}>
         [{context.citations.get(part.cite)}]
       </SiteLink>
     );
   }
   if ("ref" in part) {
     return (
-      <SiteLink href={`#${part.ref}`} className={linkClass}>
+      <SiteLink href={`${context.page}#${part.ref}`} className={`${linkClass} whitespace-nowrap`}>
         {context.labels.get(part.ref)}
       </SiteLink>
     );
