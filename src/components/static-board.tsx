@@ -38,7 +38,7 @@ export function sideToMove(fen: string): string {
 
 export function StaticBoard({ fen, label, lastMove }: { fen: string; label: string; lastMove?: LastMove | undefined }) {
   return (
-    <div role="img" aria-label={label} className="cg-wrap aspect-square w-full overflow-hidden rounded-md">
+    <div role="img" aria-label={label} className="cg-wrap aspect-square w-full">
       {createElement("cg-board", null, lastMove && movedSquares(lastMove), pieces(fen))}
     </div>
   );
