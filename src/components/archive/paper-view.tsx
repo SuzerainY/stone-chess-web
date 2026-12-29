@@ -3,6 +3,7 @@ import { cellText, formula, isDerived } from "@/archive/derivation";
 import { appendixLetter, labels, referenceNumbers } from "@/archive/labels";
 import {
   evidencePath,
+  paperPath,
   provenancePath,
   versionNumber,
   pageIds,
@@ -21,6 +22,7 @@ import { BibtexCopy } from "@/components/archive/bibtex-copy";
 import { ChartView } from "@/components/archive/chart-view";
 import { MathView } from "@/components/archive/math-view";
 import { PaperTextView, referenceAnchor, type TextContext } from "@/components/archive/paper-text";
+import { ShareMenu, type SharePdf } from "@/components/archive/share-menu";
 import { SiteLink } from "@/components/site-link";
 import { sideToMove, StaticBoard } from "@/components/static-board";
 import { Badge } from "@/components/ui/badge";
@@ -58,7 +60,7 @@ function Caption({ block, context }: { block: FigureBlock | TableBlock; context:
 
 function FigureView({ block, paper, context }: BlockProps<FigureBlock>) {
   return (
-    <figure id={block.id} className="my-8 scroll-mt-20">
+    <figure id={block.id} className="my-8 scroll-mt-20 break-inside-avoid">
       <ChartView chart={block.chart} title={context.labels.get(block.id) ?? block.id} numbersLabel={copy.numbers} />
       <figcaption className="mt-3 text-sm leading-6 text-muted-foreground">
         <Caption block={block} context={context} />
@@ -80,7 +82,7 @@ function Derivations({ cells }: { cells: readonly DerivedCell[] }) {
 
 function TableView({ block, paper, context }: BlockProps<TableBlock>) {
   return (
-    <div id={block.id} className="my-8 scroll-mt-20 overflow-x-auto">
+    <div id={block.id} className="my-8 scroll-mt-20 break-inside-avoid overflow-x-auto print:overflow-visible">
       <table className="w-full text-left text-sm tabular-nums">
         <caption className="mb-3 caption-top text-left text-sm leading-6 text-muted-foreground">
           <Caption block={block} context={context} />
@@ -114,7 +116,7 @@ function TableView({ block, paper, context }: BlockProps<TableBlock>) {
 
 function PendingView({ block, context }: Omit<BlockProps<PendingBlock>, "paper">) {
   return (
-    <aside className="my-6 rounded-xl border border-dashed p-5 text-sm leading-6">
+    <aside className="my-6 break-inside-avoid rounded-xl border border-dashed p-5 text-sm leading-6">
       <p className="font-medium">{copy.pending}</p>
       <p className="mt-2 text-muted-foreground">
         <PaperTextView text={block.what} context={context} />
@@ -132,7 +134,7 @@ function BoardsView({ block, context }: Omit<BlockProps<BoardsBlock>, "paper">) 
     <figure className="my-8">
       <ul className="grid grid-cols-2 gap-x-4 gap-y-6 sm:grid-cols-3 sm:gap-x-6">
         {block.boards.map((board) => (
-          <li key={board.name}>
+          <li key={board.name} className="break-inside-avoid">
             <StaticBoard fen={board.fen} label={copy.board(board.name, sideToMove(board.fen))} />
             <h3 className="mt-3 font-medium">{board.name}</h3>
             <p className="mt-1 text-sm leading-6 text-muted-foreground">
@@ -304,7 +306,20 @@ function StatusNotice({ paper }: { paper: Paper }) {
   );
 }
 
-function PaperHeading({ paper }: { paper: Paper }) {
+type ShareProps = { readonly paper: Paper; readonly url: string; readonly pdf: SharePdf | undefined };
+
+function Share({ paper, url, pdf }: ShareProps) {
+  const labels = {
+    share: copy.share,
+    copyLink: copy.copyLink,
+    downloadPdf: copy.downloadPdf,
+    copied: copy.linkCopied(paper.authors ?? archiveContent.author, paper.license),
+    notCopied: copy.linkNotCopied(url),
+  };
+  return <ShareMenu url={url} pdf={pdf} labels={labels} />;
+}
+
+function PaperHeading({ paper, url, pdf }: ShareProps) {
   return (
     <>
       <p className="text-sm font-medium text-muted-foreground">
@@ -315,15 +330,19 @@ function PaperHeading({ paper }: { paper: Paper }) {
         <StatusBadge paper={paper} />
       </div>
       <Byline paper={paper} />
+      <p className="mt-1 hidden text-sm text-muted-foreground print:block">{copy.onlineAt(url)}</p>
+      <Share paper={paper} url={url} pdf={pdf} />
     </>
   );
 }
 
-export function PaperView({ paper, siteUrl }: { paper: Paper; siteUrl: string }) {
+type PaperViewProps = { readonly paper: Paper; readonly siteUrl: string; readonly pdf: SharePdf | undefined };
+
+export function PaperView({ paper, siteUrl, pdf }: PaperViewProps) {
   const context: TextContext = { labels: labels(paper), citations: referenceNumbers(paper) };
   return (
-    <article className="max-w-3xl">
-      <PaperHeading paper={paper} />
+    <article className="max-w-3xl print:max-w-none">
+      <PaperHeading paper={paper} url={`${siteUrl}${paperPath(paper)}`} pdf={pdf} />
       <section aria-labelledby={pageIds.abstract} className="mt-8 rounded-xl border bg-muted/40 p-6">
         <h2 id={pageIds.abstract} className="font-semibold tracking-tight">
           {copy.abstract}

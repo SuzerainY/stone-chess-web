@@ -4,13 +4,15 @@ import { join } from "node:path";
 import { describe, expect, test } from "vitest";
 
 import { archiveContent, papers } from "@/content/archive";
+import { site } from "@/content/site";
 
 import { paperProblems } from "./checks";
 import { evidenceReader, evidenceRoot } from "./evidence";
+import { pdfProblems, pdfRoot, pdfStore } from "./pdf";
 
 const archiveRoutes = join(process.cwd(), "src", "app", "archive");
 const sharedRoutes = new Set(["feed.xml"]);
-const paperRouteFiles = ["page.tsx", "opengraph-image.tsx"] as const;
+const paperRouteFiles = ["page.tsx", "opengraph-image.tsx", join("paper.pdf", "route.ts")] as const;
 
 const evidenceReadme = "README.md";
 
@@ -30,11 +32,15 @@ describe("archive papers", () => {
     expect(routeFolders.toSorted()).toEqual(papers.map((paper) => paper.slug).toSorted());
   });
 
-  test("route folders hold a page and its card", () => {
+  test("route folders hold a page, its card and its PDF route", () => {
     const missing = routeFolders.flatMap((folder) =>
       paperRouteFiles.filter((file) => !existsSync(join(archiveRoutes, folder, file))).map((file) => `${folder}/${file}`),
     );
     expect(missing).toEqual([]);
+  });
+
+  test("have a PDF made from their current content once published", () => {
+    expect(pdfProblems(papers, site.url, pdfStore(pdfRoot()))).toEqual([]);
   });
 
   test("pass every check against their committed evidence", () => {

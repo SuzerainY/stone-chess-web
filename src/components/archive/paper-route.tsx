@@ -2,6 +2,9 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 
 import { plainText } from "@/archive/citation";
+import { pdfFileName, pdfPath } from "@/archive/paper";
+import { sitePdf } from "@/archive/paper-pdf";
+import { paperDigest, paperDigestMeta } from "@/archive/pdf";
 import { visiblePaper } from "@/archive/published";
 import { PaperView } from "@/components/archive/paper-view";
 import { SiteFooter } from "@/components/site-footer";
@@ -23,6 +26,7 @@ export function paperMetadata(slug: string): Metadata {
     description,
     alternates: { types: { "application/atom+xml": archiveContent.feed.href } },
     openGraph: { type: "article", siteName: site.name, title, description },
+    other: { [paperDigestMeta]: paperDigest(paper, site.url) },
   };
 }
 
@@ -31,11 +35,12 @@ export function PaperRoute({ slug }: { slug: string }) {
   if (paper === undefined) {
     notFound();
   }
+  const pdf = sitePdf(paper) === undefined ? undefined : { href: pdfPath(paper), fileName: pdfFileName(paper) };
   return (
     <>
       <SubpageHeader />
-      <main className="mx-auto w-full max-w-5xl flex-1 px-6 pt-10 pb-16">
-        <PaperView paper={paper} siteUrl={site.url} />
+      <main className="mx-auto w-full max-w-5xl flex-1 px-6 pt-10 pb-16 print:max-w-none print:p-0">
+        <PaperView paper={paper} siteUrl={site.url} pdf={pdf} />
       </main>
       <SiteFooter links={archiveFooterLinks} />
     </>

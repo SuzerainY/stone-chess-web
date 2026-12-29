@@ -7,3 +7,5 @@ public/engine/** -text
 # Archive evidence is kept byte for byte, so the SHA-256 in each provenance.json holds in every checkout.
 public/archive/** -text
 src/archive/testdata/evidence/** -text
+# The archive PDFs are kept byte for byte, so the SHA-256 in their manifest holds in every checkout.
+archive-pdf/*.pdf -text

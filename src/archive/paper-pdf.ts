@@ -1,0 +1,24 @@
+import { site } from "@/content/site";
+
+import { pdfFileName, type Paper } from "./paper";
+import { currentPdf, pdfRoot, pdfStore } from "./pdf";
+import { visiblePaper } from "./published";
+
+export function sitePdf(paper: Paper): Buffer | undefined {
+  return currentPdf(paper, site.url, pdfStore(pdfRoot()));
+}
+
+function attachment(paper: Paper, pdf: Buffer): Response {
+  return new Response(new Uint8Array(pdf), {
+    headers: {
+      "Content-Type": "application/pdf",
+      "Content-Disposition": `attachment; filename="${pdfFileName(paper)}"`,
+    },
+  });
+}
+
+export function pdfResponse(slug: string): Response {
+  const paper = visiblePaper(slug);
+  const pdf = paper === undefined ? undefined : sitePdf(paper);
+  return paper === undefined || pdf === undefined ? new Response(null, { status: 404 }) : attachment(paper, pdf);
+}

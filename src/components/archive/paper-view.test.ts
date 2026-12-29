@@ -9,12 +9,12 @@ import { PaperView } from "@/components/archive/paper-view";
 import { archiveContent } from "@/content/archive";
 
 const copy = archiveContent.labels;
-const html = renderToStaticMarkup(createElement(PaperView, { paper: fixturePaper, siteUrl: "https://stonechess.com" }));
+const html = renderToStaticMarkup(createElement(PaperView, { paper: fixturePaper, siteUrl: "https://stonechess.com", pdf: undefined }));
 const markup = (text: string) => renderToStaticMarkup(createElement(Fragment, null, text));
 const contributions = fixturePaper.contributions as Contributions;
 
 const draftHtml = renderToStaticMarkup(
-  createElement(PaperView, { paper: fixtureDraft, siteUrl: "https://stonechess.com" }),
+  createElement(PaperView, { paper: fixtureDraft, siteUrl: "https://stonechess.com", pdf: undefined }),
 );
 
 describe("PaperView", () => {
@@ -45,6 +45,14 @@ describe("PaperView", () => {
     },
   );
 
+  test("offers a Share menu by the byline, kept out of print, with the page's own address for print", () => {
+    expect(html).toContain(`>${copy.share}</button>`);
+    expect(html).toContain('<div class="mt-4 print:hidden">');
+    expect(html).toContain('aria-haspopup="menu"');
+    expect(html).toContain(markup(copy.onlineAt("https://stonechess.com/archive/label-depth-fixture")));
+    expect(html.indexOf(`>${copy.share}</button>`)).toBeLessThan(html.indexOf(`id="${pageIds.abstract}"`));
+  });
+
   test("numbers figures and tables apart, and titles each chart for screen readers", () => {
     expect(html).toContain('<figure id="gain-bars"');
     expect(html).toContain("<title>Figure 1</title>");
@@ -68,7 +76,7 @@ describe("PaperView", () => {
       boards: [{ name: "Lone kings", fen: "4k3/8/8/8/8/8/8/4K3 b - - 0 1", text: ["Only kings."] }],
     };
     const paper = { ...fixturePaper, appendices: [{ id: "boards", title: "Boards", blocks: [boards] }] };
-    const drawn = renderToStaticMarkup(createElement(PaperView, { paper, siteUrl: "https://stonechess.com" }));
+    const drawn = renderToStaticMarkup(createElement(PaperView, { paper, siteUrl: "https://stonechess.com", pdf: undefined }));
     expect(drawn).toContain('aria-label="Example of Lone kings, Black to move"');
     expect(drawn).toContain('<piece class="black king" style="left:50%;top:0%"></piece>');
     expect(drawn).toContain('<piece class="white king" style="left:50%;top:87.5%"></piece>');
@@ -77,7 +85,7 @@ describe("PaperView", () => {
 
   test("links a commit to the engine repository, and shows it as code", () => {
     const paper = { ...fixturePaper, abstract: ["Built at ", commit("33ea413"), "."] };
-    expect(renderToStaticMarkup(createElement(PaperView, { paper, siteUrl: "https://stonechess.com" }))).toMatch(
+    expect(renderToStaticMarkup(createElement(PaperView, { paper, siteUrl: "https://stonechess.com", pdf: undefined }))).toMatch(
       /<a [^>]*href="https:\/\/github\.com\/SuzerainY\/stone-chess-go\/commit\/33ea413"[^>]*><code[^>]*>33ea413<\/code><\/a>/,
     );
   });
