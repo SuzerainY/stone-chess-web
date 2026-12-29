@@ -175,8 +175,8 @@ function BoardView({ board, context, beside }: { board: ExampleBoard; context: T
 function BoardsView({ block, context }: Omit<BlockProps<BoardsBlock>, "paper">) {
   const { boards, note } = block;
   return (
-    <figure className="my-8">
-      <figcaption className="mb-4 break-after-avoid text-sm leading-6 text-muted-foreground">
+    <figure className="my-8 break-inside-avoid">
+      <figcaption className="mb-4 text-sm leading-6 text-muted-foreground">
         <PaperTextView text={note} context={context} />
       </figcaption>
       <ul className={cn("grid gap-x-4 gap-y-6", boardColumns(boards.length))}>

@@ -45,6 +45,7 @@
 }
 
 .cg-wrap piece {
+  background-repeat: no-repeat;
   image-rendering: auto;
 }
 
