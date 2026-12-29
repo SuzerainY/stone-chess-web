@@ -61,7 +61,7 @@ const question: Section = {
     },
     {
       kind: "paragraph",
-      text: text`So far C0, a weak form of C1, C2 at 50,000 nodes a move, and C3 on held-out games have been measured. On C3, a cheap signal captures much more of the gain than random picks.`,
+      text: text`So far C0, a weak form of C1, C2 at 50,000 nodes a move, and C3 on held-out games (set aside to check the signals, and not used to choose them) have been measured. On C3, a cheap signal captures much more of the gain than random picks.`,
     },
   ],
 };
@@ -84,10 +84,6 @@ const history: Section = {
         text`${strong("The trial's tool")} was committed as ${commit("2dfc94897667b84b4d65a2eaf8a0684471088f64", "2dfc948")} at 09:45:14.`,
         text`${strong("Types first, 10:11:59.")} The owner asked for position types to be defined before any data is sliced by type.`,
       ],
-    },
-    {
-      kind: "paragraph",
-      text: text`The owner's idea came before the measurement, by minutes. The gap does not matter, but the order does: his idea was not found by searching the data for a pattern, and the data was used afterwards to check it.`,
     },
     {
       kind: "paragraph",
@@ -359,7 +355,7 @@ const matches: Section = {
     },
     {
       kind: "paragraph",
-      text: text`${strong("Score scale, a possible confound.")} Search margins are in score units, so a large change in the scale of the nets' scores could explain part of the gain. On ${bySeeds("494,520")} held-out positions, the slope of label on net averaged ${bySeeds("1.0305")} for the 5,000-node nets and ${bySeeds("1.0058")} for the 20,000-node nets. The deeper-label nets' scores are therefore about 2.5% larger. This is an indirect measure. It makes a large scale effect unlikely, but it does not rule out a small one.`,
+      text: text`${strong("Score scale, a possible confound.")} Search margins are in score units, so a large change in the scale of the nets' scores could explain part of the gain. On ${bySeeds("494,520")} positions held out for validation, the slope of label on net averaged ${bySeeds("1.0305")} for the 5,000-node nets and ${bySeeds("1.0058")} for the 20,000-node nets. The deeper-label nets' scores are therefore about 2.5% larger. This is an indirect measure. It makes a large scale effect unlikely, but it does not rule out a small one.`,
     },
     {
       kind: "paragraph",
@@ -808,7 +804,7 @@ export const labelDepthByPosition: Paper = {
   abstract: text`We labeled ${byType("48,985,510")} of Stone's own self-play positions twice, with searches of 5,000 and 20,000 nodes, and asked which positions gain from the deeper label, and whether a cheap signal can pick them out in advance. The findings so far are listed below, each with the conditions it holds under. Results by position type are not in this draft.`,
   findings: [
     text`${strong("Uniform 20,000-node labels beat 5,000-node labels.")} Nets trained on uniform 20,000-node labels beat nets trained on 5,000-node labels by a mean of ${bySeeds("+47.72")} nElo over 12 pairs (95% interval ${bySeeds("+39.53")} to ${bySeeds("+55.91")}), at 50,000 fixed nodes a move, with labels from v1.0.0's hand-written evaluation. The deeper labels cost more to make (${see("matches")}).`,
-    text`${strong("A signal that costs no extra search picks much of the gain.")} Positions where the win chance swings most on the next ply account for a major share of the gain. When we compared 5,000-node and 20,000-node labels on held-out games, the 10% of positions with the largest swing, measured from 5,000-node scores alone, captured ${byTrial("47.9%")} of the gain, against ${byTrial("9.6%")} for random picks and a ceiling of ${byTrial("61.5%")}. Several signals tied for best, so we chose the simplest. The gain measures labels moving closer to the win, draw or loss results of 5,000-node games. The labels are from v1.0.0's hand-written evaluation (${see("trial")}).`,
+    text`${strong("A signal that costs no extra search picks much of the gain.")} Positions where the win chance swings most on the next ply account for a major share of the gain. When we compared 5,000-node and 20,000-node labels on held-out games (set aside to check the signals, and not used to choose them), the 10% of positions with the largest swing, measured from 5,000-node scores alone, captured ${byTrial("47.9%")} of the gain, against ${byTrial("9.6%")} for random picks and a ceiling of ${byTrial("61.5%")}. Several signals tied for best, so we chose the simplest. The gain measures labels moving closer to the win, draw or loss results of 5,000-node games. The labels are from v1.0.0's hand-written evaluation (${see("trial")}).`,
   ],
   outlook: text`Next, we plan to test whether Elo can be cheaply found by identifying the positions worth searching deeper during labeling for a mixed-depth training dataset (${see("next")}).`,
   sections: [

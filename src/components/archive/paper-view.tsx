@@ -63,10 +63,10 @@ function Caption({ block, context }: { block: FigureBlock | TableBlock; context:
 function FigureView({ block, paper, context }: BlockProps<FigureBlock>) {
   return (
     <figure id={block.id} className="my-8 scroll-mt-20 break-inside-avoid">
-      <ChartView chart={block.chart} title={context.labels.get(block.id) ?? block.id} numbersLabel={copy.numbers} />
-      <figcaption className="mt-3 text-sm leading-6 text-muted-foreground">
+      <figcaption className="mb-3 text-sm leading-6 text-muted-foreground">
         <Caption block={block} context={context} />
       </figcaption>
+      <ChartView chart={block.chart} title={context.labels.get(block.id) ?? block.id} numbersLabel={copy.numbers} />
       <Evidence paper={paper} block={block} />
     </figure>
   );
@@ -134,6 +134,9 @@ function PendingView({ block, context }: Omit<BlockProps<PendingBlock>, "paper">
 function BoardsView({ block, context }: Omit<BlockProps<BoardsBlock>, "paper">) {
   return (
     <figure className="my-8">
+      <figcaption className="mb-4 break-after-avoid text-sm leading-6 text-muted-foreground">
+        <PaperTextView text={block.note} context={context} />
+      </figcaption>
       <ul className="grid grid-cols-2 gap-x-4 gap-y-6 sm:grid-cols-3 sm:gap-x-6">
         {block.boards.map((board) => (
           <li key={board.name} className="break-inside-avoid">
@@ -145,9 +148,6 @@ function BoardsView({ block, context }: Omit<BlockProps<BoardsBlock>, "paper">) 
           </li>
         ))}
       </ul>
-      <figcaption className="mt-4 text-sm leading-6 text-muted-foreground">
-        <PaperTextView text={block.note} context={context} />
-      </figcaption>
     </figure>
   );
 }

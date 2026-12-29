@@ -61,6 +61,11 @@ describe("PaperView", () => {
     expect(html).toContain('<div id="gain-by-men"');
   });
 
+  test("captions a figure above its chart, as a table is captioned", () => {
+    const figure = html.slice(html.indexOf('<figure id="gain-bars"'));
+    expect(figure.indexOf("<figcaption")).toBeLessThan(figure.indexOf("<svg"));
+  });
+
   test("dashes the reference curve so it reads apart from the measured one", () => {
     expect(html.match(/stroke-dasharray="6 4"/g)?.length).toBeGreaterThanOrEqual(1);
   });
