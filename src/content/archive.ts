@@ -1,4 +1,12 @@
-import type { AccountablePerson, Agent, Paper, PaperKind, PaperStatus } from "@/archive/paper";
+import {
+  firstDrafted,
+  lastUpdated,
+  type AccountablePerson,
+  type Agent,
+  type Paper,
+  type PaperKind,
+  type PaperStatus,
+} from "@/archive/paper";
 import { codeLicences, dataLicences, type EvidenceLicence } from "@/archive/provenance";
 import { labelDepthByPosition } from "@/content/papers/label-depth-by-position";
 
@@ -16,10 +24,9 @@ export type ArchiveContent = {
   readonly statusNotices: Readonly<Record<PaperStatus, string | undefined>>;
   readonly markedTitle: (paper: Paper) => string;
   readonly markedDescription: (paper: Paper, description: string) => string;
+  readonly dateline: (paper: Paper) => string;
   readonly labels: {
     readonly version: (version: number) => string;
-    readonly published: (date: string) => string;
-    readonly updated: (date: string) => string;
     readonly licence: (licence: string) => string;
     readonly abstract: string;
     readonly contributions: string;
@@ -39,6 +46,7 @@ export type ArchiveContent = {
     readonly evidence: string;
     readonly numbers: string;
     readonly pending: string;
+    readonly board: (name: string, sideToMove: string) => string;
     readonly rule: (date: string) => string;
     readonly reference: string;
   };
@@ -65,8 +73,8 @@ export const archiveContent: ArchiveContent = {
   title: "Archive",
   description: "Papers and notes on how Stone Chess is built and tested, with the data behind every figure.",
   intro:
-    "Papers and notes on how Stone is built and tested. Each page is updated as results arrive, whichever way they go, " +
-    "and every figure links to its data, the code that made it and the hashes of its inputs.",
+    "Drafted and Published White Papers by the Stone team. These include experiments and results on search and evaluation, " +
+    "NNUE training, position types, and more.",
   feed: { label: "Atom feed", href: "/archive/feed.xml" },
   author: "Stone Chess",
   kindLabels: { note: "Research note", paper: "Paper" },
@@ -75,10 +83,13 @@ export const archiveContent: ArchiveContent = {
   markedTitle: (paper) =>
     statusNotices[paper.status] === undefined ? paper.title : `${statusLabels[paper.status]}: ${paper.title}`,
   markedDescription: (paper, description) => [statusNotices[paper.status], description].filter(Boolean).join(" "),
+  dateline: (paper) => {
+    const first =
+      paper.status === "draft" ? `First drafted ${firstDrafted(paper)}` : `First published ${paper.published}`;
+    return `${first}, updated ${lastUpdated(paper)}`;
+  },
   labels: {
     version: (version) => `Version ${version}`,
-    published: (date) => `First published ${date}`,
-    updated: (date) => `updated ${date}`,
     licence: (licence) => `Text licensed ${licence}`,
     abstract: "Abstract",
     contributions: "Contributions",
@@ -101,6 +112,7 @@ export const archiveContent: ArchiveContent = {
     evidence: "Data, code and hashes",
     numbers: "The numbers",
     pending: "Result pending",
+    board: (name, sideToMove) => `Example of ${name}, ${sideToMove} to move`,
     rule: (date) => `Rule fixed ${date}, before the result`,
     reference: "Reference",
   },

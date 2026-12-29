@@ -32,7 +32,9 @@ export type QuotedFigure = {
   readonly source: EvidenceRef;
 };
 
-export type PaperTextPart = string | Link | InlineCode | Strong | Cite | Ref | InlineMath | QuotedFigure;
+export type CodeLink = InlineCode & { readonly href: ExternalHref };
+
+export type PaperTextPart = string | Link | InlineCode | CodeLink | Strong | Cite | Ref | InlineMath | QuotedFigure;
 
 export type PaperText = readonly PaperTextPart[];
 
@@ -114,12 +116,25 @@ export type PendingBlock = {
   readonly ruleFixed: IsoDate;
 };
 
+export type ExampleBoard = {
+  readonly name: string;
+  readonly fen: string;
+  readonly text: PaperText;
+};
+
+export type BoardsBlock = {
+  readonly kind: "boards";
+  readonly note: PaperText;
+  readonly boards: readonly [ExampleBoard, ...ExampleBoard[]];
+};
+
 export type Block =
   | { readonly kind: "paragraph"; readonly text: PaperText }
   | { readonly kind: "list"; readonly items: readonly PaperText[] }
   | { readonly kind: "equation"; readonly math: MathNode }
   | FigureBlock
   | TableBlock
+  | BoardsBlock
   | PendingBlock;
 
 export type Section = {
@@ -170,14 +185,13 @@ export type Contributions = {
   readonly groups: readonly [CreditGroup, ...CreditGroup[]];
 };
 
-export type Paper = {
+type PaperContent = {
   readonly slug: string;
   readonly kind: PaperKind;
   readonly title: string;
   readonly authors: string | undefined;
   readonly license: string | undefined;
   readonly contributions: Contributions | undefined;
-  readonly status: PaperStatus;
   readonly abstract: PaperText;
   readonly findings: readonly PaperText[];
   readonly sections: readonly Section[];
@@ -186,6 +200,18 @@ export type Paper = {
   readonly references: readonly Reference[];
   readonly versions: readonly [Version, ...Version[]];
 };
+
+export type DraftPaper = PaperContent & {
+  readonly status: "draft";
+  readonly published?: undefined;
+};
+
+export type PublishedPaper = PaperContent & {
+  readonly status: Exclude<PaperStatus, "draft">;
+  readonly published: IsoDate;
+};
+
+export type Paper = DraftPaper | PublishedPaper;
 
 export const requiredSections = ["limits", "what-didnt-work"] as const;
 
@@ -197,12 +223,12 @@ export const pageIds = {
   cite: "cite",
 } as const;
 
-export function firstPublished(paper: Paper): IsoDate {
+export function firstDrafted(paper: Paper): IsoDate {
   return paper.versions[0].date;
 }
 
 export function lastUpdated(paper: Paper): IsoDate {
-  return paper.versions.at(-1)?.date ?? firstPublished(paper);
+  return paper.versions.at(-1)?.date ?? firstDrafted(paper);
 }
 
 export function versionNumber(paper: Paper): number {

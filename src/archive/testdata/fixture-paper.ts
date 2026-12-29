@@ -2,7 +2,7 @@ import { join } from "node:path";
 
 import { evidenceReader } from "../evidence";
 import { fn, frac, mi, mn, mo, row, sub } from "../math";
-import type { EvidenceRef, Paper } from "../paper";
+import type { DraftPaper, EvidenceRef, PublishedPaper } from "../paper";
 
 export const fixtureEvidence = evidenceReader(join(__dirname, "evidence"));
 
@@ -10,7 +10,7 @@ const gain: EvidenceRef = { set: "gain", file: "gain.txt" };
 
 const sigmoid = fn("σ", frac(mi("s"), mn("145")));
 
-export const fixturePaper: Paper = {
+export const fixturePaper: PublishedPaper = {
   slug: "label-depth-fixture",
   kind: "note",
   title: "A fixture paper for the archive's tests",
@@ -45,6 +45,7 @@ export const fixturePaper: Paper = {
     ],
   },
   status: "in-progress",
+  published: "2026-12-29",
   abstract: ["Deeper labels cut the error by ", { figure: "2.58%", source: gain }, " on synthetic data."],
   findings: [["Few men gain most; see ", { ref: "gain-by-men" }, "."]],
   sections: [
@@ -159,3 +160,5 @@ export const fixturePaper: Paper = {
     { date: "2026-12-29", summary: "Added the 12-seed result." },
   ],
 };
+
+export const fixtureDraft: DraftPaper = { ...fixturePaper, status: "draft", published: undefined };

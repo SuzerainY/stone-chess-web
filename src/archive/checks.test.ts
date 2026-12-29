@@ -3,7 +3,7 @@ import { describe, expect, test } from "vitest";
 import { paperProblems, type EvidenceReader } from "./checks";
 import type { Block, Contributions, CreditGroup, Paper, Section } from "./paper";
 import type { EvidenceLicence } from "./provenance";
-import { fixtureEvidence, fixturePaper } from "./testdata/fixture-paper";
+import { fixtureEvidence, fixtureDraft, fixturePaper } from "./testdata/fixture-paper";
 
 function withSection(paper: Paper, id: string, blocks: readonly Block[]): Paper {
   return { ...paper, sections: paper.sections.map((section) => (section.id === id ? { ...section, blocks } : section)) };
@@ -85,6 +85,20 @@ const brokenPapers: readonly (readonly [string, Paper, string])[] = [
       ],
     },
     "versions are not in date order",
+  ],
+  [
+    "a board whose position is not legal",
+    withResults(() => ({
+      kind: "boards",
+      note: ["x"],
+      boards: [{ name: "No kings", fen: "8/8/8/8/8/8/8/8 w - - 0 1", text: ["x"] }],
+    })),
+    "the board of No kings is not a legal position",
+  ],
+  [
+    "a publication date that no version has",
+    { ...fixturePaper, published: "2027-01-04" },
+    "no version is dated 2027-01-04, the day the paper was published",
   ],
   ["a version date that is not a date", { ...fixturePaper, versions: [{ date: "2026-13-45", summary: "a" }] }, "2026-13-45"],
   [
@@ -210,8 +224,7 @@ describe("paperProblems", () => {
 
   test("lets a draft leave its authors, licence and contribution statement open", () => {
     const draft: Paper = {
-      ...fixturePaper,
-      status: "draft",
+      ...fixtureDraft,
       authors: undefined,
       license: undefined,
       contributions: undefined,

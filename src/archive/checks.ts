@@ -1,5 +1,8 @@
 import { createHash } from "node:crypto";
 
+import { Chess } from "chessops/chess";
+import { parseFen } from "chessops/fen";
+
 import { follows, isDerived } from "./derivation";
 import { labels } from "./labels";
 import {
@@ -47,6 +50,8 @@ function blockTexts(block: Block): readonly PaperText[] {
     case "figure":
     case "table":
       return [block.caption];
+    case "boards":
+      return [block.note, ...block.boards.map((board) => board.text)];
     case "pending":
       return [block.what, block.rule];
   }
@@ -104,6 +109,12 @@ function contributionProblems(contributions: Contributions): string[] {
   ];
 }
 
+function publicationProblems(paper: Paper): string[] {
+  return paper.published === undefined || paper.versions.some((version) => version.date === paper.published)
+    ? []
+    : [`no version is dated ${paper.published}, the day the paper was published`];
+}
+
 function metadataProblems(paper: Paper): string[] {
   const draft = paper.status === "draft";
   const dates = paper.versions.map((version) => version.date);
@@ -122,8 +133,17 @@ function metadataProblems(paper: Paper): string[] {
     ...(dates.every((date, index) => index === 0 || (dates[index - 1] ?? date) <= date)
       ? []
       : ["versions are not in date order"]),
+    ...publicationProblems(paper),
     ...paper.versions.filter((version) => version.summary.trim() === "").map((v) => `version ${v.date} has no summary`),
   ];
+}
+
+function boardProblems(paper: Paper): string[] {
+  return allSections(paper)
+    .flatMap((section) => section.blocks)
+    .flatMap((block) => (block.kind === "boards" ? block.boards : []))
+    .filter((board) => parseFen(board.fen).chain((setup) => Chess.fromSetup(setup)).isErr)
+    .map((board) => `the board of ${board.name} is not a legal position`);
 }
 
 function structureProblems(paper: Paper): string[] {
@@ -135,6 +155,7 @@ function structureProblems(paper: Paper): string[] {
     ...requiredSections.filter((id) => !bodyIds.includes(id)).map((id) => `the required section ${id} is missing`),
     ...duplicates([...sectionIds, ...blockIds, ...Object.values(pageIds)]).map((id) => `the id ${id} is used twice`),
     ...duplicates(paper.references.map((reference) => reference.id)).map((id) => `reference ${id} is listed twice`),
+    ...boardProblems(paper),
     ...(paper.status === "complete" && pending.length > 0 ? ["a complete paper still has pending results"] : []),
     ...pending.filter((block) => !isDate(block.ruleFixed)).map((block) => `pending rule date ${block.ruleFixed}`),
     ...paper.references.filter((reference) => !isDate(reference.accessed)).map((r) => `reference ${r.id} access date`),

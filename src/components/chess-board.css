@@ -37,3 +37,13 @@
   padding: 0 3px 3px 0;
   text-align: right;
 }
+
+/* The board's own colours: light squares #ece7dc, dark squares #9aa9a0, and coordinates dark enough to read on both. */
+.cg-wrap cg-board {
+  background: conic-gradient(#9aa9a0 25%, #ece7dc 0 50%, #9aa9a0 0 75%, #ece7dc 0) 0 0 / 25% 25%;
+}
+
+.cg-wrap coords.ranks coord:nth-child(n),
+.cg-wrap coords.files coord:nth-child(n) {
+  color: rgba(34, 40, 42, 0.85);
+}

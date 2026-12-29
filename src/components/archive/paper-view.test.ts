@@ -2,8 +2,9 @@ import { createElement, Fragment } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, test } from "vitest";
 
-import { pageIds, type Contributions } from "@/archive/paper";
-import { fixturePaper } from "@/archive/testdata/fixture-paper";
+import { pageIds, type Block, type Contributions } from "@/archive/paper";
+import { fixtureDraft, fixturePaper } from "@/archive/testdata/fixture-paper";
+import { commit } from "@/archive/text";
 import { PaperView } from "@/components/archive/paper-view";
 import { archiveContent } from "@/content/archive";
 
@@ -13,7 +14,7 @@ const markup = (text: string) => renderToStaticMarkup(createElement(Fragment, nu
 const contributions = fixturePaper.contributions as Contributions;
 
 const draftHtml = renderToStaticMarkup(
-  createElement(PaperView, { paper: { ...fixturePaper, status: "draft" }, siteUrl: "https://stonechess.com" }),
+  createElement(PaperView, { paper: fixtureDraft, siteUrl: "https://stonechess.com" }),
 );
 
 describe("PaperView", () => {
@@ -23,6 +24,13 @@ describe("PaperView", () => {
     expect(draftHtml.indexOf(">Draft</span>")).toBeGreaterThan(title);
     expect(draftHtml.indexOf(notice)).toBeGreaterThan(draftHtml.indexOf(`id="${pageIds.abstract}"`));
     expect(draftHtml.indexOf(notice)).toBeLessThan(draftHtml.indexOf(markup(copy.contributions)));
+  });
+
+  test("dates a draft from its first draft, and a published paper from its publication", () => {
+    expect(draftHtml).toContain("First drafted 2026-12-28, updated 2026-12-29");
+    expect(draftHtml).not.toContain("First published");
+    expect(html).toContain("First published 2026-12-29, updated 2026-12-29");
+    expect(html).not.toContain("First drafted");
   });
 
   test("shows no draft label or notice on a paper that is not a draft", () => {
@@ -51,6 +59,27 @@ describe("PaperView", () => {
   test("writes maths as MathML", () => {
     expect(html).toContain("<math");
     expect(html).toContain('<math display="block"');
+  });
+
+  test("draws an example board with its pieces, name and side to move", () => {
+    const boards: Block = {
+      kind: "boards",
+      note: ["Drawn for clarity."],
+      boards: [{ name: "Lone kings", fen: "4k3/8/8/8/8/8/8/4K3 b - - 0 1", text: ["Only kings."] }],
+    };
+    const paper = { ...fixturePaper, appendices: [{ id: "boards", title: "Boards", blocks: [boards] }] };
+    const drawn = renderToStaticMarkup(createElement(PaperView, { paper, siteUrl: "https://stonechess.com" }));
+    expect(drawn).toContain('aria-label="Example of Lone kings, Black to move"');
+    expect(drawn).toContain('<piece class="black king" style="left:50%;top:0%"></piece>');
+    expect(drawn).toContain('<piece class="white king" style="left:50%;top:87.5%"></piece>');
+    expect(drawn).toContain("Drawn for clarity.");
+  });
+
+  test("links a commit to the engine repository, and shows it as code", () => {
+    const paper = { ...fixturePaper, abstract: ["Built at ", commit("33ea413"), "."] };
+    expect(renderToStaticMarkup(createElement(PaperView, { paper, siteUrl: "https://stonechess.com" }))).toMatch(
+      /<a [^>]*href="https:\/\/github\.com\/SuzerainY\/stone-chess-go\/commit\/33ea413"[^>]*><code[^>]*>33ea413<\/code><\/a>/,
+    );
   });
 
   test("links a citation to its numbered reference", () => {
