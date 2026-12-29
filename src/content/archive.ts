@@ -65,8 +65,8 @@ export const archiveContent: ArchiveContent = {
   title: "Archive",
   description: "Papers and notes on how Stone Chess is built and tested, with the data behind every figure.",
   intro:
-    "Papers and notes on how Stone is built and tested. Each page is updated as results arrive, whichever way they go, " +
-    "and every figure links to its data, the code that made it and the hashes of its inputs.",
+    "Drafted and Published White Papers by the Stone team. These include experiments and results on search and evaluation, " +
+    "NNUE training, position types, and more.",
   feed: { label: "Atom feed", href: "/archive/feed.xml" },
   author: "Stone Chess",
   kindLabels: { note: "Research note", paper: "Paper" },
