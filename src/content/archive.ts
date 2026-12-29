@@ -14,6 +14,8 @@ import type { ExternalHref, Link } from "./site";
 
 export type ArchiveContent = {
   readonly link: Link<"/archive">;
+  readonly backLink: Link<"/archive">;
+  readonly contentsLabel: string;
   readonly title: string;
   readonly description: string;
   readonly intro: string;
@@ -76,6 +78,8 @@ const repository = "https://github.com/SuzerainY/stone-chess-web";
 
 export const archiveContent: ArchiveContent = {
   link: { label: "Archive", href: "/archive" },
+  backLink: { label: "Return to Archive", href: "/archive" },
+  contentsLabel: "On this page",
   title: "Archive",
   description: "Papers and notes on how Stone Chess is built and tested, with the data behind every figure.",
   intro:

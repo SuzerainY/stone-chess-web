@@ -2,7 +2,8 @@ import { lichessProfile } from "@/content/lichess";
 
 export type ExternalHref = `https://${string}`;
 export type InPageHref = `#${string}`;
-export type ArchiveHref = "/archive" | `/archive/${string}`;
+export type PaperHref = `/archive/${string}`;
+export type ArchiveHref = "/archive" | PaperHref;
 export type RouteHref = "/" | "/play" | ArchiveHref;
 export type HomeAnchorHref = `/${InPageHref}`;
 export type Href = ExternalHref | InPageHref | RouteHref | HomeAnchorHref;
@@ -60,6 +61,7 @@ export type RoadmapPhase = DonePhase | CurrentPhase | PlannedPhase;
 export type SiteContent = {
   readonly name: string;
   readonly homeLabel: string;
+  readonly navLabel: string;
   readonly url: `https://${string}`;
   readonly tagline: string;
   readonly links: {
@@ -119,6 +121,7 @@ const download: InPageLink = {
 export const site: SiteContent = {
   name: "Stone Chess",
   homeLabel: "Stone Chess home",
+  navLabel: "Site",
   url: "https://stonechess.com",
   tagline:
     "An open source chess engine written from scratch in Go, aiming for the top 100 of the CCRL Blitz and 40/15 lists.",

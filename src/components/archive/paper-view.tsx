@@ -1,6 +1,6 @@
 import { bibtex } from "@/archive/citation";
 import { cellText, formula, isDerived } from "@/archive/derivation";
-import { appendixLetter, labels, referenceNumbers } from "@/archive/labels";
+import { appendixLetter, textContext, type TextContext } from "@/archive/labels";
 import {
   evidencePath,
   paperPath,
@@ -21,8 +21,10 @@ import {
 import { BibtexCopy } from "@/components/archive/bibtex-copy";
 import { ChartView } from "@/components/archive/chart-view";
 import { MathView } from "@/components/archive/math-view";
-import { PaperTextView, referenceAnchor, type TextContext } from "@/components/archive/paper-text";
-import { ShareMenu, type SharePdf } from "@/components/archive/share-menu";
+import { PaperAbstract } from "@/components/archive/paper-abstract";
+import { PaperShare } from "@/components/archive/paper-share";
+import { PaperTextView, referenceAnchor } from "@/components/archive/paper-text";
+import type { SharePdf } from "@/components/archive/share-menu";
 import { SiteLink } from "@/components/site-link";
 import { sideToMove, StaticBoard } from "@/components/static-board";
 import { Badge } from "@/components/ui/badge";
@@ -297,41 +299,21 @@ function StatusBadge({ paper }: { paper: Paper }) {
   );
 }
 
-function StatusNotice({ paper }: { paper: Paper }) {
-  const notice = archiveContent.statusNotices[paper.status];
-  return notice === undefined ? null : (
-    <p role="note" className="mt-3 font-medium">
-      {notice}
-    </p>
-  );
-}
+type HeadingProps = { readonly paper: Paper; readonly url: string; readonly pdf: SharePdf | undefined };
 
-type ShareProps = { readonly paper: Paper; readonly url: string; readonly pdf: SharePdf | undefined };
-
-function Share({ paper, url, pdf }: ShareProps) {
-  const labels = {
-    share: copy.share,
-    copyLink: copy.copyLink,
-    downloadPdf: copy.downloadPdf,
-    copied: copy.linkCopied(paper.authors ?? archiveContent.author, paper.license),
-    notCopied: copy.linkNotCopied(url),
-  };
-  return <ShareMenu url={url} pdf={pdf} labels={labels} />;
-}
-
-function PaperHeading({ paper, url, pdf }: ShareProps) {
+function PaperHeading({ paper, url, pdf }: HeadingProps) {
   return (
     <>
-      <p className="text-sm font-medium text-muted-foreground">
-        {archiveContent.kindLabels[paper.kind]} · {archiveContent.statusLabels[paper.status]}
-      </p>
-      <div className="mt-2 flex flex-wrap items-center gap-3">
-        <h1 className="text-3xl font-semibold tracking-tight text-balance">{paper.title}</h1>
+      <p className="flex items-center gap-2 text-sm font-medium text-muted-foreground">
+        {archiveContent.kindLabels[paper.kind]}
         <StatusBadge paper={paper} />
-      </div>
+      </p>
+      <h1 className="mt-2 text-3xl font-semibold tracking-tight">{paper.title}</h1>
       <Byline paper={paper} />
       <p className="mt-1 hidden text-sm text-muted-foreground print:block">{copy.onlineAt(url)}</p>
-      <Share paper={paper} url={url} pdf={pdf} />
+      <div className="mt-4 flex flex-wrap items-center gap-2 print:hidden">
+        <PaperShare paper={paper} url={url} pdf={pdf} />
+      </div>
     </>
   );
 }
@@ -339,32 +321,15 @@ function PaperHeading({ paper, url, pdf }: ShareProps) {
 type PaperViewProps = { readonly paper: Paper; readonly siteUrl: string; readonly pdf: SharePdf | undefined };
 
 export function PaperView({ paper, siteUrl, pdf }: PaperViewProps) {
-  const context: TextContext = { labels: labels(paper), citations: referenceNumbers(paper) };
+  const context = textContext(paper, "");
   return (
-    <article className="max-w-3xl print:max-w-none">
+    <article className="max-w-3xl min-w-0 print:max-w-none">
       <PaperHeading paper={paper} url={`${siteUrl}${paperPath(paper)}`} pdf={pdf} />
       <section aria-labelledby={pageIds.abstract} className="mt-8 rounded-xl border bg-muted/40 p-6">
         <h2 id={pageIds.abstract} className="font-semibold tracking-tight">
           {copy.abstract}
         </h2>
-        <StatusNotice paper={paper} />
-        <p className="mt-3 leading-7">
-          <PaperTextView text={paper.abstract} context={context} />
-        </p>
-        {paper.findings.length === 0 ? null : (
-          <ol className="mt-4 list-decimal space-y-2 pl-6 leading-7">
-            {paper.findings.map((finding, index) => (
-              <li key={index}>
-                <PaperTextView text={finding} context={context} />
-              </li>
-            ))}
-          </ol>
-        )}
-        {paper.outlook === undefined ? null : (
-          <p className="mt-4 leading-7">
-            <PaperTextView text={paper.outlook} context={context} />
-          </p>
-        )}
+        <PaperAbstract paper={paper} context={context} />
       </section>
       {paper.sections.map((section, index) => (
         <SectionView key={section.id} section={section} heading={`${index + 1}.`} paper={paper} context={context} />

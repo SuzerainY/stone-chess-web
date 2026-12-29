@@ -18,10 +18,11 @@ const draftHtml = renderToStaticMarkup(
 );
 
 describe("PaperView", () => {
-  test("labels a draft beside its title and opens its summary with the draft notice", () => {
+  test("labels a draft above its title and opens its summary with the draft notice", () => {
     const notice = markup(archiveContent.statusNotices.draft ?? "");
-    const title = draftHtml.indexOf("</h1>");
-    expect(draftHtml.indexOf(">Draft</span>")).toBeGreaterThan(title);
+    const label = draftHtml.indexOf(">Draft</span>");
+    expect(label).toBeGreaterThan(-1);
+    expect(label).toBeLessThan(draftHtml.indexOf("<h1"));
     expect(draftHtml.indexOf(notice)).toBeGreaterThan(draftHtml.indexOf(`id="${pageIds.abstract}"`));
     expect(draftHtml.indexOf(notice)).toBeLessThan(draftHtml.indexOf(markup(copy.contributions)));
   });
@@ -46,11 +47,11 @@ describe("PaperView", () => {
   );
 
   test("offers a Share menu by the byline, kept out of print, with the page's own address for print", () => {
-    expect(html).toContain(`>${copy.share}</button>`);
-    expect(html).toContain('<div class="mt-4 print:hidden">');
+    expect(html).toContain(`${copy.share}</button>`);
+    expect(html).toContain('<div class="mt-4 flex flex-wrap items-center gap-2 print:hidden">');
     expect(html).toContain('aria-haspopup="menu"');
     expect(html).toContain(markup(copy.onlineAt("https://stonechess.com/archive/label-depth-fixture")));
-    expect(html.indexOf(`>${copy.share}</button>`)).toBeLessThan(html.indexOf(`id="${pageIds.abstract}"`));
+    expect(html.indexOf(`${copy.share}</button>`)).toBeLessThan(html.indexOf(`id="${pageIds.abstract}"`));
   });
 
   test("numbers figures and tables apart, and titles each chart for screen readers", () => {

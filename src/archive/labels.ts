@@ -1,3 +1,5 @@
+import type { PaperHref } from "@/content/site";
+
 import { allSections, type Paper } from "./paper";
 
 export type Labels = ReadonlyMap<string, string>;
@@ -29,4 +31,14 @@ export function labels(paper: Paper): Labels {
 
 export function referenceNumbers(paper: Paper): ReadonlyMap<string, number> {
   return new Map(paper.references.map((reference, index) => [reference.id, index + 1]));
+}
+
+export type TextContext = {
+  readonly labels: Labels;
+  readonly citations: ReadonlyMap<string, number>;
+  readonly page: PaperHref | "";
+};
+
+export function textContext(paper: Paper, page: TextContext["page"]): TextContext {
+  return { labels: labels(paper), citations: referenceNumbers(paper), page };
 }

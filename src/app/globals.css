@@ -119,9 +119,6 @@
   h3 {
     break-after: avoid;
   }
-  code {
-    overflow-wrap: anywhere;
-  }
   .cg-wrap {
     -webkit-print-color-adjust: exact;
     print-color-adjust: exact;

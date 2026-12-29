@@ -1,42 +1,52 @@
-import { plainText } from "@/archive/citation";
+import { textContext } from "@/archive/labels";
 import { paperPath, versionNumber, type Paper } from "@/archive/paper";
+import { ExpandableAbstract } from "@/components/archive/expandable-abstract";
+import { PaperAbstract } from "@/components/archive/paper-abstract";
+import { PaperShare } from "@/components/archive/paper-share";
+import type { SharePdf } from "@/components/archive/share-menu";
 import { SiteLink } from "@/components/site-link";
 import { Badge } from "@/components/ui/badge";
-import { Card, CardAction, CardContent, CardDescription, CardHeader } from "@/components/ui/card";
+import { Card, CardContent } from "@/components/ui/card";
 import { archiveContent } from "@/content/archive";
 
 const copy = archiveContent.labels;
 
-function Entry({ paper }: { paper: Paper }) {
+export type ArchiveEntry = { readonly paper: Paper; readonly pdf: SharePdf | undefined };
+
+type EntryProps = { readonly entry: ArchiveEntry; readonly siteUrl: string };
+
+function Entry({ entry: { paper, pdf }, siteUrl }: EntryProps) {
+  const path = paperPath(paper);
+  const details = [archiveContent.kindLabels[paper.kind], copy.version(versionNumber(paper)), archiveContent.dateline(paper)];
   return (
     <li>
-      <Card className="relative transition-shadow hover:ring-foreground/30">
-        <CardHeader>
-          <CardDescription>
-            {archiveContent.kindLabels[paper.kind]} · {copy.version(versionNumber(paper))}
-          </CardDescription>
-          <h2 className="font-heading text-lg leading-snug font-semibold tracking-tight">
-            <SiteLink
-              href={paperPath(paper)}
-              className="underline-offset-4 after:absolute after:inset-0 after:rounded-xl hover:underline focus-visible:outline-none focus-visible:after:ring-3 focus-visible:after:ring-ring/50"
-            >
-              {paper.title}
-            </SiteLink>
-          </h2>
-          <CardAction>
-            <Badge variant="secondary">{archiveContent.statusLabels[paper.status]}</Badge>
-          </CardAction>
-        </CardHeader>
+      <Card size="sm">
         <CardContent>
-          <p className="line-clamp-3 leading-6">{plainText(paper.abstract)}</p>
-          <p className="mt-3 text-muted-foreground">{archiveContent.dateline(paper)}</p>
+          <div className="flex items-start justify-between gap-3">
+            <h2 className="font-heading text-lg leading-snug font-semibold tracking-tight">
+              <SiteLink href={path} className="underline-offset-4 hover:underline">
+                {paper.title}
+              </SiteLink>
+            </h2>
+            <Badge variant="secondary">{archiveContent.statusLabels[paper.status]}</Badge>
+          </div>
+          <p className="mt-1 mb-3 text-muted-foreground">{details.join(" · ")}</p>
+          <ExpandableAbstract
+            label={copy.abstract}
+            paperTitle={paper.title}
+            actions={<PaperShare paper={paper} url={`${siteUrl}${path}`} pdf={pdf} />}
+          >
+            <PaperAbstract paper={paper} context={textContext(paper, path)} />
+          </ExpandableAbstract>
         </CardContent>
       </Card>
     </li>
   );
 }
 
-export function ArchiveIndex({ papers }: { papers: readonly Paper[] }) {
+type ArchiveIndexProps = { readonly entries: readonly ArchiveEntry[]; readonly siteUrl: string };
+
+export function ArchiveIndex({ entries, siteUrl }: ArchiveIndexProps) {
   return (
     <>
       <h1 className="text-3xl font-semibold tracking-tight">{archiveContent.title}</h1>
@@ -46,9 +56,9 @@ export function ArchiveIndex({ papers }: { papers: readonly Paper[] }) {
           {archiveContent.feed.label}
         </SiteLink>
       </p>
-      <ul className="mt-8 flex flex-col gap-4">
-        {papers.map((paper) => (
-          <Entry key={paper.slug} paper={paper} />
+      <ul className="mt-8 flex flex-col gap-3">
+        {entries.map((entry) => (
+          <Entry key={entry.paper.slug} entry={entry} siteUrl={siteUrl} />
         ))}
       </ul>
     </>

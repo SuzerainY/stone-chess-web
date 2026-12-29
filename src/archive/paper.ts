@@ -1,4 +1,4 @@
-import type { ArchiveHref, ExternalHref, InlineCode, Link } from "@/content/site";
+import type { ArchiveHref, PaperHref, ExternalHref, InlineCode, Link } from "@/content/site";
 
 import type { MathNode } from "./math";
 import type { EvidenceLicence } from "./provenance";
@@ -236,7 +236,7 @@ export function versionNumber(paper: Paper): number {
   return paper.versions.length;
 }
 
-export function paperPath(paper: Paper): ArchiveHref {
+export function paperPath(paper: Paper): PaperHref {
   return `/archive/${paper.slug}`;
 }
 
