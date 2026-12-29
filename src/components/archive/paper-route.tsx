@@ -43,13 +43,13 @@ export function PaperRoute({ slug }: { slug: string }) {
       <SiteHeader current="/archive" />
       <main className="mx-auto w-full max-w-5xl flex-1 px-6 pt-10 pb-16 print:max-w-none print:p-0">
         <BackToArchive link={archiveContent.backLink} className="mb-6 inline-flex lg:hidden print:hidden" />
-        <div className="lg:grid lg:grid-cols-[minmax(0,1fr)_13rem] lg:items-start lg:gap-12 print:block">
-          <PaperView paper={paper} siteUrl={site.url} pdf={pdf} />
+        <div className="lg:grid lg:grid-cols-[13rem_minmax(0,1fr)] lg:items-start lg:gap-12 print:block">
           <PaperContents
             entries={contents(paper, archiveContent.labels)}
             label={archiveContent.contentsLabel}
             back={archiveContent.backLink}
           />
+          <PaperView paper={paper} siteUrl={site.url} pdf={pdf} />
         </div>
       </main>
       <SiteFooter links={archiveFooterLinks} />
