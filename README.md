@@ -42,7 +42,7 @@ Pull requests merge into `main`, which deploys nothing, so several changes go li
 
 ## Publishing work
 
-Papers live at `/archive`. Each one is a typed TypeScript file, not markdown, so the tests can check its figures against the data behind them.
+Papers live at `/archive`. Each one is a typed TypeScript file, not markdown, so the tests can check its figures against the data behind them. How a paper is written, and what evidence it needs, is in [docs/white-papers.md](docs/white-papers.md).
 
 | Part | Where |
 |---|---|
@@ -265,7 +265,7 @@ Bench equality across the native AVX2, wasm SIMD and wasm scalar builds is part 
 | `scripts/archive/` | The script that prints a paper's PDF with a headless Chrome or Edge |
 | `archive-pdf/` | Each paper's printed PDF and the manifest that ties it to the paper's content |
 | `scripts/release/` | The release checks, run by `vite-node` with the site's own code; their tests, and the position sets and baselines in `data/` |
-| `docs/` | Design documents, such as the Play and Analyze spec |
+| `docs/` | Design documents, such as the Play and Analyze spec, and the white paper conventions |
 | `src/assets/` | The logo used in the header and hero |
 
 ## Licence
