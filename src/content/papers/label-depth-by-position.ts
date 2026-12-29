@@ -1,6 +1,7 @@
 import { fn, frac, mi, mn, mo, row, sup } from "@/archive/math";
-import type { Bar, EvidenceRef, Paper, Section } from "@/archive/paper";
+import type { Bar, EvidenceRef, ExampleBoard, Paper, PaperText, Section } from "@/archive/paper";
 import type { EvidenceLicence } from "@/archive/provenance";
+import type { Link } from "@/content/site";
 import { cite, code, commit, math, pullRequest, quoting, release, see, strong, text } from "@/archive/text";
 
 const gainByType: EvidenceRef = { set: "gain-by-type", file: "gain-by-type.txt" };
@@ -10,6 +11,7 @@ const report: EvidenceRef = { set: "trial", file: "report.txt" };
 const seeds: EvidenceRef = { set: "seeds", file: "node-limit-seeds.txt" };
 const relabel: EvidenceRef = { set: "relabel", file: "summary.txt" };
 const totals: EvidenceRef = { set: "trial-totals", file: "trial-totals.txt" };
+const examples: EvidenceRef = { set: "example-positions", file: "example-positions.txt" };
 
 const byType = quoting(gainByType);
 const byScale = quoting(concentration);
@@ -18,6 +20,22 @@ const byTrial = quoting(report);
 const bySeeds = quoting(seeds);
 const byRelabel = quoting(relabel);
 const byTotals = quoting(totals);
+const byExamples = quoting(examples);
+
+type StoneScore = readonly [centipawns: string, winChance: string];
+
+const stoneScore = ([centipawns, winChance]: StoneScore): PaperText =>
+  text`${byExamples(`${centipawns} cp`)} (${byExamples(`${winChance}%`)})`;
+
+const drawn = (number: number, fen: string, fiveThousand: StoneScore, twentyThousand: StoneScore, result: string): ExampleBoard => ({
+  name: `Example ${number}`,
+  fen,
+  scores: [
+    { search: "5,000 nodes", score: stoneScore(fiveThousand) },
+    { search: "20,000 nodes", score: stoneScore(twentyThousand) },
+  ],
+  text: [result],
+});
 
 const openLicence: EvidenceLicence = { data: "CC0-1.0", code: "MIT" };
 
@@ -280,6 +298,36 @@ const concentrationSection: Section = {
       text: text`Sort the positions by how far the win chance moved between the two labels. The most-changed 5% moved by at least ${byScale("8.0 points")}, 10% by ${byScale("5.6 points")}, 20% by ${byScale("3.4 points")}, 30% by ${byScale("2.3 points")}, and half by about 1.0 point. ${see("concentration-table")} and ${see("concentration-figure")} give the share of the gain they hold.`,
     },
     {
+      kind: "paragraph",
+      text: text`Here is one such position from Stone's own games, drawn at random (${see("example-rule")}), and the position one ply later. It is among the 10% whose labels changed most, and also among the 10% whose win chance swung most on the next ply. At 5,000 nodes, Stone gave White a ${byExamples("46.7%")} win chance; at 20,000 nodes, ${byExamples("35.3%")}. One ply later, a 5,000-node search already gave ${byExamples("39.0%")}, most of the way to the deeper score.`,
+    },
+    {
+      kind: "boards",
+      note: text`Example 1, before and after Black's move. Scores are in centipawns from White's view, with White's win chance in parentheses. The highlighted squares show the move. The game was drawn.`,
+      boards: [
+        {
+          name: "The position",
+          fen: "rn2kb1r/pp3p1p/2pp1npP/3Pp1B1/P5b1/2NB2N1/1PP3P1/R3K2R b KQkq - 2 15",
+          scores: [
+            { search: "Stone at 5,000 nodes", score: stoneScore(["-19", "46.7"]) },
+            { search: "Stone at 20,000 nodes", score: stoneScore(["-88", "35.3"]) },
+          ],
+          text: text`The deeper search moved White's win chance by about 11 points.`,
+        },
+        {
+          name: "One ply later",
+          fen: "rn2k2r/pp2bp1p/2pp1npP/3Pp1B1/P5b1/2NB2N1/1PP3P1/R3K2R w KQkq - 3 16",
+          lastMove: ["f8", "e7"],
+          scores: [{ search: "Stone at 5,000 nodes", score: stoneScore(["-65", "39.0"]) }],
+          text: text`After 15...Be7, the win chance has swung ${byExamples("7.8 percentage points")} (from unrounded values). The game's own search had already made this score, so the sign costs nothing extra.`,
+        },
+      ],
+    },
+    {
+      kind: "paragraph",
+      text: text`One position shows what the swing looks like. It does not show that the swing predicts the gain; ${see("trial")} measures that.`,
+    },
+    {
       kind: "table",
       id: "concentration-table",
       caption: text`The share of the total gain held by the most-changed positions, measured and as the null model predicts.`,
@@ -317,6 +365,26 @@ const concentrationSection: Section = {
     {
       kind: "paragraph",
       text: text`What the data supports is therefore narrow. ${strong("A few positions' labels change a lot, and those few carry most of the gain.")} Sorting by the size of the change makes concentration close to automatic, so this is not evidence of a special kind of position. It is also a ceiling: which positions change is known only after the deep search. ${see("trial")} asks whether the change can be predicted. Whether it follows chess types is next (${see("next")}).`,
+    },
+    {
+      kind: "boards",
+      note: text`The first four positions drawn from the 10% whose labels changed most. Scores are in centipawns from White's view, with White's win chance in parentheses.`,
+      boards: [
+        drawn(1, "rn2kb1r/pp3p1p/2pp1npP/3Pp1B1/P5b1/2NB2N1/1PP3P1/R3K2R b KQkq - 2 15", ["-19", "46.7"], ["-88", "35.3"], "The game was drawn."),
+        drawn(2, "2kr4/1p1b1pbN/p1n1p2n/6P1/2PpP2p/P2P4/1P2B1P1/R4R1K b - - 0 19", ["+68", "61.5"], ["+127", "70.6"], "The game was drawn."),
+        drawn(3, "r1b1qknr/ppp3b1/3p4/1B2np1p/8/2N1P2Q/PPP2PPP/R1B2RK1 b - - 0 16", ["-134", "28.4"], ["-177", "22.8"], "The game was drawn."),
+        drawn(4, "r1bq1rk1/1pp2pb1/5n1p/p2pn3/P7/1Q2PPPN/1PPN3P/R1B1KB1R w KQ - 0 13", ["-74", "37.5"], ["-33", "44.3"], "Black won the game."),
+      ],
+    },
+    {
+      kind: "boards",
+      note: text`The first four positions drawn from the other 90%, shown the same way. The draw's rule and all 48 positions are in ${see("example-rule")}.`,
+      boards: [
+        drawn(25, "1r3r1k/p5pp/3q1p2/1Npp4/P3p1Q1/3nP1P1/1P1N1PKP/6R1 b - - 3 26", ["-415", "5.4"], ["-444", "4.5"], "Black won the game."),
+        drawn(26, "8/2p2p1k/1p2n3/1P5p/3rPr1P/4QBK1/8/8 w - - 4 57", ["-120", "30.4"], ["-117", "30.9"], "Black won the game."),
+        drawn(27, "1rb1kbnr/p1pp1ppp/4pq2/1p6/2PPPB2/5nPP/PP2NK2/RN1Q1B1R b k - 3 9", ["-115", "31.2"], ["-116", "31.0"], "Black won the game."),
+        drawn(28, "1k6/1p3p1p/3r1p1P/pPbNp3/2P1P1b1/5N2/2P3P1/1K2R3 b - - 1 31", ["-7", "48.8"], ["-5", "49.1"], "Black won the game."),
+      ],
     },
     {
       kind: "paragraph",
@@ -511,7 +579,7 @@ const trial: Section = {
     },
     {
       kind: "paragraph",
-      text: text`${strong("What it shows.")} A cheap signal does predict much of the gain. Picking 10% of positions by win-chance next-ply swing captures ${byTrial("47.9%")} of the gain, against ${byTrial("9.6%")} for random picks and a ceiling of ${byTrial("61.5%")}. That signal is how far the win chance moves from this position's 5,000-node score to the next ply's 5,000-node score in the same game. Our engine searches every move of its own games and stores the score, so the next position's score is already there and the signal costs no extra search. 734 of the 2,041,949 positions had no next score.`,
+      text: text`${strong("What it shows.")} A cheap signal does predict much of the gain. Picking 10% of positions by win-chance next-ply swing captures ${byTrial("47.9%")} of the gain, against ${byTrial("9.6%")} for random picks and a ceiling of ${byTrial("61.5%")}. That signal is how far the win chance moves from this position's 5,000-node score to the next ply's 5,000-node score in the same game. Our engine searches every move of its own games and stores the score, so the next position's score is already there and the signal costs no extra search. 734 of the 2,041,949 positions had no next score. The two boards near the start of ${see("concentration")} show one such swing.`,
     },
     {
       kind: "paragraph",
@@ -715,13 +783,17 @@ const whatDidntWork: Section = {
   ],
 };
 
+const examplesFolder = "/archive/label-depth-by-position/evidence/example-positions";
+const examplesAsText: Link = { label: "text", href: `${examplesFolder}/example-positions.txt` };
+const examplesAsTable: Link = { label: "a table", href: `${examplesFolder}/example-positions.tsv` };
+
 const exampleRule: Section = {
   id: "example-rule",
   title: "Rule for example positions",
   blocks: [
     {
       kind: "paragraph",
-      text: text`Fixed 28 December 2026, before the trial's output existed. Times are those of the engine session's hashed copies, UTC−6. This draft does not show the positions yet.`,
+      text: text`Fixed 28 December 2026, before the trial's output existed. Times are those of the engine session's hashed copies, UTC−6.`,
     },
     {
       kind: "paragraph",
@@ -756,6 +828,14 @@ const exampleRule: Section = {
     {
       kind: "paragraph",
       text: text`${strong("Use in the paper.")} All 48 positions are published in draw order. The body shows the first 4 of each group, in draw order, not a hand-picked set. A position may be discussed in words, but it may not be replaced. The type definitions are not tuned on these positions. The tagger's blind check uses a separate draw with its own seed string.`,
+    },
+    {
+      kind: "paragraph",
+      text: text`${strong("The pair one ply apart.")} ${see("concentration")} also shows one of these positions beside the position one ply later. Its rule was added on 28 December 2026, after the trial, by the paper's session, before that session had seen any of the 48. It takes the first position in the top group, in draw order, that is also in half B's top 10% by win-chance next-ply swing; if there were none, the first such position in the rest group. That is Example 1, the first position drawn.`,
+    },
+    {
+      kind: "paragraph",
+      text: text`${strong("The 48 positions")} are published in draw order, with the move played, the next position and every score from White's view, as ${examplesAsText} and as ${examplesAsTable}. Examples 1 to 24 are the top group, and 25 to 48 the rest group.`,
     },
     {
       kind: "paragraph",
@@ -871,6 +951,7 @@ export const labelDepthByPosition: Paper = {
     { set: "seeds", licence: openLicence },
     { set: "relabel", licence: openLicence },
     { set: "trial-totals", licence: openLicence },
+    { set: "example-positions", licence: openLicence },
   ],
   references: [
     {

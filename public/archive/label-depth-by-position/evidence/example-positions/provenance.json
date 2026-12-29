@@ -1,0 +1,92 @@
+{
+  "producedBy": "Stone Chess engine session: the label-depth trial's 48 example positions, with the next ply and White's view",
+  "commits": [
+    {
+      "label": "trial tool, with the program added",
+      "sha": "fad12e5212c726d1d5970b82ecc926845032a9d8"
+    }
+  ],
+  "command": "training example-positions -examples examples.tsv -signals signals.tsv -relabelled relabel-20k -out example-positions games-50m; python example_positions_check.py example-positions.tsv example-positions.txt signals.tsv",
+  "licence": {
+    "data": "CC0-1.0",
+    "code": "MIT"
+  },
+  "programs": [
+    {
+      "file": "example-positions.go.txt",
+      "sha256": "9529d7b963143c0a2630031ee9f52711b9efda873406f5e713c10006a6dd96a2"
+    },
+    {
+      "file": "example-positions-main.diff.txt",
+      "sha256": "33da0be09c8f5cf256c41b499a363bc78474005c36be43542ae47ebf37a59597"
+    },
+    {
+      "file": "example_positions_check.py",
+      "sha256": "69b4d6ba321edd50a605e4ad5152bdbe026f4eb77afc3db8a20cc161c526d6c4"
+    }
+  ],
+  "inputs": [
+    {
+      "name": "examples.tsv",
+      "bytes": 9576,
+      "sha256": "8f76afbc1594694724077c71a7f880581d9d872161d6d61335a1ca4e6e2d4038"
+    },
+    {
+      "name": "signals.tsv",
+      "bytes": 163591610,
+      "sha256": "081d221d25b873ecbc7cf7ac4866b6980dd024d307c75dba7ea11756ff5b62ec"
+    },
+    {
+      "name": "report.txt",
+      "bytes": 6578,
+      "sha256": "513e12dc792fd63b148deb27952ae18166168be1617b5ca6b5437d9320c9276f"
+    },
+    {
+      "name": "train.bin",
+      "bytes": 1567536320,
+      "sha256": "82ae9dd05109c38b3e99a95d623748425b175810ce3e8e2077f5d9870d9a68ce"
+    },
+    {
+      "name": "train-relabelled.bin",
+      "bytes": 1567536320,
+      "sha256": "d7c68d85e060997f1340875f39d43d22f6b081d378169e1ab7ce737154374ca3"
+    },
+    {
+      "name": "summary.txt",
+      "bytes": 2751,
+      "sha256": "3333c2af028c2310bedcb35c336a23c2574b4aa4986a0fe548d02fe84c81309d"
+    },
+    {
+      "name": "header.txt",
+      "bytes": 267,
+      "sha256": "6d686ad8a0189b4bd73b0755db4f32e677869a933b8fe2207cea28b08ccde64f"
+    },
+    {
+      "name": "SHA256SUMS",
+      "bytes": 146621,
+      "sha256": "4a975da0283388fe7c7b3cef93f223da78fa5baac8fec82a4a33ad3cf82a6fa6"
+    }
+  ],
+  "outputs": [
+    {
+      "file": "example-positions.txt",
+      "sha256": "f317df0cf7ca954789e88bcb81f4db0f4d7627a754b04c442fe28ec5e2782ab1",
+      "date": "2026-12-29"
+    },
+    {
+      "file": "example-positions.tsv",
+      "sha256": "8aced8a158644c2fd87533738abc798662729b479af5e65d7438774464d56029",
+      "date": "2026-12-29"
+    },
+    {
+      "file": "example-positions-check.txt",
+      "sha256": "078691efa5a010a80494c70fed5d2ea20a802eb549a86068fa6bf89e48a72d5a",
+      "date": "2026-12-29"
+    },
+    {
+      "file": "example-positions-provenance.txt",
+      "sha256": "b80f070a0ab18ecd4092e1436c1825c245259568d85995738ff669556e91f342",
+      "date": "2026-12-29"
+    }
+  ]
+}

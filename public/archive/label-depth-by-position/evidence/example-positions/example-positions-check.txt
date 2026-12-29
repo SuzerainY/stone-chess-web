@@ -1,0 +1,4 @@
+rows 48, blocks 48, half B 1019349, top tenth 101935 holds 47.8874% of its gain, examples in it 9
+moves legal and next FENs agree, White views, win chances, swings, top-tenth flags and block figures agree
+flagged next scores 0, no next position 0
+no paths in either file
