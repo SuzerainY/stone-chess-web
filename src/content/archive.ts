@@ -55,6 +55,7 @@ export type ArchiveContent = {
     readonly numbers: string;
     readonly pending: string;
     readonly board: (name: string, sideToMove: string) => string;
+    readonly toMove: (side: string) => string;
     readonly rule: (date: string) => string;
     readonly reference: string;
   };
@@ -135,6 +136,7 @@ export const archiveContent: ArchiveContent = {
     numbers: "The numbers",
     pending: "Result pending",
     board: (name, sideToMove) => `Example of ${name}, ${sideToMove} to move`,
+    toMove: (side) => `${side} to move`,
     rule: (date) => `Rule fixed ${date}, before the result`,
     reference: "Reference",
   },

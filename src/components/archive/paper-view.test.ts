@@ -89,6 +89,28 @@ describe("PaperView", () => {
     expect(drawn).toContain("Drawn for clarity.");
   });
 
+  test("shows a board's last move, whose turn it is and its scores", () => {
+    const boards: Block = {
+      kind: "boards",
+      note: ["One move."],
+      boards: [
+        {
+          name: "King step",
+          fen: "4k3/8/8/8/8/8/4K3/8 b - - 1 1",
+          lastMove: ["e1", "e2"],
+          scores: [{ search: "5,000 nodes", score: ["+0.40"] }],
+          text: ["The king moved."],
+        },
+      ],
+    };
+    const paper = { ...fixturePaper, appendices: [{ id: "boards", title: "Boards", blocks: [boards] }] };
+    const drawn = renderToStaticMarkup(createElement(PaperView, { paper, siteUrl: "https://stonechess.com", pdf: undefined }));
+    expect(drawn).toContain('<square class="last-move" style="left:50%;top:87.5%"></square>');
+    expect(drawn).toContain('<square class="last-move" style="left:50%;top:75%"></square>');
+    expect(drawn).toContain("Black to move</p>");
+    expect(drawn).toMatch(/<dt[^>]*>5,000 nodes<\/dt><dd[^>]*>\+0\.40<\/dd>/);
+  });
+
   test("links a commit to the engine repository, and shows it as code", () => {
     const paper = { ...fixturePaper, abstract: ["Built at ", commit("33ea413"), "."] };
     expect(renderToStaticMarkup(createElement(PaperView, { paper, siteUrl: "https://stonechess.com", pdf: undefined }))).toMatch(

@@ -44,6 +44,24 @@ const question: Section = {
       text: text`Engines already make a similar choice during search. Quiescence search does not trust the score of a position with captures pending: it keeps searching captures, and promotions, until neither side has one worth trying, so the score it returns is that of a quiet position. We look for a sign like that for labels: something cheap to measure in a position that says whether it warrants a deeper search.`,
     },
     {
+      kind: "boards",
+      note: text`Why a search does not stop in the middle of an exchange. The highlighted squares show the last move. Both boards are illustrations, not positions from our data.`,
+      boards: [
+        {
+          name: "A capture pending",
+          fen: "rnbqkbnr/ppp1pppp/8/3P4/8/8/PPPP1PPP/RNBQKBNR b KQkq - 0 2",
+          lastMove: ["e4", "d5"],
+          text: text`After 1.e4 d5 2.exd5, White is a pawn up, but Black is about to take back. A score that counts the extra pawn would mislead, so quiescence search keeps going.`,
+        },
+        {
+          name: "Quiet again",
+          fen: "rnb1kbnr/ppp1pppp/8/3q4/8/8/PPPP1PPP/RNBQKBNR w KQkq - 0 3",
+          lastMove: ["d8", "d5"],
+          text: text`After 2...Qxd5, material is level and White has nothing to capture. The search can stop here and score the position.`,
+        },
+      ],
+    },
+    {
       kind: "paragraph",
       text: text`We split this into claims, from the weakest to the strongest. Each claim is tested only after the one before it holds:`,
     },
@@ -117,6 +135,17 @@ const setup: Section = {
     {
       kind: "paragraph",
       text: text`${strong("Positions.")} Left out: the first 16 plies of each game; positions where the side to move is in check; positions where a capture or promotion was the move played, which was also the 5k search's best move; a halfmove clock of 70 or more; repeated positions and duplicates; mate scores and scores beyond 1,500; dead rook-pawn draws; and any label cut short by its hard limit at either depth. At most 30 positions are taken from each game, at least 2 plies apart. About 1 game in 100 is held out for validation, and a few games with rare imbalances are held out.`,
+    },
+    {
+      kind: "boards",
+      note: text`A dead rook-pawn draw, one of the kinds of position left out. This is an illustration, not a position from our data.`,
+      boards: [
+        {
+          name: "A dead draw",
+          fen: "k7/8/1K6/P7/8/8/8/2B5 w - - 0 1",
+          text: text`White is a bishop and a pawn up, but the bishop cannot control a8, the corner where the pawn would promote, so Black's king cannot be driven out. In positions like this, the engine's score can look winning although the game is a draw.`,
+        },
+      ],
     },
     {
       kind: "paragraph",
@@ -222,6 +251,18 @@ const deeperLabels: Section = {
     {
       kind: "paragraph",
       text: text`The move count in ${see("gain-by-group")} is pseudo-legal: it ignores pins and castling. The trial uses legal moves.`,
+    },
+    {
+      kind: "boards",
+      note: text`How the two counts differ. This is an illustration, not a position from our data.`,
+      boards: [
+        {
+          name: "A pinned knight",
+          fen: "rnbqk2r/pppp1ppp/4pn2/8/1bPP4/2N5/PP2PPPP/R1BQKBNR w KQkq - 2 4",
+          lastMove: ["f8", "b4"],
+          text: text`The bishop on b4 pins the knight on c3 to White's king, so the knight has no legal move. A pseudo-legal count includes its five moves anyway: 32 moves here, against 27 legal ones.`,
+        },
+      ],
     },
     {
       kind: "paragraph",

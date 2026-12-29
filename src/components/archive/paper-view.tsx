@@ -9,6 +9,7 @@ import {
   pageIds,
   type Block,
   type BoardsBlock,
+  type BoardScore,
   type Contributions,
   type DerivedCell,
   type CreditGroup,
@@ -29,6 +30,7 @@ import { SiteLink } from "@/components/site-link";
 import { sideToMove, StaticBoard } from "@/components/static-board";
 import { Badge } from "@/components/ui/badge";
 import { archiveContent } from "@/content/archive";
+import { cn } from "cn"
 
 const copy = archiveContent.labels;
 const quietLink = "text-muted-foreground underline underline-offset-4 hover:text-foreground";
@@ -131,17 +133,40 @@ function PendingView({ block, context }: Omit<BlockProps<PendingBlock>, "paper">
   );
 }
 
+function boardColumns(boards: number): string {
+  if (boards === 1) return "mx-auto max-w-64 grid-cols-1";
+  if (boards === 2) return "mx-auto max-w-xl sm:gap-x-6";
+  return boards === 4 ? "sm:grid-cols-4" : "sm:grid-cols-3 sm:gap-x-6";
+}
+
+function BoardScoresView({ scores, context }: { scores: readonly BoardScore[]; context: TextContext }) {
+  return (
+    <dl className="mt-2 text-left text-sm leading-6">
+      {scores.map((row) => (
+        <div key={row.search}>
+          <dt className="text-muted-foreground">{row.search}</dt>
+          <dd className="font-medium tabular-nums">
+            <PaperTextView text={row.score} context={context} />
+          </dd>
+        </div>
+      ))}
+    </dl>
+  );
+}
+
 function BoardsView({ block, context }: Omit<BlockProps<BoardsBlock>, "paper">) {
   return (
     <figure className="my-8">
       <figcaption className="mb-4 break-after-avoid text-sm leading-6 text-muted-foreground">
         <PaperTextView text={block.note} context={context} />
       </figcaption>
-      <ul className="grid grid-cols-2 gap-x-4 gap-y-6 sm:grid-cols-3 sm:gap-x-6">
+      <ul className={cn("grid grid-cols-2 gap-x-4 gap-y-6", boardColumns(block.boards.length))}>
         {block.boards.map((board) => (
           <li key={board.name} className="break-inside-avoid">
-            <StaticBoard fen={board.fen} label={copy.board(board.name, sideToMove(board.fen))} />
+            <StaticBoard fen={board.fen} lastMove={board.lastMove} label={copy.board(board.name, sideToMove(board.fen))} />
             <h3 className="mt-3 font-medium">{board.name}</h3>
+            <p className="text-left text-sm text-muted-foreground">{copy.toMove(sideToMove(board.fen))}</p>
+            {board.scores && <BoardScoresView scores={board.scores} context={context} />}
             <p className="mt-1 text-left text-sm leading-6 text-muted-foreground">
               <PaperTextView text={board.text} context={context} />
             </p>
