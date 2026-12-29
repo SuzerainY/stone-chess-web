@@ -13,6 +13,11 @@ export const printOptions = {
   generateTaggedPDF: true,
 } as const;
 
+export const styledScript = `(() => {
+  const sheets = [...document.querySelectorAll('link[rel="stylesheet"]')];
+  return sheets.length > 0 && sheets.every((link) => (link.sheet?.cssRules.length ?? 0) > 0);
+})()`;
+
 export function pageDigest(html: string): string | undefined {
   return new RegExp(`<meta name="${paperDigestMeta}" content="([0-9a-f]{64})"`).exec(html)?.[1];
 }

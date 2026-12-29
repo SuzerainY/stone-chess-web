@@ -9,7 +9,7 @@ import { paperPath, type Paper } from "@/archive/paper";
 import { papers } from "@/content/archive";
 import { site } from "@/content/site";
 
-import { browserVariable, defaultBase, devtoolsAddress, isPdf, launchArgs, pageDigest, printOptions, siteLinksScript } from "./print";
+import { browserVariable, defaultBase, devtoolsAddress, isPdf, launchArgs, pageDigest, printOptions, siteLinksScript, styledScript } from "./print";
 
 const usage = `usage: npm run print:paper -- <slug> [--browser <chrome-or-edge>] [--base <url>] (or set ${browserVariable})`;
 
@@ -98,6 +98,10 @@ async function printPage(tools: Devtools, url: string): Promise<Buffer> {
   const loaded = tools.next("Page.loadEventFired");
   await tools.send("Page.navigate", { url }, session);
   await loaded;
+  const styled = await tools.send("Runtime.evaluate", { expression: styledScript, returnByValue: true }, session);
+  if ((styled.result as { readonly value?: unknown } | undefined)?.value !== true) {
+    throw new Error(`${url} loaded without its styles; restart the server after a build`);
+  }
   await tools.send("Runtime.evaluate", { expression: siteLinksScript(site.url), awaitPromise: true }, session);
   const { data } = await tools.send("Page.printToPDF", printOptions, session);
   return Buffer.from(String(data), "base64");
