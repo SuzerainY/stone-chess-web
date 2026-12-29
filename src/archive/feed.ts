@@ -5,6 +5,7 @@ export type FeedHead = {
   readonly siteUrl: string;
   readonly title: string;
   readonly author: string;
+  readonly titled: (paper: Paper) => string;
 };
 
 const xmlEntities: Readonly<Record<string, string>> = {
@@ -30,7 +31,7 @@ function entries(paper: Paper, head: FeedHead): Entry[] {
     date: version.date,
     xml: `  <entry>
     <id>tag:${host},${version.date}:${paperPath(paper)}/v${index + 1}</id>
-    <title>${xmlEscape(`${paper.title}, version ${index + 1}`)}</title>
+    <title>${xmlEscape(`${head.titled(paper)}, version ${index + 1}`)}</title>
     <link href="${xmlEscape(url)}"/>
     <updated>${atTime(version.date)}</updated>
     <summary>${xmlEscape(index === 0 ? plainText(paper.abstract) : version.summary)}</summary>

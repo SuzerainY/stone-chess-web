@@ -2,7 +2,7 @@ import { site } from "@/content/site";
 
 import { pdfFileName, type Paper } from "./paper";
 import { currentPdf, pdfRoot, pdfStore } from "./pdf";
-import { visiblePaper } from "./published";
+import { archivePaper } from "./published";
 
 export function sitePdf(paper: Paper): Buffer | undefined {
   return currentPdf(paper, site.url, pdfStore(pdfRoot()));
@@ -18,7 +18,7 @@ function attachment(paper: Paper, pdf: Buffer): Response {
 }
 
 export function pdfResponse(slug: string): Response {
-  const paper = visiblePaper(slug);
+  const paper = archivePaper(slug);
   const pdf = paper === undefined ? undefined : sitePdf(paper);
   return paper === undefined || pdf === undefined ? new Response(null, { status: 404 }) : attachment(paper, pdf);
 }

@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
-import { notFound } from "next/navigation";
 
-import { visiblePapers } from "@/archive/published";
+import { archivePapers } from "@/archive/published";
 import { ArchiveIndex } from "@/components/archive/archive-index";
 import { archiveFooterLinks } from "@/components/archive/paper-route";
 import { SiteFooter } from "@/components/site-footer";
@@ -16,10 +15,7 @@ export const metadata: Metadata = {
 };
 
 export default function ArchivePage() {
-  const papers = visiblePapers();
-  if (papers.length === 0) {
-    notFound();
-  }
+  const papers = archivePapers();
   return (
     <>
       <SubpageHeader />

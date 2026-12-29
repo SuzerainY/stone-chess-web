@@ -81,9 +81,9 @@ export const archiveContent: ArchiveContent = {
   intro:
     "Drafted and Published White Papers by the Stone team. These include experiments and results on search and evaluation, " +
     "NNUE training, position types, and more.",
-  feed: { label: "Atom feed", href: "/archive/feed.xml" },
+  feed: { label: "Follow new papers (RSS)", href: "/archive/feed.xml" },
   author: "Stone Chess",
-  kindLabels: { note: "Research note", paper: "Paper" },
+  kindLabels: { note: "White paper", paper: "Paper" },
   statusLabels,
   statusNotices,
   markedTitle: (paper) =>
