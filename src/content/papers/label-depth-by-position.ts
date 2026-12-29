@@ -123,7 +123,7 @@ const history: Section = {
     },
     {
       kind: "paragraph",
-      text: text`The idea is not new (${see("earlier-work")}). This work may add a measurement on one engine's data, rules fixed before each test, and matches between nets; published definitions of the types are to follow (${see("next")}).`,
+      text: text`The idea is not new (${see("earlier-work")}). This work may add a measurement on one engine's data, rules fixed before each test, matches between nets, and published definitions of the position types (${see("next")}).`,
     },
   ],
 };
@@ -605,11 +605,11 @@ const next: Section = {
   blocks: [
     {
       kind: "paragraph",
-      text: text`${strong("Position types (C4).")} The owner has approved a draft list of position types, and its wording and rules are still being checked. The list will be frozen as version 1.0.0 before any gain or error by type is looked at; none has been so far. The paper's results by type will use only that version, quoted with its fingerprint, the data set and the sample.`,
+      text: text`${strong("Position types (C4).")} The list of position types was frozen as version 1.0.0 on 29 December 2026. Our register shows no look at gain or error by type before then. But the gains by number of men, by move count and by size of score (${see("deeper-labels")}) had been seen before the types were written, and some types, such as few-moves (12 legal moves or fewer), overlap those groups. For those types, the result is partly known already. The list gives each of its 41 types a rule that a program can check from the pieces and the side to move alone ${cite("stone-position-types")}. The paper's results by type will use only that version, quoted with its fingerprint, the data set and the sample.`,
     },
     {
       kind: "boards",
-      note: text`Six examples of the position types we will test, from draft 0.3.0 of the list; the wording may still change. They are examples only, picked because they are easy to recognize, and each position was constructed to illustrate its type rather than taken from our data. We have not yet measured which types gain most from a deeper label. A later version of this paper will report that.`,
+      note: text`Six examples of the position types we will test, in the words of version 1.0.0 of the list. They are examples only, picked because they are easy to recognize, and each position was constructed to illustrate its type rather than taken from our data. We have not yet measured which types gain most from a deeper label. A later version of this paper will report that.`,
       boards: [
         {
           name: "Opposite bishops",
@@ -757,6 +757,7 @@ const reproducibility: Section = {
         text`the trial: commit ${commit("e5559258035d281607539f7942fcb75f693e41ee", "e555925")}, built on ${commit("2dfc94897667b84b4d65a2eaf8a0684471088f64", "2dfc948")} (09:45:14). The program's SHA-256 (${code("training-trial.exe")}) is ${code("626e2637843fd7cfd287965f2f47cd9bf71d8e538eee36aa1c87ec970cdb4386")}. Its full hash list, which includes the record of ${see("example-rule")}, was fixed at 11:01:21, before any output existed. An earlier list is kept, and the signal-choosing and judging files have not changed since it;`,
         text`looks before a result: the only ones so far are the engine session's two single-match results seen during the 12-seed run (${see("matches")});`,
         text`looks after a result: one exploratory look on half A after the trial, at mixing the next ply's score into the label. It is not evidence, and it stays out of the findings;`,
+        text`the position types: version 1.0.0, frozen on 29 December 2026 at ${commit("c7f6fc22c7610a50bbe63bad12a34a37bf82070f", "c7f6fc2")} (${pullRequest(320)}), before any gain or error was measured by type (${see("deeper-labels")} gives what had been seen by number of men, move count and size of score). Its fingerprint is ${code("c0b347b06a539bd1f60fb1c9c9df4c7edcab966dd04f6a8e8f3a4ae9a55d9bfd")};`,
         text`the trial's outputs, by SHA-256, are in its ${code("results.sha256")}: the report ${code("513e12dc792fd63b148deb27952ae18166168be1617b5ca6b5437d9320c9276f")} and the signals ${code("081d221d25b873ecbc7cf7ac4866b6980dd024d307c75dba7ea11756ff5b62ec")} among them;`,
         text`the example draw: ${see("example-rule")}, whose record copy was hashed at 10:36:24 (SHA-256 ${code("8888744817e848cdd5f20626e7f060f3bc474d5c037c00bdc8e16325caf5071c")}).`,
       ],
@@ -1080,6 +1081,13 @@ export const labelDepthByPosition: Paper = {
       title: "Experiments that decide how Stone's nets are made (docs/experiments/net-data.md in the engine repository, commit ff9e2b6)",
       href: "https://github.com/SuzerainY/stone-chess-go/blob/ff9e2b6d9c0802dd456e9a144228df31cf9a57a5/docs/experiments/net-data.md",
       accessed: "2026-12-28",
+    },
+    {
+      id: "stone-position-types",
+      authors: "Stone Chess",
+      title: "Position types, version 1.0.0 (docs/position-types.md in the engine repository, commit c7f6fc2)",
+      href: "https://github.com/SuzerainY/stone-chess-go/blob/c7f6fc22c7610a50bbe63bad12a34a37bf82070f/docs/position-types.md",
+      accessed: "2026-12-29",
     },
   ],
   versions: [{ date: "2026-12-28", summary: "Preliminary draft, on hold for more experiments: the label measurement, the 12-seed matches and the trial." }],
