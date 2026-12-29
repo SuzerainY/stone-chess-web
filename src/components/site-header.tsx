@@ -20,9 +20,9 @@ export function SiteHeader({ current }: { current: RouteHref }) {
           className="flex items-center gap-2.5 font-semibold tracking-tight"
         >
           <Image src={crown} alt="" width={28} height={28} loading="eager" />
-          <span className="whitespace-nowrap max-[25rem]:sr-only">{site.name}</span>
+          <span className="whitespace-nowrap max-sm:sr-only">{site.name}</span>
         </SiteLink>
-        <nav aria-label={site.navLabel} className="flex items-center gap-1">
+        <nav aria-label={site.navLabel} className="flex items-center sm:gap-1">
           {nav.map((link) => (
             <SiteLink
               key={link.href}
@@ -36,7 +36,7 @@ export function SiteHeader({ current }: { current: RouteHref }) {
           <SiteLink
             href={site.links.github.href}
             aria-label={`${site.name} on ${site.links.github.label}`}
-            className={buttonVariants({ variant: "ghost", size: "icon" })}
+            className={buttonVariants({ variant: "ghost", size: "icon", className: "max-sm:hidden" })}
           >
             <GitHubMark className="size-4" />
           </SiteLink>
