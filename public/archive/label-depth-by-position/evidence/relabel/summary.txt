@@ -1,0 +1,133 @@
+seed 25
+nodes 20000
+start-nodes 5000
+start-max-score 300
+random-plies 6-9
+ply-cap 800
+hash-mb 16
+engine 1.0.1-0.20261225193149-8c2578b06be2
+bench 2388584
+evaluation 18bc51bf4003708818dd63e19cdcd42dd532349416b470bc4643009c77533e03
+soft-nodes 5000
+branch-rates 10000 0
+relabelled at nodes 80000, soft-nodes 20000
+set train
+games checkmate 1421726
+games stalemate 11345
+games repetition 250010
+games fifty-moves 102404
+games material 87705
+games ply-cap 0
+opening 32361718
+in-check 29264010
+capture-or-promotion 41111088
+halfmove-clock 4367308
+repeated 5557076
+mate-score 6783300
+beyond-score-limit 7185715
+dead-rook-pawn 365198
+cut 779367
+passed 141161813
+in-training 0
+duplicates 13015556
+kept checkmate 38135863
+kept stalemate 334283
+kept repetition 6296062
+kept fifty-moves 3055488
+kept material 2598559
+kept ply-cap 0
+repetition 164694
+phase 0 749720
+phase 1 941536
+phase 2 2364537
+phase 3 2249355
+phase 4 5287819
+phase 5 3489528
+phase 6 4246112
+phase 7 2170792
+phase 8 2719302
+phase 9 1658593
+phase 10 2371054
+phase 11 1179534
+phase 12 2015942
+phase 13 842004
+phase 14 1645014
+phase 15 740587
+phase 16 1278982
+phase 17 884304
+phase 18 1609569
+phase 19 1024415
+phase 20 2568939
+phase 21 948566
+phase 22 3531180
+phase 23 613960
+phase 24 3288911
+held-out-for queen-vs-two-rooks 0
+held-out-for rook-vs-bishop-and-knight 0
+held-out-for exchange-for-a-pawn 0
+held-out-for queen-vs-three-minors 0
+searched 50420255, kept 48985510
+left out from both, cut: 455514
+left out from both, mate-score: 146803
+left out from both, beyond-score-limit: 832428
+mean nodes 29560, mean depth 8.62
+set validation
+games checkmate 14692
+games stalemate 125
+games repetition 2630
+games fifty-moves 1046
+games material 884
+games ply-cap 0
+opening 335429
+in-check 307424
+capture-or-promotion 424579
+halfmove-clock 45206
+repeated 57910
+mate-score 70253
+beyond-score-limit 73840
+dead-rook-pawn 4179
+cut 8105
+passed 1459267
+in-training 173032
+duplicates 889
+kept checkmate 391555
+kept stalemate 3634
+kept repetition 65390
+kept fifty-moves 31060
+kept material 25996
+kept ply-cap 0
+repetition 1675
+phase 0 6993
+phase 1 9019
+phase 2 23042
+phase 3 23103
+phase 4 52629
+phase 5 35159
+phase 6 43714
+phase 7 23038
+phase 8 28800
+phase 9 16728
+phase 10 25356
+phase 11 12837
+phase 12 20511
+phase 13 8844
+phase 14 16631
+phase 15 7923
+phase 16 13271
+phase 17 9535
+phase 18 16593
+phase 19 10380
+phase 20 26769
+phase 21 9826
+phase 22 36976
+phase 23 6198
+phase 24 33760
+held-out-for queen-vs-two-rooks 317
+held-out-for rook-vs-bishop-and-knight 0
+held-out-for exchange-for-a-pawn 0
+held-out-for queen-vs-three-minors 93
+searched 517635, kept 503240
+left out from both, cut: 4741
+left out from both, mate-score: 1400
+left out from both, beyond-score-limit: 8254
+mean nodes 29601, mean depth 8.59

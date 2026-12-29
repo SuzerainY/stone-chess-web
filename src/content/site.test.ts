@@ -1,5 +1,6 @@
 import { describe, expect, test } from "vitest";
 
+import { archiveContent } from "@/content/archive";
 import { site, type PhaseStatus, type TrackedFeature } from "@/content/site";
 
 const phases = site.roadmap.phases;
@@ -40,5 +41,11 @@ describe("where it stands today", () => {
     const [, version, rating] = /^(v\d+\.\d+\.\d+): (\d+)/.exec(current?.result ?? "") ?? [];
     expect(version).toBeDefined();
     expect(statusText).toContain(`Its latest release, ${version}, plays at about ${rating} on the CCRL Blitz scale`);
+  });
+});
+
+describe("the header's links", () => {
+  test.each([...site.nav, archiveContent.link])("reach $label from every page, not only the home page", (link) => {
+    expect(link.href).toMatch(/^\//);
   });
 });

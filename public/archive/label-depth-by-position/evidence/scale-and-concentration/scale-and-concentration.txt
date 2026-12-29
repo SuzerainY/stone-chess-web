@@ -1,0 +1,7 @@
+best scale 5k 130 error 0.077281; best scale 20k 130 error 0.075497; gain at own scales x1e5 178.4
+12 men or fewer 35.6%; score within 300 65.5%
+most-changed 5% of positions (win chance moved 8.0 points or more): 46% of the total gain
+most-changed 10% of positions (win chance moved 5.6 points or more): 63% of the total gain
+most-changed 20% of positions (win chance moved 3.4 points or more): 82% of the total gain
+most-changed 30% of positions (win chance moved 2.3 points or more): 91% of the total gain
+most-changed 51% of positions (win chance moved 1.0 points or more): 98% of the total gain

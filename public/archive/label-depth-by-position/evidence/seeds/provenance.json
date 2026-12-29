@@ -1,0 +1,36 @@
+{
+  "producedBy": "Stone Chess engine session, 12-seed node-limit run. seedstats.py wrote each match's result and the summary; node_limit_seeds.py gathers them, with wins, draws and losses counted from the games, into one path-free file. It was tidied from the quick script that first made the file, then rerun, and the two outputs compared identical.",
+  "commits": [
+    {
+      "label": "rule",
+      "sha": "33ea413ab88fd4ec48676c48249a7caf66d07f6a"
+    },
+    {
+      "label": "engine",
+      "sha": "d695a6b705c851c3fb87fdea7419ed6b322e344e"
+    }
+  ],
+  "command": "python node_limit_seeds.py <run folder> node-limit-seeds.txt",
+  "licence": {
+    "data": "CC0-1.0",
+    "code": "MIT"
+  },
+  "programs": [
+    {
+      "file": "seedstats.py",
+      "sha256": "02c4089f8eecb2095f5eaacb0c9ff2394defd02cc33993897e1262cba8a3e084"
+    },
+    {
+      "file": "node_limit_seeds.py",
+      "sha256": "2fca6e42f2cb7d65420d5cc406e07fe33e67c4deb7af693df46b2664aa2aa9c2"
+    }
+  ],
+  "inputs": [],
+  "outputs": [
+    {
+      "file": "node-limit-seeds.txt",
+      "sha256": "bb349056ff3fea28d1ea235ae81146c4bedb21d7d95dad89136ef2420f47a887",
+      "date": "2026-12-28"
+    }
+  ]
+}

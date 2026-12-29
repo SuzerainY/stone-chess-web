@@ -1,0 +1,35 @@
+# The 12-seed node-limit test: 20,000-node nets (20k) against 5,000-node nets (5k) of the same shuffle seed, 1,000 game pairs each at 50,000 nodes a move. Path-free copy made from the run's files; pentanomial and W/D/L are the 20k net's.
+seed 2 +43.80
+seed 3 +44.16
+seed 4 +58.45
+seed 5 +48.19
+seed 6 +35.86
+seed 7 +44.12
+seed 8 +36.32
+seed 9 +33.24
+seed 10 +50.15
+seed 11 +80.10
+seed 12 +57.25
+seed 13 +40.96
+mean +47.72 nElo, spread (sd) 12.89, standard error 3.72, t +12.824 with 11 degrees of freedom
+95% interval +39.53 to +55.91
+PASS: needs a mean of at least +5.0 and t of at least 1.796
+seed 2 pentanomial [43, 200, 385, 281, 91] wins 626 draws 925 losses 449
+seed 3 pentanomial [46, 192, 383, 297, 82] wins 620 draws 937 losses 443
+seed 4 pentanomial [34, 190, 386, 288, 102] wins 653 draws 928 losses 419
+seed 5 pentanomial [40, 212, 360, 285, 103] wins 631 draws 937 losses 432
+seed 6 pentanomial [52, 209, 364, 289, 86] wins 629 draws 890 losses 481
+seed 7 pentanomial [61, 187, 352, 304, 96] wins 652 draws 883 losses 465
+seed 8 pentanomial [55, 217, 348, 278, 102] wins 629 draws 897 losses 474
+seed 9 pentanomial [46, 238, 339, 285, 92] wins 605 draws 929 losses 466
+seed 10 pentanomial [48, 190, 367, 297, 98] wins 658 draws 891 losses 451
+seed 11 pentanomial [30, 173, 352, 338, 107] wins 700 draws 919 losses 381
+seed 12 pentanomial [43, 197, 347, 304, 109] wins 665 draws 909 losses 426
+seed 13 pentanomial [41, 228, 354, 273, 104] wins 645 draws 881 losses 474
+total wins 7713 draws 10926 losses 5361
+slope of label on net, 5k nets, seeds 2 to 13: 1.0279 1.0460 1.0212 1.0282 1.0206 1.0354 1.0173 1.0260 1.0488 1.0220 1.0418 1.0302
+mean slope, 5k nets: 1.0305
+slope of label on net, 20k nets, seeds 2 to 13: 1.0038 1.0023 1.0027 1.0052 1.0160 1.0030 0.9706 1.0143 1.0185 1.0108 1.0076 1.0143
+mean slope, 20k nets: 1.0058
+held-out positions 494520
+training files compared for each of 12 seeds: records 48985510, identical outside the score

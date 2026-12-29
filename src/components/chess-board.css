@@ -34,6 +34,34 @@
 }
 
 .cg-wrap coords.files coord {
-  padding: 0 3px 3px 0;
-  text-align: right;
+  padding: 0 0 3px 3px;
+  text-align: left;
+}
+
+/* The board's own colours: light squares #ece7dc, dark squares #9aa9a0, and coordinates dark enough to read on both. An unsmoothed 8 by 8 image keeps the squares' edges sharp at any size. */
+.cg-wrap cg-board {
+  background: url("data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAgAAAAIAQMAAAD+wSzIAAAABlBMVEXs59yaqaBrAOa2AAAADklEQVR42mMIZVjFgIQBHpwD/XAVyZAAAAAASUVORK5CYII=") 0 0 / 100% 100%;
+  image-rendering: pixelated;
+}
+
+.cg-wrap piece {
+  background-repeat: no-repeat;
+  image-rendering: auto;
+}
+
+/* A still board draws each dark square as its own box: browsers fit a box to whole pixels, but not the edges inside an image or gradient. */
+.cg-wrap.still-board cg-board {
+  background: #ece7dc;
+}
+
+.still-board dark-square {
+  position: absolute;
+  width: 12.5%;
+  height: 12.5%;
+  background: #9aa9a0;
+}
+
+.cg-wrap coords.ranks coord:nth-child(n),
+.cg-wrap coords.files coord:nth-child(n) {
+  color: rgba(34, 40, 42, 0.85);
 }

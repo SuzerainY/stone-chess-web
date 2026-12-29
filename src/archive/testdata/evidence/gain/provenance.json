@@ -1,0 +1,34 @@
+{
+  "producedBy": "test fixture",
+  "commits": [
+    {
+      "label": "engine",
+      "sha": "0000000000000000000000000000000000000000"
+    }
+  ],
+  "command": "go run gain.go.txt",
+  "licence": {
+    "data": "CC0-1.0",
+    "code": "MIT"
+  },
+  "programs": [
+    {
+      "file": "gain.go.txt",
+      "sha256": "55a60bb97151b2b4b680462447ce60ec34511b14fa10d77440c97b9777101566"
+    }
+  ],
+  "inputs": [
+    {
+      "name": "positions.bin",
+      "bytes": 32000,
+      "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+    }
+  ],
+  "outputs": [
+    {
+      "file": "gain.txt",
+      "sha256": "da57dadfa444d854d6bb5b5de32c4a81b74798c70f129b7ec7fad8275c11d20b",
+      "date": "2026-12-28"
+    }
+  ]
+}

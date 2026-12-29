@@ -1,0 +1,43 @@
+{
+  "producedBy": "Stone Chess engine session: a standalone analysis program reading both label files",
+  "commits": [
+    {
+      "label": "games and 5,000-node labels",
+      "sha": "8c2578b06be2c01fcd1ed35aebf09c31128a5aea"
+    },
+    {
+      "label": "20,000-node relabelling tool",
+      "sha": "8f14b2bcedf491cab689f16a22c190d03ac3d0d7"
+    }
+  ],
+  "command": "go run gross-logloss-null.go train.bin train-relabelled.bin (with gross-logloss-null.go.txt saved as gross-logloss-null.go)",
+  "licence": {
+    "data": "CC0-1.0",
+    "code": "MIT"
+  },
+  "programs": [
+    {
+      "file": "gross-logloss-null.go.txt",
+      "sha256": "84e6597ebd75e04a3f57e94dc45a7679f371fa8bc202036c28951f544a365c9e"
+    }
+  ],
+  "inputs": [
+    {
+      "name": "train.bin (5,000-node labels)",
+      "bytes": 1567536320,
+      "sha256": "82ae9dd05109c38b3e99a95d623748425b175810ce3e8e2077f5d9870d9a68ce"
+    },
+    {
+      "name": "train-relabelled.bin (20,000-node labels)",
+      "bytes": 1567536320,
+      "sha256": "d7c68d85e060997f1340875f39d43d22f6b081d378169e1ab7ce737154374ca3"
+    }
+  ],
+  "outputs": [
+    {
+      "file": "gross-logloss-null.txt",
+      "sha256": "aad1737eba36f88c24fc0617273fc9f4cbbf2131725f0173bd0bad20f11af8a7",
+      "date": "2026-12-28"
+    }
+  ]
+}

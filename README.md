@@ -40,6 +40,56 @@ Pull requests merge into `main`, which deploys nothing, so several changes go li
 
 `production` changes only through these pull requests. To undo a change, revert it in a pull request into `main`, then release.
 
+## Publishing work
+
+Papers live at `/archive`. Each one is a typed TypeScript file, not markdown, so the tests can check its figures against the data behind them. How a paper is written, and what evidence it needs, is in [docs/white-papers.md](docs/white-papers.md).
+
+| Part | Where |
+|---|---|
+| Text, tables, charts, references and version history | `src/content/papers/<slug>.ts` |
+| Results, the programs that made them and a `provenance.json` for each set | `public/archive/<slug>/evidence/` |
+| Page, share image and PDF route | `src/app/archive/<slug>/` |
+| PDF, and the manifest that ties it to the text | `archive-pdf/` |
+| List of papers, which also feeds the archive page, feed and sitemap | `papers` in `src/content/archive.ts` |
+
+A draft is public. It goes live with the next release, marked as a draft, and this repository shows it before that. Commit nothing that must stay private.
+
+### Add a paper
+
+1. Agree on the claims and the text. Whoever ran the experiments checks every claim against the data.
+2. Add the evidence, with a `README.md` in its folder that carries the draft notice from `statusNotices` in `src/content/archive.ts`.
+3. Add the paper file with `status: "draft"` and a first entry in `versions`. That entry's date shows as "First drafted".
+4. Copy the route folder of an existing paper, change its slug, and add the paper to `papers`.
+5. Run `npm test`. It fails when, for example, a quoted figure is not in its evidence, a hash does not match, a reference is never cited, or the "Limits" or "What didn't work" section is missing.
+6. Print the PDF, as below, so that readers can download it.
+7. Get the project owner's approval, then open a pull request into `main`. The draft goes live with the next release.
+
+To read it first, run `npm run dev` and open `http://localhost:3000/archive`.
+
+### Turn a draft into a published paper
+
+1. Get the project owner's approval of the final text.
+2. In the paper file, set `status` to `in-progress` (more results to come) or `complete`, set `published` to the day of publication, and add a `versions` entry with the same date.
+3. Remove the draft notice from the evidence `README.md`.
+4. Print the PDF, as below, after the last change to the text.
+5. Open a pull request into `main` with all of it, then release. The page then shows "First published" with that date.
+
+### Update a published paper
+
+Edit the paper file, add a `versions` entry that says what changed, and print the PDF again in the same pull request. The feed announces the new version. `published` keeps its first date.
+
+### Keep the PDF up to date
+
+Any change to a paper file makes its PDF out of date. The Share menu then stops offering the download, and for a published paper `npm test` fails until the PDF is printed again. Drafts are exempt from the test. A change to the page's design or shared wording is not detected, so print the PDFs again after one.
+
+1. Build and start the site: `npm run build && npm run start`.
+2. In another shell, run `npm run print:paper -- <slug> --browser <path to Chrome or Edge>`, or set `STONE_PDF_BROWSER` instead of `--browser`. `--base` gives another server address than `http://localhost:3000`. The script refuses a server built from other content than the checkout's.
+3. Read through the PDF: page breaks, wide tables, charts and maths.
+4. Commit `archive-pdf/<slug>.pdf` and `archive-pdf/manifest.json` with the change that made them.
+5. Build again to see the download in the Share menu.
+
+PDFs are US Letter with half-inch margins, set in `src/app/globals.css`. They are served from `/archive/<slug>/paper.pdf`. A running server looks for them only when it starts, so restart it after printing to see the download.
+
 ## Updating Stone
 
 Each engine release gets one site PR that moves the pin:
@@ -212,8 +262,10 @@ Bench equality across the native AVX2, wasm SIMD and wasm scalar builds is part 
 | `src/engine/` | Stone in a Web Worker: the pinned version, the host for stone-wasm's message contract, UCI parsing and engine options |
 | `public/engine/` | The pinned engine's WebAssembly build, `wasm_exec.js`, licences and checksums, written by `scripts/build-engine.sh` |
 | `scripts/` | Shell scripts: the engine build, and the native build of any tag for the release checks |
+| `scripts/archive/` | The script that prints a paper's PDF with a headless Chrome or Edge |
+| `archive-pdf/` | Each paper's printed PDF and the manifest that ties it to the paper's content |
 | `scripts/release/` | The release checks, run by `vite-node` with the site's own code; their tests, and the position sets and baselines in `data/` |
-| `docs/` | Design documents, such as the Play and Analyze spec |
+| `docs/` | Design documents, such as the Play and Analyze spec, and the white paper conventions |
 | `src/assets/` | The logo used in the header and hero |
 
 ## Licence

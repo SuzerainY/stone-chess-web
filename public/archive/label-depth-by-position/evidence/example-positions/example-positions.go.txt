@@ -1,0 +1,699 @@
+package main
+
+import (
+	"bufio"
+	"errors"
+	"flag"
+	"fmt"
+	"io"
+	"math"
+	"os"
+	"slices"
+	"strconv"
+	"strings"
+
+	"github.com/SuzerainY/stone-chess-go/internal/board"
+	"github.com/SuzerainY/stone-chess-go/internal/chess"
+	"github.com/SuzerainY/stone-chess-go/internal/eval"
+	"github.com/SuzerainY/stone-chess-go/internal/search"
+	"github.com/SuzerainY/stone-chess-go/internal/training/netdata"
+	"github.com/SuzerainY/stone-chess-go/internal/training/relabel"
+	"github.com/SuzerainY/stone-chess-go/internal/training/selfplay"
+)
+
+const (
+	examplePositionsTSV = "example-positions.tsv"
+	examplePositionsTXT = "example-positions.txt"
+	trialScale          = 145.0
+	trialScoreLimit     = 1500
+	trialHalfSalt       = 0x68616c76657321
+	trialTieSalt        = 0x746965627265616b
+	trialTopShare       = 0.10
+	trialReportingHalf  = 1
+	trialReportedShare  = "47.9"
+	exampleWorkers      = 2
+	sixDecimals         = 6
+)
+
+var (
+	errExamplePositionsUsage = errors.New("usage: training example-positions -examples <examples.tsv> " +
+		"-signals <signals.tsv> -relabelled <relabel dir> -out <new dir> <games dir>")
+	errExampleDiffers     = errors.New("a figure rebuilt from the games differs from the examples or the signals")
+	errExamplesMissing    = errors.New("not every example is a training record of the relabel")
+	errShareNotReproduced = errors.New("half B's top tenth by win-chance next-ply swing does not hold the report's share")
+	errMoveNotLegal       = errors.New("the move played is not legal in the position")
+	errSignalsHead        = errors.New("the signals file does not start with its head line and column names")
+
+	exampleExtraColumns = []string{
+		"score-5k-white", "win-5k-white-pct", "score-20k-white", "win-20k-white-pct",
+		"static-white", "static-win-white-pct",
+		"move-played", "next-fen", "next-side", "next-status", "next-flags",
+		"next-score-next-mover", "next-score-white", "next-win-white-pct",
+		"next-score-clipped-next-mover", "next-score-clipped-white",
+		"next-depth", "next-nodes", "next-best",
+		"next-static-next-mover", "next-static-white", "next-static-win-white-pct",
+		"swing-win-chance", "top-10pct-half-b",
+	}
+)
+
+type examplePositionsOptions struct {
+	examples, signals, relabelled, out, dir string
+}
+
+type exampleTable struct {
+	comments []string
+	names    []string
+	rows     []map[string]string
+	indices  []int
+}
+
+type trialPosition struct {
+	index  int
+	forced bool
+	tie    uint64
+	gain   float64
+	swing  float64
+}
+
+type trialSignals struct {
+	byIndex map[int][]string
+	top     map[int]bool
+	share   float64
+	half    int
+}
+
+type examplePosition struct {
+	game     *selfplay.Game
+	ply      int
+	label    selfplay.Label
+	position board.Position
+	result   selfplay.Result
+	deep     int
+}
+
+type exampleNext struct {
+	position board.Position
+	present  bool
+	label    selfplay.Label
+	move     chess.Move
+	signals  relabel.Signals
+	static   int
+}
+
+type examplePositionsRun struct {
+	o        *examplePositionsOptions
+	recipe   *selfplay.Recipe
+	selector *netdata.Selector
+	pair     *relabelPair
+	wanted   map[int]bool
+	found    map[int]*examplePosition
+	selected int
+	err      error
+}
+
+func writeExamplePositions(args []string, stdout, stderr io.Writer) error {
+	o, err := parseExamplePositionsOptions(args, stderr)
+	if err != nil {
+		return err
+	}
+	examples, err := readExampleTable(o.examples)
+	if err != nil {
+		return err
+	}
+	trial, err := readTrialSignals(o.signals)
+	if err != nil {
+		return err
+	}
+	header, err := readHeader(o.dir)
+	if err != nil {
+		return err
+	}
+	found, err := findExamples(&o, &header, &examples)
+	if err != nil {
+		return err
+	}
+	lines, blocks, err := buildExamples(&header.Recipe, &examples, &trial, found)
+	if err != nil {
+		return err
+	}
+	if err := writeExampleFiles(o.out, &examples, &trial, lines, blocks); err != nil {
+		return err
+	}
+	_, err = fmt.Fprintf(stdout, "examples %d, half B %d, top tenth holds %.1f%% of half B's gain, every check passed\n",
+		len(lines), trial.half, 100*trial.share)
+	return err
+}
+
+func parseExamplePositionsOptions(args []string, stderr io.Writer) (examplePositionsOptions, error) {
+	flags := flag.NewFlagSet("training example-positions", flag.ContinueOnError)
+	flags.SetOutput(stderr)
+	var o examplePositionsOptions
+	flags.StringVar(&o.examples, "examples", "", "the trial's examples.tsv")
+	flags.StringVar(&o.signals, "signals", "", "the trial's signals.tsv")
+	flags.StringVar(&o.relabelled, "relabelled", "", "directory a relabel of the run wrote")
+	flags.StringVar(&o.out, "out", "", "new directory for the two files")
+	if err := flags.Parse(args); err != nil {
+		return examplePositionsOptions{}, fmt.Errorf("parse flags: %w", err)
+	}
+	if o.examples == "" || o.signals == "" || o.relabelled == "" || o.out == "" || flags.NArg() != 1 {
+		return examplePositionsOptions{}, errExamplePositionsUsage
+	}
+	o.dir = flags.Arg(0)
+	return o, nil
+}
+
+func readExampleTable(path string) (exampleTable, error) {
+	content, err := os.ReadFile(path)
+	if err != nil {
+		return exampleTable{}, fmt.Errorf("read the examples: %w", err)
+	}
+	var t exampleTable
+	for line := range strings.Lines(strings.ReplaceAll(string(content), "\r\n", "\n")) {
+		line = strings.TrimSuffix(line, "\n")
+		fields := strings.Split(line, "\t")
+		switch {
+		case t.names == nil && strings.HasPrefix(line, commentPrefix):
+			t.comments = append(t.comments, line)
+		case t.names == nil:
+			t.names = fields
+		case len(fields) != len(t.names):
+			return exampleTable{}, fmt.Errorf("%w: %q", errExampleDiffers, line)
+		default:
+			row := make(map[string]string, len(fields))
+			for i, name := range t.names {
+				row[name] = fields[i]
+			}
+			index, err := strconv.Atoi(row["index"])
+			if err != nil {
+				return exampleTable{}, fmt.Errorf("%w: index %q", errExampleDiffers, row["index"])
+			}
+			t.rows, t.indices = append(t.rows, row), append(t.indices, index)
+		}
+	}
+	return t, nil
+}
+
+func trialWinChance(score int) float64 {
+	return 1 / (1 + math.Exp(-float64(score)/trialScale))
+}
+
+func trialClip(score int) int {
+	return max(-trialScoreLimit, min(trialScoreLimit, score))
+}
+
+func trialSplitmix(x uint64) uint64 {
+	x += 0x9e3779b97f4a7c15
+	x = (x ^ x>>30) * 0xbf58476d1ce4e5b9
+	x = (x ^ x>>27) * 0x94d049bb133111eb
+	return x ^ x>>31
+}
+
+func trialHalfOf(game int) int {
+	return int(trialSplitmix(uint64(game)^trialHalfSalt) & 1)
+}
+
+func trialSwing(score, next int, hasNext bool) float64 {
+	if !hasNext {
+		return 0
+	}
+	return math.Abs(trialWinChance(score) - trialWinChance(-trialClip(next)))
+}
+
+func readTrialSignals(path string) (trialSignals, error) {
+	f, err := os.Open(path)
+	if err != nil {
+		return trialSignals{}, fmt.Errorf("open the signals: %w", err)
+	}
+	ps, byIndex, err := scanTrialSignals(bufio.NewReaderSize(f, relabelReadBuffer))
+	if closeErr := f.Close(); err == nil {
+		err = closeErr
+	}
+	if err != nil {
+		return trialSignals{}, err
+	}
+	top, share := trialTop(ps)
+	if got := strconv.FormatFloat(100*share, 'f', 1, 64); got != trialReportedShare {
+		return trialSignals{}, fmt.Errorf("%w: %s%%, the report has %s%%", errShareNotReproduced, got,
+			trialReportedShare)
+	}
+	return trialSignals{byIndex: byIndex, top: top, share: share, half: len(ps)}, nil
+}
+
+func scanTrialSignals(r io.Reader) ([]trialPosition, map[int][]string, error) {
+	sc := bufio.NewScanner(r)
+	sc.Buffer(make([]byte, 1<<16), 1<<20)
+	if !sc.Scan() || !strings.HasPrefix(sc.Text(), "# depth-signals ") ||
+		!sc.Scan() || sc.Text() != strings.Join(depthSignalsColumns, "\t") {
+		return nil, nil, errSignalsHead
+	}
+	var ps []trialPosition
+	byIndex := map[int][]string{}
+	for sc.Scan() {
+		f := strings.Split(sc.Text(), "\t")
+		p, game, err := trialPositionOf(f)
+		if err != nil {
+			return nil, nil, err
+		}
+		if trialHalfOf(game) == trialReportingHalf {
+			ps = append(ps, p)
+			byIndex[p.index] = f
+		}
+	}
+	if err := sc.Err(); err != nil {
+		return nil, nil, fmt.Errorf("read the signals: %w", err)
+	}
+	return ps, byIndex, nil
+}
+
+func trialPositionOf(f []string) (trialPosition, int, error) {
+	if len(f) != len(depthSignalsColumns) {
+		return trialPosition{}, 0, fmt.Errorf("%w: %d fields", errSignalsHead, len(f))
+	}
+	var n [5]int
+	for i, at := range []int{0, 1, 6, 9, 17} {
+		v, err := strconv.Atoi(f[at])
+		if err != nil {
+			return trialPosition{}, 0, fmt.Errorf("signals field %q: %w", f[at], err)
+		}
+		n[i] = v
+	}
+	outcome, err := strconv.Atoi(f[18])
+	if err != nil {
+		return trialPosition{}, 0, fmt.Errorf("signals outcome %q: %w", f[18], err)
+	}
+	next, nextErr := strconv.Atoi(f[15])
+	hasNext := f[15] != missingField
+	if hasNext && nextErr != nil {
+		return trialPosition{}, 0, fmt.Errorf("signals next score %q: %w", f[15], nextErr)
+	}
+	index, score, deep := n[0], n[3], n[4]
+	p5, p20, result := trialWinChance(score), trialWinChance(deep), float64(outcome)/2
+	return trialPosition{
+		index: index, forced: n[2] == 1, tie: trialSplitmix(uint64(index) ^ trialTieSalt),
+		gain:  (p5-result)*(p5-result) - (p20-result)*(p20-result),
+		swing: trialSwing(score, next, hasNext),
+	}, n[1], nil
+}
+
+func trialTop(ps []trialPosition) (map[int]bool, float64) {
+	order := make([]int, 0, len(ps))
+	for i := range ps {
+		if !ps[i].forced {
+			order = append(order, i)
+		}
+	}
+	slices.SortFunc(order, func(a, b int) int {
+		if ps[a].swing != ps[b].swing {
+			if ps[a].swing > ps[b].swing {
+				return -1
+			}
+			return 1
+		}
+		return compareTie(ps[a].tie, ps[b].tie)
+	})
+	chosen := make([]bool, len(ps))
+	top := map[int]bool{}
+	for _, i := range order[:min(len(order), int(math.Round(trialTopShare*float64(len(ps)))))] {
+		chosen[i], top[ps[i].index] = true, true
+	}
+	var part, all float64
+	for i := range ps {
+		all += ps[i].gain
+		if chosen[i] {
+			part += ps[i].gain
+		}
+	}
+	return top, part / all
+}
+
+func compareTie(a, b uint64) int {
+	switch {
+	case a < b:
+		return -1
+	case a > b:
+		return 1
+	}
+	return 0
+}
+
+func findExamples(o *examplePositionsOptions, header *selfplay.Header, t *exampleTable) (map[int]*examplePosition,
+	error) {
+	selector, err := netdata.NewSelector(&header.Recipe)
+	if err != nil {
+		return nil, fmt.Errorf("%s: %w", o.dir, err)
+	}
+	if err := checkEngine(header); err != nil {
+		return nil, err
+	}
+	pair, err := openRelabelPair(o.relabelled)
+	if err != nil {
+		return nil, err
+	}
+	r := &examplePositionsRun{o: o, recipe: &header.Recipe, selector: selector, pair: pair,
+		wanted: map[int]bool{}, found: map[int]*examplePosition{}}
+	for _, index := range t.indices {
+		r.wanted[index] = true
+	}
+	err = r.walk()
+	return r.found, errors.Join(err, pair.close())
+}
+
+func (r *examplePositionsRun) walk() error {
+	err := eachChunk(r.o.dir, r.recipe, func(games []selfplay.Game) error {
+		for i := range games {
+			g := &games[i]
+			r.selector.Select(g, func(rec *netdata.Record) { r.take(g, rec) })
+		}
+		return r.err
+	})
+	if err != nil {
+		return err
+	}
+	if r.pair.index != r.pair.records || r.selected != r.pair.searched {
+		return fmt.Errorf("%w: met %d of its %d records, and selected %d positions where it searched %d",
+			errNotTheRelabels, r.pair.index, r.pair.records, r.selected, r.pair.searched)
+	}
+	if len(r.found) != len(r.wanted) {
+		return fmt.Errorf("%w: found %d of %d", errExamplesMissing, len(r.found), len(r.wanted))
+	}
+	return nil
+}
+
+func (r *examplePositionsRun) take(g *selfplay.Game, rec *netdata.Record) {
+	if r.err != nil {
+		return
+	}
+	r.selected++
+	b := netdata.BulletBoardOf(rec)
+	index, deep, kept, err := r.pair.match(&b)
+	r.err = err
+	if !kept || !r.wanted[index] {
+		return
+	}
+	r.found[index] = &examplePosition{game: g, ply: rec.Ply, label: rec.Label, position: *rec.Position,
+		result: rec.Result, deep: int(deep.Score)}
+}
+
+func nextOf(e *examplePosition) (exampleNext, error) {
+	move := e.game.Moves[e.ply]
+	var legal board.MoveList
+	e.position.GenerateLegal(&legal)
+	if !slices.Contains(legal.Moves(), move) {
+		return exampleNext{}, fmt.Errorf("%w: %v in %s", errMoveNotLegal, move, e.position.FEN())
+	}
+	n := exampleNext{position: e.position}
+	n.position.Make(move)
+	n.static = eval.Evaluate(&n.position)
+	if next := e.ply + 1; next < len(e.game.Moves) {
+		n.present, n.label, n.move = true, e.game.Labels[next-e.game.Prefix()], e.game.Moves[next]
+	}
+	return n, nil
+}
+
+func buildExamples(recipe *selfplay.Recipe, t *exampleTable, trial *trialSignals,
+	found map[int]*examplePosition) ([]string, []string, error) {
+	prober, err := relabel.NewProber(recipe, exampleWorkers)
+	if err != nil {
+		return nil, nil, err
+	}
+	positions := make([]*examplePosition, len(t.rows))
+	nexts := make([]exampleNext, len(t.rows))
+	var probes []relabel.Probe
+	for i := range t.rows {
+		e := found[t.indices[i]]
+		positions[i] = e
+		if nexts[i], err = nextOf(e); err != nil {
+			return nil, nil, err
+		}
+		probes = append(probes, relabel.Probe{Position: e.position, Label: e.label, Move: e.game.Moves[e.ply]})
+		if n := &nexts[i]; n.present {
+			probes = append(probes, relabel.Probe{Position: n.position, Label: n.label, Move: n.move})
+		}
+	}
+	signals, err := prober.Probe(probes)
+	if err != nil {
+		return nil, nil, err
+	}
+	lines, blocks := make([]string, len(t.rows)), make([]string, len(t.rows))
+	at := 0
+	for i, row := range t.rows {
+		own := signals[at]
+		at++
+		if nexts[i].present {
+			nexts[i].signals = signals[at]
+			at++
+		}
+		if err := checkExample(row, t.indices[i], positions[i], &own, &nexts[i], trial); err != nil {
+			return nil, nil, err
+		}
+		v := exampleValuesOf(t.indices[i], positions[i], &own, &nexts[i], trial)
+		lines[i] = strings.Join(append(exampleRowFields(t, row), v.fields()...), "\t")
+		blocks[i] = v.block(row, len(t.rows))
+	}
+	return lines, blocks, nil
+}
+
+func exampleRowFields(t *exampleTable, row map[string]string) []string {
+	fields := make([]string, len(t.names))
+	for i, name := range t.names {
+		fields[i] = row[name]
+	}
+	return fields
+}
+
+func checkExample(row map[string]string, index int, e *examplePosition, own *relabel.Signals, n *exampleNext,
+	trial *trialSignals) error {
+	next := [2]string{missingField, missingField}
+	if n.present {
+		next = [2]string{strconv.Itoa(n.label.Score), strconv.Itoa(indicator(n.label.Cut))}
+	}
+	previous := [3]string{missingField, missingField, missingField}
+	if p := own.Previous; p.Depth > 0 {
+		previous = [3]string{strconv.Itoa(p.Depth), strconv.Itoa(p.Score), p.Best.String()}
+	}
+	sig, inHalf := trial.byIndex[index]
+	if !inHalf {
+		return fmt.Errorf("%w: record %d is not in half B's signals", errExampleDiffers, index)
+	}
+	checks := [][3]string{
+		{"fen", row["fen"], e.position.FEN()}, {"side", row["side"], e.position.Side().String()},
+		{"result", row["result"], e.result.String()}, {"game", row["game"], strconv.FormatUint(e.game.Number, 10)},
+		{"kind", row["kind"], e.game.Kind.String()}, {"fork", row["fork"], strconv.Itoa(e.game.Fork)},
+		{"ply", row["ply"], strconv.Itoa(e.ply)}, {"score-5k", row["score-5k"], strconv.Itoa(e.label.Score)},
+		{"depth-5k", row["depth-5k"], strconv.Itoa(e.label.Depth)},
+		{"best-5k", row["best-5k"], own.Last.Best.String()},
+		{"nodes-5k", row["nodes-5k"], strconv.FormatUint(own.Nodes, 10)},
+		{"score-20k", row["score-20k"], strconv.Itoa(e.deep)}, {"static", row["static"], strconv.Itoa(own.Static)},
+		{"legal", row["legal"], strconv.Itoa(own.LegalMoves)}, {"men", row["men"], strconv.Itoa(own.Men)},
+		{"previous-depth", row["previous-depth"], previous[0]}, {"previous-score", row["previous-score"], previous[1]},
+		{"previous-best", row["previous-best"], previous[2]},
+		{"next-score", row["next-score"], next[0]}, {"next-cut", row["next-cut"], next[1]},
+		{"signals next-score", sig[15], next[0]}, {"signals next-cut", sig[16], next[1]},
+		{"signals score", sig[9], strconv.Itoa(e.label.Score)}, {"signals deep-score", sig[17], strconv.Itoa(e.deep)},
+	}
+	if n.present {
+		checks = append(checks, [3]string{"next static", strconv.Itoa(n.signals.Static), strconv.Itoa(n.static)})
+	}
+	for _, c := range checks {
+		if c[1] != c[2] {
+			return fmt.Errorf("%w: record %d, %s %q against %q", errExampleDiffers, index, c[0], c[1], c[2])
+		}
+	}
+	return nil
+}
+
+type exampleValues struct {
+	index              int
+	side, nextSide     chess.Color
+	score5, score20    int
+	static, nextStatic int
+	move               chess.Move
+	nextFEN            string
+	next               *exampleNext
+	swing              float64
+	top                bool
+}
+
+func exampleValuesOf(index int, e *examplePosition, own *relabel.Signals, n *exampleNext,
+	trial *trialSignals) exampleValues {
+	side := e.position.Side()
+	return exampleValues{
+		index: index, side: side, nextSide: side.Other(), score5: e.label.Score, score20: e.deep,
+		static: own.Static, nextStatic: n.static, move: e.game.Moves[e.ply], nextFEN: n.position.FEN(), next: n,
+		swing: trialSwing(e.label.Score, n.label.Score, n.present), top: trial.top[index],
+	}
+}
+
+func whiteView(score int, side chess.Color) int {
+	return [2]int{score, -score}[side]
+}
+
+func percent(score int) string {
+	return strconv.FormatFloat(100*trialWinChance(score), 'f', 1, 64)
+}
+
+func mateScore(score int) bool {
+	_, mate := search.MateIn(score)
+	return mate
+}
+
+func (v *exampleValues) flags() string {
+	if !v.next.present {
+		return missingField
+	}
+	var flags []string
+	for _, f := range []struct {
+		on   bool
+		name string
+	}{
+		{v.next.label.Cut, "cut"}, {mateScore(v.next.label.Score), "mate"},
+		{trialClip(v.next.label.Score) != v.next.label.Score, "clipped"},
+	} {
+		if f.on {
+			flags = append(flags, f.name)
+		}
+	}
+	if len(flags) == 0 {
+		return "none"
+	}
+	return strings.Join(flags, ",")
+}
+
+func (v *exampleValues) fields() []string {
+	w5, w20, ws := whiteView(v.score5, v.side), whiteView(v.score20, v.side), whiteView(v.static, v.side)
+	wns := whiteView(v.nextStatic, v.nextSide)
+	fields := []string{
+		strconv.Itoa(w5), percent(w5), strconv.Itoa(w20), percent(w20), strconv.Itoa(ws), percent(ws),
+		v.move.String(), v.nextFEN, v.nextSide.String(),
+	}
+	nextFields := slices.Repeat([]string{missingField}, 8)
+	status := "game-over"
+	if n := v.next; n.present {
+		status = "searched"
+		stored, clipped := n.label.Score, trialClip(n.label.Score)
+		nextFields = []string{
+			strconv.Itoa(stored), strconv.Itoa(whiteView(stored, v.nextSide)), percent(whiteView(stored, v.nextSide)),
+			strconv.Itoa(clipped), strconv.Itoa(whiteView(clipped, v.nextSide)),
+			strconv.Itoa(n.signals.Last.Depth), strconv.FormatUint(n.signals.Nodes, 10), n.signals.Last.Best.String(),
+		}
+	}
+	fields = append(fields, status, v.flags())
+	fields = append(fields, nextFields...)
+	return append(fields, strconv.Itoa(v.nextStatic), strconv.Itoa(wns), percent(wns),
+		strconv.FormatFloat(v.swing, 'f', sixDecimals, 64), yesNo(v.top))
+}
+
+func yesNo(b bool) string {
+	return [2]string{"no", "yes"}[indicator(b)]
+}
+
+var colorNames = [2]string{"White", "Black"}
+
+func centipawns(score int) string {
+	if score > 0 {
+		return "+" + strconv.Itoa(score) + " cp"
+	}
+	return strconv.Itoa(score) + " cp"
+}
+
+func storedText(score int) string {
+	moves, mate := search.MateIn(score)
+	if !mate {
+		return centipawns(score)
+	}
+	return fmt.Sprintf("%+d (a mate score, mate in %d)", score, moves)
+}
+
+func (v *exampleValues) viewed(name string, score int, side chess.Color) string {
+	white := whiteView(score, side)
+	if side == chess.White {
+		return fmt.Sprintf("%s: White (to move) %s, White's win chance %s%%\n", name, storedText(score), percent(white))
+	}
+	return fmt.Sprintf("%s: Black (to move) %s; White %s, White's win chance %s%%\n", name, storedText(score),
+		storedText(white), percent(white))
+}
+
+func (v *exampleValues) block(row map[string]string, total int) string {
+	var b strings.Builder
+	fmt.Fprintf(&b, "Example %s of %d, %s group\n", row["draw"], total, row["group"])
+	fmt.Fprintf(&b, "Index: %d\nFEN: %s\nSide to move: %s\nMove played: %s\nNext FEN: %s\n",
+		v.index, row["fen"], colorNames[v.side], v.move, v.nextFEN)
+	b.WriteString(v.viewed("5,000-node score", v.score5, v.side))
+	b.WriteString(v.viewed("20,000-node score", v.score20, v.side))
+	b.WriteString(v.viewed("Static evaluation", v.static, v.side))
+	v.writeNext(&b)
+	b.WriteString(v.viewed("Next position's static evaluation", v.nextStatic, v.nextSide))
+	fmt.Fprintf(&b, "Win-chance next-ply swing: %s percentage points\n",
+		strconv.FormatFloat(100*v.swing, 'f', 1, 64))
+	fmt.Fprintf(&b, "In half B's top 10%% by this swing: %s\n", yesNo(v.top))
+	return b.String()
+}
+
+func (v *exampleValues) writeNext(b *strings.Builder) {
+	n := v.next
+	if !n.present {
+		b.WriteString("Next position's stored 5,000-node score: none, the game ended after the move played; " +
+			"the swing counts as 0, as in the trial\n")
+		return
+	}
+	flags := v.flags()
+	if flags == "none" {
+		b.WriteString(v.viewed("Next position's stored 5,000-node score", n.label.Score, v.nextSide))
+		return
+	}
+	fmt.Fprintf(b, "Flagged: %s\n", flags)
+	b.WriteString(v.viewed("Next position's stored 5,000-node score, as stored", n.label.Score, v.nextSide))
+	clipped := trialClip(n.label.Score)
+	fmt.Fprintf(b, "Next position's score clipped to 1,500 cp either way, as the swing used it: %s to move %s; "+
+		"White %s\n", colorNames[v.nextSide], centipawns(clipped), centipawns(whiteView(clipped, v.nextSide)))
+}
+
+func writeExampleFiles(dir string, t *exampleTable, trial *trialSignals, lines, blocks []string) error {
+	files, err := createSetFiles(dir, []string{examplePositionsTSV, examplePositionsTXT})
+	if err != nil {
+		return err
+	}
+	tsv, txt := files.writers[0], files.writers[1]
+	head := slices.Concat(t.comments, examplePositionsHead(trial),
+		[]string{strings.Join(slices.Concat(t.names, exampleExtraColumns), "\t")}, lines)
+	for _, line := range head {
+		fmt.Fprintln(tsv, line)
+	}
+	fmt.Fprint(txt, examplePositionsIntro(trial, len(blocks)))
+	for _, block := range blocks {
+		fmt.Fprintf(txt, "\n%s", block)
+	}
+	return files.finish()
+}
+
+func examplePositionsHead(trial *trialSignals) []string {
+	return []string{
+		"# example-positions: the trial's columns unchanged, then the next ply and White's view",
+		"# views: the trial's score, static and previous-score columns and next-score are from the side to move " +
+			"at the position; next-*-next-mover and next-static-next-mover from the side to move at the next " +
+			"position; *-white from White's",
+		"# win chances: 1/(1+exp(-cp/145)); the *-pct columns are White's, in percent to one decimal, " +
+			"from the White cp beside them; win-5k and win-20k are the trial's, for the side to move",
+		"# next-status: searched, or game-over when the game ended after the move played; next-flags: cut " +
+			"(the hard limit ended the search), mate, clipped (beyond 1500 cp), none, or - with no next position",
+		"# swing-win-chance: |win(score-5k) - win(-clip(next-score, 1500))|, the trial's win-chance next-ply " +
+			"swing, 0 with no next position",
+		fmt.Sprintf("# top-10pct-half-b: in the first round(0.10 x %d) of half B's positions with more than one "+
+			"legal move, by the swing, largest first, ties by the trial's tie hash; they hold %.4f%% of half B's gain",
+			trial.half, 100*trial.share),
+		"# next-depth, next-nodes, next-best: the next position searched again at the run's limits (soft 5000, " +
+			"hard 20000 nodes, 16 MB table), which gave back its stored score, depth, cut flag and move",
+	}
+}
+
+func examplePositionsIntro(trial *trialSignals, n int) string {
+	return fmt.Sprintf("The label-depth trial's %d example positions, in draw order\n\n"+
+		"Each block names the view of every score. Centipawn scores are given for the side to move, and for White "+
+		"when Black is to move. Win chances are White's: 1/(1+exp(-cp/145)) of White's centipawns, in percent.\n"+
+		"Static evaluation is v1.0.0's hand-written evaluation, the one the labels were made with.\n"+
+		"The win-chance next-ply swing is |win chance of the 5,000-node score - win chance of the next "+
+		"position's stored score, clipped to 1,500 cp and seen from the same side|.\n"+
+		"Half B's top 10%% by that swing is the first %d of its %d positions, forced moves left out, largest "+
+		"first, ties by the trial's tie hash; they hold %.1f%% of half B's gain.\n",
+		n, int(math.Round(trialTopShare*float64(trial.half))), trial.half, 100*trial.share)
+}

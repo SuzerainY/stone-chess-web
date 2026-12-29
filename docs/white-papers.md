@@ -1,0 +1,136 @@
+# White paper conventions
+
+What a Stone Chess paper must be: how it is written, what evidence it needs and how it looks. The steps for adding, printing and publishing one are in the [README](../README.md#publishing-work). The model to copy is [label-depth-by-position.ts](../src/content/papers/label-depth-by-position.ts), at `/archive/label-depth-by-position`.
+
+Rules marked **(tested)** fail `npm test` when broken. The rest are for the writer and the reviewer to check.
+
+## What earns a paper
+
+- It gives another engine builder something they can use.
+- It follows one line from hypothesis to test to result, and says what Stone changed because of it. "Nothing" is an acceptable answer.
+- It reports every test whose rule was fixed in advance, whichever way the result went.
+
+## Who does what
+
+- The project owner approves the text and the publication, and is the named accountable person.
+- The website team writes the paper, designs the page and brings it to the owner.
+- Whoever ran the experiments supplies the evidence and checks every claim against it.
+
+## Status and dates
+
+| Status | Meaning | Date shown |
+|---|---|---|
+| `draft` | Preliminary and public, with the draft notice on the page, PDF and evidence | First drafted |
+| `in-progress` | Published, with more results to come | First published |
+| `complete` | Published, with no pending results **(tested)** | First published |
+
+- A published paper has a version entry on its publication date **(tested)**, and that date never changes.
+- A result that is still to come is a pending block, with the rule it will be judged by and the date that rule was fixed.
+
+## Title and abstract
+
+- The title says what was measured, like a research paper: "Measuring how the impact of search depth varies by position type". It is not a question or a slogan.
+- The abstract runs in this order:
+  1. why the question matters, and the question;
+  2. what we did, with the size of the data;
+  3. numbered findings, each opening with a bold one-sentence claim, then its figures, interval and conditions;
+  4. one closing sentence on what we test next, standing alone.
+- The abstract explains every special term the first time it is used, because many readers stop there.
+- It has no citations or references to other sections in its opening passage, because feeds and link previews show that text alone **(tested)**.
+
+## Sections
+
+In this order, leaving out what does not apply:
+
+1. **Question:** the problem, and the claims to test, from weakest to strongest.
+2. **How it came about:** where the idea came from, and what had been seen before each rule was fixed.
+3. **Setup:** engine version, data, exclusions and the measure of error or strength.
+4. **Results:** one section for each claim, with what it shows and what it does not.
+5. **Next Steps**
+6. **Limits** **(tested)**
+7. **Earlier work**
+8. **Reproducibility:** commits, hashes, and every look at the data before and after a result.
+9. **What didn't work** **(tested)**
+
+Contributions, references, appendices, version history and the citation follow. Long rules, such as how examples were drawn, go in an appendix.
+
+## Claims
+
+- Say only what was measured, and give the conditions beside it: engine version, node limit, data set and sample size.
+- Give an interval with a measured result, and say how it was computed. If there is none, say so.
+- Keep measures apart. A label closer to the game's result is not a stronger net, and strength at fixed nodes is not a rating.
+- Fix the rule before the run, and give its date. Say plainly when a rule or a choice came later.
+- If a signal tied or the choice was ours, say that. Do not call it a winner.
+- Make no claim of being first. Cite the earlier work instead.
+- Do not quote results from a sample too small to support them, or from an unfrozen definition.
+- Results by position type name the list's version and fingerprint, the data set and the sample. Draft lists are not quoted for results.
+- Claim no rating for a version of Stone that has not been released and measured.
+
+## Evidence
+
+- Every figure comes from a file in the paper's `evidence/` folder. Numbers in tables and charts, and those quoted with `quoting(...)`, must appear in that file **(tested)**. A number typed as plain text is not checked, so quote every result.
+- Each evidence set has a `provenance.json` with its commits, command, inputs, programs, outputs and SHA-256 hashes **(tested)**.
+- Evidence files are published exactly as they were made. They hold no machine paths **(tested)** and no personal details.
+- A figure worked out from others shows its working, with a derived cell **(tested)**.
+- Commits, pull requests and releases link to GitHub. Never delete a branch that holds a commit a paper links to.
+
+## Chess boards
+
+Show a board wherever the text discusses a position and seeing it would help. Leave it out where it would only decorate.
+
+- **Say what it is.** A position made to explain an idea is captioned as an illustration, not from our data.
+- **Draw real positions by a rule,** fixed before anyone sees them, with the rule in an appendix. Do not swap a dull one for a prettier one. Publish the whole draw as evidence.
+- **Give scores from White's view,** in centipawns with White's win chance, and name the node limit of each search. Engine scores change sides every move, so two plies are unreadable without this.
+- **Highlight the last move** when the board follows a move. The page adds whose turn it is.
+- **One example shows what something looks like.** It does not prove it, and the text says so.
+- **Explain a score's change only from the record.** Do not guess at a tactic.
+- **Name no position type as important** until its gain has been measured.
+- Every board is a legal position, and its last move fits it **(tested)**. Scores on a board need a test that ties them to that position's own record, as in [label-depth-by-position.test.ts](../src/content/papers/label-depth-by-position.test.ts).
+
+Layout follows from the number of boards in a block: one sits beside its text, two fill the width, four sit in a row, and any other number sits three across.
+
+## Tables and figures
+
+- Captions go above tables, charts and boards, and say what the reader should see.
+- A chart shows its intervals when they exist. Reference lines and series, such as a ceiling or random picks, are dashed.
+- Each table and chart links to its data, code and hashes.
+
+## Writing
+
+- American spelling: labeled, color, center.
+- No em dashes. Use a comma, parentheses, a colon or two sentences.
+- Plain words and short sentences. Define a term in parentheses at first use, as in "held-out games (set aside to check the signals, and not used to choose them)".
+- Write out numbers with commas: 48,985,510. Use the same unit for the same thing throughout.
+- Times give their time zone. Dates are `2026-12-28` in data and "28 December 2026" in prose.
+- Keep the story to what a reader needs. Internal timing and process belong in Reproducibility or nowhere.
+
+## Authors and credit
+
+- The author is "Stone Chess". The contribution statement names the accountable person, by name and role only.
+- AI agents are named with their role and model, and the statement says what each did and that they are AI. Never imply that a human expert checked something when none did.
+- When an agent proposed an idea, the text credits it. When the owner did, the text says that.
+
+## Licences
+
+| Part | Licence |
+|---|---|
+| Paper text | CC BY 4.0 |
+| Data | CC0 1.0 |
+| Programs | MIT |
+
+## Page and PDF
+
+- The page has the site header, a contents list on the left with a way back to the Archive, and a Share menu.
+- Prose is justified. Files and outside links open in a new tab.
+- The PDF is US Letter with half-inch margins, and is printed again after every change **(tested once published)**. Boards and charts print as shapes, not pictures, and each stays on one page with its caption.
+- The Archive card shows the title, status, dates, an expandable abstract and Share.
+
+## Before asking the owner to approve
+
+- [ ] Every claim was checked by whoever ran the experiment.
+- [ ] Limits and What didn't work are complete and honest.
+- [ ] Each board says whether it is real or an illustration.
+- [ ] No em dashes, British spellings or undefined terms.
+- [ ] `npm test`, `npm run lint` and `npm run build` pass.
+- [ ] The page was read in light and dark, and at phone width.
+- [ ] The PDF was printed again and read page by page.

@@ -10,7 +10,7 @@ import { Team } from "@/components/team";
 export default function Home() {
   return (
     <>
-      <SiteHeader />
+      <SiteHeader current="/" />
       <main className="flex-1">
         <Hero />
         <LichessCard />

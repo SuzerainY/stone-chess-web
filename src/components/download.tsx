@@ -16,13 +16,13 @@ export function Download() {
             >
               {index + 1}
             </span>
-            <p className="pt-0.5 leading-7 text-pretty">
+            <p className="passages pt-0.5 leading-7">
               <RichText content={step} />
             </p>
           </li>
         ))}
       </ol>
-      <div className="mt-5 max-w-3xl space-y-3 text-sm leading-6 text-pretty text-muted-foreground">
+      <div className="passages mt-5 max-w-3xl space-y-3 text-sm leading-6 text-muted-foreground">
         <p>
           <RichText content={site.download.note} />
         </p>

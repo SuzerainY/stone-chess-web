@@ -96,3 +96,42 @@
     @apply font-sans;
   }
 }
+
+@layer components {
+  .passages {
+    text-align: justify;
+    hyphens: auto;
+  }
+  .passages :is(h1, h2, h3, table, code, pre) {
+    text-align: left;
+    hyphens: manual;
+  }
+}
+
+@page {
+  size: letter;
+  margin: 0.5in;
+  @bottom-center {
+    content: counter(page);
+    font-size: 9pt;
+  }
+}
+
+@media print {
+  html {
+    height: auto;
+    font-size: 14px;
+  }
+  body {
+    display: block;
+    min-height: 0;
+  }
+  h2,
+  h3 {
+    break-after: avoid;
+  }
+  .cg-wrap {
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+}

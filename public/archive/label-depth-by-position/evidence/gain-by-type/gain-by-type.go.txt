@@ -1,0 +1,93 @@
+package main
+
+import ("bufio";"encoding/binary";"fmt";"io";"math";"math/bits";"os")
+
+const K = 145.0
+const block = 20000
+
+type acc struct{ n, move, big, loss, gain float64; bg, bn float64; sum2 float64; blocks float64; rs, rn float64 }
+func (a *acc) add(p, q, r, ds float64) {
+	g := (p-r)*(p-r) - (q-r)*(q-r)
+	a.n++; a.move += math.Abs(p - q); if ds > 50 { a.big++ }; a.loss += (p - r) * (p - r); a.gain += g; a.bg += g; a.bn++
+}
+type tab struct{ name string; rows []acc; label func(int) string; blk [][2]float64 }
+func sig(s float64) float64 { return 1 / (1 + math.Exp(-s/K)) }
+
+func mobility(b *[64]int8) int {
+	n := 0
+	dirs := [8][2]int{{1, 0}, {-1, 0}, {0, 1}, {0, -1}, {1, 1}, {1, -1}, {-1, 1}, {-1, -1}}
+	kn := [8][2]int{{1, 2}, {2, 1}, {-1, 2}, {-2, 1}, {1, -2}, {2, -1}, {-1, -2}, {-2, -1}}
+	for s := 0; s < 64; s++ {
+		pc := b[s]
+		if pc < 0 || pc >= 8 { continue }
+		r, f := s/8, s%8
+		on := func(rr, ff int) bool { return rr >= 0 && rr < 8 && ff >= 0 && ff < 8 }
+		switch pc {
+		case 0:
+			w := 1; if r == 6 { w = 4 }
+			if r < 7 && b[s+8] < 0 { n += w; if r == 1 && b[s+16] < 0 { n++ } }
+			for _, d := range []int{-1, 1} { if on(r+1, f+d) && b[s+8+d] >= 8 { n += w } }
+		case 1:
+			for _, d := range kn { if on(r+d[0], f+d[1]) { t := b[(r+d[0])*8+f+d[1]]; if t < 0 || t >= 8 { n++ } } }
+		default:
+			lo, hi := 0, 8
+			if pc == 2 { lo = 4 }
+			if pc == 3 { hi = 4 }
+			for _, d := range dirs[lo:hi] {
+				for k := 1; k < 8; k++ {
+					rr, ff := r+k*d[0], f+k*d[1]
+					if !on(rr, ff) { break }
+					t := b[rr*8+ff]
+					if t < 0 || t >= 8 { n++ }
+					if t >= 0 || pc == 5 { break }
+				}
+			}
+		}
+	}
+	return n
+}
+
+func main() {
+	fa, e := os.Open(os.Args[1]); if e != nil { panic(e) }
+	fb, e := os.Open(os.Args[2]); if e != nil { panic(e) }
+	ra, rb := bufio.NewReaderSize(fa, 1<<22), bufio.NewReaderSize(fb, 1<<22)
+	men := []int{6, 9, 13, 17, 21, 25, 29, 33}
+	mob := []int{6, 11, 16, 21, 26, 31, 36, 41, 51, 400}
+	sc := []int{26, 76, 151, 301, 601, 40000}
+	idx := func(e []int, v int) int { for i, x := range e { if v < x { return i } }; return len(e) - 1 }
+	mk := func(name string, e []int, unit string) *tab {
+		return &tab{name, make([]acc, len(e)), func(i int) string { lo := 0; if i > 0 { lo = e[i-1] }; return fmt.Sprintf("%d-%d %s", lo, e[i]-1, unit) }, nil}
+	}
+	tabs := []*tab{mk("pieces on the board", men, "men"), mk("side to move's moves (pseudo-legal, no castling)", mob, "moves"), mk("size of the 5k score", sc, "cp"), mk("all", []int{99}, "")}
+	cross := mk("13+ men by moves", mob, "moves"); crossEnd := mk("up to 12 men by moves", mob, "moves")
+	tabs = append(tabs, crossEnd, cross)
+	var x, y [32]byte
+	total := 0
+	flush := func() { for _, t := range tabs { for i := range t.rows { a := &t.rows[i]; if a.bn > 0 { a.blocks++; a.sum2 += a.bg * a.bg; a.rs += a.bg * a.bn; a.rn += a.bn * a.bn; a.bg, a.bn = 0, 0 } } } }
+	for {
+		if _, e := io.ReadFull(ra, x[:]); e != nil { break }
+		if _, e := io.ReadFull(rb, y[:]); e != nil { panic(e) }
+		total++
+		occ := binary.LittleEndian.Uint64(x[:8])
+		s, t := float64(int16(binary.LittleEndian.Uint16(x[24:]))), float64(int16(binary.LittleEndian.Uint16(y[24:])))
+		p, q, r, ds := sig(s), sig(t), float64(x[26])/2, math.Abs(s-t)
+		var b [64]int8
+		for i := range b { b[i] = -1 }
+		for o, i := occ, 0; o != 0; o, i = o&(o-1), i+1 { b[bits.TrailingZeros64(o)] = int8(x[8+i/2]>>(4*(i&1))) & 15 }
+		n, m := bits.OnesCount64(occ), mobility(&b)
+		tabs[0].rows[idx(men, n)].add(p, q, r, ds); tabs[1].rows[idx(mob, m)].add(p, q, r, ds); tabs[2].rows[idx(sc, int(math.Abs(s)))].add(p, q, r, ds); tabs[3].rows[0].add(p, q, r, ds)
+		if n <= 12 { crossEnd.rows[idx(mob, m)].add(p, q, r, ds) } else { cross.rows[idx(mob, m)].add(p, q, r, ds) }
+		if total%block == 0 { flush() }
+	}
+	flush()
+	fmt.Println("positions", total)
+	for _, t := range tabs {
+		fmt.Printf("\n%s\n%-16s %10s %6s %9s %7s %9s %10s %8s %7s\n", t.name, "", "positions", "share", "move win%", ">50cp", "error 5k", "gain x1e5", "se x1e5", "gain %")
+		for i, a := range t.rows {
+			if a.n < 1000 { continue }
+			m := a.gain / a.n
+			v := a.sum2 - 2*m*a.rs + m*m*a.rn
+			fmt.Printf("%-16s %10.0f %5.1f%% %8.2f%% %6.1f%% %9.5f %10.1f %8.1f %6.2f%%\n", t.label(i), a.n, 100*a.n/float64(total), 100*a.move/a.n, 100*a.big/a.n, a.loss/a.n, 1e5*m, 1e5*math.Sqrt(v)/a.n, 100*m/(a.loss/a.n))
+		}
+	}
+}

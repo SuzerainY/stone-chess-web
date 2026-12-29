@@ -1,0 +1,114 @@
+package main
+
+import (
+	"bufio"
+	"errors"
+	"fmt"
+	"io"
+	"strconv"
+	"strings"
+)
+
+const missing = "-"
+
+var (
+	columns = []string{
+		"index", "game", "kind", "fork", "ply", "men", "legal", "static", "depth", "score", "best", "nodes",
+		"previous-depth", "previous-score", "previous-best", "next-score", "next-cut", "deep-score", "outcome",
+	}
+	errHead    = errors.New("want the depth-signals head line and the column names")
+	errCount   = errors.New("the rows are not the number the head says were sampled")
+	errField   = errors.New("a field is not what its column holds")
+	errOutcome = errors.New("an outcome is not 0, 1 or 2")
+)
+
+type meta struct {
+	seed, oneIn, records, sampled int
+}
+
+type row struct {
+	index, game          int
+	men, legal           int
+	static, depth, score int
+	nodes                int
+	best, previousBest   string
+	hasPrevious          bool
+	previousScore        int
+	hasNext, nextCut     bool
+	next, deep           int
+	outcome              int
+}
+
+func readSignals(r io.Reader) (meta, []row, error) {
+	sc := bufio.NewScanner(r)
+	sc.Buffer(make([]byte, 1<<16), 1<<20)
+	var m meta
+	if !sc.Scan() {
+		return m, nil, errHead
+	}
+	if _, err := fmt.Sscanf(sc.Text(), "# depth-signals seed %d one-in %d records %d sampled %d",
+		&m.seed, &m.oneIn, &m.records, &m.sampled); err != nil {
+		return m, nil, fmt.Errorf("%w: %v", errHead, err)
+	}
+	if !sc.Scan() || sc.Text() != strings.Join(columns, "\t") {
+		return m, nil, errHead
+	}
+	rows := make([]row, 0, m.sampled)
+	for sc.Scan() {
+		x, err := parseRow(sc.Text())
+		if err != nil {
+			return m, nil, fmt.Errorf("row %d: %w", len(rows)+1, err)
+		}
+		rows = append(rows, x)
+	}
+	if err := sc.Err(); err != nil {
+		return m, nil, fmt.Errorf("read the signals: %w", err)
+	}
+	if len(rows) != m.sampled {
+		return m, nil, fmt.Errorf("%w: %d rows, %d sampled", errCount, len(rows), m.sampled)
+	}
+	return m, rows, nil
+}
+
+type fields struct {
+	f   []string
+	err error
+}
+
+func (p *fields) int(i int) int {
+	n, err := strconv.Atoi(p.f[i])
+	if err != nil && p.err == nil {
+		p.err = fmt.Errorf("%w: %s %q", errField, columns[i], p.f[i])
+	}
+	return n
+}
+
+func (p *fields) optional(i int) (int, bool) {
+	if p.f[i] == missing {
+		return 0, false
+	}
+	return p.int(i), true
+}
+
+func parseRow(line string) (row, error) {
+	p := fields{f: strings.Split(line, "\t")}
+	if len(p.f) != len(columns) {
+		return row{}, fmt.Errorf("%w: %d fields", errField, len(p.f))
+	}
+	x := row{
+		index: p.int(0), game: p.int(1), men: p.int(5), legal: p.int(6), static: p.int(7),
+		depth: p.int(8), score: p.int(9), best: p.f[10], nodes: p.int(11), previousBest: p.f[14],
+		deep: p.int(17), outcome: p.int(18),
+	}
+	x.previousScore, x.hasPrevious = p.optional(13)
+	x.next, x.hasNext = p.optional(15)
+	cut, _ := p.optional(16)
+	x.nextCut = cut == 1
+	if p.err != nil {
+		return row{}, p.err
+	}
+	if x.outcome < 0 || x.outcome > 2 {
+		return row{}, fmt.Errorf("%w: %d", errOutcome, x.outcome)
+	}
+	return x, nil
+}

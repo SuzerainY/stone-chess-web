@@ -1,0 +1,4 @@
+positions 2041949
+games 1161113
+mean nodes of the 5,000-node searches 7429.5
+fall in squared error 2.36%, 95% interval by game 2.31% to 2.41%
