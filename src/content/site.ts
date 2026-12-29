@@ -138,7 +138,9 @@ export const site: SiteContent = {
         "trained on positions scored by that evaluation, is planned for v2.0.0. " +
         "It is built by one person with ",
       { label: "a small team of AI agents", href: teamAnchor },
-      ".",
+      ". Read our ",
+      { label: "published white papers", href: "/archive" },
+      " on computer chess findings from the development of Stone.",
     ],
   },
   status: {
