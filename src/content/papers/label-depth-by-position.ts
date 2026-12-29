@@ -503,6 +503,42 @@ const next: Section = {
       text: text`${strong("Position types (C4).")} The owner has approved a draft list of position types, and its wording is still being checked. The list will be frozen as version 1.0.0 before any gain or error by type is looked at; none has been so far. The paper's results by type will use only that version, quoted with its fingerprint, the data set and the sample.`,
     },
     {
+      kind: "boards",
+      note: text`Six examples of the position types we will test, from draft 0.2.0 of the list; the wording may still change. They are examples only, picked because they are easy to recognize, and each position was constructed to illustrate its type rather than taken from our data. We have not yet measured which types gain most from a deeper label. A later version of this paper will report that.`,
+      boards: [
+        {
+          name: "Opposite bishops",
+          fen: "4k3/8/4b3/8/2P5/1PB5/6K1/8 w - - 0 1",
+          text: text`Each side has one bishop, and they move on different colors.`,
+        },
+        {
+          name: "Isolated queen pawn",
+          fen: "r1bq1rk1/pp2bppp/2n1pn2/8/3P4/2NB1N2/PP3PPP/R1BQ1RK1 w - - 0 9",
+          text: text`A lone d-pawn with no friendly pawn beside it.`,
+        },
+        {
+          name: "Open center",
+          fen: "r2q1rk1/pp2bppp/2n2n2/2p5/2P5/2N2N2/PP3PPP/R1BQ1RK1 w - - 0 10",
+          text: text`No pawns on the d- and e-files while pieces are still on.`,
+        },
+        {
+          name: "Space edge",
+          fen: "r1bqk2r/pp1nbppp/2n1p3/2ppPP2/3P4/2P2N2/PP4PP/RNBQKB1R b KQkq - 0 8",
+          text: text`In a middlegame, one side has at least two pawns on the c- to f-files in the opponent's half of the board, and the other side has none there.`,
+        },
+        {
+          name: "Kings opposite wings",
+          fen: "2kr3r/pppq1ppp/2n1bn2/2b1p3/4P3/1BNP1N2/PPPBQPPP/R4RK1 w - - 0 10",
+          text: text`The kings have castled on opposite sides.`,
+        },
+        {
+          name: "Rook ending",
+          fen: "3r2k1/5ppp/8/8/8/8/5PPP/3R2K1 w - - 0 1",
+          text: text`Only rooks and pawns are left.`,
+        },
+      ],
+    },
+    {
       kind: "paragraph",
       text: text`${strong("Depth by position, and with net labels (C5 to C7).")} Nothing here shows that choosing depth by position makes a stronger net. Only matches between nets can settle that. Those tests are planned, and their rules were made public in the engine repository before any of them ran ${cite("stone-experiments")}. Each result will be published whichever way it goes. Braun's results are a warning: a learned per-position search allocator made AlphaZero-style chess training worse than a fixed budget ${cite("braun")}. The label measurement will also be repeated with labels made by net 1.`,
     },
