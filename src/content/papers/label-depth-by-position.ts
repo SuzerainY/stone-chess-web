@@ -500,11 +500,11 @@ const next: Section = {
   blocks: [
     {
       kind: "paragraph",
-      text: text`${strong("Position types (C4).")} The owner has approved a list of position types, and it is frozen. No gain or error by type has been looked at. The paper will quote the list only by its released version, with its fingerprint, the data set and the sample, once the tagger that applies it is merged and tagged.`,
+      text: text`${strong("Position types (C4).")} The owner has approved a draft list of position types, and its wording is still being checked. The list will be frozen as version 1.0.0 before any gain or error by type is looked at; none has been so far. The paper's results by type will use only that version, quoted with its fingerprint, the data set and the sample.`,
     },
     {
       kind: "paragraph",
-      text: text`${strong("Depth by position, and with net labels (C5 to C7).")} Nothing here shows that choosing depth by position makes a stronger net. Only matches between nets can settle that. Those tests are being designed. Each one's rule will be public in the engine repository's roadmap before it runs, and its result will be published whichever way it goes. Braun's results are a warning: a learned per-position search allocator made AlphaZero-style chess training worse than a fixed budget ${cite("braun")}. The label measurement will also be repeated with labels made by net 1.`,
+      text: text`${strong("Depth by position, and with net labels (C5 to C7).")} Nothing here shows that choosing depth by position makes a stronger net. Only matches between nets can settle that. Those tests are planned, and their rules were made public in the engine repository before any of them ran ${cite("stone-experiments")}. Each result will be published whichever way it goes. Braun's results are a warning: a learned per-position search allocator made AlphaZero-style chess training worse than a fixed budget ${cite("braun")}. The label measurement will also be repeated with labels made by net 1.`,
     },
     {
       kind: "paragraph",
@@ -917,6 +917,13 @@ export const labelDepthByPosition: Paper = {
       authors: "Stone Chess",
       title: "Stone's roadmap (docs/roadmap.md in the engine repository)",
       href: "https://github.com/SuzerainY/stone-chess-go/blob/main/docs/roadmap.md",
+      accessed: "2026-12-28",
+    },
+    {
+      id: "stone-experiments",
+      authors: "Stone Chess",
+      title: "Experiments that decide how Stone's nets are made (docs/experiments/net-data.md in the engine repository, commit ff9e2b6)",
+      href: "https://github.com/SuzerainY/stone-chess-go/blob/ff9e2b6d9c0802dd456e9a144228df31cf9a57a5/docs/experiments/net-data.md",
       accessed: "2026-12-28",
     },
   ],
