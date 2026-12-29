@@ -69,7 +69,7 @@ export type SiteContent = {
     readonly github: ExternalLink;
     readonly lichess: ExternalLink;
   };
-  readonly nav: readonly SameTabLink[];
+  readonly nav: readonly Link<RouteHref | HomeAnchorHref>[];
   readonly about: {
     readonly heading: string;
     readonly body: RichText;
@@ -128,7 +128,7 @@ export const site: SiteContent = {
   links: { download, github, lichess: lichessProfile },
   nav: [
     { label: "Play", href: "/play" },
-    { label: "Roadmap", href: roadmapAnchor },
+    { label: "Roadmap", href: `/${roadmapAnchor}` },
   ],
   about: {
     heading: "About the project",
