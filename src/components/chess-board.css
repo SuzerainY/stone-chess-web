@@ -34,8 +34,8 @@
 }
 
 .cg-wrap coords.files coord {
-  padding: 0 3px 3px 0;
-  text-align: right;
+  padding: 0 0 3px 3px;
+  text-align: left;
 }
 
 /* The board's own colours: light squares #ece7dc, dark squares #9aa9a0, and coordinates dark enough to read on both. */
