@@ -52,7 +52,7 @@ export type BarLayout = {
 const barWidth = 640;
 const barLabelWidth = 150;
 const barRowHeight = 28;
-const axisHeight = 28;
+const axisHeight = 44;
 const valueRoom = 64;
 
 export function barLayout(chart: BarChart): BarLayout {
