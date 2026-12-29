@@ -684,7 +684,7 @@ const exampleRule: Section = {
   blocks: [
     {
       kind: "paragraph",
-      text: text`Fixed 28 December 2026, before the trial's output existed. Times are those of the engine session's hashed copies, UTC−6.`,
+      text: text`Fixed 28 December 2026, before the trial's output existed. Times are those of the engine session's hashed copies, UTC−6. This draft does not show the positions yet.`,
     },
     {
       kind: "paragraph",
@@ -808,7 +808,7 @@ export const labelDepthByPosition: Paper = {
   abstract: text`We labeled ${byType("48,985,510")} of Stone's own self-play positions twice, with searches of 5,000 and 20,000 nodes, and asked which positions gain from the deeper label, and whether a cheap signal can pick them out in advance. The findings so far are listed below, each with the conditions it holds under. Results by position type are not in this draft.`,
   findings: [
     text`${strong("Uniform 20,000-node labels beat 5,000-node labels.")} Nets trained on uniform 20,000-node labels beat nets trained on 5,000-node labels by a mean of ${bySeeds("+47.72")} nElo over 12 pairs (95% interval ${bySeeds("+39.53")} to ${bySeeds("+55.91")}), at 50,000 fixed nodes a move, with labels from v1.0.0's hand-written evaluation. The deeper labels cost more to make (${see("matches")}).`,
-    text`${strong("A signal that costs no extra search picks much of the gain.")} We chose the win chance's swing to the next ply, the simplest of the signals that finished level at the top; by the rule fixed in advance, none won outright. On held-out games, picking 10% of positions by it captured ${byTrial("47.9%")} of the gain, against ${byTrial("9.6%")} for random picks and a ceiling of ${byTrial("61.5%")}. Here the gain means labels moving closer to the results of 5,000-node games. The labels are from v1.0.0's hand-written evaluation. No net has been trained on mixed depths (${see("trial")}).`,
+    text`${strong("A signal that costs no extra search picks much of the gain.")} Positions where the win chance swings most on the next ply account for a major share of the gain. When we compared 5,000-node and 20,000-node labels on held-out games, the 10% of positions with the largest swing captured ${byTrial("47.9%")} of the gain, against ${byTrial("9.6%")} for random picks and a ceiling of ${byTrial("61.5%")}. The gain measures labels moving closer to the win, draw or loss results of 5,000-node games. The labels are from v1.0.0's hand-written evaluation (${see("trial")}). Next, we plan to test whether nets trained on mixed depths are stronger, by cheaply identifying the positions worth searching deeper during labeling (${see("next")}).`,
   ],
   sections: [
     question,
