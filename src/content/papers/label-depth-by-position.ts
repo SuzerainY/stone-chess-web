@@ -504,7 +504,7 @@ const next: Section = {
     },
     {
       kind: "boards",
-      note: text`Six examples of the position types we will test, from draft 0.2.0 of the list; the wording may still change. They are examples only, picked because they are easy to recognize, and each position was constructed to illustrate its type rather than taken from our data. We have not yet measured which types gain most from a deeper label. A later version of this paper will report that.`,
+      note: text`Six examples of the position types we will test, from draft 0.3.0 of the list; the wording may still change. They are examples only, picked because they are easy to recognize, and each position was constructed to illustrate its type rather than taken from our data. We have not yet measured which types gain most from a deeper label. A later version of this paper will report that.`,
       boards: [
         {
           name: "Opposite bishops",
@@ -519,12 +519,12 @@ const next: Section = {
         {
           name: "Open center",
           fen: "r2q1rk1/pp2bppp/2n2n2/2p5/2P5/2N2N2/PP3PPP/R1BQ1RK1 w - - 0 10",
-          text: text`No pawns on the d- and e-files in a middlegame.`,
+          text: text`In a middlegame, there is no pawn of either side on the d- or e-file.`,
         },
         {
           name: "Space edge",
           fen: "r1bqk2r/pp1nbppp/2n1p3/2ppPP2/3P4/2P2N2/PP4PP/RNBQKB1R b KQkq - 0 8",
-          text: text`In a middlegame, one side has at least two pawns on the c- to f-files in the opponent's half of the board, and the other side has none there.`,
+          text: text`In a middlegame, one side has at least two pawns on the c- to f-files that have crossed into the opponent's half, and the other side has none on those files that have crossed.`,
         },
         {
           name: "Kings opposite wings",
