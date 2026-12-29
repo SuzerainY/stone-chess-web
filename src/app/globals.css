@@ -100,9 +100,28 @@
 @page {
   size: letter;
   margin: 1in;
+  @bottom-center {
+    content: counter(page);
+    font-size: 9pt;
+  }
 }
 
 @media print {
+  html {
+    height: auto;
+    font-size: 14px;
+  }
+  body {
+    display: block;
+    min-height: 0;
+  }
+  h2,
+  h3 {
+    break-after: avoid;
+  }
+  code {
+    overflow-wrap: anywhere;
+  }
   .cg-wrap {
     -webkit-print-color-adjust: exact;
     print-color-adjust: exact;
