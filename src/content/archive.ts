@@ -1,3 +1,4 @@
+import type { KeyMark } from "@/archive/board";
 import {
   firstDrafted,
   lastUpdated,
@@ -56,6 +57,7 @@ export type ArchiveContent = {
     readonly pending: string;
     readonly board: (name: string, sideToMove: string) => string;
     readonly toMove: (side: string) => string;
+    readonly marks: Readonly<Record<KeyMark, string>>;
     readonly rule: (date: string) => string;
     readonly reference: string;
   };
@@ -137,6 +139,7 @@ export const archiveContent: ArchiveContent = {
     pending: "Result pending",
     board: (name, sideToMove) => `Example of ${name}, ${sideToMove} to move`,
     toMove: (side) => `${side} to move`,
+    marks: { outline: "Outlined", corner: "Corner triangle", hatch: "Hatched", dot: "Dot", arrow: "Arrow" },
     rule: (date) => `Rule fixed ${date}, before the result`,
     reference: "Reference",
   },

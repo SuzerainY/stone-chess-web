@@ -1,7 +1,7 @@
 import type { ArchiveHref, PaperHref, ExternalHref, InlineCode, Link } from "@/content/site";
 
-import type { SquareName } from "chessops/types";
 
+import type { BoardData } from "./board";
 import type { MathNode } from "./math";
 import type { EvidenceLicence } from "./provenance";
 
@@ -123,10 +123,8 @@ export type BoardScore = {
   readonly score: PaperText;
 };
 
-export type ExampleBoard = {
+export type ExampleBoard = BoardData & {
   readonly name: string;
-  readonly fen: string;
-  readonly lastMove?: readonly [from: SquareName, to: SquareName];
   readonly scores?: readonly [BoardScore, ...BoardScore[]];
   readonly text: PaperText;
 };
