@@ -64,7 +64,7 @@ function blockTexts(block: Block): readonly PaperText[] {
     case "pending":
       return [block.what, block.rule];
     case "type-entry":
-      return block.limits === undefined ? [] : [block.limits];
+      return [block.limits, block.nearMissCaption].filter((text) => text !== undefined);
     case "context-types":
     case "type-bits":
       return [];

@@ -4,7 +4,7 @@ import type { SquareName } from "chessops/types";
 import { opposite, parseSquare } from "chessops/util";
 
 import type { PaperText } from "./paper";
-import { contextNames, isJudgmentType, listedType, type ListedType, type TypeList } from "./type-list";
+import { contextNames, isJudgmentType, listedType, type ListedType, type TypeList, type TypeNote } from "./type-list";
 import { type BoardMarks, proofMarks } from "./type-marks";
 import type { ProofSquares, TypeProof } from "./type-proof";
 
@@ -37,17 +37,26 @@ export type TypeExamples = {
   readonly boards: readonly TypeBoard[];
 };
 
+export type TypeText = {
+  readonly limits?: PaperText;
+  readonly replacesNotes?: readonly string[];
+  readonly nearMiss?: PaperText;
+};
+
 export type TypeEntryBlock = {
   readonly kind: "type-entry";
   readonly type: ListedType;
+  readonly notes: readonly TypeNote[];
   readonly contextNames: readonly string[];
   readonly limits: PaperText | undefined;
+  readonly nearMissCaption: PaperText | undefined;
   readonly boards: readonly [TypeBoard, ...TypeBoard[]];
 };
 
 export type ContextTypesBlock = {
   readonly kind: "context-types";
   readonly types: readonly [ListedType, ...ListedType[]];
+  readonly hiddenNotes: readonly string[];
   readonly boards: readonly TypeBoard[];
 };
 
@@ -170,25 +179,42 @@ export function missingNearMisses(examples: TypeExamples, list: TypeList): reado
 
 const roleOrder: Readonly<Record<BoardRole, number>> = { member: 0, second: 1, "near-miss": 2 };
 
+export function shownNotes(type: ListedType, hidden: readonly string[]): readonly TypeNote[] {
+  return type.notes.filter((note) => !hidden.includes(note.label));
+}
+
 export function typeEntry(
   list: TypeList,
   examples: TypeExamples,
   type: ListedType,
-  limits: PaperText | undefined,
+  text: TypeText,
+  hiddenNotes: readonly string[],
 ): TypeEntryBlock | undefined {
   const [first, ...rest] = examples.boards
     .filter((board) => board.type === type.name)
     .toSorted((a, b) => roleOrder[a.role] - roleOrder[b.role]);
   return first === undefined
     ? undefined
-    : { kind: "type-entry", type, contextNames: [...contextNames(list)], limits, boards: [first, ...rest] };
+    : {
+        kind: "type-entry",
+        type,
+        notes: shownNotes(type, [...hiddenNotes, ...(text.replacesNotes ?? [])]),
+        contextNames: [...contextNames(list)],
+        limits: text.limits,
+        nearMissCaption: text.nearMiss,
+        boards: [first, ...rest],
+      };
 }
 
-export function contextTypes(list: TypeList, examples: TypeExamples): ContextTypesBlock | undefined {
+export function contextTypes(
+  list: TypeList,
+  examples: TypeExamples,
+  hiddenNotes: readonly string[],
+): ContextTypesBlock | undefined {
   const [first, ...rest] = list.types.filter((type) => type.context);
   const names = new Set([first, ...rest].map((type) => type?.name));
   const boards = examples.boards.filter((board) => board.role === "member" && names.has(board.type));
-  return first === undefined ? undefined : { kind: "context-types", types: [first, ...rest], boards };
+  return first === undefined ? undefined : { kind: "context-types", types: [first, ...rest], hiddenNotes, boards };
 }
 
 export function typeBits(list: TypeList): TypeBitsBlock | undefined {

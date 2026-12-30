@@ -11,6 +11,7 @@ import {
   positionProblems,
   type TypeBoard,
   type TypeExamples,
+  type TypeText,
   typeBits,
   typeEntry,
 } from "./type-entry";
@@ -181,21 +182,36 @@ describe("typeEntry", () => {
   test("orders a type's boards member, second, near miss", () => {
     const type = listedType(positionTypes2, "thin-shield");
     const reordered = withBoards(complete.boards.toReversed());
-    const entry = type === undefined ? undefined : typeEntry(positionTypes2, reordered, type, undefined);
+    const entry = type === undefined ? undefined : typeEntry(positionTypes2, reordered, type, {}, []);
     expect(entry?.boards.map((board) => board.role)).toEqual(["member", "second", "near-miss"]);
     expect(entry?.contextNames).toHaveLength(11);
   });
 
+  test("shows the list's notes except the hidden ones and those the paper's text replaces", () => {
+    const type = listedType(positionTypes2, "king-in-center");
+    const labels = (text: TypeText, hidden: readonly string[]) =>
+      type === undefined ? [] : typeEntry(positionTypes2, complete, type, text, hidden)?.notes.map((note) => note.label);
+    expect(labels({}, [])).toEqual(["Not covered", "Limits"]);
+    expect(labels({ limits: ["A limit."], replacesNotes: ["Limits"] }, [])).toEqual(["Not covered"]);
+    expect(labels({}, ["Not covered"])).toEqual(["Limits"]);
+  });
+
+  test("carries the paper's caption for the near miss", () => {
+    const type = listedType(positionTypes2, "outpost");
+    const entry = type === undefined ? undefined : typeEntry(positionTypes2, complete, type, { nearMiss: ["Nearly."] }, []);
+    expect(entry?.nearMissCaption).toEqual(["Nearly."]);
+  });
+
   test("has no entry for a type without boards", () => {
     const type = listedType(positionTypes2, "outpost");
-    const entry = type === undefined ? undefined : typeEntry(positionTypes2, withBoards([]), type, undefined);
+    const entry = type === undefined ? undefined : typeEntry(positionTypes2, withBoards([]), type, {}, []);
     expect(entry).toBeUndefined();
   });
 });
 
 describe("contextTypes", () => {
   test("holds the 11 context types with their member boards only", () => {
-    const block = contextTypes(positionTypes2, complete);
+    const block = contextTypes(positionTypes2, complete, []);
     expect(block?.types.map((type) => type.bit)).toEqual([0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10]);
     expect(block?.boards.map((board) => board.type)).toEqual(block?.types.map((type) => type.name));
   });

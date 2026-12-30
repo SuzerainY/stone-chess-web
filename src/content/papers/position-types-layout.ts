@@ -1,6 +1,6 @@
-import type { TypeThemes } from "@/archive/type-sections";
+import type { TypeLayout } from "@/archive/type-sections";
 
-export const positionTypeThemes2: TypeThemes = {
+export const positionTypeLayout2: TypeLayout = {
   context: { id: "context", title: "Context" },
   themes: [
     { id: "material", title: "Material and imbalances", bits: [11, 19] },
@@ -10,4 +10,5 @@ export const positionTypeThemes2: TypeThemes = {
     { id: "endings", title: "Endings", bits: [35, 38] },
     { id: "side-to-move", title: "Side to move", bits: [39, 40] },
   ],
+  hiddenNotes: ["Not the Attacking start", "Not the Locked start"],
 };

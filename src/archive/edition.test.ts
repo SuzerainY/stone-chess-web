@@ -16,7 +16,7 @@ function edition(version: string): Paper {
 
 function outpostEntry(): TypeEntryBlock {
   const type = listedType(positionTypes2, "outpost");
-  const block = type === undefined ? undefined : typeEntry(positionTypes2, fixtureExamples([]), type, undefined);
+  const block = type === undefined ? undefined : typeEntry(positionTypes2, fixtureExamples([]), type, {}, []);
   if (block === undefined) {
     throw new Error("no outpost entry");
   }

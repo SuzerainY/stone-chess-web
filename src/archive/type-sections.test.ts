@@ -1,14 +1,15 @@
 import { describe, expect, test } from "vitest";
 
+import { positionTypeLayout2 } from "@/content/papers/position-types-layout";
 import { positionTypes2 } from "@/content/papers/position-types-list";
-import { positionTypeThemes2 } from "@/content/papers/position-types-themes";
 
 import type { TypeEntryBlock } from "./type-entry";
 import { fixtureExamples } from "./testdata/position-types/examples";
-import { themeProblems, typeSections } from "./type-sections";
+import { layoutProblems, typeSections, type TypeLayout } from "./type-sections";
 
-const examples = fixtureExamples([]);
-const sections = typeSections(positionTypes2, examples, positionTypeThemes2, new Map([["outpost", ["A limit."]]]));
+const examples = fixtureExamples(["outpost"]);
+const texts = new Map([["outpost", { limits: ["A limit."], nearMiss: ["Nearly."] }]]);
+const sections = typeSections(positionTypes2, examples, positionTypeLayout2, texts);
 
 function entries(id: string): readonly TypeEntryBlock[] {
   return (sections.find((section) => section.id === id)?.blocks ?? []).filter(
@@ -17,15 +18,43 @@ function entries(id: string): readonly TypeEntryBlock[] {
 }
 
 describe("typeSections", () => {
-  test("puts every type outside the context set in exactly one theme", () => {
-    expect(themeProblems(positionTypes2, positionTypeThemes2)).toEqual([]);
+  test("has a layout that puts every type outside the context set in exactly one theme", () => {
+    expect(layoutProblems(positionTypes2, examples, positionTypeLayout2, texts)).toEqual([]);
   });
 
   test("reports a type no theme holds, and a theme with its bits backwards", () => {
-    const [, ...rest] = positionTypeThemes2.themes;
-    const themes = { ...positionTypeThemes2, themes: [{ id: "material", title: "M", bits: [19, 11] as const }, ...rest] };
-    expect(themeProblems(positionTypes2, themes)).toContain("edge-few-pawns is not in exactly one theme");
-    expect(themeProblems(positionTypes2, themes)).toContain("material has its bits backwards");
+    const [, ...rest] = positionTypeLayout2.themes;
+    const layout: TypeLayout = {
+      ...positionTypeLayout2,
+      themes: [{ id: "material", title: "M", bits: [19, 11] }, ...rest],
+    };
+    expect(layoutProblems(positionTypes2, examples, layout, new Map())).toEqual([
+      "edge-few-pawns is not in exactly one theme",
+      "extra-piece-ending is not in exactly one theme",
+      "bishop-pair-edge is not in exactly one theme",
+      "opposite-bishops is not in exactly one theme",
+      "imb-queen-v-two-rooks is not in exactly one theme",
+      "imb-rook-v-bishop-and-knight is not in exactly one theme",
+      "imb-exchange is not in exactly one theme",
+      "imb-queen-v-three-minors is not in exactly one theme",
+      "imb-piece-for-pawns is not in exactly one theme",
+      "material has its bits backwards",
+    ]);
+  });
+
+  test("reports a hidden note no type has, a replaced note the type lacks, and a caption with no near miss", () => {
+    const layout = { ...positionTypeLayout2, hiddenNotes: ["Not the Middle start"] };
+    const wrong = new Map([
+      ["thin-shield", { replacesNotes: ["Limits"] }],
+      ["rook-ending", { nearMiss: ["Nearly."] }],
+      ["no-such-type", {}],
+    ]);
+    expect(layoutProblems(positionTypes2, examples, layout, wrong)).toEqual([
+      "no type has a note Not the Middle start to hide",
+      "thin-shield has no note Limits",
+      "rook-ending has a near-miss caption but no near miss",
+      "the paper has text for no-such-type, which the list does not hold",
+    ]);
   });
 
   test("opens with the context types, then the themes in the outline's order", () => {
@@ -46,8 +75,14 @@ describe("typeSections", () => {
     expect(bits).toEqual(Array.from({ length: 30 }, (_, at) => at + 11));
   });
 
-  test("gives each entry the paper's text on what it does not capture", () => {
+  test("gives each entry the paper's text on what it does not capture and its near-miss caption", () => {
     expect(entries("pieces")[0]?.limits).toEqual(["A limit."]);
+    expect(entries("pieces")[0]?.nearMissCaption).toEqual(["Nearly."]);
     expect(entries("kings")[0]?.limits).toBeUndefined();
+  });
+
+  test("hides the notes that compare a rule with internal training code", () => {
+    const shown = sections.flatMap((section) => section.id === "context" ? [] : entries(section.id)).flatMap((entry) => entry.notes);
+    expect(shown.map((note) => note.label).toSorted()).toEqual(["Limits", "Limits", "Not covered"]);
   });
 });

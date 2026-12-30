@@ -133,9 +133,10 @@ export function legendRows(
   marks: BoardMarks,
   labels: Readonly<Record<MarkKind | "arrow", string>>,
   arrowRole: string,
+  roleName: (role: string) => string,
 ): readonly LegendRow[] {
   const squares = markOrder.flatMap((kind) => {
-    const roles = markRoles(marks, kind);
+    const roles = [...new Set(markRoles(marks, kind).map(roleName))];
     return roles.length === 0 ? [] : [{ icon: kind, label: labels[kind], roles: roles.join(", ") }];
   });
   return marks.arrows.length === 0 ? squares : [...squares, { icon: "arrow", label: labels.arrow, roles: arrowRole }];

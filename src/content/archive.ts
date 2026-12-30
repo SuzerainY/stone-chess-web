@@ -73,6 +73,7 @@ export type ArchiveContent = {
     readonly drawn: (game: DrawnGame) => string;
     readonly marks: Readonly<Record<MarkKind | "arrow", string>>;
     readonly arrowRole: string;
+    readonly roleName: (type: string, role: string) => string;
     readonly contextColumns: readonly [string, string, string];
     readonly bitColumns: readonly [string, string, string, string];
     readonly contextMark: string;
@@ -91,6 +92,15 @@ const statusNotices: Readonly<Record<PaperStatus, string | undefined>> = {
     "and the text and conclusions may change.",
   "in-progress": undefined,
   complete: undefined,
+};
+
+const sharedRoleNames: Readonly<Record<string, string>> = { attacks: "attacked square" };
+
+const typeRoleNames: Readonly<Record<string, Readonly<Record<string, string>>>> = {
+  "backward-pawn": {
+    "pawn beside it": "own pawn beside it",
+    attacker: "enemy pawn attacking the square in front",
+  },
 };
 
 const repository = "https://github.com/SuzerainY/stone-chess-web";
@@ -175,7 +185,7 @@ export const archiveContent: ArchiveContent = {
     context: "Context types",
     alsoHas: "Also has",
     none: "none",
-    proof: "Why the rule holds, from the position-types program",
+    proof: "Why it counts",
     drawn: (game) => `Drawn from Stone's self-play: game ${game.id}, ply ${game.ply}`,
     marks: {
       piece: "Outlined",
@@ -185,6 +195,7 @@ export const archiveContent: ArchiveContent = {
       arrow: "Arrow",
     },
     arrowRole: "a check counted by the rule",
+    roleName: (type, role) => typeRoleNames[type]?.[role] ?? sharedRoleNames[role] ?? role,
     contextColumns: ["Type", "Meaning", "Rule"],
     bitColumns: ["Bit", "Type", "Family", "Context type"],
     contextMark: "yes",

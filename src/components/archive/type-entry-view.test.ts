@@ -10,16 +10,19 @@ import { listedType, listText } from "@/archive/type-list";
 import { partItems } from "@/archive/type-proof";
 import { ContextTypesView, TypeBitsView, TypeEntryView } from "@/components/archive/type-entry-view";
 import { archiveContent } from "@/content/archive";
+import { positionTypeLayout2 } from "@/content/papers/position-types-layout";
 import { positionTypes2 } from "@/content/papers/position-types-list";
 
 const copy = archiveContent.types;
 const context = textContext(fixturePaper, "");
 const examples = fixtureExamples(["thin-shield", "king-in-center"]);
+const hidden = positionTypeLayout2.hiddenNotes;
+const text = { limits: ["It misses a fixture."], nearMiss: ["A fixture caption."] };
 const markup = (text: string) => renderToStaticMarkup(createElement(Fragment, null, text));
 
 function entry(name: string): TypeEntryBlock {
   const type = listedType(positionTypes2, name);
-  const block = type === undefined ? undefined : typeEntry(positionTypes2, examples, type, ["It misses a fixture."]);
+  const block = type === undefined ? undefined : typeEntry(positionTypes2, examples, type, name === "backward-pawn" ? {} : text, hidden);
   if (block === undefined) {
     throw new Error(`no entry for ${name}`);
   }
@@ -51,6 +54,39 @@ describe("TypeEntryView", () => {
     for (const note of entry("king-in-center").type.notes) {
       expect(kingInCenter).toContain(`${markup(note.label)}:</span>`);
     }
+  });
+
+  test("leaves out the notes that compare the rule with internal training code", () => {
+    expect(thinShield).not.toContain("Not the Attacking start");
+    expect(entry("thin-shield").type.notes.map((note) => note.label)).toEqual(["Not the Attacking start"]);
+  });
+
+  test("puts each board's title and side to move above the board", () => {
+    const board = thinShield.indexOf("cg-wrap");
+    expect(thinShield.indexOf(">Example</h4>")).toBeLessThan(board);
+    expect(thinShield.indexOf(">Black to move</p>")).toBeLessThan(board);
+  });
+
+  test("names the files and ranks beside every board", () => {
+    expect(thinShield.match(/<span class="flex-1 text-center">a<\/span>/g)).toHaveLength(3);
+    expect(thinShield.match(/<span class="flex flex-1 items-center">8<\/span>/g)).toHaveLength(3);
+  });
+
+  test("keeps each type name on one line", () => {
+    expect(thinShield).toContain("whitespace-nowrap text-foreground\">men-8-plus</code>");
+  });
+
+  test("names roles for the reader in the legend", () => {
+    expect(thinShield).toContain(`${markup(copy.marks.attacked)}:</span> attacked square`);
+    expect(render("backward-pawn")).toContain(
+      "own pawn beside it, enemy pawn attacking the square in front",
+    );
+  });
+
+  test("shows the paper's caption under the near miss only", () => {
+    const nearMiss = thinShield.indexOf(">Near miss: fails");
+    expect(thinShield.indexOf("A fixture caption.")).toBeGreaterThan(nearMiss);
+    expect(thinShield.match(/A fixture caption\./g)).toHaveLength(1);
   });
 
   test("shows the paper's text on what the type does not capture", () => {
@@ -91,6 +127,11 @@ describe("TypeEntryView", () => {
     expect(thinShield).not.toContain("thin-shield-near-miss-hatch");
   });
 
+  test("heads the proof with the short label", () => {
+    expect(copy.proof).toBe("Why it counts");
+    expect(thinShield).toContain(`>${markup(copy.proof)}</p>`);
+  });
+
   test("names where each board was drawn from", () => {
     const board = entry("thin-shield").boards[0];
     expect(thinShield).toContain(markup(copy.drawn(board.game)));
@@ -98,7 +139,7 @@ describe("TypeEntryView", () => {
 });
 
 describe("ContextTypesView", () => {
-  const block = contextTypes(positionTypes2, examples);
+  const block = contextTypes(positionTypes2, examples, hidden);
   const html = block === undefined ? "" : renderToStaticMarkup(createElement(ContextTypesView, { block, context }));
 
   test("lists every context type in the table with an anchor", () => {
@@ -109,8 +150,9 @@ describe("ContextTypesView", () => {
     expect(block?.types).toHaveLength(11);
   });
 
-  test("shows one small board for each context type", () => {
-    expect(html.match(/<li /g)).toHaveLength(11);
+  test("shows one small board for each context type, with its files and ranks", () => {
+    expect(html.match(/<li class="break-inside-avoid/g)).toHaveLength(11);
+    expect(html.match(/<span class="flex-1 text-center">h<\/span>/g)).toHaveLength(11);
   });
 });
 

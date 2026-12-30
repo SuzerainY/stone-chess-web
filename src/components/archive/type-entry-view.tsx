@@ -1,4 +1,5 @@
 import type { TextContext } from "@/archive/labels";
+import type { PaperText } from "@/archive/paper";
 import {
   boardLabel,
   boardMarks,
@@ -6,8 +7,9 @@ import {
   type TypeBitsBlock,
   type TypeBoard,
   type TypeEntryBlock,
+  shownNotes,
 } from "@/archive/type-entry";
-import { listText, type ListedType } from "@/archive/type-list";
+import { listText, type ListedType, type TypeNote } from "@/archive/type-list";
 import { partItems } from "@/archive/type-proof";
 import { PaperTextView } from "@/components/archive/paper-text";
 import { legendRows, legendText, MarkLegend } from "@/components/board-marks";
@@ -25,7 +27,9 @@ function boardIds(board: TypeBoard): string {
 }
 
 function TypeName({ name }: { name: string }) {
-  return <code className="rounded bg-muted px-1 py-0.5 font-mono text-[0.9em] text-foreground">{name}</code>;
+  return (
+    <code className="rounded bg-muted px-1 py-0.5 font-mono text-[0.9em] whitespace-nowrap text-foreground">{name}</code>
+  );
 }
 
 function Names({ names }: { names: readonly string[] }) {
@@ -67,27 +71,41 @@ function detailOf(board: TypeBoard): string | undefined {
   return board.role === "near-miss" ? board.fails : board.branch;
 }
 
-function TypeBoardView({ board, context, beside }: { board: TypeBoard; context: readonly string[]; beside: boolean }) {
+type BoardViewProps = {
+  readonly board: TypeBoard;
+  readonly context: readonly string[];
+  readonly beside: boolean;
+  readonly caption: PaperText | undefined;
+  readonly textContext: TextContext;
+};
+
+function TypeBoardView({ board, context, beside, caption, textContext }: BoardViewProps) {
   const side = sideToMove(board.fen);
   const marks = boardMarks(board);
-  const rows = marks === undefined ? [] : legendRows(marks, copy.marks, copy.arrowRole);
+  const rows = marks === undefined ? [] : legendRows(marks, copy.marks, copy.arrowRole, (role) => copy.roleName(board.type, role));
   const role = copy.boardRole(board.role, detailOf(board));
   const others = board.types.filter((name) => name !== board.type && !context.includes(name));
   const label = [copy.typeBoard(board.type, role, side), legendText(rows)].filter(Boolean).join(" ");
   return (
     <li className={cn("break-inside-avoid", beside && "sm:grid sm:grid-cols-2 sm:items-start sm:gap-x-6")}>
       <div>
+        <h4 className="text-left text-base leading-6 font-medium hyphens-manual">{role}</h4>
+        <p className="mb-2 text-sm text-muted-foreground">{archiveContent.labels.toMove(side)}</p>
         <StaticBoard
           fen={board.fen}
           lastMove={board.lastMove}
           label={label}
           marked={marks === undefined ? undefined : { marks, ids: boardIds(board) }}
+          coordinates
         />
         <MarkLegend rows={rows} />
       </div>
-      <div className={cn("mt-3 text-left text-sm leading-6 text-muted-foreground", beside && "sm:mt-0")}>
-        <h4 className="text-base font-medium text-foreground">{role}</h4>
-        <p>{archiveContent.labels.toMove(side)}</p>
+      <div className={cn("mt-3 text-left text-sm leading-6 text-muted-foreground hyphens-manual", beside && "sm:mt-0")}>
+        {caption === undefined ? null : (
+          <p className="mb-2 text-foreground">
+            <PaperTextView text={caption} context={textContext} />
+          </p>
+        )}
         <p>
           {copy.context}: <Names names={board.types.filter((name) => context.includes(name))} />
         </p>
@@ -106,7 +124,14 @@ function boardColumns(boards: number): string {
   return boards === 2 ? "grid-cols-1 sm:grid-cols-2 sm:gap-x-6" : "grid-cols-1 sm:grid-cols-3 sm:gap-x-6";
 }
 
-function RuleView({ type, context, inline }: { type: ListedType; context: TextContext; inline: boolean }) {
+type RuleProps = {
+  readonly type: ListedType;
+  readonly notes: readonly TypeNote[];
+  readonly context: TextContext;
+  readonly inline: boolean;
+};
+
+function RuleView({ type, notes, context, inline }: RuleProps) {
   return (
     <div className={inline ? undefined : "mt-3 leading-7"}>
       <p>
@@ -122,7 +147,7 @@ function RuleView({ type, context, inline }: { type: ListedType; context: TextCo
           ))}
         </ul>
       )}
-      {type.notes.map((note) => (
+      {notes.map((note) => (
         <p key={note.label} className="mt-2">
           <span className="font-medium">{note.label}:</span> <PaperTextView text={listText(note.text)} context={context} />
         </p>
@@ -139,7 +164,7 @@ export function TypeEntryView({ block, context }: { block: TypeEntryBlock; conte
         <TypeName name={type.name} />
       </h3>
       <p className="mt-3 leading-7">{type.sentence}</p>
-      <RuleView type={type} context={context} inline={false} />
+      <RuleView type={type} notes={block.notes} context={context} inline={false} />
       {limits === undefined ? null : (
         <p className="mt-3 leading-7">
           <span className="font-medium">{copy.doesNotCapture}:</span> <PaperTextView text={limits} context={context} />
@@ -147,7 +172,14 @@ export function TypeEntryView({ block, context }: { block: TypeEntryBlock; conte
       )}
       <ul className={cn("mt-6 grid gap-x-4 gap-y-8", boardColumns(boards.length))}>
         {boards.map((board) => (
-          <TypeBoardView key={boardLabel(board)} board={board} context={block.contextNames} beside={boards.length === 1} />
+          <TypeBoardView
+            key={boardLabel(board)}
+            board={board}
+            context={block.contextNames}
+            beside={boards.length === 1}
+            caption={board.role === "near-miss" ? block.nearMissCaption : undefined}
+            textContext={context}
+          />
         ))}
       </ul>
     </article>
@@ -177,7 +209,7 @@ export function ContextTypesView({ block, context }: { block: ContextTypesBlock;
                 </td>
                 <td className="py-1.5 pr-4">{type.sentence}</td>
                 <td className="py-1.5 pr-4">
-                  <RuleView type={type} context={context} inline />
+                  <RuleView type={type} notes={shownNotes(type, block.hiddenNotes)} context={context} inline />
                 </td>
               </tr>
             ))}
@@ -186,17 +218,21 @@ export function ContextTypesView({ block, context }: { block: ContextTypesBlock;
       </div>
       <ul className="mt-6 grid grid-cols-2 gap-x-4 gap-y-6 sm:grid-cols-4">
         {block.boards.map((board) => (
-          <li key={boardLabel(board)} className="break-inside-avoid text-left text-xs leading-5 text-muted-foreground">
+          <li
+            key={boardLabel(board)}
+            className="break-inside-avoid text-left text-xs leading-5 text-muted-foreground hyphens-manual"
+          >
+            <p className="font-medium text-foreground">
+              <TypeName name={board.type} />
+            </p>
+            <p className="mb-2">{archiveContent.labels.toMove(sideToMove(board.fen))}</p>
             <StaticBoard
               fen={board.fen}
               lastMove={board.lastMove}
               label={copy.typeBoard(board.type, copy.boardRole(board.role, undefined), sideToMove(board.fen))}
+              coordinates
             />
-            <p className="mt-2 font-medium text-foreground">
-              <TypeName name={board.type} />
-            </p>
-            <p>{archiveContent.labels.toMove(sideToMove(board.fen))}</p>
-            <p>
+            <p className="mt-2">
               {copy.context}: <Names names={board.types.filter((name) => names.includes(name))} />
             </p>
             <ProofView board={board} />
