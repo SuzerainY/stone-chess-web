@@ -134,8 +134,8 @@ export const site: SiteContent = {
     heading: "About the project",
     body: [
       "Stone is a UCI chess engine written from scratch in Go. " +
-        "It uses alpha-beta search with our own handcrafted evaluation (HCE); its first neural net (NNUE), " +
-        "trained on positions scored by that evaluation, is planned for v2.0.0. " +
+        "It uses alpha-beta search and judges positions with its own neural network (NNUE), " +
+        "trained only on games that Stone played against itself. " +
         "It is built by one person with ",
       { label: "a small team of AI agents", href: teamAnchor },
       ". Read our ",
@@ -148,7 +148,7 @@ export const site: SiteContent = {
     body: [
       "Stone is in ",
       { label: "Phase 5 of the roadmap", href: roadmapAnchor },
-      ". Its latest release, v1.0.0, plays at about 2885 on the CCRL Blitz scale by our own estimate.",
+      ". Its latest release, v2.0.0, the first with a neural network, plays at about 3230 on the CCRL Blitz scale by our own estimate.",
     ],
   },
   download: {
@@ -271,12 +271,14 @@ export const site: SiteContent = {
           { label: "Piece activity, king safety and pawn structure, tuned the same way", state: "done" },
           { label: "Scores that fade towards a draw as the 50-move rule nears", state: "pending" },
           { label: "Our own opening book, free for anyone to use (CC0)", state: "pending" },
-          { label: "Training positions from Stone's own games, scored by Stone", state: "pending" },
-          { label: "First neural network (NNUE)", state: "pending" },
+          { label: "Training positions from Stone's own games, scored by Stone", state: "done" },
+          { label: "First neural network (NNUE)", state: "done" },
           { label: "Chess960 support, on Lichess too", state: "pending" },
           { label: "Several best lines at once, for analysis (MultiPV)", state: "pending" },
         ],
-        result: "v1.0.0: 2885\u00A0±\u00A015, estimated CCRL Blitz, from 2,400 games against six CCRL-rated engines",
+        result:
+          "v2.0.0: 3233\u00A0±\u00A012, estimated CCRL Blitz, from 2,800 games against seven CCRL-rated engines " +
+          "(about ±\u00A017 allowing for how much those engines disagree); v1.0.0: 2885\u00A0±\u00A015",
         target: "~2750–2850 with the finished hand-written evaluation (v1.0.0); ~3000–3150 with the first neural network (v2.0.0)",
       },
       {
