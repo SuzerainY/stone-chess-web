@@ -215,6 +215,7 @@ export function ContextTypesView({ block, context }: { block: ContextTypesBlock;
               board={{ fen: board.fen, lastMove: board.lastMove }}
               label={copy.typeBoard(board.type, copy.boardRole(board.role, undefined), sideToMove(board.fen))}
               title={<TypeName name={board.type} />}
+              size="small"
               caption={
                 <>
                   <p>

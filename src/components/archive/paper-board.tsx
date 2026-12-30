@@ -8,28 +8,37 @@ import { cn } from "cn";
 
 const copy = archiveContent.labels;
 
+export type BoardSize = "full" | "small";
+
+const sizeText: Readonly<Record<BoardSize, { title: string; toMove: string; caption: string }>> = {
+  full: { title: "text-base leading-6", toMove: "text-sm", caption: "text-sm leading-6" },
+  small: { title: "text-xs leading-5", toMove: "text-xs leading-5", caption: "text-xs leading-5" },
+};
+
 type PaperBoardProps = {
   readonly board: BoardData;
   readonly label: string;
   readonly title?: ReactNode;
   readonly caption?: ReactNode;
   readonly beside?: boolean;
+  readonly size?: BoardSize;
 };
 
-export function PaperBoard({ board, label, title, caption, beside = false }: PaperBoardProps) {
+export function PaperBoard({ board, label, title, caption, beside = false, size = "full" }: PaperBoardProps) {
+  const text = sizeText[size];
   const ids = `board${useId().replaceAll(/[^A-Za-z0-9]/g, "")}`;
   const key = board.key ?? [];
   const side = sideToMove(board.fen);
   return (
     <div className={cn(beside && "sm:grid sm:grid-cols-2 sm:items-start sm:gap-x-6")}>
       <div>
-        {title === undefined ? null : <p className="text-left text-base leading-6 font-medium hyphens-manual">{title}</p>}
-        <p className="mb-2 text-sm text-muted-foreground">{copy.toMove(side)}</p>
+        {title === undefined ? null : <p className={cn("text-left font-medium text-foreground hyphens-manual", text.title)}>{title}</p>}
+        <p className={cn("mb-2 text-muted-foreground", text.toMove)}>{copy.toMove(side)}</p>
         <StaticBoard board={board} label={[label, keyText(key, copy.marks)].filter(Boolean).join(" ")} ids={ids} />
         <MarkKey entries={key} names={copy.marks} />
       </div>
       {caption === undefined ? null : (
-        <div className={cn("mt-3 text-left text-sm leading-6 text-muted-foreground hyphens-manual", beside && "sm:mt-0")}>
+        <div className={cn("mt-3 text-left text-muted-foreground hyphens-manual", text.caption, beside && "sm:mt-0")}>
           {caption}
         </div>
       )}
