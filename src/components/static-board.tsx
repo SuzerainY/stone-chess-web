@@ -5,46 +5,61 @@ import "./chess-board.css";
 
 import { parseFen } from "chessops/fen";
 import { SquareSet } from "chessops/squareSet";
-import type { Square, SquareName } from "chessops/types";
-import { parseSquare, squareFile, squareRank } from "chessops/util";
+import type { Color, Square, SquareName } from "chessops/types";
+import { makeSquare } from "chessops/util";
 import { createElement } from "react";
 
-type LastMove = readonly [from: SquareName, to: SquareName];
+import type { BoardData } from "@/archive/board";
+import { BoardFrame } from "@/components/board-frame";
+import { MarksAbove, MarksBelow, squareCorner } from "@/components/board-marks";
 
 const squareSize = 12.5;
-const topRank = 7;
 
-function place(square: Square) {
-  return { left: `${squareFile(square) * squareSize}%`, top: `${(topRank - squareRank(square)) * squareSize}%` };
+function place(square: SquareName, orientation: Color) {
+  const { x, y } = squareCorner(square, orientation);
+  return { left: `${x * squareSize}%`, top: `${y * squareSize}%` };
 }
 
-const darkSquares = [...SquareSet.darkSquares()].map((square) =>
-  createElement("dark-square", { key: square, style: place(square) }),
-);
+const name = (square: Square): SquareName => makeSquare(square);
 
-function movedSquares(move: LastMove) {
-  return move.map((name) => createElement("square", { key: name, className: "last-move", style: place(parseSquare(name)) }));
+function darkSquares(orientation: Color) {
+  return [...SquareSet.darkSquares()].map((square) =>
+    createElement("dark-square", { key: square, style: place(name(square), orientation) }),
+  );
 }
 
-function pieces(fen: string) {
+function movedSquares(move: readonly SquareName[], orientation: Color) {
+  return move.map((square) =>
+    createElement("square", { key: square, className: "last-move", style: place(square, orientation) }),
+  );
+}
+
+function pieces(fen: string, orientation: Color) {
   return [...parseFen(fen).unwrap().board].map(([square, piece]) =>
     createElement("piece", {
       key: square,
       className: `${piece.color} ${piece.role}`,
-      style: place(square),
+      style: place(name(square), orientation),
     }),
   );
 }
 
-export function sideToMove(fen: string): string {
-  const { turn } = parseFen(fen).unwrap();
-  return turn === "white" ? "White" : "Black";
-}
-
-export function StaticBoard({ fen, label, lastMove }: { fen: string; label: string; lastMove?: LastMove | undefined }) {
+export function StaticBoard({ board, label, ids }: { board: BoardData; label: string; ids: string }) {
+  const orientation = board.orientation ?? "white";
+  const layers = { marks: board.marks ?? [], arrows: board.arrows ?? [], orientation, ids };
   return (
-    <div role="img" aria-label={label} className="cg-wrap still-board aspect-square w-full">
-      {createElement("cg-board", null, darkSquares, lastMove && movedSquares(lastMove), pieces(fen))}
-    </div>
+    <BoardFrame orientation={orientation}>
+      <div role="img" aria-label={label} className="cg-wrap still-board aspect-square w-full">
+        {createElement(
+          "cg-board",
+          null,
+          darkSquares(orientation),
+          board.lastMove && movedSquares(board.lastMove, orientation),
+          <MarksBelow key="below" {...layers} />,
+          pieces(board.fen, orientation),
+          <MarksAbove key="above" {...layers} />,
+        )}
+      </div>
+    </BoardFrame>
   );
 }

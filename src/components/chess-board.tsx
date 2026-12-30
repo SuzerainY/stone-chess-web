@@ -33,7 +33,7 @@ export default function ChessBoard({ fen, ply, orientation, lastMove }: ChessBoa
     if (element.current === null) {
       return;
     }
-    const api = Chessground(element.current, { fen: emptyBoard, orientation, viewOnly: true, coordinates: true });
+    const api = Chessground(element.current, { fen: emptyBoard, orientation, viewOnly: true, coordinates: false });
     board.current = api;
     shownPly.current = undefined;
     return () => {
