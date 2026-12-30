@@ -246,7 +246,7 @@ function hashProblems(set: string, provenance: Provenance, read: EvidenceReader)
   });
 }
 
-function provenanceProblems(set: string, read: EvidenceReader): string[] {
+export function provenanceProblems(set: string, read: EvidenceReader): string[] {
   const source = read({ set, file: provenanceFile });
   const provenance = source === undefined ? undefined : parseProvenance(source.toString("utf8"));
   if (provenance === undefined) {
