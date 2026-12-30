@@ -8,6 +8,8 @@ import {
   type PaperStatus,
 } from "@/archive/paper";
 import { codeLicences, dataLicences, type EvidenceLicence } from "@/archive/provenance";
+import type { BoardRole, DrawnGame } from "@/archive/type-entry";
+import type { MarkKind } from "@/archive/type-marks";
 import { labelDepthByPosition } from "@/content/papers/label-depth-by-position";
 
 import type { ExternalHref, Link } from "./site";
@@ -58,6 +60,20 @@ export type ArchiveContent = {
     readonly toMove: (side: string) => string;
     readonly rule: (date: string) => string;
     readonly reference: string;
+  };
+  readonly types: {
+    readonly rule: string;
+    readonly doesNotCapture: string;
+    readonly boardRole: (role: BoardRole, detail: string | undefined) => string;
+    readonly typeBoard: (type: string, role: string, sideToMove: string) => string;
+    readonly context: string;
+    readonly alsoHas: string;
+    readonly none: string;
+    readonly proof: string;
+    readonly drawn: (game: DrawnGame) => string;
+    readonly marks: Readonly<Record<MarkKind | "arrow", string>>;
+    readonly arrowRole: string;
+    readonly contextColumns: readonly [string, string, string];
   };
 };
 
@@ -139,6 +155,35 @@ export const archiveContent: ArchiveContent = {
     toMove: (side) => `${side} to move`,
     rule: (date) => `Rule fixed ${date}, before the result`,
     reference: "Reference",
+  },
+  types: {
+    rule: "Rule",
+    doesNotCapture: "What it does not capture",
+    boardRole: (role, detail) => {
+      switch (role) {
+        case "member":
+          return "Example";
+        case "second":
+          return `Second example: ${detail ?? ""}`;
+        case "near-miss":
+          return `Near miss: fails "${detail ?? ""}"`;
+      }
+    },
+    typeBoard: (type, role, sideToMove) => `${role} of ${type}, ${sideToMove} to move`,
+    context: "Context types",
+    alsoHas: "Also has",
+    none: "none",
+    proof: "Why the rule holds, from the position-types program",
+    drawn: (game) => `Drawn from Stone's self-play: game ${game.id}, ply ${game.ply}`,
+    marks: {
+      piece: "Outlined",
+      support: "Corner triangle",
+      area: "Hatched",
+      attacked: "Dot",
+      arrow: "Arrow",
+    },
+    arrowRole: "a check counted by the rule",
+    contextColumns: ["Type", "Meaning", "Rule"],
   },
 };
 

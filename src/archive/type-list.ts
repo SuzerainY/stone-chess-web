@@ -1,3 +1,5 @@
+import type { PaperText } from "./paper";
+
 export type TypeFamily = "phase" | "men" | "material" | "queens" | "imbalance" | "ending" | "none";
 
 export type TypeRule = { readonly text: string; readonly items: readonly string[] };
@@ -36,4 +38,8 @@ export function contextNames(list: TypeList): ReadonlySet<string> {
 
 export function isJudgmentType(type: ListedType): boolean {
   return type.checked === judgmentCheck;
+}
+
+export function listText(text: string): PaperText {
+  return text.split("`").flatMap((piece, at) => (piece === "" ? [] : [at % 2 === 1 ? { code: piece } : piece]));
 }
