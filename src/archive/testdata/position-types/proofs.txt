@@ -1,0 +1,164 @@
+position types 2.0.0 85c48c56ed92edd6cfb2260b7b6ad79ebe623b531893c82af1e113ceadb974c4
+r3k2r/1bp2ppp/2pp4/p3Pn2/Q1P5/7q/PP1PPK2/RNB3R1 b - - 0 1
+  phase-middlegame: phase 20 (17 to 24; knights and bishops count 1, rooks 2, queens 4)
+  men-8-plus: men, kings included 25 (at least 8)
+  material-level: points: white 31, black 32; difference 1 (at most 1; pawns count 1, knights and bishops 3, rooks 5, queens 9); black is ahead
+  opposite-bishops: the two bishops are on opposite colors | white: bishops 1 (exactly 1); bishop c1 | black: bishops 1 (exactly 1); bishop b7
+  thin-shield: white: own pawns on the three files nearest the king, on its own 2nd and 3rd ranks 1 (at most 1); the other side's queens 1 (at least 1); the other side's pieces attacking a square next to the king 2 (at least 2); king f2; shield pawn e2; shield square with no own pawn g2 e3 f3 g3; the other side's queen h3; knight f5 attacks e3 g3; queen h3 attacks f1 g2 e3 f3 g3; the king is on files a-c or f-h, on its first two ranks
+r1b1k2r/ppppqppp/2nn4/3Q4/4P3/2N2P2/PPP3PP/R3KB1R b - - 0 1
+  phase-middlegame: phase 21 (17 to 24; knights and bishops count 1, rooks 2, queens 4)
+  men-8-plus: men, kings included 27 (at least 8)
+  material-edge-3plus: points: white 32, black 35; difference 3 (at least 3; pawns count 1, knights and bishops 3, rooks 5, queens 9); black is ahead
+  opposite-majorities: black: pawns on files a-d: white 3, black 4; black's less white's 1 (exactly 1); pawns on files e-h: white 4, black 3; white's less black's 1 (exactly 1); white pawn on files a-d a2 b2 c2; black pawn on files a-d a7 b7 c7 d7; white pawn on files e-h g2 h2 f3 e4; black pawn on files e-h f7 g7 h7
+  kings-uncastled: phase 21 (at least 17) | white: king e1; the king is on its first rank; the king is on the d- or e-file | black: king e8; the king is on its first rank; the king is on the d- or e-file
+5r1k/8/1p5p/2p5/1P1bR3/5B2/P5P1/5K2 b - - 0 1
+  phase-endgame: phase 6 (1 to 8; knights and bishops count 1, rooks 2, queens 4)
+  men-8-plus: men, kings included 12 (at least 8)
+  material-level: points: white 11, black 11; difference 0 (at most 1; pawns count 1, knights and bishops 3, rooks 5, queens 9); neither side is ahead
+  queens-off: queens 0 (exactly 0); phase 6 (at least 1)
+  opposite-bishops: the two bishops are on opposite colors | white: bishops 1 (exactly 1); bishop f3 | black: bishops 1 (exactly 1); bishop d4
+  rook-and-minor-ending: phase 6 (at most 8) | white: its only pieces are at least one rook and at least one knight or bishop | black: its only pieces are at least one rook and at least one knight or bishop
+8/8/2p4k/ppPp4/3P3P/4K3/8/8 b - - 0 1
+  phase-pawn-ending: phase 0 (exactly 0; knights and bishops count 1, rooks 2, queens 4)
+  men-8-plus: men, kings included 9 (at least 8)
+  material-level: points: white 3, black 4; difference 1 (at most 1; pawns count 1, knights and bishops 3, rooks 5, queens 9); black is ahead
+  few-moves: black: legal moves of the side to move 6 (at most 12)
+r3r1k1/2p2pp1/7p/pPP5/P1P1p3/1Q6/7q/K4R1B b - - 0 1
+  phase-late-middlegame: phase 15 (9 to 16; knights and bishops count 1, rooks 2, queens 4)
+  men-8-plus: men, kings included 18 (at least 8)
+  material-edge-3plus: points: white 21, black 25; difference 4 (at least 3; pawns count 1, knights and bishops 3, rooks 5, queens 9); black is ahead
+  kings-opposite-wings: one king is on files a-c and the other on f-h | white: king a1; the king is on files a-c or f-h, on its first two ranks | black: king g8; the king is on files a-c or f-h, on its first two ranks
+8/p4pp1/6k1/2rp3p/P7/3R2K1/5P2/8 b - - 0 1
+  phase-endgame: phase 4 (1 to 8; knights and bishops count 1, rooks 2, queens 4)
+  men-8-plus: men, kings included 11 (at least 8)
+  material-edge-3plus: points: white 7, black 10; difference 3 (at least 3; pawns count 1, knights and bishops 3, rooks 5, queens 9); black is ahead
+  queens-off: queens 0 (exactly 0); phase 4 (at least 1)
+  rook-ending: white: its only pieces are rooks | black: its only pieces are rooks
+8/1kp5/1p3Q2/3q4/8/K7/PB2r3/8 b - - 0 1
+  phase-late-middlegame: phase 11 (9 to 16; knights and bishops count 1, rooks 2, queens 4)
+  men-8-plus: men, kings included 9 (at least 8)
+  material-edge-3plus: points: white 13, black 16; difference 3 (at least 3; pawns count 1, knights and bishops 3, rooks 5, queens 9); black is ahead
+  open-center: pawns on files d and e 0 (exactly 0); phase 11 (at least 9); no pawn on d-file e-file
+  safe-checks: black: checks by the side to move landing on a square the other side does not attack 4 (at least 3); checks rook e2-e3, queen d5-d3, queen d5-a5, queen d5-c5
+7k/5p2/1p2bp2/2r5/7N/3r1N1P/p4PB1/K1R5 w - - 0 1
+  phase-late-middlegame: phase 10 (9 to 16; knights and bishops count 1, rooks 2, queens 4)
+  men-8-plus: men, kings included 15 (at least 8)
+  material-level: points: white 16, black 17; difference 1 (at most 1; pawns count 1, knights and bishops 3, rooks 5, queens 9); black is ahead
+  queens-off: queens 0 (exactly 0); phase 10 (at least 1)
+  open-center: pawns on files d and e 0 (exactly 0); phase 10 (at least 9); no pawn on d-file e-file
+  doubled-isolated: black: own pawns on the file 2 (at least 2); own pawns on the files beside it 0 (exactly 0); pawn f6 f7; no own pawn on e-file g-file
+  advanced-passer: phase 10 (at least 9) | black: its own rank 7 (6 to 7); enemy pawns ahead of it on its file or the files beside it 0 (exactly 0); pawn a2; square checked for enemy pawns a1 b1
+  pawn-on-seventh: black: own pawns on their own 7th rank 1 (at least 1); pawn a2
+  kings-opposite-wings: one king is on files a-c and the other on f-h | white: king a1; the king is on files a-c or f-h, on its first two ranks | black: king h8; the king is on files a-c or f-h, on its first two ranks
+4r3/1p4p1/1bpk1pN1/3p1B2/p2P2P1/PP2P2R/1KP1q3/8 w - - 0 1
+  phase-late-middlegame: phase 11 (9 to 16; knights and bishops count 1, rooks 2, queens 4)
+  men-8-plus: men, kings included 20 (at least 8)
+  material-edge-3plus: points: white 17, black 23; difference 6 (at least 3; pawns count 1, knights and bishops 3, rooks 5, queens 9); black is ahead
+  opposite-bishops: the two bishops are on opposite colors | white: bishops 1 (exactly 1); bishop f5 | black: bishops 1 (exactly 1); bishop b6
+  backward-pawn: white: own pawns on the files beside it 1 (at least 1); own pawns beside it that are level with it or behind it 0 (exactly 0); enemy pawns attacking the square in front of it 1 (at least 1); enemy pawns on its file 0 (exactly 0); pawn e3; pawn beside it d4; square in front e4; attacker d5
+rn2kb1r/2p1pppp/p4n2/1p2P3/8/1P3P1P/P1P4P/RNBK1B1R b - - 0 1
+  phase-late-middlegame: phase 14 (9 to 16; knights and bishops count 1, rooks 2, queens 4)
+  men-8-plus: men, kings included 26 (at least 8)
+  material-level: points: white 26, black 26; difference 0 (at most 1; pawns count 1, knights and bishops 3, rooks 5, queens 9); neither side is ahead
+  queens-off: queens 0 (exactly 0); phase 14 (at least 1)
+  bishop-pair-edge: white: bishop c1 f1; has a light-squared and a dark-squared bishop; the other side lacks one of the two
+  doubled-isolated: white: own pawns on the file 2 (at least 2); own pawns on the files beside it 0 (exactly 0); pawn h2 h3; no own pawn on g-file
+r1b2rk1/3n2p1/1p5p/p1ppPp2/3P2Pq/PP6/1B1Q1P1P/3RKBR1 w - - 0 1
+  phase-middlegame: phase 20 (17 to 24; knights and bishops count 1, rooks 2, queens 4)
+  men-8-plus: men, kings included 26 (at least 8)
+  material-level: points: white 32, black 32; difference 0 (at most 1; pawns count 1, knights and bishops 3, rooks 5, queens 9); neither side is ahead
+  bishop-pair-edge: white: bishop f1 b2; has a light-squared and a dark-squared bishop; the other side lacks one of the two
+  opposite-majorities: black: pawns on files a-d: white 3, black 4; black's less white's 1 (exactly 1); pawns on files e-h: white 4, black 3; white's less black's 1 (exactly 1); white pawn on files a-d a3 b3 d4; black pawn on files a-d a5 c5 d5 b6; white pawn on files e-h f2 h2 g4 e5; black pawn on files e-h f5 h6 g7
+  king-in-center: both sides' knights, bishops, rooks and queens, in points 50 (at least 32) | white: the other side's queens 1 (at least 1); king e1; the other side's queen h4; corner with no own rook a1 h1; the king is on the d- or e-file; the king is on e1, but no own rook is on a1 or h1
+7r/2kp3P/3p1p1R/4n3/pp1B4/6P1/P7/3K4 b - - 0 1
+  phase-endgame: phase 6 (1 to 8; knights and bishops count 1, rooks 2, queens 4)
+  men-8-plus: men, kings included 14 (at least 8)
+  material-edge-2: points: white 11, black 13; difference 2 (exactly 2; pawns count 1, knights and bishops 3, rooks 5, queens 9); black is ahead
+  queens-off: queens 0 (exactly 0); phase 6 (at least 1)
+  doubled-isolated: black: own pawns on the file 2 (at least 2); own pawns on the files beside it 0 (exactly 0); pawn d6 d7; no own pawn on c-file e-file
+  pawn-on-seventh: white: own pawns on their own 7th rank 1 (at least 1); pawn h7
+  outpost: black: its own rank 4 (4 to 6); own pawns defending it 2 (at least 1); enemy pawns ahead of it on the files beside it 0 (exactly 0); knight e5; pawn d6 f6; square checked for enemy pawns d1 f1 d2 f2 d3 f3 d4 f4
+  rook-and-minor-ending: phase 6 (at most 8) | white: its only pieces are at least one rook and at least one knight or bishop | black: its only pieces are at least one rook and at least one knight or bishop
+r1b1kb1r/3p1pp1/1p3n1p/p2P4/1q3B1P/5B2/2P2PP1/RN1Q1RK1 w - - 0 1
+  phase-middlegame: phase 22 (17 to 24; knights and bishops count 1, rooks 2, queens 4)
+  men-8-plus: men, kings included 25 (at least 8)
+  material-level: points: white 33, black 34; difference 1 (at most 1; pawns count 1, knights and bishops 3, rooks 5, queens 9); black is ahead
+  isolated-queen-pawn: phase 22 (at least 9) | black: own d-pawns 1 (at least 1); own pawns on files c and e 0 (exactly 0); pawn d7; no own pawn on c-file e-file
+8/8/4k3/2p3pp/2PbK3/4N2P/8/8 w - - 0 1
+  phase-endgame: phase 2 (1 to 8; knights and bishops count 1, rooks 2, queens 4)
+  men-8-plus: men, kings included 9 (at least 8)
+  material-level: points: white 5, black 6; difference 1 (at most 1; pawns count 1, knights and bishops 3, rooks 5, queens 9); black is ahead
+  queens-off: queens 0 (exactly 0); phase 2 (at least 1)
+  minor-ending: white: its only pieces are knights and bishops | black: its only pieces are knights and bishops
+  few-moves: white: legal moves of the side to move 10 (at most 12)
+r1b2rk1/pp1p3p/5pp1/2p2q2/7P/1PP2B2/P2N1PR1/RQ4K1 b - - 0 1
+  phase-middlegame: phase 19 (17 to 24; knights and bishops count 1, rooks 2, queens 4)
+  men-8-plus: men, kings included 23 (at least 8)
+  material-level: points: white 30, black 29; difference 1 (at most 1; pawns count 1, knights and bishops 3, rooks 5, queens 9); white is ahead
+  imb-piece-for-pawns: white: queens: white 1, black 1; white's less black's 0 (exactly 0); rooks: white 2, black 2; white's less black's 0 (exactly 0); knights and bishops: white 2, black 1; white's less black's 1 (exactly 1); pawns: white 5, black 7; white's less black's -2 (-3 to -2); white knight d2
+r1bq1rk1/p1ppb1pp/1pn1pn2/5p2/3P1P2/2P2NP1/PP2PKBP/RNBQ1R2 w - - 0 1
+  phase-middlegame: phase 24 (17 to 24; knights and bishops count 1, rooks 2, queens 4)
+  men-8-plus: men, kings included 32 (at least 8)
+  material-level: points: white 39, black 39; difference 0 (at most 1; pawns count 1, knights and bishops 3, rooks 5, queens 9); neither side is ahead
+  symmetric-pawn-files: every file holds as many white pawns as black | white: pawns 8 (at least 4) | black: pawns 8 (at least 4)
+5k2/8/8/7p/6N1/R1K4P/6r1/8 w - - 0 1
+  phase-endgame: phase 5 (1 to 8; knights and bishops count 1, rooks 2, queens 4)
+  men-6-7: men, kings included 7 (6 to 7)
+  material-edge-3plus: points: white 9, black 6; difference 3 (at least 3; pawns count 1, knights and bishops 3, rooks 5, queens 9); white is ahead
+  queens-off: queens 0 (exactly 0); phase 5 (at least 1)
+  edge-few-pawns: points: white 9, black 6; difference 3 (at least 2); pawns of the side ahead 1 (at most 1); white is ahead
+  extra-piece-ending: phase 5 (at most 8); queens 0 (exactly 0); knights, bishops and rooks, in points: white 8, black 5; difference 3 (at least 3)
+4k3/R4p2/1n3Bp1/1p1pP1P1/4b3/8/3p1K1P/8 w - - 0 1
+  phase-endgame: phase 5 (1 to 8; knights and bishops count 1, rooks 2, queens 4)
+  men-8-plus: men, kings included 14 (at least 8)
+  material-level: points: white 11, black 11; difference 0 (at most 1; pawns count 1, knights and bishops 3, rooks 5, queens 9); neither side is ahead
+  queens-off: queens 0 (exactly 0); phase 5 (at least 1)
+  opposite-bishops: the two bishops are on opposite colors | white: bishops 1 (exactly 1); bishop f6 | black: bishops 1 (exactly 1); bishop e4
+  imb-exchange: white: queens: white 0, black 0; white's less black's 0 (exactly 0); rooks: white 1, black 0; white's less black's 1 (exactly 1); knights and bishops: white 1, black 2; white's less black's -1 (exactly -1); pawns: white 3, black 5; white's less black's -2 (-2 to 0); black knight b6; white rook a7
+  backward-pawn: black: own pawns on the files beside it 1 (at least 1); own pawns beside it that are level with it or behind it 0 (exactly 0); enemy pawns attacking the square in front of it 2 (at least 1); enemy pawns on its file 0 (exactly 0); pawn f7; pawn beside it g6; square in front f6; attacker e5 g5
+  doubled-isolated: black: own pawns on the file 2 (at least 2); own pawns on the files beside it 0 (exactly 0); pawn d2 d5; no own pawn on c-file e-file
+  pawn-on-seventh: black: own pawns on their own 7th rank 1 (at least 1); pawn d2
+8/N7/7K/4k2n/8/8/8/8 w - - 0 1
+  phase-endgame: phase 2 (1 to 8; knights and bishops count 1, rooks 2, queens 4)
+  men-2-5: men, kings included 4 (at most 5)
+  material-level: points: white 3, black 3; difference 0 (at most 1; pawns count 1, knights and bishops 3, rooks 5, queens 9); neither side is ahead
+  queens-off: queens 0 (exactly 0); phase 2 (at least 1)
+  minor-ending: white: its only pieces are knights and bishops | black: its only pieces are knights and bishops
+  few-moves: white: legal moves of the side to move 7 (at most 12)
+r4r1k/p1p2pb1/bp1p1npp/2nPp2q/PPP1P1N1/2N2PP1/6BP/R1BQ1RK1 b - - 0 1
+  phase-middlegame: phase 24 (17 to 24; knights and bishops count 1, rooks 2, queens 4)
+  men-8-plus: men, kings included 32 (at least 8)
+  material-level: points: white 39, black 39; difference 0 (at most 1; pawns count 1, knights and bishops 3, rooks 5, queens 9); neither side is ahead
+  locked-center: files c-f with a blocked pawn pair 2 (at least 2); files d and e with a blocked pawn pair 2 (at least 1); files d and e with a pawn 2 (exactly 2); files with no pawn 0 (at most 1); blocked pawn pair e4 e5; blocked pawn pair d5 d6
+  symmetric-pawn-files: every file holds as many white pawns as black | white: pawns 8 (at least 4) | black: pawns 8 (at least 4)
+4r1k1/2p2pp1/2Pp1b2/3P4/p4P1P/3RBK2/P4R2/1r6 b - - 0 1
+  phase-late-middlegame: phase 10 (9 to 16; knights and bishops count 1, rooks 2, queens 4)
+  men-8-plus: men, kings included 18 (at least 8)
+  material-level: points: white 18, black 18; difference 0 (at most 1; pawns count 1, knights and bishops 3, rooks 5, queens 9); neither side is ahead
+  queens-off: queens 0 (exactly 0); phase 10 (at least 1)
+  space-edge: phase 10 (at least 9) | white: own pawns on files c-f on their own 5th rank or beyond 2 (at least 2); the other side's pawns on files c-f on their own 5th rank or beyond 0 (exactly 0); pawn d5 c6
+8/8/P3k3/2qp4/6P1/PK1Q4/2P5/8 b - - 0 1
+  phase-endgame: phase 8 (1 to 8; knights and bishops count 1, rooks 2, queens 4)
+  men-8-plus: men, kings included 9 (at least 8)
+  material-edge-3plus: points: white 13, black 10; difference 3 (at least 3; pawns count 1, knights and bishops 3, rooks 5, queens 9); white is ahead
+  doubled-isolated: white: own pawns on the file 2 (at least 2); own pawns on the files beside it 0 (exactly 0); pawn a3 a6; no own pawn on b-file
+  queen-ending: white: its only pieces are queens | black: its only pieces are queens
+8/2p2p1p/2k2B1P/p7/4rN2/1P4P1/P4K2/8 w - - 0 1
+  phase-endgame: phase 4 (1 to 8; knights and bishops count 1, rooks 2, queens 4)
+  men-8-plus: men, kings included 13 (at least 8)
+  material-level: points: white 10, black 9; difference 1 (at most 1; pawns count 1, knights and bishops 3, rooks 5, queens 9); white is ahead
+  queens-off: queens 0 (exactly 0); phase 4 (at least 1)
+  imb-rook-v-bishop-and-knight: black: queens: white 0, black 0; black's less white's 0 (exactly 0); rooks: white 0, black 1; black's less white's 1 (exactly 1); knights and bishops: white 2, black 0; black's less white's -2 (exactly -2); knights: white 1, black 0; black's less white's -1 (exactly -1); bishops: white 1, black 0; black's less white's -1 (exactly -1); pawns: white 4, black 4; black's less white's 0 (-1 to 1); white knight f4; white bishop f6; black rook e4
+  outpost: white: its own rank 4 (4 to 6); own pawns defending it 1 (at least 1); enemy pawns ahead of it on the files beside it 0 (exactly 0); knight f4; pawn g3; square checked for enemy pawns e5 g5 e6 g6 e7 g7 e8 g8
+5k2/p5p1/1p2Q2p/4P3/7P/P2P2K1/1rr3P1/8 w - - 0 1
+  phase-endgame: phase 8 (1 to 8; knights and bishops count 1, rooks 2, queens 4)
+  men-8-plus: men, kings included 14 (at least 8)
+  material-level: points: white 14, black 14; difference 0 (at most 1; pawns count 1, knights and bishops 3, rooks 5, queens 9); neither side is ahead
+  imb-queen-v-two-rooks: white: queens: white 1, black 0; white's less black's 1 (exactly 1); rooks: white 0, black 2; white's less black's -2 (exactly -2); knights and bishops: white 0, black 0; white's less black's 0 (exactly 0); pawns: white 5, black 4; white's less black's 1 (-1 to 1); black rook b2 c2; white queen e6
+2r3k1/r3qppp/1p2p3/pB1pP3/3P1N2/2P3P1/1P1B3P/R4RK1 w - - 0 1
+  phase-late-middlegame: phase 15 (9 to 16; knights and bishops count 1, rooks 2, queens 4)
+  men-8-plus: men, kings included 23 (at least 8)
+  material-level: points: white 25, black 26; difference 1 (at most 1; pawns count 1, knights and bishops 3, rooks 5, queens 9); black is ahead
+  bishop-pair-edge: white: bishop d2 b5; has a light-squared and a dark-squared bishop; the other side lacks one of the two
+  imb-queen-v-three-minors: black: queens: white 0, black 1; black's less white's 1 (exactly 1); rooks: white 2, black 2; black's less white's 0 (exactly 0); knights and bishops: white 3, black 0; black's less white's -3 (exactly -3); pawns: white 6, black 7; black's less white's 1 (-1 to 1); white knight f4; white bishop d2 b5; black queen e7
+  locked-center: files c-f with a blocked pawn pair 2 (at least 2); files d and e with a blocked pawn pair 2 (at least 1); files d and e with a pawn 2 (exactly 2); files with no pawn 0 (at most 1); blocked pawn pair d4 d5; blocked pawn pair e5 e6
