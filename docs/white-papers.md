@@ -89,6 +89,34 @@ Show a board wherever the text discusses a position and seeing it would help. Le
 
 Layout follows from the number of boards in a block: one sits beside its text, two fill the width, four sit in a row, and any other number sits three across.
 
+### The board component
+
+Every paper board goes through one component, [PaperBoard](../src/components/archive/paper-board.tsx). It puts the title and whose turn it is above the board, the files and ranks outside it, never on its squares, and the key and caption below. A paper passes plain data ([BoardData](../src/archive/board.ts)), and a `boards` block takes the same fields on each board:
+
+- `fen`, the position, and an optional `lastMove`;
+- `orientation`, White's side unless it says `"black"`;
+- `marks` on squares, each an `outline`, `corner` triangle, `hatch` or `dot`, and `arrows` from one square to another;
+- `key`, one label for each kind of mark the board draws.
+
+Marks say what is drawn, not what it means: the key says what it means. Every kind of mark drawn needs a key label, and the key has no label for a mark not drawn **(tested)**, as does a square that does not exist.
+
+```ts
+{
+  name: "An outpost",
+  fen: "6k1/5ppp/3p4/2pN4/2P1P3/8/5PPP/6K1 b - - 0 1",
+  marks: [
+    { square: "d5", shape: "outline" },
+    { square: "c4", shape: "corner" },
+    { square: "e4", shape: "corner" },
+  ],
+  key: [
+    { mark: "outline", label: "knight" },
+    { mark: "corner", label: "pawns defending it" },
+  ],
+  text: ["No black pawn can drive the knight away."],
+}
+```
+
 ## Tables and figures
 
 - Captions go above tables, charts and boards, and say what the reader should see.
