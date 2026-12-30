@@ -8,10 +8,11 @@ import { site } from "@/content/site";
 
 import { paperProblems } from "./checks";
 import { evidenceReader, evidenceRoot } from "./evidence";
+import { editionSeries } from "./paper";
 import { pdfProblems, pdfRoot, pdfStore } from "./pdf";
 
 const archiveRoutes = join(process.cwd(), "src", "app", "archive");
-const sharedRoutes = new Set(["feed.xml"]);
+const sharedRoutes: ReadonlySet<string> = new Set(["feed.xml", ...editionSeries]);
 const paperRouteFiles = ["page.tsx", "opengraph-image.tsx", join("paper.pdf", "route.ts")] as const;
 
 const evidenceReadme = "README.md";
@@ -28,6 +29,11 @@ const routeFolders = readdirSync(archiveRoutes, { withFileTypes: true })
   .map((entry) => entry.name);
 
 describe("archive papers", () => {
+  test("give each edition series one address that only redirects", () => {
+    const files = editionSeries.map((series) => readdirSync(join(archiveRoutes, series)));
+    expect(files).toEqual(editionSeries.map(() => ["route.ts"]));
+  });
+
   test("have one route folder each, and every route folder is a paper", () => {
     expect(routeFolders.toSorted()).toEqual(papers.map((paper) => paper.slug).toSorted());
   });
