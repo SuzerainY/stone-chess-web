@@ -148,7 +148,7 @@ export const site: SiteContent = {
     body: [
       "Stone is in ",
       { label: "Phase 5 of the roadmap", href: roadmapAnchor },
-      ". Its latest release, v2.0.0, the first with a neural network, plays at about 3230 on the CCRL Blitz scale by our own estimate.",
+      ". Its latest release, v2.0.0, plays at about 3233 on the CCRL Blitz scale by our own estimate. It is the first with a neural network.",
     ],
   },
   download: {
