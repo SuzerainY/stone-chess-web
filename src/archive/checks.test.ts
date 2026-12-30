@@ -102,7 +102,7 @@ const brokenPapers: readonly (readonly [string, Paper, string])[] = [
       note: ["x"],
       boards: [{ name: "Wrong king", fen: "4k3/8/8/8/8/8/4K3/8 b - - 1 1", lastMove: ["e7", "e8"], text: ["x"] }],
     })),
-    "the last move on the board of Wrong king does not lead to its position",
+    "the board of Wrong king has a last move that does not lead to its position",
   ],
   [
     "a publication date that no version has",
