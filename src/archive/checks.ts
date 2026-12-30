@@ -1,9 +1,6 @@
 import { createHash } from "node:crypto";
 
-import { Chess } from "chessops/chess";
-import { parseFen } from "chessops/fen";
-import { opposite, parseSquare } from "chessops/util";
-
+import { boardDataProblems } from "./board";
 import { follows, isDerived } from "./derivation";
 import { labels } from "./labels";
 import {
@@ -153,16 +150,8 @@ function metadataProblems(paper: Paper): string[] {
   ];
 }
 
-function lastMoveFits({ fen, lastMove }: ExampleBoard): boolean {
-  if (lastMove === undefined) return true;
-  const { board, turn } = parseFen(fen).unwrap();
-  const [from, to] = lastMove;
-  return !board.occupied.has(parseSquare(from)) && board.getColor(parseSquare(to)) === opposite(turn);
-}
-
-function boardProblem(board: ExampleBoard): string[] {
-  if (parseFen(board.fen).chain((setup) => Chess.fromSetup(setup)).isErr) return [`the board of ${board.name} is not a legal position`];
-  return lastMoveFits(board) ? [] : [`the last move on the board of ${board.name} does not lead to its position`];
+function boardProblem(board: ExampleBoard): readonly string[] {
+  return boardDataProblems(board).map((problem) => `the board of ${board.name} ${problem}`);
 }
 
 function boardProblems(paper: Paper): string[] {

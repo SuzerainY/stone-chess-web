@@ -67,7 +67,7 @@ function useEscapeClearsPremove(board: RefObject<Api | undefined>) {
 
 function mountBoard(element: HTMLElement, events: RefObject<BoardEvents>): Api {
   return Chessground(element, {
-    coordinates: true,
+    coordinates: false,
     premovable: {
       enabled: true,
       events: {

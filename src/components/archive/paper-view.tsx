@@ -1,3 +1,4 @@
+import { sideToMove } from "@/archive/board";
 import { bibtex } from "@/archive/citation";
 import { cellText, formula, isDerived } from "@/archive/derivation";
 import { appendixLetter, textContext, type TextContext } from "@/archive/labels";
@@ -24,12 +25,12 @@ import { BibtexCopy } from "@/components/archive/bibtex-copy";
 import { ChartView } from "@/components/archive/chart-view";
 import { MathView } from "@/components/archive/math-view";
 import { PaperAbstract } from "@/components/archive/paper-abstract";
+import { PaperBoard } from "@/components/archive/paper-board";
 import { PaperShare } from "@/components/archive/paper-share";
 import { PaperTextView, referenceAnchor } from "@/components/archive/paper-text";
 import type { SharePdf } from "@/components/archive/share-menu";
 import { ContextTypesView, TypeBitsView, TypeEntryView } from "@/components/archive/type-entry-view";
 import { SiteLink } from "@/components/site-link";
-import { sideToMove, StaticBoard } from "@/components/static-board";
 import { Badge } from "@/components/ui/badge";
 import { archiveContent } from "@/content/archive";
 import { cn } from "cn"
@@ -157,18 +158,22 @@ function BoardScoresView({ scores, context }: { scores: readonly BoardScore[]; c
 }
 
 function BoardView({ board, context, beside }: { board: ExampleBoard; context: TextContext; beside: boolean }) {
-  const side = sideToMove(board.fen);
   return (
-    <li className={cn("break-inside-avoid", beside && "sm:grid sm:grid-cols-2 sm:items-center sm:gap-x-6")}>
-      <StaticBoard fen={board.fen} lastMove={board.lastMove} label={copy.board(board.name, side)} />
-      <div className={cn("mt-3 text-left text-sm leading-6 text-muted-foreground", beside && "sm:mt-0")}>
-        <h3 className="text-base font-medium text-foreground">{board.name}</h3>
-        <p>{copy.toMove(side)}</p>
-        {board.scores && <BoardScoresView scores={board.scores} context={context} />}
-        <p className="mt-1">
-          <PaperTextView text={board.text} context={context} />
-        </p>
-      </div>
+    <li className="break-inside-avoid">
+      <PaperBoard
+        board={board}
+        label={copy.board(board.name, sideToMove(board.fen))}
+        title={board.name}
+        beside={beside}
+        caption={
+          <>
+            {board.scores && <BoardScoresView scores={board.scores} context={context} />}
+            <p className="mt-1">
+              <PaperTextView text={board.text} context={context} />
+            </p>
+          </>
+        }
+      />
     </li>
   );
 }

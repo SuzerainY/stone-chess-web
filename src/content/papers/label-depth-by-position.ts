@@ -605,11 +605,11 @@ const next: Section = {
   blocks: [
     {
       kind: "paragraph",
-      text: text`${strong("Position types (C4).")} The list of position types was frozen as version 1.0.0 on 29 December 2026. Our register shows no look at gain or error by type before then. But the gains by number of men, by move count and by size of score (${see("deeper-labels")}) had been seen before the types were written, and some types, such as few-moves (12 legal moves or fewer), overlap those groups. For those types, the result is partly known already. The list gives each of its 41 types a rule that a program can check from the pieces and the side to move alone ${cite("stone-position-types")}. The paper's results by type will use only that version, quoted with its fingerprint, the data set and the sample.`,
+      text: text`${strong("Position types (C4).")} The paper's results by type will use version 2.0.0 of our list of position types, frozen on 30 December 2026 ${cite("stone-position-types")}. Until then, this draft said that they would use only version 1.0.0, frozen a day earlier. We changed the list after the draft first appeared online, and before any result by type was seen: our register shows no look at gain or error by type. One rule changed, at the owner's request. The type kings-uncastled now works for Chess960, and also counts kings that have moved along their back rank without castling. Every other type picks the same positions as before. But the gains by number of men, by move count and by size of score (${see("deeper-labels")}) had been seen before the types were first written, and some types, such as few-moves (12 legal moves or fewer), overlap those groups. For those types, the result is partly known already. The list gives each of its 41 types a rule that a program can check from the pieces and the side to move alone. Each result by type will be quoted with the list's version and fingerprint, the data set and the sample.`,
     },
     {
       kind: "boards",
-      note: text`Six examples of the position types we will test, in the words of version 1.0.0 of the list. They are examples only, picked because they are easy to recognize, and each position was constructed to illustrate its type rather than taken from our data. We have not yet measured which types gain most from a deeper label. A later version of this paper will report that.`,
+      note: text`Six examples of the position types we will test, in the words of version 2.0.0 of the list. They are examples only, picked because they are easy to recognize, and each position was constructed to illustrate its type rather than taken from our data. We have not yet measured which types gain most from a deeper label. A later version of this paper will report that.`,
       boards: [
         {
           name: "Opposite bishops",
@@ -619,7 +619,7 @@ const next: Section = {
         {
           name: "Isolated queen pawn",
           fen: "r1bq1rk1/pp2bppp/2n1pn2/8/3P4/2NB1N2/PP3PPP/R1BQ1RK1 w - - 0 9",
-          text: text`A lone d-pawn with no friendly pawn beside it.`,
+          text: text`In a middlegame, a d-pawn whose side has no pawn on the c- or e-file.`,
         },
         {
           name: "Open center",
@@ -634,12 +634,12 @@ const next: Section = {
         {
           name: "Kings opposite wings",
           fen: "2kr3r/pppq1ppp/2n1bn2/2b1p3/4P3/1BNP1N2/PPPBQPPP/R4RK1 w - - 0 10",
-          text: text`The kings have castled on opposite sides.`,
+          text: text`Each king is on its first two ranks, one on files a-c and the other on f-h.`,
         },
         {
           name: "Rook ending",
           fen: "3r2k1/5ppp/8/8/8/8/5PPP/3R2K1 w - - 0 1",
-          text: text`Only rooks and pawns are left.`,
+          text: text`Only rooks and pawns are left, and each side has a rook.`,
         },
       ],
     },
@@ -757,7 +757,7 @@ const reproducibility: Section = {
         text`the trial: commit ${commit("e5559258035d281607539f7942fcb75f693e41ee", "e555925")}, built on ${commit("2dfc94897667b84b4d65a2eaf8a0684471088f64", "2dfc948")} (09:45:14). The program's SHA-256 (${code("training-trial.exe")}) is ${code("626e2637843fd7cfd287965f2f47cd9bf71d8e538eee36aa1c87ec970cdb4386")}. Its full hash list, which includes the record of ${see("example-rule")}, was fixed at 11:01:21, before any output existed. An earlier list is kept, and the signal-choosing and judging files have not changed since it;`,
         text`looks before a result: the only ones so far are the engine session's two single-match results seen during the 12-seed run (${see("matches")});`,
         text`looks after a result: one exploratory look on half A after the trial, at mixing the next ply's score into the label. It is not evidence, and it stays out of the findings;`,
-        text`the position types: version 1.0.0, frozen on 29 December 2026 at ${commit("c7f6fc22c7610a50bbe63bad12a34a37bf82070f", "c7f6fc2")} (${pullRequest(320)}), before any gain or error was measured by type (${see("deeper-labels")} gives what had been seen by number of men, move count and size of score). Its fingerprint is ${code("c0b347b06a539bd1f60fb1c9c9df4c7edcab966dd04f6a8e8f3a4ae9a55d9bfd")};`,
+        text`the position types: version 2.0.0, frozen on 30 December 2026 at ${commit("f24557b9280c91a2ccb260be444190e058c25709", "f24557b")} (${pullRequest(327)}), before any gain or error was measured by type (${see("deeper-labels")} gives what had been seen by number of men, move count and size of score). Its fingerprint is ${code("85c48c56ed92edd6cfb2260b7b6ad79ebe623b531893c82af1e113ceadb974c4")}. It replaces version 1.0.0, frozen on 29 December 2026 at ${commit("c7f6fc22c7610a50bbe63bad12a34a37bf82070f", "c7f6fc2")} (${pullRequest(320)}), which no result used;`,
         text`the trial's outputs, by SHA-256, are in its ${code("results.sha256")}: the report ${code("513e12dc792fd63b148deb27952ae18166168be1617b5ca6b5437d9320c9276f")} and the signals ${code("081d221d25b873ecbc7cf7ac4866b6980dd024d307c75dba7ea11756ff5b62ec")} among them;`,
         text`the example draw: ${see("example-rule")}, whose record copy was hashed at 10:36:24 (SHA-256 ${code("8888744817e848cdd5f20626e7f060f3bc474d5c037c00bdc8e16325caf5071c")}).`,
       ],
@@ -1085,10 +1085,13 @@ export const labelDepthByPosition: Paper = {
     {
       id: "stone-position-types",
       authors: "Stone Chess",
-      title: "Position types, version 1.0.0 (docs/position-types.md in the engine repository, commit c7f6fc2)",
-      href: "https://github.com/SuzerainY/stone-chess-go/blob/c7f6fc22c7610a50bbe63bad12a34a37bf82070f/docs/position-types.md",
-      accessed: "2026-12-29",
+      title: "Position types, version 2.0.0 (docs/position-types.md in the engine repository, commit f24557b)",
+      href: "https://github.com/SuzerainY/stone-chess-go/blob/f24557b9280c91a2ccb260be444190e058c25709/docs/position-types.md",
+      accessed: "2026-12-30",
     },
   ],
-  versions: [{ date: "2026-12-28", summary: "Preliminary draft, on hold for more experiments: the label measurement, the 12-seed matches and the trial." }],
+  versions: [
+    { date: "2026-12-28", summary: "Preliminary draft, on hold for more experiments: the label measurement, the 12-seed matches and the trial." },
+    { date: "2026-12-30", summary: "The planned results by position type will use version 2.0.0 of the list instead of 1.0.0. No result by type had been seen." },
+  ],
 };

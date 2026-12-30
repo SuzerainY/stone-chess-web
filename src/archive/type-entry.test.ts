@@ -119,9 +119,9 @@ describe("examplesProblems", () => {
     const examples = replaced("outpost near-miss", (board) => ({ ...board, candidate }));
     expect(examplesProblems(examples, positionTypes2)).toEqual([]);
     const board = examples.boards.find((entry) => entry.type === "outpost" && entry.role === "near-miss");
-    expect(board === undefined ? [] : boardMarks(board)?.squares).toEqual([
-      { square: "e5", kind: "piece", role: "knight" },
-      { square: "d4", kind: "support", role: "pawn" },
+    expect(board === undefined ? [] : boardMarks(board)?.marks).toEqual([
+      { square: "e5", shape: "outline", role: "knight" },
+      { square: "d4", shape: "corner", role: "pawn" },
     ]);
   });
 

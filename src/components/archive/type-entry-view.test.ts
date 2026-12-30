@@ -63,7 +63,7 @@ describe("TypeEntryView", () => {
 
   test("puts each board's title and side to move above the board", () => {
     const board = thinShield.indexOf("cg-wrap");
-    expect(thinShield.indexOf(">Example</h4>")).toBeLessThan(board);
+    expect(thinShield.indexOf(">Example</p>")).toBeLessThan(board);
     expect(thinShield.indexOf(">Black to move</p>")).toBeLessThan(board);
   });
 
@@ -77,7 +77,7 @@ describe("TypeEntryView", () => {
   });
 
   test("names roles for the reader in the legend", () => {
-    expect(thinShield).toContain(`${markup(copy.marks.attacked)}:</span> attacked square`);
+    expect(thinShield).toContain(`${markup(archiveContent.labels.marks.dot)}:</span> attacked square`);
     expect(render("backward-pawn")).toContain(
       "own pawn beside it, enemy pawn attacking the square in front",
     );
@@ -95,8 +95,8 @@ describe("TypeEntryView", () => {
   });
 
   test("shows member, second and near-miss boards in that order", () => {
-    const member = thinShield.indexOf(">Example</h4>");
-    const second = thinShield.indexOf(">Second example: fixture branch</h4>");
+    const member = thinShield.indexOf(">Example</p>");
+    const second = thinShield.indexOf(">Second example: fixture branch</p>");
     const nearMiss = thinShield.indexOf(">Near miss: fails");
     expect(member).toBeGreaterThan(-1);
     expect(second).toBeGreaterThan(member);
@@ -114,17 +114,19 @@ describe("TypeEntryView", () => {
     }
   });
 
-  test("marks the board from the proof and gives a legend for every kind it uses", () => {
-    expect(thinShield).toContain("thin-shield-member-hatch");
-    for (const label of [copy.marks.piece, copy.marks.support, copy.marks.area, copy.marks.attacked]) {
-      expect(thinShield).toContain(markup(label));
+  test("marks the board from the proof and gives a key for every shape it uses", () => {
+    expect(thinShield).toMatch(/<pattern id="[^"]+-hatch"/);
+    const names = archiveContent.labels.marks;
+    for (const label of [names.outline, names.corner, names.hatch, names.dot]) {
+      expect(thinShield).toContain(`${markup(label)}:</span>`);
     }
   });
 
   test("gives a near miss no proof and no marks", () => {
     const nearMiss = thinShield.slice(thinShield.indexOf(">Near miss: fails"));
     expect(nearMiss).not.toContain(markup(copy.proof));
-    expect(thinShield).not.toContain("thin-shield-near-miss-hatch");
+    expect(nearMiss).not.toContain("<pattern");
+    expect(nearMiss).not.toContain("<circle");
   });
 
   test("heads the proof with the short label", () => {
@@ -153,6 +155,11 @@ describe("ContextTypesView", () => {
   test("shows one small board for each context type, with its files and ranks", () => {
     expect(html.match(/<li class="break-inside-avoid/g)).toHaveLength(11);
     expect(html.match(/<span class="flex-1 text-center">h<\/span>/g)).toHaveLength(11);
+  });
+
+  test("draws the context boards without marks", () => {
+    expect(html).not.toContain("<pattern");
+    expect(html).not.toContain(`${markup(archiveContent.labels.marks.outline)}:</span>`);
   });
 });
 

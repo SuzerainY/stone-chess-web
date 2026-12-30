@@ -1,3 +1,4 @@
+import type { KeyMark } from "@/archive/board";
 import {
   firstDrafted,
   lastUpdated,
@@ -9,7 +10,6 @@ import {
 } from "@/archive/paper";
 import { codeLicences, dataLicences, type EvidenceLicence } from "@/archive/provenance";
 import type { BoardRole, DrawnGame } from "@/archive/type-entry";
-import type { MarkKind } from "@/archive/type-marks";
 import { labelDepthByPosition } from "@/content/papers/label-depth-by-position";
 
 import type { ExternalHref, Link } from "./site";
@@ -58,6 +58,7 @@ export type ArchiveContent = {
     readonly pending: string;
     readonly board: (name: string, sideToMove: string) => string;
     readonly toMove: (side: string) => string;
+    readonly marks: Readonly<Record<KeyMark, string>>;
     readonly rule: (date: string) => string;
     readonly reference: string;
   };
@@ -71,7 +72,6 @@ export type ArchiveContent = {
     readonly none: string;
     readonly proof: string;
     readonly drawn: (game: DrawnGame) => string;
-    readonly marks: Readonly<Record<MarkKind | "arrow", string>>;
     readonly arrowRole: string;
     readonly roleName: (type: string, role: string) => string;
     readonly contextColumns: readonly [string, string, string];
@@ -165,6 +165,7 @@ export const archiveContent: ArchiveContent = {
     pending: "Result pending",
     board: (name, sideToMove) => `Example of ${name}, ${sideToMove} to move`,
     toMove: (side) => `${side} to move`,
+    marks: { outline: "Outlined", corner: "Corner triangle", hatch: "Hatched", dot: "Dot", arrow: "Arrow" },
     rule: (date) => `Rule fixed ${date}, before the result`,
     reference: "Reference",
   },
@@ -187,13 +188,6 @@ export const archiveContent: ArchiveContent = {
     none: "none",
     proof: "Why it counts",
     drawn: (game) => `Drawn from Stone's self-play: game ${game.id}, ply ${game.ply}`,
-    marks: {
-      piece: "Outlined",
-      support: "Corner triangle",
-      area: "Hatched",
-      attacked: "Dot",
-      arrow: "Arrow",
-    },
     arrowRole: "a check counted by the rule",
     roleName: (type, role) => typeRoleNames[type]?.[role] ?? sharedRoleNames[role] ?? role,
     contextColumns: ["Type", "Meaning", "Rule"],

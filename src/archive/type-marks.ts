@@ -1,74 +1,76 @@
-import type { SquareName } from "chessops/types";
-
+import { type BoardArrow, type KeyEntry, markShapes, type MarkShape, type SquareMark } from "./board";
 import type { ProofSquares, TypeProof } from "./type-proof";
 
-export type MarkKind = "piece" | "support" | "area" | "attacked";
+export type RoleMark = SquareMark & { readonly role: string };
 
-export type SquareMark = { readonly square: SquareName; readonly kind: MarkKind; readonly role: string };
-
-export type BoardArrow = { readonly from: SquareName; readonly to: SquareName };
-
-export type BoardMarks = {
-  readonly squares: readonly SquareMark[];
+export type ProofMarks = {
+  readonly marks: readonly RoleMark[];
   readonly arrows: readonly BoardArrow[];
   readonly unknownRoles: readonly string[];
 };
 
-export const markOrder: readonly MarkKind[] = ["piece", "support", "area", "attacked"];
+export type KeyNames = {
+  readonly roleName: (role: string) => string;
+  readonly arrow: string;
+};
 
 const pieceRole = /^(?:(?:white|black) )?(?:king|queen|rook|bishop|knight|pawn)(?: on files [a-h]-[a-h])?$/;
 
-const sharedRoles: Readonly<Record<string, MarkKind>> = {
-  "blocked pawn pair": "piece",
-  "the other side's queen": "piece",
-  "shield pawn": "support",
-  "no pawn on": "area",
-  "no own pawn on": "area",
-  "square checked for enemy pawns": "area",
-  "shield square with no own pawn": "area",
-  "corner with no own rook": "area",
-  "square in front": "attacked",
-  attacks: "attacked",
+const sharedRoles: Readonly<Record<string, MarkShape>> = {
+  "blocked pawn pair": "outline",
+  "the other side's queen": "outline",
+  "shield pawn": "corner",
+  "no pawn on": "hatch",
+  "no own pawn on": "hatch",
+  "square checked for enemy pawns": "hatch",
+  "shield square with no own pawn": "hatch",
+  "corner with no own rook": "hatch",
+  "square in front": "dot",
+  attacks: "dot",
 };
 
-const typeRoles: Readonly<Record<string, Readonly<Record<string, MarkKind>>>> = {
-  "backward-pawn": { "pawn beside it": "support", attacker: "support" },
-  outpost: { pawn: "support" },
-  "king-in-center": { "the other side's queen": "support" },
+const typeRoles: Readonly<Record<string, Readonly<Record<string, MarkShape>>>> = {
+  "backward-pawn": { "pawn beside it": "corner", attacker: "corner" },
+  outpost: { pawn: "corner" },
+  "king-in-center": { "the other side's queen": "corner" },
 };
 
-export function roleMark(type: string, role: string): MarkKind | undefined {
-  return typeRoles[type]?.[role] ?? sharedRoles[role] ?? (pieceRole.test(role) ? "piece" : undefined);
+export function roleMark(type: string, role: string): MarkShape | undefined {
+  return typeRoles[type]?.[role] ?? sharedRoles[role] ?? (pieceRole.test(role) ? "outline" : undefined);
 }
 
-function groupMarks(type: string, group: ProofSquares): readonly SquareMark[] {
-  const kind = roleMark(type, group.role);
-  const attackedFrom: readonly SquareMark[] =
-    group.from === undefined ? [] : [{ square: group.from, kind: "piece", role: group.piece ?? group.role }];
-  return kind === undefined
+function groupMarks(type: string, group: ProofSquares): readonly RoleMark[] {
+  const shape = roleMark(type, group.role);
+  const attackedFrom: readonly RoleMark[] =
+    group.from === undefined ? [] : [{ square: group.from, shape: "outline", role: group.piece ?? group.role }];
+  return shape === undefined
     ? []
-    : [...attackedFrom, ...group.squares.map((square) => ({ square, kind, role: group.role }))];
+    : [...attackedFrom, ...group.squares.map((square) => ({ square, shape, role: group.role }))];
 }
 
-function distinct(marks: readonly SquareMark[]): readonly SquareMark[] {
+function distinct(marks: readonly RoleMark[]): readonly RoleMark[] {
   const seen = new Set<string>();
   return marks.filter((mark) => {
-    const key = `${mark.square} ${mark.kind}`;
+    const key = `${mark.square} ${mark.shape}`;
     const fresh = !seen.has(key);
     seen.add(key);
     return fresh;
   });
 }
 
-export function proofMarks(type: string, proof: TypeProof): BoardMarks {
+export function proofMarks(type: string, proof: TypeProof): ProofMarks {
   const groups = proof.flatMap((part) => part.squares ?? []);
   return {
-    squares: distinct(groups.flatMap((group) => groupMarks(type, group))),
+    marks: distinct(groups.flatMap((group) => groupMarks(type, group))),
     arrows: proof.flatMap((part) => (part.moves ?? []).map(({ from, to }) => ({ from, to }))),
     unknownRoles: [...new Set(groups.map((group) => group.role).filter((role) => roleMark(type, role) === undefined))],
   };
 }
 
-export function markRoles(marks: BoardMarks, kind: MarkKind): readonly string[] {
-  return [...new Set(marks.squares.filter((mark) => mark.kind === kind).map((mark) => mark.role))];
+export function proofKey(proof: ProofMarks, names: KeyNames): readonly KeyEntry[] {
+  const squares = markShapes.flatMap((shape) => {
+    const roles = [...new Set(proof.marks.filter((mark) => mark.shape === shape).map((mark) => names.roleName(mark.role)))];
+    return roles.length === 0 ? [] : [{ mark: shape, label: roles.join(", ") }];
+  });
+  return proof.arrows.length === 0 ? squares : [...squares, { mark: "arrow", label: names.arrow }];
 }

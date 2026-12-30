@@ -2,6 +2,7 @@
 
 import dynamic from "next/dynamic";
 
+import { BoardFrame } from "@/components/board-frame";
 import { GameDetails } from "@/components/game-details";
 import { LichessActions } from "@/components/lichess-actions";
 import { LichessHeader } from "@/components/lichess-header";
@@ -33,8 +34,12 @@ function GameBoard({ shown }: { shown: ShownGame }) {
         };
   const lastMove = shown.kind === "none" ? undefined : shown.game.position.lastMove;
   return (
-    <div role="img" aria-label={view.label} className="mx-auto aspect-square w-full max-w-[28rem] md:max-w-none">
-      <ChessBoard key={view.key} fen={view.fen} ply={view.ply} orientation={view.orientation} lastMove={lastMove} />
+    <div className="mx-auto w-full max-w-[28rem] md:max-w-none">
+      <BoardFrame orientation={view.orientation}>
+        <div role="img" aria-label={view.label} className="aspect-square w-full">
+          <ChessBoard key={view.key} fen={view.fen} ply={view.ply} orientation={view.orientation} lastMove={lastMove} />
+        </div>
+      </BoardFrame>
     </div>
   );
 }

@@ -1,30 +1,26 @@
 import type { TextContext } from "@/archive/labels";
 import type { PaperText } from "@/archive/paper";
+import { sideToMove } from "@/archive/board";
 import {
   boardLabel,
-  boardMarks,
   type ContextTypesBlock,
   type TypeBitsBlock,
   type TypeBoard,
+  typeBoardData,
   type TypeEntryBlock,
   shownNotes,
 } from "@/archive/type-entry";
 import { listText, type ListedType, type TypeNote } from "@/archive/type-list";
 import { partItems } from "@/archive/type-proof";
+import { PaperBoard } from "@/components/archive/paper-board";
 import { PaperTextView } from "@/components/archive/paper-text";
-import { legendRows, legendText, MarkLegend } from "@/components/board-marks";
 import { SiteLink } from "@/components/site-link";
-import { sideToMove, StaticBoard } from "@/components/static-board";
 import { archiveContent } from "@/content/archive";
 import { cn } from "cn";
 
 const copy = archiveContent.types;
 
 export const typeAnchor = (name: string) => `type-${name}`;
-
-function boardIds(board: TypeBoard): string {
-  return boardLabel(board).replaceAll(/[^a-z0-9]+/g, "-");
-}
 
 function TypeName({ name }: { name: string }) {
   return (
@@ -79,42 +75,38 @@ type BoardViewProps = {
   readonly textContext: TextContext;
 };
 
+function boardData(board: TypeBoard) {
+  return typeBoardData(board, { roleName: (role) => copy.roleName(board.type, role), arrow: copy.arrowRole });
+}
+
 function TypeBoardView({ board, context, beside, caption, textContext }: BoardViewProps) {
-  const side = sideToMove(board.fen);
-  const marks = boardMarks(board);
-  const rows = marks === undefined ? [] : legendRows(marks, copy.marks, copy.arrowRole, (role) => copy.roleName(board.type, role));
   const role = copy.boardRole(board.role, detailOf(board));
   const others = board.types.filter((name) => name !== board.type && !context.includes(name));
-  const label = [copy.typeBoard(board.type, role, side), legendText(rows)].filter(Boolean).join(" ");
   return (
-    <li className={cn("break-inside-avoid", beside && "sm:grid sm:grid-cols-2 sm:items-start sm:gap-x-6")}>
-      <div>
-        <h4 className="text-left text-base leading-6 font-medium hyphens-manual">{role}</h4>
-        <p className="mb-2 text-sm text-muted-foreground">{archiveContent.labels.toMove(side)}</p>
-        <StaticBoard
-          fen={board.fen}
-          lastMove={board.lastMove}
-          label={label}
-          marked={marks === undefined ? undefined : { marks, ids: boardIds(board) }}
-          coordinates
-        />
-        <MarkLegend rows={rows} />
-      </div>
-      <div className={cn("mt-3 text-left text-sm leading-6 text-muted-foreground hyphens-manual", beside && "sm:mt-0")}>
-        {caption === undefined ? null : (
-          <p className="mb-2 text-foreground">
-            <PaperTextView text={caption} context={textContext} />
-          </p>
-        )}
-        <p>
-          {copy.context}: <Names names={board.types.filter((name) => context.includes(name))} />
-        </p>
-        <p>
-          {copy.alsoHas}: <Names names={others} />
-        </p>
-        <ProofView board={board} />
-        <p className="mt-2 text-xs">{copy.drawn(board.game)}</p>
-      </div>
+    <li className="break-inside-avoid">
+      <PaperBoard
+        board={boardData(board)}
+        label={copy.typeBoard(board.type, role, sideToMove(board.fen))}
+        title={role}
+        beside={beside}
+        caption={
+          <>
+            {caption === undefined ? null : (
+              <p className="mb-2 text-foreground">
+                <PaperTextView text={caption} context={textContext} />
+              </p>
+            )}
+            <p>
+              {copy.context}: <Names names={board.types.filter((name) => context.includes(name))} />
+            </p>
+            <p>
+              {copy.alsoHas}: <Names names={others} />
+            </p>
+            <ProofView board={board} />
+            <p className="mt-2 text-xs">{copy.drawn(board.game)}</p>
+          </>
+        }
+      />
     </li>
   );
 }
@@ -218,24 +210,20 @@ export function ContextTypesView({ block, context }: { block: ContextTypesBlock;
       </div>
       <ul className="mt-6 grid grid-cols-2 gap-x-4 gap-y-6 sm:grid-cols-4">
         {block.boards.map((board) => (
-          <li
-            key={boardLabel(board)}
-            className="break-inside-avoid text-left text-xs leading-5 text-muted-foreground hyphens-manual"
-          >
-            <p className="font-medium text-foreground">
-              <TypeName name={board.type} />
-            </p>
-            <p className="mb-2">{archiveContent.labels.toMove(sideToMove(board.fen))}</p>
-            <StaticBoard
-              fen={board.fen}
-              lastMove={board.lastMove}
+          <li key={boardLabel(board)} className="break-inside-avoid">
+            <PaperBoard
+              board={{ fen: board.fen, lastMove: board.lastMove }}
               label={copy.typeBoard(board.type, copy.boardRole(board.role, undefined), sideToMove(board.fen))}
-              coordinates
+              title={<TypeName name={board.type} />}
+              caption={
+                <>
+                  <p>
+                    {copy.context}: <Names names={board.types.filter((name) => names.includes(name))} />
+                  </p>
+                  <ProofView board={board} />
+                </>
+              }
             />
-            <p className="mt-2">
-              {copy.context}: <Names names={board.types.filter((name) => names.includes(name))} />
-            </p>
-            <ProofView board={board} />
           </li>
         ))}
       </ul>

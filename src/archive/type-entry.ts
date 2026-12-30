@@ -1,11 +1,11 @@
 import { Chess } from "chessops/chess";
 import { parseFen } from "chessops/fen";
 import type { SquareName } from "chessops/types";
-import { opposite, parseSquare } from "chessops/util";
 
+import { type BoardData, boardDataProblems } from "./board";
 import type { PaperText } from "./paper";
 import { contextNames, isJudgmentType, listedType, type ListedType, type TypeList, type TypeNote } from "./type-list";
-import { type BoardMarks, proofMarks } from "./type-marks";
+import { type KeyNames, proofKey, proofMarks, type ProofMarks } from "./type-marks";
 import type { ProofSquares, TypeProof } from "./type-proof";
 
 export type BoardRole = "member" | "second" | "near-miss";
@@ -77,27 +77,33 @@ export function boardLabel(board: TypeBoard): string {
   return `${board.type} ${board.role}${board.branch === undefined ? "" : ` ${board.branch}`}`;
 }
 
-export function boardMarks(board: TypeBoard): BoardMarks | undefined {
+export function boardMarks(board: TypeBoard): ProofMarks | undefined {
   const proof = board.proof ?? (board.candidate === undefined ? undefined : [{ squares: board.candidate }]);
   return proof === undefined ? undefined : proofMarks(board.type, proof);
 }
 
-function lastMoveFits(board: TypeBoard, position: Chess): boolean {
-  if (board.lastMove === undefined) {
-    return true;
-  }
-  const [from, to] = board.lastMove.map(parseSquare);
-  return from !== undefined && to !== undefined && !position.board.occupied.has(from) && position.board.getColor(to) === opposite(position.turn);
+export function typeBoardData(board: TypeBoard, names: KeyNames): BoardData {
+  const proof = boardMarks(board);
+  return {
+    fen: board.fen,
+    ...(board.lastMove === undefined ? {} : { lastMove: board.lastMove }),
+    ...(proof === undefined
+      ? {}
+      : {
+          marks: proof.marks.map(({ square, shape }) => ({ square, shape })),
+          arrows: proof.arrows,
+          key: proofKey(proof, names),
+        }),
+  };
 }
+
+const plainNames: KeyNames = { roleName: (role) => role, arrow: "arrow" };
 
 export function positionProblems(board: TypeBoard): readonly string[] {
   const position = parseFen(board.fen).chain((setup) => Chess.fromSetup(setup));
-  if (position.isErr) {
-    return ["is not a legal position"];
-  }
   return [
-    ...(lastMoveFits(board, position.value) ? [] : ["has a last move that does not lead to its position"]),
-    ...(position.value.isCheck() ? ["has the side to move in check, which no type covers"] : []),
+    ...boardDataProblems(typeBoardData(board, plainNames)),
+    ...(position.isOk && position.value.isCheck() ? ["has the side to move in check, which no type covers"] : []),
   ];
 }
 
