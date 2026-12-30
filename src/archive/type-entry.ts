@@ -5,8 +5,8 @@ import { opposite, parseSquare } from "chessops/util";
 
 import type { PaperText } from "./paper";
 import { contextNames, isJudgmentType, listedType, type ListedType, type TypeList } from "./type-list";
-import { proofMarks } from "./type-marks";
-import type { TypeProof } from "./type-proof";
+import { type BoardMarks, proofMarks } from "./type-marks";
+import type { ProofSquares, TypeProof } from "./type-proof";
 
 export type BoardRole = "member" | "second" | "near-miss";
 
@@ -24,6 +24,7 @@ export type TypeBoard = {
   readonly drawIndex: number;
   readonly types: readonly string[];
   readonly proof?: TypeProof;
+  readonly candidate?: readonly ProofSquares[];
 };
 
 export type TypeExamples = {
@@ -62,6 +63,11 @@ export function boardLabel(board: TypeBoard): string {
   return `${board.type} ${board.role}${board.branch === undefined ? "" : ` ${board.branch}`}`;
 }
 
+export function boardMarks(board: TypeBoard): BoardMarks | undefined {
+  const proof = board.proof ?? (board.candidate === undefined ? undefined : [{ squares: board.candidate }]);
+  return proof === undefined ? undefined : proofMarks(board.type, proof);
+}
+
 function lastMoveFits(board: TypeBoard, position: Chess): boolean {
   if (board.lastMove === undefined) {
     return true;
@@ -94,13 +100,14 @@ function inRule(type: ListedType, fails: string): boolean {
 
 function roleProblems(board: TypeBoard, type: ListedType): readonly string[] {
   const fires = board.types.includes(type.name);
-  const unknown = board.proof === undefined ? [] : proofMarks(type.name, board.proof).unknownRoles;
+  const unknown = boardMarks(board)?.unknownRoles ?? [];
   const asNearMiss = board.role === "near-miss";
   return [
     ...(fires === asNearMiss ? [asNearMiss ? "is a near miss that has the type" : "does not have its type"] : []),
     ...(asNearMiss === (board.proof !== undefined) ? [asNearMiss ? "is a near miss with a proof" : "has no proof"] : []),
     ...(asNearMiss && (board.fails === undefined || !inRule(type, board.fails)) ? ["needs the failing clause, quoted from the rule"] : []),
     ...((board.role === "second") === (board.branch === undefined) ? ["needs a branch only as a second board"] : []),
+    ...(!asNearMiss && board.candidate !== undefined ? ["has a candidate, which only a near miss may have"] : []),
     ...unknown.map((role) => `has a proof role with no mark: ${role}`),
   ];
 }
@@ -178,3 +185,4 @@ export function contextTypes(list: TypeList, examples: TypeExamples): ContextTyp
   const boards = examples.boards.filter((board) => board.role === "member" && names.has(board.type));
   return first === undefined ? undefined : { kind: "context-types", types: [first, ...rest], boards };
 }
+

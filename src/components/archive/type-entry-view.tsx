@@ -1,7 +1,12 @@
 import type { TextContext } from "@/archive/labels";
-import { boardLabel, type ContextTypesBlock, type TypeBoard, type TypeEntryBlock } from "@/archive/type-entry";
+import {
+  boardLabel,
+  boardMarks,
+  type ContextTypesBlock,
+  type TypeBoard,
+  type TypeEntryBlock,
+} from "@/archive/type-entry";
 import { listText, type ListedType } from "@/archive/type-list";
-import { proofMarks } from "@/archive/type-marks";
 import { partItems } from "@/archive/type-proof";
 import { PaperTextView } from "@/components/archive/paper-text";
 import { legendRows, legendText, MarkLegend } from "@/components/board-marks";
@@ -62,7 +67,7 @@ function detailOf(board: TypeBoard): string | undefined {
 
 function TypeBoardView({ board, context, beside }: { board: TypeBoard; context: readonly string[]; beside: boolean }) {
   const side = sideToMove(board.fen);
-  const marks = board.proof === undefined ? undefined : proofMarks(board.type, board.proof);
+  const marks = boardMarks(board);
   const rows = marks === undefined ? [] : legendRows(marks, copy.marks, copy.arrowRole);
   const role = copy.boardRole(board.role, detailOf(board));
   const others = board.types.filter((name) => name !== board.type && !context.includes(name));
@@ -199,3 +204,4 @@ export function ContextTypesView({ block, context }: { block: ContextTypesBlock;
     </div>
   );
 }
+

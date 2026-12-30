@@ -4,6 +4,7 @@ import { positionTypes2 } from "@/content/papers/position-types-list";
 
 import { fixtureBoard, fixtureExamples } from "./testdata/position-types/examples";
 import {
+  boardMarks,
   contextTypes,
   examplesProblems,
   missingNearMisses,
@@ -108,6 +109,32 @@ describe("examplesProblems", () => {
     ]);
   });
 
+  test("lets a near miss carry its candidate's squares, marked like a proof", () => {
+    const candidate = [
+      { role: "knight", squares: ["e5" as const] },
+      { role: "pawn", squares: ["d4" as const] },
+    ];
+    const examples = replaced("outpost near-miss", (board) => ({ ...board, candidate }));
+    expect(examplesProblems(examples, positionTypes2)).toEqual([]);
+    const board = examples.boards.find((entry) => entry.type === "outpost" && entry.role === "near-miss");
+    expect(board === undefined ? [] : boardMarks(board)?.squares).toEqual([
+      { square: "e5", kind: "piece", role: "knight" },
+      { square: "d4", kind: "support", role: "pawn" },
+    ]);
+  });
+
+  test("refuses a candidate on a board that is not a near miss, or one with a role no mark knows", () => {
+    const candidate = [{ role: "lonely knight", squares: ["e5" as const] }];
+    const member = replaced("outpost member", (board) => ({ ...board, candidate: [{ role: "knight", squares: ["e5" as const] }] }));
+    expect(examplesProblems(member, positionTypes2)).toEqual([
+      "outpost member has a candidate, which only a near miss may have",
+    ]);
+    const unknown = replaced("outpost near-miss", (board) => ({ ...board, candidate }));
+    expect(examplesProblems(unknown, positionTypes2)).toEqual([
+      "outpost near-miss has a proof role with no mark: lonely knight",
+    ]);
+  });
+
   test("refuses types the list does not hold or out of its order", () => {
     const unknown = replaced("outpost member", (board) => ({ ...board, types: [...board.types, "no-such-type"] }));
     expect(examplesProblems(unknown, positionTypes2)).toEqual(["outpost member names a type the list does not hold"]);
@@ -172,3 +199,4 @@ describe("contextTypes", () => {
     expect(block?.boards.map((board) => board.type)).toEqual(block?.types.map((type) => type.name));
   });
 });
+
