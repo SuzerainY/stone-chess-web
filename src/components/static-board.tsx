@@ -9,6 +9,9 @@ import type { Square, SquareName } from "chessops/types";
 import { parseSquare, squareFile, squareRank } from "chessops/util";
 import { createElement } from "react";
 
+import type { BoardMarks } from "@/archive/type-marks";
+import { MarksAbove, MarksBelow } from "@/components/board-marks";
+
 type LastMove = readonly [from: SquareName, to: SquareName];
 
 const squareSize = 12.5;
@@ -41,10 +44,27 @@ export function sideToMove(fen: string): string {
   return turn === "white" ? "White" : "Black";
 }
 
-export function StaticBoard({ fen, label, lastMove }: { fen: string; label: string; lastMove?: LastMove | undefined }) {
+type MarkedBoard = { readonly marks: BoardMarks; readonly ids: string };
+
+type StaticBoardProps = {
+  readonly fen: string;
+  readonly label: string;
+  readonly lastMove?: LastMove | undefined;
+  readonly marked?: MarkedBoard | undefined;
+};
+
+export function StaticBoard({ fen, label, lastMove, marked }: StaticBoardProps) {
   return (
     <div role="img" aria-label={label} className="cg-wrap still-board aspect-square w-full">
-      {createElement("cg-board", null, darkSquares, lastMove && movedSquares(lastMove), pieces(fen))}
+      {createElement(
+        "cg-board",
+        null,
+        darkSquares,
+        lastMove && movedSquares(lastMove),
+        marked && <MarksBelow key="below" marks={marked.marks} ids={marked.ids} />,
+        pieces(fen),
+        marked && <MarksAbove key="above" marks={marked.marks} ids={marked.ids} />,
+      )}
     </div>
   );
 }
