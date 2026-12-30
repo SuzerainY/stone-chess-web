@@ -1,0 +1,611 @@
+{
+  "list": "2.0.0",
+  "fingerprint": "85c48c56ed92edd6cfb2260b7b6ad79ebe623b531893c82af1e113ceadb974c4",
+  "tag": "position-types-v2.0.0",
+  "commit": "afb31a52467c6cb880c16d64502910f95ae17013",
+  "types": [
+    {
+      "bit": 0,
+      "name": "phase-pawn-ending",
+      "sentence": "Only kings and pawns.",
+      "rule": {
+        "text": "Phase 0.",
+        "items": []
+      },
+      "notes": [],
+      "familyText": "phase (context, exactly one).",
+      "checked": "by code alone.",
+      "family": "phase",
+      "context": true
+    },
+    {
+      "bit": 1,
+      "name": "phase-endgame",
+      "sentence": "An endgame with a few pieces left.",
+      "rule": {
+        "text": "Phase 1-8.",
+        "items": []
+      },
+      "notes": [],
+      "familyText": "phase (context, exactly one).",
+      "checked": "by code alone.",
+      "family": "phase",
+      "context": true
+    },
+    {
+      "bit": 2,
+      "name": "phase-late-middlegame",
+      "sentence": "A thinned-out middlegame: queens traded, or several pieces gone.",
+      "rule": {
+        "text": "Phase 9-16.",
+        "items": []
+      },
+      "notes": [],
+      "familyText": "phase (context, exactly one).",
+      "checked": "by code alone.",
+      "family": "phase",
+      "context": true
+    },
+    {
+      "bit": 3,
+      "name": "phase-middlegame",
+      "sentence": "Most pieces still on the board, nearly always with at least one queen.",
+      "rule": {
+        "text": "Phase 17-24.",
+        "items": []
+      },
+      "notes": [],
+      "familyText": "phase (context, exactly one).",
+      "checked": "by code alone.",
+      "family": "phase",
+      "context": true
+    },
+    {
+      "bit": 4,
+      "name": "men-2-5",
+      "sentence": "Five or fewer units on the board, kings included: the range where the endgame is fully solved.",
+      "rule": {
+        "text": "At most 5 men, kings included.",
+        "items": []
+      },
+      "notes": [],
+      "familyText": "men (context, exactly one).",
+      "checked": "by code alone.",
+      "family": "men",
+      "context": true
+    },
+    {
+      "bit": 5,
+      "name": "men-6-7",
+      "sentence": "Six or seven units on the board.",
+      "rule": {
+        "text": "6 or 7 men, kings included.",
+        "items": []
+      },
+      "notes": [],
+      "familyText": "men (context, exactly one).",
+      "checked": "by code alone.",
+      "family": "men",
+      "context": true
+    },
+    {
+      "bit": 6,
+      "name": "men-8-plus",
+      "sentence": "Eight or more units on the board.",
+      "rule": {
+        "text": "8 or more men, kings included.",
+        "items": []
+      },
+      "notes": [],
+      "familyText": "men (context, exactly one).",
+      "checked": "by code alone.",
+      "family": "men",
+      "context": true
+    },
+    {
+      "bit": 7,
+      "name": "material-level",
+      "sentence": "The two sides' material, counted in points, is equal or differs by one.",
+      "rule": {
+        "text": "The material difference is under 2.",
+        "items": []
+      },
+      "notes": [],
+      "familyText": "material (context, exactly one).",
+      "checked": "by code alone.",
+      "family": "material",
+      "context": true
+    },
+    {
+      "bit": 8,
+      "name": "material-edge-2",
+      "sentence": "One side is exactly two points of material up, such as two pawns or the exchange.",
+      "rule": {
+        "text": "The material difference is exactly 2.",
+        "items": []
+      },
+      "notes": [],
+      "familyText": "material (context, exactly one).",
+      "checked": "by code alone.",
+      "family": "material",
+      "context": true
+    },
+    {
+      "bit": 9,
+      "name": "material-edge-3plus",
+      "sentence": "One side is three or more points of material up, such as a piece.",
+      "rule": {
+        "text": "The material difference is 3 or more.",
+        "items": []
+      },
+      "notes": [],
+      "familyText": "material (context, exactly one).",
+      "checked": "by code alone.",
+      "family": "material",
+      "context": true
+    },
+    {
+      "bit": 10,
+      "name": "queens-off",
+      "sentence": "No queens are on the board, but other pieces are.",
+      "rule": {
+        "text": "No queens and phase 1 or more.",
+        "items": []
+      },
+      "notes": [],
+      "familyText": "queens (context).",
+      "checked": "by code alone.",
+      "family": "queens",
+      "context": true
+    },
+    {
+      "bit": 11,
+      "name": "edge-few-pawns",
+      "sentence": "One side is at least two points of material ahead but has at most one pawn left to win with, the home of the famous drawn endings.",
+      "rule": {
+        "text": "The difference is 2 or more and the stronger side has at most one pawn.",
+        "items": []
+      },
+      "notes": [],
+      "familyText": "none.",
+      "checked": "by code alone.",
+      "family": "none",
+      "context": false
+    },
+    {
+      "bit": 12,
+      "name": "extra-piece-ending",
+      "sentence": "An endgame without queens where one side has a whole extra piece.",
+      "rule": {
+        "text": "Phase 8 or less, no queens, and one side's knights, bishops and rooks (3, 3 and 5) outweigh the other's by 3 or more.",
+        "items": []
+      },
+      "notes": [],
+      "familyText": "none.",
+      "checked": "by code alone.",
+      "family": "none",
+      "context": false
+    },
+    {
+      "bit": 13,
+      "name": "bishop-pair-edge",
+      "sentence": "Only one side still has both bishops.",
+      "rule": {
+        "text": "One side has a light-squared and a dark-squared bishop; the other lacks one of the two.",
+        "items": []
+      },
+      "notes": [],
+      "familyText": "none.",
+      "checked": "by code alone.",
+      "family": "none",
+      "context": false
+    },
+    {
+      "bit": 14,
+      "name": "opposite-bishops",
+      "sentence": "Each side has one bishop, and they move on different colors.",
+      "rule": {
+        "text": "Exactly one bishop per side, on opposite square colors; other pieces may be present.",
+        "items": []
+      },
+      "notes": [],
+      "familyText": "none.",
+      "checked": "by code alone.",
+      "family": "none",
+      "context": false
+    },
+    {
+      "bit": 15,
+      "name": "imb-queen-v-two-rooks",
+      "sentence": "A queen against two rooks, with the pawns level or one apart.",
+      "rule": {
+        "text": "Queens +1, rooks −2, minors 0, pawns −1..+1 (the same pattern as netdata's recipe).",
+        "items": []
+      },
+      "notes": [],
+      "familyText": "imbalance (at most one).",
+      "checked": "by code alone.",
+      "family": "imbalance",
+      "context": false
+    },
+    {
+      "bit": 16,
+      "name": "imb-rook-v-bishop-and-knight",
+      "sentence": "A rook against a bishop and a knight, with the pawns level or one apart.",
+      "rule": {
+        "text": "Queens 0, rooks +1, knights −1, bishops −1, pawns −1..+1 (the same pattern as netdata's recipe).",
+        "items": []
+      },
+      "notes": [],
+      "familyText": "imbalance (at most one).",
+      "checked": "by code alone.",
+      "family": "imbalance",
+      "context": false
+    },
+    {
+      "bit": 17,
+      "name": "imb-exchange",
+      "sentence": "A rook against a knight or bishop, with up to two pawns for it.",
+      "rule": {
+        "text": "Rooks +1, minors −1, queens 0, pawns −2..0. The recipe `imb-exchange-for-a-pawn` (pawns exactly −1) stays in netdata and is not a type.",
+        "items": []
+      },
+      "notes": [],
+      "familyText": "imbalance (at most one).",
+      "checked": "by code alone.",
+      "family": "imbalance",
+      "context": false
+    },
+    {
+      "bit": 18,
+      "name": "imb-queen-v-three-minors",
+      "sentence": "A queen against three knights and bishops, with the pawns level or one apart.",
+      "rule": {
+        "text": "Queens +1, rooks 0, minors −3, pawns −1..+1 (the same pattern as netdata's recipe).",
+        "items": []
+      },
+      "notes": [],
+      "familyText": "imbalance (at most one).",
+      "checked": "by code alone.",
+      "family": "imbalance",
+      "context": false
+    },
+    {
+      "bit": 19,
+      "name": "imb-piece-for-pawns",
+      "sentence": "A knight or bishop against two or three pawns.",
+      "rule": {
+        "text": "For the side with the extra minor: minors +1, rooks and queens 0, pawns −2 or −3.",
+        "items": []
+      },
+      "notes": [],
+      "familyText": "imbalance (at most one).",
+      "checked": "by code alone.",
+      "family": "imbalance",
+      "context": false
+    },
+    {
+      "bit": 20,
+      "name": "locked-center",
+      "sentence": "On at least two of the c-, d-, e- and f-files, one of them the d- or e-file, a white and a black pawn are jammed head to head. Neither the d- nor the e-file is empty, and at most one file on the board has no pawns.",
+      "rule": {
+        "text": "A ram is a white pawn with a black pawn directly in front of it. Rams stand on at least two of the files c-f, at least one of them on d or e; the d-file and the e-file each hold at least one pawn; and at most one file has no pawns. Rams are counted by file, so two on one file count once.",
+        "items": []
+      },
+      "notes": [
+        {
+          "label": "Not the Locked start",
+          "text": "the training starts' Locked branch kind keeps its own rule, rams on two adjacent files within c-f and at most one file with no pawns. Neither contains the other: a stonewall's rams on d and f are only this type, and rams on c and d beside an empty e-file are only the start."
+        }
+      ],
+      "familyText": "none.",
+      "checked": "by code, and blind-checked as a judgment type.",
+      "family": "none",
+      "context": false
+    },
+    {
+      "bit": 21,
+      "name": "open-center",
+      "sentence": "In a middlegame, there is no pawn of either side on the d- or e-file.",
+      "rule": {
+        "text": "No pawn of either side on the d- or e-file, and phase 9 or more.",
+        "items": []
+      },
+      "notes": [],
+      "familyText": "none.",
+      "checked": "by code, and blind-checked as a judgment type.",
+      "family": "none",
+      "context": false
+    },
+    {
+      "bit": 22,
+      "name": "isolated-queen-pawn",
+      "sentence": "In a middlegame, a d-pawn whose side has no pawn on the c- or e-file.",
+      "rule": {
+        "text": "A side has a d-pawn and no c- or e-pawn of its own, and phase 9 or more.",
+        "items": []
+      },
+      "notes": [],
+      "familyText": "none.",
+      "checked": "by code alone.",
+      "family": "none",
+      "context": false
+    },
+    {
+      "bit": 23,
+      "name": "backward-pawn",
+      "sentence": "A pawn on any rank with a friendly pawn on a file beside it, every such pawn having advanced past it; an enemy pawn covers the square in front of it, and no enemy pawn is on its file.",
+      "rule": {
+        "text": "A pawn that has an own pawn on an adjacent file, but every such pawn is ahead of it; an enemy pawn attacks its stop square; and no enemy pawn stands on its file. An isolated pawn is not backward, as in our eval.",
+        "items": []
+      },
+      "notes": [],
+      "familyText": "none.",
+      "checked": "by code, and blind-checked as a judgment type.",
+      "family": "none",
+      "context": false
+    },
+    {
+      "bit": 24,
+      "name": "doubled-isolated",
+      "sentence": "Two pawns of one side stacked on one file, with no pawn of that side on either neighboring file.",
+      "rule": {
+        "text": "A side has two or more pawns on one file and none on either adjacent file.",
+        "items": []
+      },
+      "notes": [],
+      "familyText": "none.",
+      "checked": "by code alone.",
+      "family": "none",
+      "context": false
+    },
+    {
+      "bit": 25,
+      "name": "space-edge",
+      "sentence": "In a middlegame, one side has at least two pawns on the c- to f-files that have crossed into the opponent's half, and the other side has none on those files that have crossed.",
+      "rule": {
+        "text": "Phase 9 or more; one side has at least two pawns on files c-f on its relative 5th rank or beyond, and the other has none there.",
+        "items": []
+      },
+      "notes": [],
+      "familyText": "none.",
+      "checked": "by code, and blind-checked as a judgment type.",
+      "family": "none",
+      "context": false
+    },
+    {
+      "bit": 26,
+      "name": "symmetric-pawn-files",
+      "sentence": "Each file holds as many white pawns as black ones, and each side has at least four pawns.",
+      "rule": {
+        "text": "Each file holds the same number of white and black pawns, and each side has at least 4 pawns.",
+        "items": []
+      },
+      "notes": [],
+      "familyText": "none.",
+      "checked": "by code alone.",
+      "family": "none",
+      "context": false
+    },
+    {
+      "bit": 27,
+      "name": "opposite-majorities",
+      "sentence": "One side has exactly one pawn more on files a-d, and the other exactly one more on files e-h.",
+      "rule": {
+        "text": "One side has exactly one pawn more on files a-d, and the other exactly one more on files e-h, in any phase.",
+        "items": []
+      },
+      "notes": [],
+      "familyText": "none.",
+      "checked": "by code alone.",
+      "family": "none",
+      "context": false
+    },
+    {
+      "bit": 28,
+      "name": "advanced-passer",
+      "sentence": "In a middlegame, a passed pawn on its 6th or 7th rank.",
+      "rule": {
+        "text": "A passed pawn on its relative 6th or 7th rank, and phase 9 or more.",
+        "items": []
+      },
+      "notes": [],
+      "familyText": "none.",
+      "checked": "by code alone.",
+      "family": "none",
+      "context": false
+    },
+    {
+      "bit": 29,
+      "name": "pawn-on-seventh",
+      "sentence": "A pawn one step from queening.",
+      "rule": {
+        "text": "A pawn on its relative 7th rank (always passed), any phase.",
+        "items": []
+      },
+      "notes": [],
+      "familyText": "none.",
+      "checked": "by code alone.",
+      "family": "none",
+      "context": false
+    },
+    {
+      "bit": 30,
+      "name": "kings-uncastled",
+      "sentence": "With most pieces on the board, each king is still on its back rank: on the d- or e-file, or nearer a corner with one of its own rooks on the corner side of it.",
+      "rule": {
+        "text": "Phase 17 or more, and for both sides the king is on its own first rank, and either on the d- or e-file, or on another file with an own rook on that rank on the corner side of the king (further from the center). It reads no castling rights, and neither does the net.",
+        "items": []
+      },
+      "notes": [
+        {
+          "label": "Limits",
+          "text": "It reads the board, not castling rights: a castled king that walks back to d1, or gets a rook to its corner side again, counts again, and a king on f1 whose h-side rook has gone does not, because it looks like a castled king."
+        }
+      ],
+      "familyText": "none.",
+      "checked": "by code alone.",
+      "family": "none",
+      "context": false
+    },
+    {
+      "bit": 31,
+      "name": "kings-opposite-wings",
+      "sentence": "Each king is on its first two ranks, one on files a-c and the other on f-h.",
+      "rule": {
+        "text": "Each king on its first two ranks, one on files a-c and the other on f-h; no queen condition. It is the training starts' OppositeWings predicate, and a test checks that the two agree.",
+        "items": []
+      },
+      "notes": [],
+      "familyText": "none.",
+      "checked": "by code alone.",
+      "family": "none",
+      "context": false
+    },
+    {
+      "bit": 32,
+      "name": "thin-shield",
+      "sentence": "A king on files a-c or f-h, on its first two ranks, with at most one of its own pawns on its 2nd or 3rd rank in the three nearest files. The opponent has a queen, and at least two of its pieces attack squares next to the king, empty or not.",
+      "rule": {
+        "text": "For either side:",
+        "items": [
+          "the king is on files a-c or f-h, on its own first two ranks;",
+          "at most one own pawn stands on its relative 2nd or 3rd rank on the three files nearest the king: a-c for a king on a or b, f-h for one on g or h, and the king's file with both neighbors for one on c or f;",
+          "the other side has a queen;",
+          "at least two of the other side's knights, bishops, rooks and queens each attack a square next to the king, empty or held by either side. Attacks are ordinary moves: any piece in the way blocks, and there are no x-rays."
+        ]
+      },
+      "notes": [
+        {
+          "label": "Not the Attacking start",
+          "text": "the training starts' Attacking kind keeps startkinds' ThinShield, which is eval's king-safety trigger: pieces that reach eval's 3×3 king zone, with eval's x-rays. Every position this type tags, that predicate tags too, but not the other way round."
+        }
+      ],
+      "familyText": "none.",
+      "checked": "by code, and blind-checked as a judgment type.",
+      "family": "none",
+      "context": false
+    },
+    {
+      "bit": 33,
+      "name": "king-in-center",
+      "sentence": "A king on the d- or e-file that can't just castle away: it has left its starting square, or neither of its rooks is still in a corner. The opponent has a queen, and both sides' pieces together are still worth more than half of what they started with: more than 31 of 62 points (queen 9, rook 5, bishop or knight 3). A king at home with a rook still in a corner does not count.",
+      "rule": {
+        "text": "The other side has a queen; the knights, bishops, rooks and queens of both sides together are worth more than 31, at 3, 3, 5 and 9; the king is on the d- or e-file; and it is not on its start square with an own rook still in a corner.",
+        "items": []
+      },
+      "notes": [
+        {
+          "label": "Not covered",
+          "text": "a king that walks out on the c- or f-file beyond its second rank is in no king type."
+        },
+        {
+          "label": "Limits",
+          "text": "It treats e1 and e8 as every king's starting square, so in Chess960 a king that starts on d1, or on e1 with no rook in a corner, counts from the first move until it castles away."
+        }
+      ],
+      "familyText": "none.",
+      "checked": "by code, and blind-checked as a judgment type.",
+      "family": "none",
+      "context": false
+    },
+    {
+      "bit": 34,
+      "name": "outpost",
+      "sentence": "A knight on the c- to f-files, from its side's fourth rank to its sixth, defended by one of its own pawns, with no enemy pawn ahead of it on the files beside it.",
+      "rule": {
+        "text": "A knight on files c-f and its relative rank 4-6, defended by an own pawn, with no enemy pawn on an adjacent file ahead of it.",
+        "items": []
+      },
+      "notes": [],
+      "familyText": "none.",
+      "checked": "by code, and blind-checked as a judgment type.",
+      "family": "none",
+      "context": false
+    },
+    {
+      "bit": 35,
+      "name": "rook-ending",
+      "sentence": "Only rooks and pawns are left, and each side has a rook.",
+      "rule": {
+        "text": "The only pieces are rooks, at least one per side.",
+        "items": []
+      },
+      "notes": [],
+      "familyText": "ending (at most one).",
+      "checked": "by code alone.",
+      "family": "ending",
+      "context": false
+    },
+    {
+      "bit": 36,
+      "name": "minor-ending",
+      "sentence": "Only knights, bishops and pawns are left, and each side has a knight or a bishop.",
+      "rule": {
+        "text": "The only pieces are knights and bishops, at least one per side.",
+        "items": []
+      },
+      "notes": [],
+      "familyText": "ending (at most one).",
+      "checked": "by code alone.",
+      "family": "ending",
+      "context": false
+    },
+    {
+      "bit": 37,
+      "name": "queen-ending",
+      "sentence": "Only queens and pawns are left, and each side has a queen.",
+      "rule": {
+        "text": "The only pieces are queens, at least one per side.",
+        "items": []
+      },
+      "notes": [],
+      "familyText": "ending (at most one).",
+      "checked": "by code alone.",
+      "family": "ending",
+      "context": false
+    },
+    {
+      "bit": 38,
+      "name": "rook-and-minor-ending",
+      "sentence": "Each side has a rook and a knight or bishop, in an endgame.",
+      "rule": {
+        "text": "Phase 8 or less; the only pieces are rooks, knights and bishops; each side has at least one rook and at least one minor.",
+        "items": []
+      },
+      "notes": [],
+      "familyText": "ending (at most one).",
+      "checked": "by code alone.",
+      "family": "ending",
+      "context": false
+    },
+    {
+      "bit": 39,
+      "name": "few-moves",
+      "sentence": "The player to move has 12 legal moves or fewer.",
+      "rule": {
+        "text": "The side to move has 12 legal moves or fewer.",
+        "items": []
+      },
+      "notes": [],
+      "familyText": "none.",
+      "checked": "by code alone.",
+      "family": "none",
+      "context": false
+    },
+    {
+      "bit": 40,
+      "name": "safe-checks",
+      "sentence": "The player to move has at least three checks that land on squares the opponent does not attack.",
+      "rule": {
+        "text": "The side to move has at least 3 legal moves that give check and land on a square the opponent does not attack after the move.",
+        "items": []
+      },
+      "notes": [],
+      "familyText": "none.",
+      "checked": "by code alone.",
+      "family": "none",
+      "context": false
+    }
+  ]
+}
