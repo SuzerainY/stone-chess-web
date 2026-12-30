@@ -3,6 +3,7 @@ import {
   boardLabel,
   boardMarks,
   type ContextTypesBlock,
+  type TypeBitsBlock,
   type TypeBoard,
   type TypeEntryBlock,
 } from "@/archive/type-entry";
@@ -10,6 +11,7 @@ import { listText, type ListedType } from "@/archive/type-list";
 import { partItems } from "@/archive/type-proof";
 import { PaperTextView } from "@/components/archive/paper-text";
 import { legendRows, legendText, MarkLegend } from "@/components/board-marks";
+import { SiteLink } from "@/components/site-link";
 import { sideToMove, StaticBoard } from "@/components/static-board";
 import { archiveContent } from "@/content/archive";
 import { cn } from "cn";
@@ -205,3 +207,34 @@ export function ContextTypesView({ block, context }: { block: ContextTypesBlock;
   );
 }
 
+export function TypeBitsView({ block }: { block: TypeBitsBlock }) {
+  return (
+    <div className="my-8 overflow-x-auto print:overflow-visible">
+      <table className="w-full text-left text-sm">
+        <thead>
+          <tr>
+            {copy.bitColumns.map((column) => (
+              <th key={column} scope="col" className="pr-4 pb-2 font-medium">
+                {column}
+              </th>
+            ))}
+          </tr>
+        </thead>
+        <tbody>
+          {block.types.map((type) => (
+            <tr key={type.name} className="border-t align-top">
+              <td className="py-1 pr-4 tabular-nums">{type.bit}</td>
+              <td className="py-1 pr-4">
+                <SiteLink href={`#${typeAnchor(type.name)}`}>
+                  <TypeName name={type.name} />
+                </SiteLink>
+              </td>
+              <td className="py-1 pr-4">{type.family}</td>
+              <td className="py-1 pr-4">{type.context ? copy.contextMark : ""}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  );
+}

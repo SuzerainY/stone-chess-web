@@ -27,7 +27,7 @@ import { PaperAbstract } from "@/components/archive/paper-abstract";
 import { PaperShare } from "@/components/archive/paper-share";
 import { PaperTextView, referenceAnchor } from "@/components/archive/paper-text";
 import type { SharePdf } from "@/components/archive/share-menu";
-import { ContextTypesView, TypeEntryView } from "@/components/archive/type-entry-view";
+import { ContextTypesView, TypeBitsView, TypeEntryView } from "@/components/archive/type-entry-view";
 import { SiteLink } from "@/components/site-link";
 import { sideToMove, StaticBoard } from "@/components/static-board";
 import { Badge } from "@/components/ui/badge";
@@ -221,6 +221,8 @@ function BlockView({ block, paper, context }: BlockProps<Block>) {
       return <TypeEntryView block={block} context={context} />;
     case "context-types":
       return <ContextTypesView block={block} context={context} />;
+    case "type-bits":
+      return <TypeBitsView block={block} />;
   }
 }
 

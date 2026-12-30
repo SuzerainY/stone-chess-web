@@ -51,6 +51,11 @@ export type ContextTypesBlock = {
   readonly boards: readonly TypeBoard[];
 };
 
+export type TypeBitsBlock = {
+  readonly kind: "type-bits";
+  readonly types: readonly [ListedType, ...ListedType[]];
+};
+
 export const secondBoardTypes = ["king-in-center", "thin-shield", "backward-pawn"] as const;
 
 export const nearMissTypes = ["advanced-passer", "safe-checks", "isolated-queen-pawn"] as const;
@@ -186,3 +191,7 @@ export function contextTypes(list: TypeList, examples: TypeExamples): ContextTyp
   return first === undefined ? undefined : { kind: "context-types", types: [first, ...rest], boards };
 }
 
+export function typeBits(list: TypeList): TypeBitsBlock | undefined {
+  const [first, ...rest] = list.types.toSorted((a, b) => a.bit - b.bit);
+  return first === undefined ? undefined : { kind: "type-bits", types: [first, ...rest] };
+}

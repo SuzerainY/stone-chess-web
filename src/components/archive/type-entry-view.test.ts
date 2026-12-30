@@ -5,10 +5,10 @@ import { describe, expect, test } from "vitest";
 import { textContext } from "@/archive/labels";
 import { fixturePaper } from "@/archive/testdata/fixture-paper";
 import { fixtureExamples } from "@/archive/testdata/position-types/examples";
-import { contextTypes, typeEntry, type TypeEntryBlock } from "@/archive/type-entry";
+import { contextTypes, typeBits, typeEntry, type TypeEntryBlock } from "@/archive/type-entry";
 import { listedType, listText } from "@/archive/type-list";
 import { partItems } from "@/archive/type-proof";
-import { ContextTypesView, TypeEntryView } from "@/components/archive/type-entry-view";
+import { ContextTypesView, TypeBitsView, TypeEntryView } from "@/components/archive/type-entry-view";
 import { archiveContent } from "@/content/archive";
 import { positionTypes2 } from "@/content/papers/position-types-list";
 
@@ -111,5 +111,16 @@ describe("ContextTypesView", () => {
 
   test("shows one small board for each context type", () => {
     expect(html.match(/<li /g)).toHaveLength(11);
+  });
+});
+
+describe("TypeBitsView", () => {
+  const block = typeBits(positionTypes2);
+  const html = block === undefined ? "" : renderToStaticMarkup(createElement(TypeBitsView, { block }));
+
+  test("gives every type a row with its bit, a link to its entry, its family and whether it is context", () => {
+    expect(html.match(/<tr /g)).toHaveLength(41);
+    expect(html).toContain('<td class="py-1 pr-4 tabular-nums">34</td><td class="py-1 pr-4"><a href="#type-outpost">');
+    expect(html.match(new RegExp(`>${copy.contextMark}</td>`, "g"))).toHaveLength(11);
   });
 });

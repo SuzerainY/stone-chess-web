@@ -4,7 +4,7 @@ import type { SquareName } from "chessops/types";
 
 import type { MathNode } from "./math";
 import type { EvidenceLicence } from "./provenance";
-import type { ContextTypesBlock, TypeEntryBlock } from "./type-entry";
+import type { ContextTypesBlock, TypeBitsBlock, TypeEntryBlock } from "./type-entry";
 
 export type IsoDate = `${number}-${number}-${number}`;
 
@@ -147,7 +147,8 @@ export type Block =
   | BoardsBlock
   | PendingBlock
   | TypeEntryBlock
-  | ContextTypesBlock;
+  | ContextTypesBlock
+  | TypeBitsBlock;
 
 export type Section = {
   readonly id: string;

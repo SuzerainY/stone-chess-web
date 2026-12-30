@@ -66,6 +66,7 @@ function blockTexts(block: Block): readonly PaperText[] {
     case "type-entry":
       return block.limits === undefined ? [] : [block.limits];
     case "context-types":
+    case "type-bits":
       return [];
   }
 }
@@ -171,15 +172,15 @@ function boardProblems(paper: Paper): string[] {
     .flatMap(boardProblem);
 }
 
+const typedKinds: ReadonlySet<Block["kind"]> = new Set(["type-entry", "context-types", "type-bits"]);
+
 function typeBoards(block: Block): readonly TypeBoard[] {
   return block.kind === "type-entry" || block.kind === "context-types" ? block.boards : [];
 }
 
 function editionProblems(paper: Paper): string[] {
   const boards = allSections(paper).flatMap((section) => section.blocks.flatMap(typeBoards));
-  const typed = allSections(paper).some((section) =>
-    section.blocks.some((block) => block.kind === "type-entry" || block.kind === "context-types"),
-  );
+  const typed = allSections(paper).some((section) => section.blocks.some((block) => typedKinds.has(block.kind)));
   return [
     ...(slugFits(paper) ? [] : ["an edition's slug must be its series and version"]),
     ...(paper.edition === undefined || versionPattern.test(paper.edition.version) ? [] : ["an edition's version must be major.minor.patch"]),

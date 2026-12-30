@@ -11,6 +11,7 @@ import {
   positionProblems,
   type TypeBoard,
   type TypeExamples,
+  typeBits,
   typeEntry,
 } from "./type-entry";
 import { listedType } from "./type-list";
@@ -200,3 +201,8 @@ describe("contextTypes", () => {
   });
 });
 
+describe("typeBits", () => {
+  test("lists all 41 types in bit order", () => {
+    expect(typeBits(positionTypes2)?.types.map((type) => type.bit)).toEqual(Array.from({ length: 41 }, (_, at) => at));
+  });
+});

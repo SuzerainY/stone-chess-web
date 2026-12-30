@@ -74,6 +74,8 @@ export type ArchiveContent = {
     readonly marks: Readonly<Record<MarkKind | "arrow", string>>;
     readonly arrowRole: string;
     readonly contextColumns: readonly [string, string, string];
+    readonly bitColumns: readonly [string, string, string, string];
+    readonly contextMark: string;
   };
 };
 
@@ -184,6 +186,8 @@ export const archiveContent: ArchiveContent = {
     },
     arrowRole: "a check counted by the rule",
     contextColumns: ["Type", "Meaning", "Rule"],
+    bitColumns: ["Bit", "Type", "Family", "Context type"],
+    contextMark: "yes",
   },
 };
 
