@@ -37,7 +37,7 @@ function Ring({ x, y }: Corner) {
 }
 
 function Triangle({ x, y }: Corner) {
-  return <polygon points={`${x},${y} ${x + 0.34},${y} ${x},${y + 0.34}`} fill={ink} stroke={halo} strokeWidth={0.03} />;
+  return <polygon points={`${x},${y} ${x + 0.4},${y} ${x},${y + 0.4}`} fill={ink} stroke={halo} strokeWidth={0.03} />;
 }
 
 type Shape = Corner & { readonly ids: string };
@@ -47,7 +47,7 @@ function Hatch({ x, y, ids }: Shape) {
 }
 
 function Dot({ x, y }: Corner) {
-  return <circle cx={x + 0.78} cy={y + 0.78} r={0.13} fill={ink} stroke={halo} strokeWidth={0.04} />;
+  return <circle cx={x + 0.78} cy={y + 0.78} r={0.15} fill={ink} stroke={halo} strokeWidth={0.05} />;
 }
 
 const shapes: Readonly<Record<MarkKind, (at: Shape) => ReactElement>> = {
@@ -90,8 +90,8 @@ export function MarksBelow({ marks, ids }: LayerProps) {
           patternUnits="userSpaceOnUse"
           patternTransform="rotate(45)"
         >
-          <rect width={0.2} height={0.2} fill={halo} fillOpacity={0.25} />
-          <line x1={0} y1={0} x2={0} y2={0.2} stroke={ink} strokeWidth={0.05} strokeOpacity={0.55} />
+          <rect width={0.2} height={0.2} fill={halo} fillOpacity={0.4} />
+          <line x1={0} y1={0} x2={0} y2={0.2} stroke={ink} strokeWidth={0.055} strokeOpacity={0.75} />
         </pattern>
       </defs>
       {marksOf(marks, true).map((mark) => (
@@ -147,7 +147,7 @@ export function legendText(rows: readonly LegendRow[]): string {
 
 export function MarkLegend({ rows }: { rows: readonly LegendRow[] }) {
   return rows.length === 0 ? null : (
-    <ul className="mt-2 space-y-0.5 text-xs" aria-hidden="true">
+    <ul className="mt-2 space-y-0.5 text-left text-xs hyphens-manual" aria-hidden="true">
       {rows.map((row) => (
         <li key={row.icon} className="flex items-baseline gap-1.5">
           <svg viewBox="0 0 1 1" className="size-3 shrink-0 self-center text-foreground">

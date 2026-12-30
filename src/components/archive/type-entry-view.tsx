@@ -2,7 +2,7 @@ import type { TextContext } from "@/archive/labels";
 import { boardLabel, type ContextTypesBlock, type TypeBoard, type TypeEntryBlock } from "@/archive/type-entry";
 import { listText, type ListedType } from "@/archive/type-list";
 import { proofMarks } from "@/archive/type-marks";
-import { partText } from "@/archive/type-proof";
+import { partItems } from "@/archive/type-proof";
 import { PaperTextView } from "@/components/archive/paper-text";
 import { legendRows, legendText, MarkLegend } from "@/components/board-marks";
 import { sideToMove, StaticBoard } from "@/components/static-board";
@@ -40,9 +40,16 @@ function ProofView({ board }: { board: TypeBoard }) {
   return board.proof === undefined ? null : (
     <div className="mt-2">
       <p className="font-medium text-foreground">{copy.proof}</p>
-      <ul className="mt-1 space-y-0.5 font-mono text-xs leading-5 wrap-anywhere">
+      <ul className="mt-1 space-y-1.5 text-xs leading-5 wrap-anywhere">
         {board.proof.map((part, at) => (
-          <li key={at}>{partText(part)}</li>
+          <li key={at}>
+            {part.side === undefined ? null : <span className="font-medium text-foreground">{part.side}:</span>}
+            <ul className="list-disc pl-4">
+              {partItems(part).map((item) => (
+                <li key={item}>{item}</li>
+              ))}
+            </ul>
+          </li>
         ))}
       </ul>
     </div>

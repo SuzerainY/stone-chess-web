@@ -7,7 +7,7 @@ import { fixturePaper } from "@/archive/testdata/fixture-paper";
 import { fixtureExamples } from "@/archive/testdata/position-types/examples";
 import { contextTypes, typeEntry, type TypeEntryBlock } from "@/archive/type-entry";
 import { listedType, listText } from "@/archive/type-list";
-import { partText } from "@/archive/type-proof";
+import { partItems } from "@/archive/type-proof";
 import { ContextTypesView, TypeEntryView } from "@/components/archive/type-entry-view";
 import { archiveContent } from "@/content/archive";
 import { positionTypes2 } from "@/content/papers/position-types-list";
@@ -67,11 +67,14 @@ describe("TypeEntryView", () => {
     expect(nearMiss).toBeGreaterThan(second);
   });
 
-  test("prints every part of the proof as the program writes it", () => {
+  test("prints every item of the proof as the program writes it, one to a line under its side", () => {
     const proof = entry("thin-shield").boards[0].proof ?? [];
     expect(proof.length).toBeGreaterThan(0);
     for (const part of proof) {
-      expect(thinShield).toContain(markup(partText(part)));
+      expect(thinShield).toContain(`${part.side ?? ""}:</span>`);
+      for (const item of partItems(part)) {
+        expect(thinShield).toContain(`<li>${markup(item)}</li>`);
+      }
     }
   });
 

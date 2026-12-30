@@ -76,13 +76,17 @@ function movesText(moves: readonly ProofMove[]): string {
   return `checks ${moves.map((move) => `${move.piece} ${move.from}-${move.to}`).join(", ")}`;
 }
 
-export function partText(part: ProofPart): string {
-  const items = [
+export function partItems(part: ProofPart): readonly string[] {
+  return [
     ...(part.numbers ?? []).map(numberText),
     ...(part.squares ?? []).map(squaresText),
     ...(part.moves === undefined ? [] : [movesText(part.moves)]),
     ...(part.facts ?? []),
-  ].join("; ");
+  ];
+}
+
+export function partText(part: ProofPart): string {
+  const items = partItems(part).join("; ");
   return part.side === undefined ? items : `${part.side}: ${items}`;
 }
 
