@@ -7,6 +7,7 @@ import type { Color, NormalMove, SquareName } from "chessops/types";
 import { useMemo, useRef, useState } from "react";
 
 import { formatClock } from "@/components/live-text";
+import { BoardFrame } from "@/components/board-frame";
 import { PlayBoard, type BoardEvents, type PlayBoardHandle } from "@/components/play-board";
 import { GameControls, MoveInput } from "@/components/play-controls";
 import { MoveList } from "@/components/play-moves";
@@ -143,35 +144,39 @@ export function PlayTable({ view, game, controller }: PlayTableProps) {
 
   return (
     <div className="grid gap-6 md:grid-cols-[minmax(0,32rem)_minmax(17rem,1fr)] md:gap-8">
-      <div className="relative isolate self-start">
-        <div
-          role="img"
-          aria-label={copy.boardLabel(playContent.colors[position.turn])}
-          className="aspect-square w-full"
-        >
-          <PlayBoard
-            fen={makeFen(position.toSetup())}
-            ply={nodes.length}
-            orientation={player}
-            turnColor={position.turn}
-            movable={visitorPieces(game, pick)}
-            dests={dests}
-            lastMove={lastMove}
-            check={position.isCheck()}
-            revision={revision}
-            events={events}
-            ref={board}
-          />
-        </div>
-        {showsPicker(pick, playerTurn) ? (
-          <PromotionPicker
-            to={pick.to}
-            color={player}
-            orientation={player}
-            onPick={promote}
-            onCancel={cancelPromotion}
-          />
-        ) : null}
+      <div className="self-start">
+        <BoardFrame orientation={player}>
+          <div className="relative isolate">
+            <div
+              role="img"
+              aria-label={copy.boardLabel(playContent.colors[position.turn])}
+              className="aspect-square w-full"
+            >
+              <PlayBoard
+                fen={makeFen(position.toSetup())}
+                ply={nodes.length}
+                orientation={player}
+                turnColor={position.turn}
+                movable={visitorPieces(game, pick)}
+                dests={dests}
+                lastMove={lastMove}
+                check={position.isCheck()}
+                revision={revision}
+                events={events}
+                ref={board}
+              />
+            </div>
+            {showsPicker(pick, playerTurn) ? (
+              <PromotionPicker
+                to={pick.to}
+                color={player}
+                orientation={player}
+                onPick={promote}
+                onCancel={cancelPromotion}
+              />
+            ) : null}
+          </div>
+        </BoardFrame>
       </div>
       <div className="flex min-w-0 flex-col gap-4">
         <PlayerLine name={copy.stone(level)} clock={game.clock} color={stoneColor} now={view.now} />
