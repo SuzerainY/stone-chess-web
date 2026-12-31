@@ -64,7 +64,7 @@ describe("the position types 2.0.0 paper", () => {
   test("carries the owner's title, with the list's version on its own line under it", () => {
     expect(positionTypesPaper2.title).toBe("Exploring structured rules for naming chess positions: a standard library by Stone Chess");
     expect(html).toContain(`${positionTypesPaper2.title}</h1><p class="mt-1 text-lg text-muted-foreground">Position types 2.0.0</p>`);
-    expect(html).toContain("note = {Position types 2.0.0. Version 1, updated");
+    expect(html).toContain("note = {Position types 2.0.0. Version 2, updated");
     expect(html).not.toContain("exact rules for naming");
   });
 
