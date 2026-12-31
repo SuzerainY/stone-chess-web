@@ -1,0 +1,62 @@
+{
+  "producedBy": "Stone Chess engine session: the gain by position type, step 1 of the first proof in the net data plan (docs/experiments/net-data.md at the training tool's commit). report.txt and chosen.txt are the run's outputs. results.sha256 holds their hashes. The training program's SHA-256 is 6dc5ddd7b7a50a88ad99b2f87640006b65757a9235217ce1c3b773c54d662880. events.txt records the run's start and exit, on 30 December 2026, UTC-6.",
+  "commits": [
+    {
+      "label": "games and 5,000-node labels",
+      "sha": "8c2578b06be2c01fcd1ed35aebf09c31128a5aea"
+    },
+    {
+      "label": "20,000-node relabelling tool",
+      "sha": "8f14b2bcedf491cab689f16a22c190d03ac3d0d7"
+    },
+    {
+      "label": "training tool (depth-gain)",
+      "sha": "6980d67c359d5f96f6ae615bb28e0cf9407cc200"
+    }
+  ],
+  "command": "GOMAXPROCS=2 training depth-gain -shallow train.bin -deep train-relabelled.bin -chosen chosen.txt games-50m > report.txt (training built from cmd/training at the training tool's commit)",
+  "licence": {
+    "data": "CC0-1.0",
+    "code": "MIT"
+  },
+  "programs": [],
+  "inputs": [
+    {
+      "name": "train.bin (5,000-node labels)",
+      "bytes": 1567536320,
+      "sha256": "82ae9dd05109c38b3e99a95d623748425b175810ce3e8e2077f5d9870d9a68ce"
+    },
+    {
+      "name": "train-relabelled.bin (20,000-node labels)",
+      "bytes": 1567536320,
+      "sha256": "d7c68d85e060997f1340875f39d43d22f6b081d378169e1ab7ce737154374ca3"
+    },
+    {
+      "name": "games-50m/SHA256SUMS (the games' hash list)",
+      "bytes": 146621,
+      "sha256": "4a975da0283388fe7c7b3cef93f223da78fa5baac8fec82a4a33ad3cf82a6fa6"
+    }
+  ],
+  "outputs": [
+    {
+      "file": "report.txt",
+      "sha256": "5c2888ed1b2c41f81128f97730e3f3896bbb7e15443d1b8d3a22ae2904555138",
+      "date": "2026-12-30"
+    },
+    {
+      "file": "chosen.txt",
+      "sha256": "e0f3ac840bca2b7a29715b2ecc722013d5e4f7cc32d72760b930e48c4bdbc6f1",
+      "date": "2026-12-30"
+    },
+    {
+      "file": "results.sha256",
+      "sha256": "12d4168f8f281dd4695a9f2b1923983d5258b4543845ef1993ef148f04fe6e93",
+      "date": "2026-12-30"
+    },
+    {
+      "file": "events.txt",
+      "sha256": "23a18fc5e000c4faf69da1a04c6e6223a614cfe50e811ff926d26f49742e0f2d",
+      "date": "2026-12-30"
+    }
+  ]
+}

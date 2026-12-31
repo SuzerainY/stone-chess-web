@@ -1,0 +1,23 @@
+{
+  "producedBy": "Stone Chess engine session: a snapshot, taken on 31 December 2026, of the register of every look at the data by position type. The register is still growing; this snapshot is published byte for byte. It was not hashed before the run.",
+  "commits": [
+    {
+      "label": "the net data plan that requires the register, at the registered run",
+      "sha": "6980d67c359d5f96f6ae615bb28e0cf9407cc200"
+    }
+  ],
+  "command": "none: kept by hand",
+  "licence": {
+    "data": "CC0-1.0",
+    "code": "MIT"
+  },
+  "programs": [],
+  "inputs": [],
+  "outputs": [
+    {
+      "file": "register-of-looks.tsv",
+      "sha256": "6c9e5e8628559e1495b6946dfae54d76e0aba9a401fdd623872eae0dede56a0a",
+      "date": "2026-12-31"
+    }
+  ]
+}

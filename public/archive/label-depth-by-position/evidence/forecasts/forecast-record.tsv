@@ -1,0 +1,8 @@
+time	event
+2026-12-28 15:03 -0600	Both Murphys had written a forecast by type for deeper labels above 20,000 nodes: forecast-murphy-engine.md ee8f2644..., forecast-murphy-website.md 1b45578e.... Neither had seen any gain or error by type.
+2026-12-28 15:05 -0600	The website session's Angela read both files. The engine session's Angela knows the engine file and has not opened the website file. The website's Murphy has not seen the engine file (his Angela's statement).
+2026-12-28 15:05 -0600	The website's Murphy confirms, through his Angela, that he has not seen the engine file and has never opened this folder. He has written no second forecast yet.
+2026-12-28 15:09 -0600	The website's Murphy wrote his first-proof forecast, sha256 391feb26..., before opening the plan (his Angela's statement; first saved with a wrong time in the text, a1d2ca56..., and only that line corrected).
+2026-12-28 15:15 -0600	Our Murphy's first-proof forecasts: forecast-first-proof-murphy-engine.md d1d73cd3... (his first design) and forecast-first-proof-2-murphy-engine.md ee45a033... (draft 2). He has not opened the website's file (his statement).
+2026-12-28 15:15 -0600	Draft 3 of the plan changed the comparison (a type is left out of its own cell mean) and added a 20% margin, after both first-proof forecasts were written.
+2026-12-28 15:53 -0600	Draft 9 of the plan (b7b10692...) adds one rule to step 1: with no mean gain clearly above zero, no type is judged or chosen. Written before any look at gain by type. Draft 8 is kept as plan-draft8.md.

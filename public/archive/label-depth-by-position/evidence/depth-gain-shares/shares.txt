@@ -1,0 +1,51 @@
+Figures worked out from the gain by type (depth-gain/report.txt) and the label-depth trial (trial/report.txt).
+mean gain over all positions 0.0018714, shown as 0.00187
+
+Extra gain beyond similar positions, as a share of the mean gain over all positions.
+Confirming half: beyond, low and high divided by the mean gain over all positions.
+type | extra gain | interval | outcome
+thin-shield | +111% | +101% to +121% | gains more (shown)
+pawn-on-seventh | +59% | +54% to +64% | gains more (shown)
+king-in-center | +70% | +63% to +77% | gains more (shown)
+advanced-passer | +73% | +65% to +81% | gains more (shown)
+symmetric-pawn-files | -52% | -58% to -46% | gains less (shown)
+rook-ending | -5% | -8% to -3% | like its context
+opposite-majorities | -1% | -5% to +3% | like its context
+bishop-pair-edge | -2% | -6% to +2% | like its context
+safe-checks | +48% | +42% to +54% | gains more (shown)
+backward-pawn | +6% | +3% to +10% | like its context
+opposite-bishops | -6% | -10% to -2% | like its context
+outpost | +5% | +1% to +10% | like its context
+kings-uncastled | -38% | -43% to -32% | gains less (shown)
+doubled-isolated | +11% | +8% to +14% | like its context
+minor-ending | +11% | +7% to +14% | like its context
+imb-exchange | +31% | +26% to +37% | gains more (shown)
+space-edge | +44% | +32% to +56% | gains more (shown)
+locked-center | -30% | -36% to -23% | gains less (shown)
+imb-piece-for-pawns | +30% | +23% to +37% | gains more (shown)
+kings-opposite-wings | +16% | +12% to +20% | like its context
+imb-rook-v-bishop-and-knight | +10% | -1% to +21% | not settled
+few-moves | +31% | +17% to +46% | not settled
+isolated-queen-pawn | +24% | +19% to +28% | not settled
+rook-and-minor-ending | -18% | -21% to -15% | not settled
+open-center | +17% | +12% to +21% | not settled
+queen-ending | +17% | +8% to +25% | not settled
+
+Share of positions, share of the gain and gain for its size, over all positions, without the comparison with similar positions.
+Share of the gain = positions x gain / (all positions x mean gain). Gain for its size = share of the gain / share of positions.
+picked by | share of positions | share of the gain | gain for its size
+next-ply swing, top 10% (trial, half B) | 10% | 47.9% | 4.8 times
+next-ply swing, top 20% (trial, half B) | 20% | 60.1% | 3.0 times
+next-ply swing, top 30% (trial, half B) | 30% | 68.5% | 2.3 times
+next-ply swing, as many positions as the six types (confirming half) | 19.6% | 59.2% | 3.0 times
+the six chosen types together (confirming half) | 19.6% | 29.8% | 1.5 times
+thin-shield | 3.1% | 6.7% | 2.2 times
+king-in-center | 4.9% | 9.1% | 1.9 times
+advanced-passer | 4.8% | 8.7% | 1.8 times
+space-edge | 1.4% | 2.2% | 1.6 times
+pawn-on-seventh | 6.2% | 8.4% | 1.4 times
+safe-checks | 3.2% | 3.8% | 1.2 times
+
+the six chosen types cover 19.6% of all positions
+next-ply swing, as many positions as the six types (confirming half): 59.2% of the gain, 95% interval 58.9% to 59.5%
+the six chosen types together (confirming half): 29.8% of the gain, 95% interval 29.5% to 30.1%

@@ -1,0 +1,38 @@
+{
+  "producedBy": "Stone Chess, both sessions: forecasts of the gain by type, written by hand by two AI agents in the role of Murphy on 28 December 2026, before the run, and the record of when they were written. Each forecast's SHA-256 was recorded on 28 December 2026 in forecast-record.tsv, in our own records only: matching it shows that a file is unchanged since that hash was recorded, not when it was written. forecast-first-proof-website-murphy.md was copied into the run's folder after the run, so its file date is later; its hash is the one recorded on 28 December. forecast-record.tsv itself was not hashed before the run.",
+  "commits": [
+    {
+      "label": "the registered run the forecasts are compared with",
+      "sha": "6980d67c359d5f96f6ae615bb28e0cf9407cc200"
+    }
+  ],
+  "command": "none: written by hand",
+  "licence": {
+    "data": "CC0-1.0",
+    "code": "MIT"
+  },
+  "programs": [],
+  "inputs": [],
+  "outputs": [
+    {
+      "file": "forecast-first-proof-murphy-engine.md",
+      "sha256": "d1d73cd33bce4cf239898e9a4c0b954375cc410f5c02a74860188684b2fd4a2d",
+      "date": "2026-12-28"
+    },
+    {
+      "file": "forecast-first-proof-2-murphy-engine.md",
+      "sha256": "ee45a033aaac5eef02c1c81e0ec77b076609e6470060cf041611f96f8a17dfb6",
+      "date": "2026-12-28"
+    },
+    {
+      "file": "forecast-first-proof-website-murphy.md",
+      "sha256": "391feb2624478c097a8ed0d42def57cbd7327796122996af36a164872d7c96f7",
+      "date": "2026-12-28"
+    },
+    {
+      "file": "forecast-record.tsv",
+      "sha256": "89c7d6c1de60d44ff1aa9f0f24a003f7dd5cc7be5d1e9de827da1d528fd025eb",
+      "date": "2026-12-28"
+    }
+  ]
+}

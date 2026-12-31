@@ -1,0 +1,114 @@
+depth-gain, training Stone 2.0.1-0.20261230225313-6980d67c359d
+position types 2.0.0 85c48c56ed92edd6cfb2260b7b6ad79ebe623b531893c82af1e113ceadb974c4
+games 4a975da0283388fe7c7b3cef93f223da78fa5baac8fec82a4a33ad3cf82a6fa6 SHA256SUMS
+shallow 82ae9dd05109c38b3e99a95d623748425b175810ce3e8e2077f5d9870d9a68ce ../../labelling/2026-12-25-v1.0.0/relabel-20k/train.bin
+deep d7c68d85e060997f1340875f39d43d22f6b081d378169e1ab7ce737154374ca3 ../../labelling/2026-12-25-v1.0.0/relabel-20k/train-relabelled.bin
+positions 48985510 paired, 1434745 left out by the relabel
+
+                  finding   confirming          all
+positions        24511454     24474056     48985510
+mean gain       0.0018785    0.0018643    0.0018714
+mean gain over all positions 0.0018714, 95% interval from whole games [0.0018622, 0.0018806]
+margin 0.0003743, 20% of the mean gain over all positions
+
+finding half: ranks and chooses
+type                            positions   share%   cells%       gain     beyond  rank  status
+edge-few-pawns                    1350309    5.509    58.31  0.0007544  0.0002973     0  not separable
+extra-piece-ending                3566347   14.550    51.28  0.0006787 -0.0000168     0  not separable
+bishop-pair-edge                  3669565   14.971    22.86  0.0022490  0.0000655    19  not above the margin
+opposite-bishops                  1715948    7.001     8.08  0.0017649 -0.0000623    21  not above the margin
+imb-queen-v-two-rooks               38269    0.156     0.41  0.0039679  0.0017194     0  too rare
+imb-rook-v-bishop-and-knight       241315    0.984     2.00  0.0023232  0.0001854    16  not above the margin
+imb-exchange                      1617353    6.598    13.57  0.0027274  0.0006288     8  beyond 25% coverage
+imb-queen-v-three-minors             2511    0.010     0.04  0.0043368  0.0018463     0  too rare
+imb-piece-for-pawns                644760    2.630     5.55  0.0028626  0.0005559     9  beyond 25% coverage
+locked-center                      807026    3.292     7.11  0.0018860 -0.0005537    24  not above the margin
+open-center                       1166327    4.758    15.99  0.0023944  0.0003081    12  not above the margin
+isolated-queen-pawn               1767645    7.212    14.90  0.0026398  0.0004341    11  beyond 25% coverage
+backward-pawn                     3068362   12.518    14.13  0.0021214  0.0001205    17  not above the margin
+doubled-isolated                  3738670   15.253    17.07  0.0021749  0.0002018    14  not above the margin
+space-edge                         336790    1.374     2.78  0.0029777  0.0007215     6  chosen
+symmetric-pawn-files              1125466    4.592    12.31  0.0015485 -0.0009935    26  not above the margin
+opposite-majorities               3049371   12.441    13.82  0.0021047  0.0000365    20  not above the margin
+advanced-passer                   1182170    4.823    12.10  0.0033287  0.0013004     2  chosen
+pawn-on-seventh                   1528906    6.238     8.90  0.0025520  0.0011365     4  chosen
+kings-uncastled                   1992093    8.127    28.22  0.0019262 -0.0007510    25  not above the margin
+kings-opposite-wings              2102066    8.576    10.89  0.0022988  0.0003075    13  not above the margin
+thin-shield                        748170    3.052     6.41  0.0040894  0.0020443     1  chosen
+king-in-center                    1203931    4.912    11.35  0.0034761  0.0012648     3  chosen
+outpost                           1567364    6.394     7.07  0.0020220  0.0001106    18  not above the margin
+rook-ending                       2339883    9.546    29.43  0.0014944 -0.0000990    22  not above the margin
+minor-ending                      1120094    4.570    12.38  0.0017293  0.0001995    15  not above the margin
+queen-ending                       180828    0.738     2.99  0.0022001  0.0005303    10  beyond 25% coverage
+rook-and-minor-ending             2376985    9.697    30.65  0.0014059 -0.0003269    23  not above the margin
+few-moves                         1848068    7.540    32.73  0.0020312  0.0007090     7  beyond 25% coverage
+safe-checks                        790342    3.224     6.90  0.0022278  0.0009057     5  chosen
+
+chosen, in rank order: thin-shield advanced-passer king-in-center pawn-on-seventh safe-checks space-edge
+coverage: finding 19.550%, confirming 19.566%, all 19.558%
+step 3 trains the chosen types (at least 5% of all positions): yes
+
+confirming half: reports once, Holm across 26 types at 2.5% a tail
+low and high: the interval at Holm's level for its rank, not a joint 95% set
+type                               beyond      error          p       tail        low       high  outcome
+thin-shield                     0.0020811  0.0000587  5.31e-186   0.000962  0.0018989  0.0022633  gains more
+pawn-on-seventh                 0.0011058  0.0000309  2.09e-124      0.001  0.0010104  0.0012012  gains more
+king-in-center                  0.0013141  0.0000431  1.25e-105    0.00104  0.0011813  0.0014468  gains more
+advanced-passer                 0.0013647  0.0000466  1.71e-100    0.00109  0.0012218  0.0015076  gains more
+symmetric-pawn-files           -0.0009710  0.0000345   2.01e-67    0.00114 -0.0010762 -0.0008658  gains less
+rook-ending                    -0.0001028  0.0000173   9.13e-56    0.00119 -0.0001554 -0.0000502  like its context
+opposite-majorities            -0.0000174  0.0000235   2.78e-52    0.00125 -0.0000885  0.0000538  like its context
+bishop-pair-edge               -0.0000379  0.0000236   1.76e-46    0.00132 -0.0001088  0.0000330  like its context
+safe-checks                     0.0008907  0.0000379   1.68e-42    0.00139  0.0007772  0.0010042  gains more
+backward-pawn                   0.0001179  0.0000210   1.76e-34    0.00147  0.0000554  0.0001805  like its context
+opposite-bishops               -0.0001152  0.0000249    1.3e-25    0.00156 -0.0001889 -0.0000416  like its context
+outpost                         0.0000986  0.0000274   3.68e-24    0.00167  0.0000182  0.0001789  like its context
+kings-uncastled                -0.0007036  0.0000365   9.48e-20    0.00179 -0.0008100 -0.0005972  gains less
+doubled-isolated                0.0002034  0.0000206   4.81e-17    0.00192  0.0001440  0.0002629  like its context
+minor-ending                    0.0002034  0.0000230   5.93e-14    0.00208  0.0001375  0.0002694  like its context
+imb-exchange                    0.0005889  0.0000339   1.19e-10    0.00227  0.0004928  0.0006851  gains more
+space-edge                      0.0008231  0.0000774    3.3e-09     0.0025  0.0006059  0.0010403  gains more
+locked-center                  -0.0005532  0.0000409   6.24e-06    0.00278 -0.0006667 -0.0004396  gains less
+imb-piece-for-pawns             0.0005631  0.0000493   6.41e-05    0.00313  0.0004283  0.0006979  gains more
+kings-opposite-wings            0.0002969  0.0000272    0.00218    0.00357  0.0002238  0.0003699  like its context
+imb-rook-v-bishop-and-knight    0.0001876  0.0000764    0.00726    0.00417 -0.0000140  0.0003891  not settled
+few-moves                       0.0005854  0.0001038      0.021      0.005  0.0003180  0.0008528  not settled
+isolated-queen-pawn             0.0004438  0.0000345      0.022    0.00625  0.0003576  0.0005301  not settled
+rook-and-minor-ending          -0.0003320  0.0000217     0.0256    0.00833 -0.0003839 -0.0002801  not settled
+open-center                     0.0003092  0.0000411     0.0569     0.0125  0.0002171  0.0004014  not settled
+queen-ending                    0.0003106  0.0000833      0.222      0.025  0.0001473  0.0004738  not settled
+
+also reported, over all positions, deciding nothing
+fifths of the swing: [0.0000, 0.0002) 23.7% [0.0002, 0.0032) 17.0% [0.0032, 0.0103) 19.3% [0.0103, 0.0264) 20.0% [0.0264, 1.0000) 19.9%
+type                            positions       gain     change   gain/chg    fifth 1    fifth 2    fifth 3    fifth 4    fifth 5
+all                              48985510  0.0018714  0.0222628    0.08406  0.0012029  0.0003638  0.0007686  0.0013188  0.0055906
+edge-few-pawns                    2695490  0.0007596  0.0079687    0.09532  0.0003100  0.0001552  0.0004905  0.0016457  0.0103245
+extra-piece-ending                7131734  0.0006812  0.0076284    0.08929  0.0003005  0.0001043  0.0004438  0.0013747  0.0078381
+bishop-pair-edge                  7331188  0.0022030  0.0274282    0.08032  0.0017151  0.0004037  0.0007040  0.0012102  0.0053683
+opposite-bishops                  3436928  0.0017355  0.0206007    0.08424  0.0011757  0.0003183  0.0007036  0.0012005  0.0056565
+imb-queen-v-two-rooks               76172  0.0038628  0.0336520    0.11479  0.0023829  0.0013525  0.0018433  0.0025089  0.0082866
+imb-rook-v-bishop-and-knight       481512  0.0023227  0.0266203    0.08725  0.0019719  0.0007531  0.0008512  0.0013589  0.0057153
+imb-exchange                      3227454  0.0027136  0.0283362    0.09576  0.0021493  0.0006953  0.0009900  0.0016102  0.0064853
+imb-queen-v-three-minors             4904  0.0051169  0.0358324    0.14280  0.0019291  0.0039141  0.0008381  0.0035636  0.0102734
+imb-piece-for-pawns               1288370  0.0028645  0.0307631    0.09311  0.0021719  0.0007978  0.0010090  0.0016299  0.0063391
+locked-center                     1614632  0.0018745  0.0239147    0.07838  0.0016307  0.0006036  0.0007589  0.0011936  0.0044899
+open-center                       2323737  0.0024039  0.0256503    0.09372  0.0015423  0.0004576  0.0008302  0.0013927  0.0072079
+isolated-queen-pawn               3535278  0.0026424  0.0290209    0.09105  0.0019581  0.0004959  0.0008379  0.0015021  0.0064356
+backward-pawn                     6128708  0.0021141  0.0233292    0.09062  0.0015133  0.0004409  0.0008739  0.0014670  0.0059291
+doubled-isolated                  7474166  0.0021702  0.0242427    0.08952  0.0015100  0.0004240  0.0008379  0.0014025  0.0059699
+space-edge                         674022  0.0030254  0.0290260    0.10423  0.0021492  0.0006712  0.0010050  0.0017514  0.0075879
+symmetric-pawn-files              2246597  0.0015471  0.0253059    0.06114  0.0012177  0.0005307  0.0006396  0.0008964  0.0034977
+opposite-majorities               6095278  0.0020751  0.0262886    0.07894  0.0014983  0.0004432  0.0007168  0.0012286  0.0052562
+advanced-passer                   2363868  0.0033578  0.0303169    0.11076  0.0023745  0.0005872  0.0010905  0.0018164  0.0089251
+pawn-on-seventh                   3060641  0.0025290  0.0217976    0.11602  0.0013909  0.0004771  0.0012123  0.0021666  0.0098284
+kings-uncastled                   3983577  0.0019262  0.0313910    0.06136  0.0015280  0.0005451  0.0006390  0.0008813  0.0038886
+kings-opposite-wings              4206348  0.0022909  0.0244112    0.09385  0.0016649  0.0004042  0.0008386  0.0014903  0.0063260
+thin-shield                       1495791  0.0040996  0.0323189    0.12685  0.0025083  0.0006946  0.0013666  0.0022689  0.0111882
+king-in-center                    2403604  0.0034883  0.0326766    0.10675  0.0027036  0.0006034  0.0010514  0.0018076  0.0080181
+outpost                           3137569  0.0020119  0.0231822    0.08679  0.0014923  0.0003905  0.0007621  0.0012869  0.0057852
+rook-ending                       4672151  0.0014809  0.0188577    0.07853  0.0009485  0.0005072  0.0008016  0.0013069  0.0047293
+minor-ending                      2238050  0.0017212  0.0180848    0.09517  0.0011483  0.0004985  0.0009543  0.0015802  0.0054972
+queen-ending                       362796  0.0020779  0.0215600    0.09638  0.0014089  0.0010771  0.0012897  0.0017452  0.0067799
+rook-and-minor-ending             4755617  0.0013979  0.0206200    0.06779  0.0010042  0.0002703  0.0005630  0.0009934  0.0041897
+few-moves                         3694628  0.0020076  0.0152020    0.13206  0.0008749  0.0003744  0.0013155  0.0028047  0.0105522
+safe-checks                       1579682  0.0022144  0.0178371    0.12415  0.0008392  0.0006555  0.0016343  0.0027962  0.0116872
