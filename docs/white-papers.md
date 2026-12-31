@@ -22,7 +22,7 @@ Rules marked **(tested)** fail `npm test` when broken. The rest are for the writ
 |---|---|---|
 | `draft` | Preliminary and public, with the draft notice on the page, PDF and evidence | First drafted |
 | `in-progress` | Published, with more results to come | First published |
-| `complete` | Published, with no pending results **(tested)** | First published |
+| `complete` | Published, with no pending results **(tested)**. The badge says "Published" | First published |
 
 - A published paper has a version entry on its publication date **(tested)**, and that date never changes.
 - A result that is still to come is a pending block, with the rule it will be judged by and the date that rule was fixed.
