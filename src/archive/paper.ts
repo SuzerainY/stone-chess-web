@@ -12,8 +12,6 @@ export type IsoDate = `${number}-${number}-${number}`;
 
 export type PaperStatus = "draft" | "in-progress" | "complete";
 
-export type PaperKind = "note" | "paper";
-
 export type EvidenceRef = {
   readonly set: string;
   readonly file: string;
@@ -217,7 +215,6 @@ export type Edition = { readonly series: EditionSeries; readonly version: string
 type PaperContent = {
   readonly slug: string;
   readonly edition?: Edition;
-  readonly kind: PaperKind;
   readonly title: string;
   readonly authors: string | undefined;
   readonly license: string | undefined;

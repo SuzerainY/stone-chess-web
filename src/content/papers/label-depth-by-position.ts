@@ -851,7 +851,6 @@ const exampleRule: Section = {
 
 export const labelDepthByPosition: Paper = {
   slug: "label-depth-by-position",
-  kind: "note",
   title: "Measuring how the impact of search depth varies by position type",
   authors: "Stone Chess",
   license: "CC BY 4.0",

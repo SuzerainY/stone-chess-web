@@ -22,7 +22,7 @@ type EntryProps = { readonly entry: ArchiveEntry; readonly siteUrl: string };
 
 function Entry({ entry: { paper, pdf }, siteUrl }: EntryProps) {
   const path = paperPath(paper);
-  const details = [archiveContent.kindLabels[paper.kind], copy.version(versionNumber(paper)), archiveContent.dateline(paper)];
+  const details = [archiveContent.paperLabel, copy.version(versionNumber(paper)), archiveContent.dateline(paper)];
   return (
     <li>
       <Card size="sm">

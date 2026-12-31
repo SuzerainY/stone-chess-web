@@ -415,7 +415,6 @@ const bits: Section = {
 export const positionTypesPaper2: PublishedPaper = {
   slug: "position-types-2.0.0",
   edition: { series: "position-types", version: positionTypes2.list },
-  kind: "paper",
   title: "Exploring structured rules for naming chess positions: a standard library by Stone Chess",
   authors: "Stone Chess",
   license: "CC BY 4.0",
