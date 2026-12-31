@@ -1,0 +1,252 @@
+{
+  "list": "2.0.0",
+  "fingerprint": "85c48c56ed92edd6cfb2260b7b6ad79ebe623b531893c82af1e113ceadb974c4",
+  "types": [
+    {
+      "bit": 0,
+      "name": "phase-pawn-ending",
+      "family": "phase",
+      "context": true
+    },
+    {
+      "bit": 1,
+      "name": "phase-endgame",
+      "family": "phase",
+      "context": true
+    },
+    {
+      "bit": 2,
+      "name": "phase-late-middlegame",
+      "family": "phase",
+      "context": true
+    },
+    {
+      "bit": 3,
+      "name": "phase-middlegame",
+      "family": "phase",
+      "context": true
+    },
+    {
+      "bit": 4,
+      "name": "men-2-5",
+      "family": "men",
+      "context": true
+    },
+    {
+      "bit": 5,
+      "name": "men-6-7",
+      "family": "men",
+      "context": true
+    },
+    {
+      "bit": 6,
+      "name": "men-8-plus",
+      "family": "men",
+      "context": true
+    },
+    {
+      "bit": 7,
+      "name": "material-level",
+      "family": "material",
+      "context": true
+    },
+    {
+      "bit": 8,
+      "name": "material-edge-2",
+      "family": "material",
+      "context": true
+    },
+    {
+      "bit": 9,
+      "name": "material-edge-3plus",
+      "family": "material",
+      "context": true
+    },
+    {
+      "bit": 10,
+      "name": "queens-off",
+      "family": "queens",
+      "context": true
+    },
+    {
+      "bit": 11,
+      "name": "edge-few-pawns",
+      "family": "none",
+      "context": false
+    },
+    {
+      "bit": 12,
+      "name": "extra-piece-ending",
+      "family": "none",
+      "context": false
+    },
+    {
+      "bit": 13,
+      "name": "bishop-pair-edge",
+      "family": "none",
+      "context": false
+    },
+    {
+      "bit": 14,
+      "name": "opposite-bishops",
+      "family": "none",
+      "context": false
+    },
+    {
+      "bit": 15,
+      "name": "imb-queen-v-two-rooks",
+      "family": "imbalance",
+      "context": false
+    },
+    {
+      "bit": 16,
+      "name": "imb-rook-v-bishop-and-knight",
+      "family": "imbalance",
+      "context": false
+    },
+    {
+      "bit": 17,
+      "name": "imb-exchange",
+      "family": "imbalance",
+      "context": false
+    },
+    {
+      "bit": 18,
+      "name": "imb-queen-v-three-minors",
+      "family": "imbalance",
+      "context": false
+    },
+    {
+      "bit": 19,
+      "name": "imb-piece-for-pawns",
+      "family": "imbalance",
+      "context": false
+    },
+    {
+      "bit": 20,
+      "name": "locked-center",
+      "family": "none",
+      "context": false
+    },
+    {
+      "bit": 21,
+      "name": "open-center",
+      "family": "none",
+      "context": false
+    },
+    {
+      "bit": 22,
+      "name": "isolated-queen-pawn",
+      "family": "none",
+      "context": false
+    },
+    {
+      "bit": 23,
+      "name": "backward-pawn",
+      "family": "none",
+      "context": false
+    },
+    {
+      "bit": 24,
+      "name": "doubled-isolated",
+      "family": "none",
+      "context": false
+    },
+    {
+      "bit": 25,
+      "name": "space-edge",
+      "family": "none",
+      "context": false
+    },
+    {
+      "bit": 26,
+      "name": "symmetric-pawn-files",
+      "family": "none",
+      "context": false
+    },
+    {
+      "bit": 27,
+      "name": "opposite-majorities",
+      "family": "none",
+      "context": false
+    },
+    {
+      "bit": 28,
+      "name": "advanced-passer",
+      "family": "none",
+      "context": false
+    },
+    {
+      "bit": 29,
+      "name": "pawn-on-seventh",
+      "family": "none",
+      "context": false
+    },
+    {
+      "bit": 30,
+      "name": "kings-uncastled",
+      "family": "none",
+      "context": false
+    },
+    {
+      "bit": 31,
+      "name": "kings-opposite-wings",
+      "family": "none",
+      "context": false
+    },
+    {
+      "bit": 32,
+      "name": "thin-shield",
+      "family": "none",
+      "context": false
+    },
+    {
+      "bit": 33,
+      "name": "king-in-center",
+      "family": "none",
+      "context": false
+    },
+    {
+      "bit": 34,
+      "name": "outpost",
+      "family": "none",
+      "context": false
+    },
+    {
+      "bit": 35,
+      "name": "rook-ending",
+      "family": "ending",
+      "context": false
+    },
+    {
+      "bit": 36,
+      "name": "minor-ending",
+      "family": "ending",
+      "context": false
+    },
+    {
+      "bit": 37,
+      "name": "queen-ending",
+      "family": "ending",
+      "context": false
+    },
+    {
+      "bit": 38,
+      "name": "rook-and-minor-ending",
+      "family": "ending",
+      "context": false
+    },
+    {
+      "bit": 39,
+      "name": "few-moves",
+      "family": "none",
+      "context": false
+    },
+    {
+      "bit": 40,
+      "name": "safe-checks",
+      "family": "none",
+      "context": false
+    }
+  ]
+}

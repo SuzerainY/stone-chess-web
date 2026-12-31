@@ -70,6 +70,14 @@ describe("PaperBoard", () => {
     expect(flipped.indexOf(">h</span>")).toBeLessThan(flipped.indexOf(">a</span>"));
   });
 
+  test("sets the small size's title, side to move and caption in the smallest text", () => {
+    const small = renderToStaticMarkup(
+      createElement(PaperBoard, { board, label: "A king step", title: "King step", caption: "The king moved.", size: "small" }),
+    );
+    expect(small.match(/class="[^"]*text-xs leading-5[^"]*"/g)).toHaveLength(3);
+    expect(html).not.toContain("text-xs leading-5");
+  });
+
   test("gives each board its own pattern ids", () => {
     const two = renderToStaticMarkup(createElement("div", null, createElement(PaperBoard, { board, label: "1" }), createElement(PaperBoard, { board, label: "2" })));
     const ids = [...two.matchAll(/<pattern id="([^"]+)"/g)].map((match) => match[1]);

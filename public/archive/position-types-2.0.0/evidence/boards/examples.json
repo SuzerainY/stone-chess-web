@@ -1,0 +1,2934 @@
+{
+  "list": "2.0.0",
+  "fingerprint": "85c48c56ed92edd6cfb2260b7b6ad79ebe623b531893c82af1e113ceadb974c4",
+  "corpusSha256": "688be17dcaaaf8ca397f670ba95abe3fd46cd649d64f7d8e6b21a12082049987",
+  "gamesSha256": "6d686ad8a0189b4bd73b0755db4f32e677869a933b8fe2207cea28b08ccde64f",
+  "seedPatterns": [
+    "stone-position-types-2.0.0-examples-\u003ctype\u003e",
+    "stone-position-types-2.0.0-second-\u003ctype\u003e",
+    "stone-position-types-2.0.0-near-misses-\u003ctype\u003e"
+  ],
+  "drawCommit": "b531d47c91ea0079942f34ee38571043c6558f0c",
+  "boards": [
+    {
+      "type": "phase-pawn-ending",
+      "role": "member",
+      "fen": "8/8/3k4/5p2/2PK4/6P1/8/8 w - - 1 50",
+      "lastMove": [
+        "e6",
+        "d6"
+      ],
+      "game": {
+        "id": "24831a 30",
+        "ply": 98
+      },
+      "seed": "stone-position-types-2.0.0-examples-phase-pawn-ending",
+      "drawIndex": 0,
+      "types": [
+        "phase-pawn-ending",
+        "men-2-5",
+        "material-level",
+        "few-moves"
+      ],
+      "proof": [
+        {
+          "numbers": [
+            {
+              "what": "phase",
+              "value": 0,
+              "min": 0,
+              "max": 0,
+              "scale": "knights and bishops count 1, rooks 2, queens 4"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "phase-endgame",
+      "role": "member",
+      "fen": "8/5k2/R7/p7/2Pp4/2qP2R1/6PK/8 w - - 9 55",
+      "lastMove": [
+        "e6",
+        "f7"
+      ],
+      "game": {
+        "id": "1274538",
+        "ply": 108
+      },
+      "seed": "stone-position-types-2.0.0-examples-phase-endgame",
+      "drawIndex": 2,
+      "types": [
+        "phase-endgame",
+        "men-8-plus",
+        "material-edge-2",
+        "imb-queen-v-two-rooks"
+      ],
+      "proof": [
+        {
+          "numbers": [
+            {
+              "what": "phase",
+              "value": 8,
+              "min": 1,
+              "max": 8,
+              "scale": "knights and bishops count 1, rooks 2, queens 4"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "phase-late-middlegame",
+      "role": "member",
+      "fen": "3r1rk1/p1p3pp/2nb4/3N2N1/4P3/2P4P/P3K1P1/R6R b - - 2 22",
+      "lastMove": [
+        "f1",
+        "e2"
+      ],
+      "game": {
+        "id": "3252865",
+        "ply": 43
+      },
+      "seed": "stone-position-types-2.0.0-examples-phase-late-middlegame",
+      "drawIndex": 0,
+      "types": [
+        "phase-late-middlegame",
+        "men-8-plus",
+        "material-level",
+        "queens-off"
+      ],
+      "proof": [
+        {
+          "numbers": [
+            {
+              "what": "phase",
+              "value": 12,
+              "min": 9,
+              "max": 16,
+              "scale": "knights and bishops count 1, rooks 2, queens 4"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "phase-middlegame",
+      "role": "member",
+      "fen": "r3k2r/1p1q2b1/2n2p2/pBpNp2P/5p2/1PN3pb/P1PP4/R1BQ2K1 b kq - 0 21",
+      "lastMove": [
+        "b2",
+        "b3"
+      ],
+      "game": {
+        "id": "2799982",
+        "ply": 41
+      },
+      "seed": "stone-position-types-2.0.0-examples-phase-middlegame",
+      "drawIndex": 1,
+      "types": [
+        "phase-middlegame",
+        "men-8-plus",
+        "material-edge-3plus",
+        "advanced-passer"
+      ],
+      "proof": [
+        {
+          "numbers": [
+            {
+              "what": "phase",
+              "value": 21,
+              "min": 17,
+              "max": 24,
+              "scale": "knights and bishops count 1, rooks 2, queens 4"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "men-2-5",
+      "role": "member",
+      "fen": "8/8/1pB5/8/8/2k5/1r6/3K4 b - - 3 99",
+      "lastMove": [
+        "b5",
+        "c6"
+      ],
+      "game": {
+        "id": "1692690",
+        "ply": 197
+      },
+      "seed": "stone-position-types-2.0.0-examples-men-2-5",
+      "drawIndex": 0,
+      "types": [
+        "phase-endgame",
+        "men-2-5",
+        "material-edge-3plus",
+        "queens-off",
+        "edge-few-pawns"
+      ],
+      "proof": [
+        {
+          "numbers": [
+            {
+              "what": "men, kings included",
+              "value": 5,
+              "max": 5
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "men-6-7",
+      "role": "member",
+      "fen": "7R/8/8/3P1k2/8/1K5p/8/7r w - - 15 78",
+      "lastMove": [
+        "g6",
+        "f5"
+      ],
+      "game": {
+        "id": "188581",
+        "ply": 154
+      },
+      "seed": "stone-position-types-2.0.0-examples-men-6-7",
+      "drawIndex": 1,
+      "types": [
+        "phase-endgame",
+        "men-6-7",
+        "material-level",
+        "queens-off",
+        "opposite-majorities",
+        "rook-ending"
+      ],
+      "proof": [
+        {
+          "numbers": [
+            {
+              "what": "men, kings included",
+              "value": 6,
+              "min": 6,
+              "max": 7
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "men-8-plus",
+      "role": "member",
+      "fen": "rn3rk1/pb2b1pp/8/1NppqP2/2p1n3/P1N2B2/1P3PPP/R1BQR1K1 w - - 6 15",
+      "lastMove": [
+        "f6",
+        "e4"
+      ],
+      "game": {
+        "id": "2923750",
+        "ply": 28
+      },
+      "seed": "stone-position-types-2.0.0-examples-men-8-plus",
+      "drawIndex": 1,
+      "types": [
+        "phase-middlegame",
+        "men-8-plus",
+        "material-level",
+        "backward-pawn"
+      ],
+      "proof": [
+        {
+          "numbers": [
+            {
+              "what": "men, kings included",
+              "value": 28,
+              "min": 8
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "material-level",
+      "role": "member",
+      "fen": "2r5/6p1/4k3/2b4p/5B2/p2R1KPP/P7/8 b - - 0 34",
+      "lastMove": [
+        "h2",
+        "h3"
+      ],
+      "game": {
+        "id": "1974454",
+        "ply": 67
+      },
+      "seed": "stone-position-types-2.0.0-examples-material-level",
+      "drawIndex": 2,
+      "types": [
+        "phase-endgame",
+        "men-8-plus",
+        "material-level",
+        "queens-off",
+        "rook-and-minor-ending"
+      ],
+      "proof": [
+        {
+          "numbers": [
+            {
+              "what": "points",
+              "white": 11,
+              "black": 11,
+              "value": 0,
+              "max": 1,
+              "scale": "pawns count 1, knights and bishops 3, rooks 5, queens 9"
+            }
+          ],
+          "facts": [
+            "neither side is ahead"
+          ]
+        }
+      ]
+    },
+    {
+      "type": "material-edge-2",
+      "role": "member",
+      "fen": "6k1/5ppp/8/1p2b3/4PNPP/1P1PK3/5P2/8 b - - 0 35",
+      "lastMove": [
+        "a2",
+        "b3"
+      ],
+      "game": {
+        "id": "644776",
+        "ply": 69
+      },
+      "seed": "stone-position-types-2.0.0-examples-material-edge-2",
+      "drawIndex": 0,
+      "types": [
+        "phase-endgame",
+        "men-8-plus",
+        "material-edge-2",
+        "queens-off",
+        "minor-ending"
+      ],
+      "proof": [
+        {
+          "numbers": [
+            {
+              "what": "points",
+              "white": 9,
+              "black": 7,
+              "value": 2,
+              "min": 2,
+              "max": 2,
+              "scale": "pawns count 1, knights and bishops 3, rooks 5, queens 9"
+            }
+          ],
+          "facts": [
+            "white is ahead"
+          ]
+        }
+      ]
+    },
+    {
+      "type": "material-edge-3plus",
+      "role": "member",
+      "fen": "3k4/R7/3p1p2/P1p1r2p/5K2/8/3n1B2/8 w - - 5 54",
+      "lastMove": [
+        "e8",
+        "d8"
+      ],
+      "game": {
+        "id": "1057333",
+        "ply": 106
+      },
+      "seed": "stone-position-types-2.0.0-examples-material-edge-3plus",
+      "drawIndex": 3,
+      "types": [
+        "phase-endgame",
+        "men-8-plus",
+        "material-edge-3plus",
+        "queens-off",
+        "rook-and-minor-ending"
+      ],
+      "proof": [
+        {
+          "numbers": [
+            {
+              "what": "points",
+              "white": 9,
+              "black": 12,
+              "value": 3,
+              "min": 3,
+              "scale": "pawns count 1, knights and bishops 3, rooks 5, queens 9"
+            }
+          ],
+          "facts": [
+            "black is ahead"
+          ]
+        }
+      ]
+    },
+    {
+      "type": "queens-off",
+      "role": "member",
+      "fen": "5k2/1R4p1/6b1/1P2N2p/r3P3/3K1P2/8/8 b - - 1 39",
+      "lastMove": [
+        "c6",
+        "e5"
+      ],
+      "game": {
+        "id": "3688521",
+        "ply": 77
+      },
+      "seed": "stone-position-types-2.0.0-examples-queens-off",
+      "drawIndex": 2,
+      "types": [
+        "phase-endgame",
+        "men-8-plus",
+        "material-level",
+        "queens-off",
+        "rook-and-minor-ending"
+      ],
+      "proof": [
+        {
+          "numbers": [
+            {
+              "what": "queens",
+              "value": 0,
+              "min": 0,
+              "max": 0
+            },
+            {
+              "what": "phase",
+              "value": 6,
+              "min": 1
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "edge-few-pawns",
+      "role": "member",
+      "fen": "8/4R3/2pk1N2/3b2p1/6K1/8/1P6/8 w - - 17 46",
+      "lastMove": [
+        "c7",
+        "d6"
+      ],
+      "game": {
+        "id": "1409227",
+        "ply": 90
+      },
+      "seed": "stone-position-types-2.0.0-examples-edge-few-pawns",
+      "drawIndex": 2,
+      "types": [
+        "phase-endgame",
+        "men-8-plus",
+        "material-edge-3plus",
+        "queens-off",
+        "edge-few-pawns",
+        "extra-piece-ending"
+      ],
+      "proof": [
+        {
+          "numbers": [
+            {
+              "what": "points",
+              "white": 9,
+              "black": 5,
+              "value": 4,
+              "min": 2
+            },
+            {
+              "what": "pawns of the side ahead",
+              "value": 1,
+              "max": 1
+            }
+          ],
+          "facts": [
+            "white is ahead"
+          ]
+        }
+      ]
+    },
+    {
+      "type": "extra-piece-ending",
+      "role": "member",
+      "fen": "2R5/6pk/4pn2/4r3/1P6/8/8/7K w - - 3 49",
+      "lastMove": [
+        "g8",
+        "h7"
+      ],
+      "game": {
+        "id": "2787618",
+        "ply": 96
+      },
+      "seed": "stone-position-types-2.0.0-examples-extra-piece-ending",
+      "drawIndex": 4,
+      "types": [
+        "phase-endgame",
+        "men-8-plus",
+        "material-edge-3plus",
+        "queens-off",
+        "extra-piece-ending"
+      ],
+      "proof": [
+        {
+          "numbers": [
+            {
+              "what": "phase",
+              "value": 5,
+              "max": 8
+            },
+            {
+              "what": "queens",
+              "value": 0,
+              "min": 0,
+              "max": 0
+            },
+            {
+              "what": "knights, bishops and rooks, in points",
+              "white": 5,
+              "black": 8,
+              "value": 3,
+              "min": 3
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "bishop-pair-edge",
+      "role": "member",
+      "fen": "r2qk1r1/pp1bnnp1/3p1pN1/3pp2B/3P2Q1/P3P2P/1PPB1PP1/R4RK1 w q - 0 16",
+      "lastMove": [
+        "e6",
+        "e5"
+      ],
+      "game": {
+        "id": "2123535",
+        "ply": 30
+      },
+      "seed": "stone-position-types-2.0.0-examples-bishop-pair-edge",
+      "drawIndex": 1,
+      "types": [
+        "phase-middlegame",
+        "men-8-plus",
+        "material-level",
+        "bishop-pair-edge"
+      ],
+      "proof": [
+        {
+          "side": "white",
+          "squares": [
+            {
+              "role": "bishop",
+              "squares": [
+                "d2",
+                "h5"
+              ]
+            }
+          ],
+          "facts": [
+            "has a light-squared and a dark-squared bishop",
+            "the other side lacks one of the two"
+          ]
+        }
+      ]
+    },
+    {
+      "type": "opposite-bishops",
+      "role": "member",
+      "fen": "8/5B2/8/2k2K1p/8/1P2b3/8/8 b - - 1 48",
+      "lastMove": [
+        "e6",
+        "f7"
+      ],
+      "game": {
+        "id": "1442460",
+        "ply": 95
+      },
+      "seed": "stone-position-types-2.0.0-examples-opposite-bishops",
+      "drawIndex": 0,
+      "types": [
+        "phase-endgame",
+        "men-6-7",
+        "material-level",
+        "queens-off",
+        "opposite-bishops",
+        "opposite-majorities",
+        "minor-ending"
+      ],
+      "proof": [
+        {
+          "facts": [
+            "the two bishops are on opposite colors"
+          ]
+        },
+        {
+          "side": "white",
+          "numbers": [
+            {
+              "what": "bishops",
+              "value": 1,
+              "min": 1,
+              "max": 1
+            }
+          ],
+          "squares": [
+            {
+              "role": "bishop",
+              "squares": [
+                "f7"
+              ]
+            }
+          ]
+        },
+        {
+          "side": "black",
+          "numbers": [
+            {
+              "what": "bishops",
+              "value": 1,
+              "min": 1,
+              "max": 1
+            }
+          ],
+          "squares": [
+            {
+              "role": "bishop",
+              "squares": [
+                "e3"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "imb-queen-v-two-rooks",
+      "role": "member",
+      "fen": "5rk1/2Q4p/p3Pp2/4p3/P1P5/6PP/1r6/5K2 b - - 0 32",
+      "lastMove": [
+        "h2",
+        "h3"
+      ],
+      "game": {
+        "id": "1518096",
+        "ply": 63
+      },
+      "seed": "stone-position-types-2.0.0-examples-imb-queen-v-two-rooks",
+      "drawIndex": 2,
+      "types": [
+        "phase-endgame",
+        "men-8-plus",
+        "material-level",
+        "imb-queen-v-two-rooks"
+      ],
+      "proof": [
+        {
+          "side": "white",
+          "numbers": [
+            {
+              "what": "queens",
+              "white": 1,
+              "black": 0,
+              "of": "white",
+              "value": 1,
+              "min": 1,
+              "max": 1
+            },
+            {
+              "what": "rooks",
+              "white": 0,
+              "black": 2,
+              "of": "white",
+              "value": -2,
+              "min": -2,
+              "max": -2
+            },
+            {
+              "what": "knights and bishops",
+              "white": 0,
+              "black": 0,
+              "of": "white",
+              "value": 0,
+              "min": 0,
+              "max": 0
+            },
+            {
+              "what": "pawns",
+              "white": 5,
+              "black": 4,
+              "of": "white",
+              "value": 1,
+              "min": -1,
+              "max": 1
+            }
+          ],
+          "squares": [
+            {
+              "role": "black rook",
+              "squares": [
+                "b2",
+                "f8"
+              ]
+            },
+            {
+              "role": "white queen",
+              "squares": [
+                "c7"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "imb-rook-v-bishop-and-knight",
+      "role": "member",
+      "fen": "4r3/1R2p3/1Rnk4/P5p1/3pP2p/4b3/1PP5/4K3 w - - 0 42",
+      "lastMove": [
+        "h5",
+        "h4"
+      ],
+      "game": {
+        "id": "979255",
+        "ply": 82
+      },
+      "seed": "stone-position-types-2.0.0-examples-imb-rook-v-bishop-and-knight",
+      "drawIndex": 0,
+      "types": [
+        "phase-endgame",
+        "men-8-plus",
+        "material-level",
+        "queens-off",
+        "imb-rook-v-bishop-and-knight"
+      ],
+      "proof": [
+        {
+          "side": "white",
+          "numbers": [
+            {
+              "what": "queens",
+              "white": 0,
+              "black": 0,
+              "of": "white",
+              "value": 0,
+              "min": 0,
+              "max": 0
+            },
+            {
+              "what": "rooks",
+              "white": 2,
+              "black": 1,
+              "of": "white",
+              "value": 1,
+              "min": 1,
+              "max": 1
+            },
+            {
+              "what": "knights and bishops",
+              "white": 0,
+              "black": 2,
+              "of": "white",
+              "value": -2,
+              "min": -2,
+              "max": -2
+            },
+            {
+              "what": "knights",
+              "white": 0,
+              "black": 1,
+              "of": "white",
+              "value": -1,
+              "min": -1,
+              "max": -1
+            },
+            {
+              "what": "bishops",
+              "white": 0,
+              "black": 1,
+              "of": "white",
+              "value": -1,
+              "min": -1,
+              "max": -1
+            },
+            {
+              "what": "pawns",
+              "white": 4,
+              "black": 4,
+              "of": "white",
+              "value": 0,
+              "min": -1,
+              "max": 1
+            }
+          ],
+          "squares": [
+            {
+              "role": "black knight",
+              "squares": [
+                "c6"
+              ]
+            },
+            {
+              "role": "black bishop",
+              "squares": [
+                "e3"
+              ]
+            },
+            {
+              "role": "white rook",
+              "squares": [
+                "b6",
+                "b7"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "imb-exchange",
+      "role": "member",
+      "fen": "8/R4pk1/4pp2/2n3p1/2rp4/5PPP/2PR2K1/8 w - - 0 33",
+      "lastMove": [
+        "d5",
+        "d4"
+      ],
+      "game": {
+        "id": "3432709",
+        "ply": 64
+      },
+      "seed": "stone-position-types-2.0.0-examples-imb-exchange",
+      "drawIndex": 1,
+      "types": [
+        "phase-endgame",
+        "men-8-plus",
+        "material-level",
+        "queens-off",
+        "imb-exchange"
+      ],
+      "proof": [
+        {
+          "side": "white",
+          "numbers": [
+            {
+              "what": "queens",
+              "white": 0,
+              "black": 0,
+              "of": "white",
+              "value": 0,
+              "min": 0,
+              "max": 0
+            },
+            {
+              "what": "rooks",
+              "white": 2,
+              "black": 1,
+              "of": "white",
+              "value": 1,
+              "min": 1,
+              "max": 1
+            },
+            {
+              "what": "knights and bishops",
+              "white": 0,
+              "black": 1,
+              "of": "white",
+              "value": -1,
+              "min": -1,
+              "max": -1
+            },
+            {
+              "what": "pawns",
+              "white": 4,
+              "black": 5,
+              "of": "white",
+              "value": -1,
+              "min": -2,
+              "max": 0
+            }
+          ],
+          "squares": [
+            {
+              "role": "black knight",
+              "squares": [
+                "c5"
+              ]
+            },
+            {
+              "role": "white rook",
+              "squares": [
+                "d2",
+                "a7"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "imb-queen-v-three-minors",
+      "role": "member",
+      "fen": "8/k7/2q1p3/p1N1Pp2/3P1P2/2PNB3/8/3K4 b - - 10 66",
+      "lastMove": [
+        "c1",
+        "d3"
+      ],
+      "game": {
+        "id": "1259011",
+        "ply": 131
+      },
+      "seed": "stone-position-types-2.0.0-examples-imb-queen-v-three-minors",
+      "drawIndex": 3,
+      "types": [
+        "phase-endgame",
+        "men-8-plus",
+        "material-level",
+        "imb-queen-v-three-minors",
+        "outpost"
+      ],
+      "proof": [
+        {
+          "side": "black",
+          "numbers": [
+            {
+              "what": "queens",
+              "white": 0,
+              "black": 1,
+              "of": "black",
+              "value": 1,
+              "min": 1,
+              "max": 1
+            },
+            {
+              "what": "rooks",
+              "white": 0,
+              "black": 0,
+              "of": "black",
+              "value": 0,
+              "min": 0,
+              "max": 0
+            },
+            {
+              "what": "knights and bishops",
+              "white": 3,
+              "black": 0,
+              "of": "black",
+              "value": -3,
+              "min": -3,
+              "max": -3
+            },
+            {
+              "what": "pawns",
+              "white": 4,
+              "black": 3,
+              "of": "black",
+              "value": -1,
+              "min": -1,
+              "max": 1
+            }
+          ],
+          "squares": [
+            {
+              "role": "white knight",
+              "squares": [
+                "d3",
+                "c5"
+              ]
+            },
+            {
+              "role": "white bishop",
+              "squares": [
+                "e3"
+              ]
+            },
+            {
+              "role": "black queen",
+              "squares": [
+                "c6"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "imb-piece-for-pawns",
+      "role": "member",
+      "fen": "8/4k3/4n2R/3p4/3P4/2r5/5PP1/6K1 w - - 1 32",
+      "lastMove": [
+        "f6",
+        "e7"
+      ],
+      "game": {
+        "id": "842152a 29",
+        "ply": 62
+      },
+      "seed": "stone-position-types-2.0.0-examples-imb-piece-for-pawns",
+      "drawIndex": 0,
+      "types": [
+        "phase-endgame",
+        "men-8-plus",
+        "material-level",
+        "queens-off",
+        "extra-piece-ending",
+        "imb-piece-for-pawns"
+      ],
+      "proof": [
+        {
+          "side": "black",
+          "numbers": [
+            {
+              "what": "queens",
+              "white": 0,
+              "black": 0,
+              "of": "black",
+              "value": 0,
+              "min": 0,
+              "max": 0
+            },
+            {
+              "what": "rooks",
+              "white": 1,
+              "black": 1,
+              "of": "black",
+              "value": 0,
+              "min": 0,
+              "max": 0
+            },
+            {
+              "what": "knights and bishops",
+              "white": 0,
+              "black": 1,
+              "of": "black",
+              "value": 1,
+              "min": 1,
+              "max": 1
+            },
+            {
+              "what": "pawns",
+              "white": 3,
+              "black": 1,
+              "of": "black",
+              "value": -2,
+              "min": -3,
+              "max": -2
+            }
+          ],
+          "squares": [
+            {
+              "role": "black knight",
+              "squares": [
+                "e6"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "locked-center",
+      "role": "member",
+      "fen": "rn1q1rk1/5pbp/p2p1np1/1b1Pp3/Np2P3/1PPQ4/1B2BPPP/R3KR2 w Q - 1 15",
+      "lastMove": [
+        "d7",
+        "b5"
+      ],
+      "game": {
+        "id": "602037",
+        "ply": 28
+      },
+      "seed": "stone-position-types-2.0.0-examples-locked-center",
+      "drawIndex": 2,
+      "types": [
+        "phase-middlegame",
+        "men-8-plus",
+        "material-edge-3plus",
+        "locked-center"
+      ],
+      "proof": [
+        {
+          "numbers": [
+            {
+              "what": "files c-f with a blocked pawn pair",
+              "value": 2,
+              "min": 2
+            },
+            {
+              "what": "files d and e with a blocked pawn pair",
+              "value": 2,
+              "min": 1
+            },
+            {
+              "what": "files d and e with a pawn",
+              "value": 2,
+              "min": 2,
+              "max": 2
+            },
+            {
+              "what": "files with no pawn",
+              "value": 0,
+              "max": 1
+            }
+          ],
+          "squares": [
+            {
+              "role": "blocked pawn pair",
+              "squares": [
+                "e4",
+                "e5"
+              ]
+            },
+            {
+              "role": "blocked pawn pair",
+              "squares": [
+                "d5",
+                "d6"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "open-center",
+      "role": "member",
+      "fen": "3r4/k3r1nR/6R1/p7/1p2NPP1/5B2/2K5/8 b - - 2 49",
+      "lastMove": [
+        "d1",
+        "c2"
+      ],
+      "game": {
+        "id": "3097595",
+        "ply": 97
+      },
+      "seed": "stone-position-types-2.0.0-examples-open-center",
+      "drawIndex": 3,
+      "types": [
+        "phase-late-middlegame",
+        "men-8-plus",
+        "material-edge-3plus",
+        "queens-off",
+        "open-center"
+      ],
+      "proof": [
+        {
+          "numbers": [
+            {
+              "what": "pawns on files d and e",
+              "value": 0,
+              "min": 0,
+              "max": 0
+            },
+            {
+              "what": "phase",
+              "value": 11,
+              "min": 9
+            }
+          ],
+          "squares": [
+            {
+              "role": "no pawn on",
+              "squares": [
+                "d1",
+                "e1",
+                "d2",
+                "e2",
+                "d3",
+                "e3",
+                "d4",
+                "e4",
+                "d5",
+                "e5",
+                "d6",
+                "e6",
+                "d7",
+                "e7",
+                "d8",
+                "e8"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "isolated-queen-pawn",
+      "role": "member",
+      "fen": "2k2r2/1p6/1p5R/3pB3/2pP4/3r1n2/PP3P1P/2K1R3 w - - 3 36",
+      "lastMove": [
+        "d2",
+        "f3"
+      ],
+      "game": {
+        "id": "3172713",
+        "ply": 70
+      },
+      "seed": "stone-position-types-2.0.0-examples-isolated-queen-pawn",
+      "drawIndex": 2,
+      "types": [
+        "phase-late-middlegame",
+        "men-8-plus",
+        "material-level",
+        "queens-off",
+        "isolated-queen-pawn"
+      ],
+      "proof": [
+        {
+          "numbers": [
+            {
+              "what": "phase",
+              "value": 10,
+              "min": 9
+            }
+          ]
+        },
+        {
+          "side": "white",
+          "numbers": [
+            {
+              "what": "own d-pawns",
+              "value": 1,
+              "min": 1
+            },
+            {
+              "what": "own pawns on files c and e",
+              "value": 0,
+              "min": 0,
+              "max": 0
+            }
+          ],
+          "squares": [
+            {
+              "role": "pawn",
+              "squares": [
+                "d4"
+              ]
+            },
+            {
+              "role": "no own pawn on",
+              "squares": [
+                "c1",
+                "e1",
+                "c2",
+                "e2",
+                "c3",
+                "e3",
+                "c4",
+                "e4",
+                "c5",
+                "e5",
+                "c6",
+                "e6",
+                "c7",
+                "e7",
+                "c8",
+                "e8"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "backward-pawn",
+      "role": "member",
+      "fen": "8/1p2k2p/1R2p1p1/4Bp2/p1p2P1q/P4R2/1P2K3/8 b - - 1 56",
+      "lastMove": [
+        "d6",
+        "b6"
+      ],
+      "game": {
+        "id": "3350938",
+        "ply": 111
+      },
+      "seed": "stone-position-types-2.0.0-examples-backward-pawn",
+      "drawIndex": 4,
+      "types": [
+        "phase-late-middlegame",
+        "men-8-plus",
+        "material-level",
+        "backward-pawn"
+      ],
+      "proof": [
+        {
+          "side": "black",
+          "numbers": [
+            {
+              "what": "own pawns on the files beside it",
+              "value": 1,
+              "min": 1
+            },
+            {
+              "what": "own pawns beside it that are level with it or behind it",
+              "value": 0,
+              "min": 0,
+              "max": 0
+            },
+            {
+              "what": "enemy pawns attacking the square in front of it",
+              "value": 1,
+              "min": 1
+            },
+            {
+              "what": "enemy pawns on its file",
+              "value": 0,
+              "min": 0,
+              "max": 0
+            }
+          ],
+          "squares": [
+            {
+              "role": "pawn",
+              "squares": [
+                "e6"
+              ]
+            },
+            {
+              "role": "pawn beside it",
+              "squares": [
+                "f5"
+              ]
+            },
+            {
+              "role": "square in front",
+              "squares": [
+                "e5"
+              ]
+            },
+            {
+              "role": "attacker",
+              "squares": [
+                "f4"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "doubled-isolated",
+      "role": "member",
+      "fen": "3r4/1kp2p1p/1p1p1Nn1/1r4P1/p2PP2P/P4PK1/P1R5/3R4 b - - 0 31",
+      "lastMove": [
+        "c3",
+        "d4"
+      ],
+      "game": {
+        "id": "60400",
+        "ply": 61
+      },
+      "seed": "stone-position-types-2.0.0-examples-doubled-isolated",
+      "drawIndex": 0,
+      "types": [
+        "phase-late-middlegame",
+        "men-8-plus",
+        "material-level",
+        "queens-off",
+        "doubled-isolated",
+        "outpost"
+      ],
+      "proof": [
+        {
+          "side": "white",
+          "numbers": [
+            {
+              "what": "own pawns on the file",
+              "value": 2,
+              "min": 2
+            },
+            {
+              "what": "own pawns on the files beside it",
+              "value": 0,
+              "min": 0,
+              "max": 0
+            }
+          ],
+          "squares": [
+            {
+              "role": "pawn",
+              "squares": [
+                "a2",
+                "a3"
+              ]
+            },
+            {
+              "role": "no own pawn on",
+              "squares": [
+                "b1",
+                "b2",
+                "b3",
+                "b4",
+                "b5",
+                "b6",
+                "b7",
+                "b8"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "space-edge",
+      "role": "member",
+      "fen": "1r3rk1/p2qppb1/6pp/1nBPP3/2B1bP2/5N2/3Q2PP/R1R4K b - - 3 24",
+      "lastMove": [
+        "e3",
+        "c5"
+      ],
+      "game": {
+        "id": "362608",
+        "ply": 47
+      },
+      "seed": "stone-position-types-2.0.0-examples-space-edge",
+      "drawIndex": 2,
+      "types": [
+        "phase-middlegame",
+        "men-8-plus",
+        "material-level",
+        "space-edge"
+      ],
+      "proof": [
+        {
+          "numbers": [
+            {
+              "what": "phase",
+              "value": 22,
+              "min": 9
+            }
+          ]
+        },
+        {
+          "side": "white",
+          "numbers": [
+            {
+              "what": "own pawns on files c-f on their own 5th rank or beyond",
+              "value": 2,
+              "min": 2
+            },
+            {
+              "what": "the other side's pawns on files c-f on their own 5th rank or beyond",
+              "value": 0,
+              "min": 0,
+              "max": 0
+            }
+          ],
+          "squares": [
+            {
+              "role": "pawn",
+              "squares": [
+                "d5",
+                "e5"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "symmetric-pawn-files",
+      "role": "member",
+      "fen": "r1b1kbnr/pp4p1/2p2p2/4P2p/P3p3/NN6/RPP2PPP/2BK1B1R b kq - 0 10",
+      "lastMove": [
+        "e1",
+        "d1"
+      ],
+      "game": {
+        "id": "1050350",
+        "ply": 19
+      },
+      "seed": "stone-position-types-2.0.0-examples-symmetric-pawn-files",
+      "drawIndex": 3,
+      "types": [
+        "phase-late-middlegame",
+        "men-8-plus",
+        "material-edge-3plus",
+        "queens-off",
+        "symmetric-pawn-files"
+      ],
+      "proof": [
+        {
+          "facts": [
+            "every file holds as many white pawns as black"
+          ]
+        },
+        {
+          "side": "white",
+          "numbers": [
+            {
+              "what": "pawns",
+              "value": 7,
+              "min": 4
+            }
+          ]
+        },
+        {
+          "side": "black",
+          "numbers": [
+            {
+              "what": "pawns",
+              "value": 7,
+              "min": 4
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "opposite-majorities",
+      "role": "member",
+      "fen": "4r1k1/p4p2/8/2B2n1p/8/K1P1P3/P7/8 b - - 0 49",
+      "lastMove": [
+        "e2",
+        "e3"
+      ],
+      "game": {
+        "id": "1494602",
+        "ply": 97
+      },
+      "seed": "stone-position-types-2.0.0-examples-opposite-majorities",
+      "drawIndex": 0,
+      "types": [
+        "phase-endgame",
+        "men-8-plus",
+        "material-edge-3plus",
+        "queens-off",
+        "extra-piece-ending",
+        "opposite-majorities"
+      ],
+      "proof": [
+        {
+          "side": "white",
+          "numbers": [
+            {
+              "what": "pawns on files a-d",
+              "white": 2,
+              "black": 1,
+              "of": "white",
+              "value": 1,
+              "min": 1,
+              "max": 1
+            },
+            {
+              "what": "pawns on files e-h",
+              "white": 1,
+              "black": 2,
+              "of": "black",
+              "value": 1,
+              "min": 1,
+              "max": 1
+            }
+          ],
+          "squares": [
+            {
+              "role": "white pawn on files a-d",
+              "squares": [
+                "a2",
+                "c3"
+              ]
+            },
+            {
+              "role": "black pawn on files a-d",
+              "squares": [
+                "a7"
+              ]
+            },
+            {
+              "role": "white pawn on files e-h",
+              "squares": [
+                "e3"
+              ]
+            },
+            {
+              "role": "black pawn on files e-h",
+              "squares": [
+                "h5",
+                "f7"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "advanced-passer",
+      "role": "member",
+      "fen": "3b2k1/2pr4/1p6/6P1/2p5/p1PP2RQ/3K3P/q5R1 b - - 8 53",
+      "lastMove": [
+        "d1",
+        "d2"
+      ],
+      "game": {
+        "id": "1055986",
+        "ply": 105
+      },
+      "seed": "stone-position-types-2.0.0-examples-advanced-passer",
+      "drawIndex": 0,
+      "types": [
+        "phase-late-middlegame",
+        "men-8-plus",
+        "material-edge-2",
+        "imb-exchange",
+        "advanced-passer",
+        "king-in-center"
+      ],
+      "proof": [
+        {
+          "numbers": [
+            {
+              "what": "phase",
+              "value": 15,
+              "min": 9
+            }
+          ]
+        },
+        {
+          "side": "black",
+          "numbers": [
+            {
+              "what": "its own rank",
+              "value": 6,
+              "min": 6,
+              "max": 7
+            },
+            {
+              "what": "enemy pawns ahead of it on its file or the files beside it",
+              "value": 0,
+              "min": 0,
+              "max": 0
+            }
+          ],
+          "squares": [
+            {
+              "role": "pawn",
+              "squares": [
+                "a3"
+              ]
+            },
+            {
+              "role": "square checked for enemy pawns",
+              "squares": [
+                "a1",
+                "b1",
+                "a2",
+                "b2"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "pawn-on-seventh",
+      "role": "member",
+      "fen": "1k6/8/8/p1K1p3/P3B3/1PP5/5p1r/3R2r1 w - - 2 48",
+      "lastMove": [
+        "g3",
+        "g1"
+      ],
+      "game": {
+        "id": "3126710",
+        "ply": 94
+      },
+      "seed": "stone-position-types-2.0.0-examples-pawn-on-seventh",
+      "drawIndex": 1,
+      "types": [
+        "phase-endgame",
+        "men-8-plus",
+        "material-edge-2",
+        "queens-off",
+        "imb-exchange",
+        "pawn-on-seventh"
+      ],
+      "proof": [
+        {
+          "side": "black",
+          "numbers": [
+            {
+              "what": "own pawns on their own 7th rank",
+              "value": 1,
+              "min": 1
+            }
+          ],
+          "squares": [
+            {
+              "role": "pawn",
+              "squares": [
+                "f2"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "kings-uncastled",
+      "role": "member",
+      "fen": "rn2k2r/p4ppp/b1pbqp2/3p4/3N3P/1PP1Q3/P1P2PP1/R1B1KB1R b KQkq - 5 12",
+      "lastMove": [
+        "f3",
+        "d4"
+      ],
+      "game": {
+        "id": "2735598",
+        "ply": 23
+      },
+      "seed": "stone-position-types-2.0.0-examples-kings-uncastled",
+      "drawIndex": 0,
+      "types": [
+        "phase-middlegame",
+        "men-8-plus",
+        "material-level",
+        "opposite-majorities",
+        "kings-uncastled"
+      ],
+      "proof": [
+        {
+          "numbers": [
+            {
+              "what": "phase",
+              "value": 22,
+              "min": 17
+            }
+          ]
+        },
+        {
+          "side": "white",
+          "squares": [
+            {
+              "role": "king",
+              "squares": [
+                "e1"
+              ]
+            }
+          ],
+          "facts": [
+            "the king is on its first rank",
+            "the king is on the d- or e-file"
+          ]
+        },
+        {
+          "side": "black",
+          "squares": [
+            {
+              "role": "king",
+              "squares": [
+                "e8"
+              ]
+            }
+          ],
+          "facts": [
+            "the king is on its first rank",
+            "the king is on the d- or e-file"
+          ]
+        }
+      ]
+    },
+    {
+      "type": "kings-opposite-wings",
+      "role": "member",
+      "fen": "4r1k1/p1p2q2/6bQ/1nNpp3/1P6/1P1P4/PK2BP1P/3R4 b - - 0 30",
+      "lastMove": [
+        "h5",
+        "h6"
+      ],
+      "game": {
+        "id": "1038039a 29",
+        "ply": 59
+      },
+      "seed": "stone-position-types-2.0.0-examples-kings-opposite-wings",
+      "drawIndex": 0,
+      "types": [
+        "phase-late-middlegame",
+        "men-8-plus",
+        "material-edge-2",
+        "isolated-queen-pawn",
+        "kings-opposite-wings",
+        "outpost"
+      ],
+      "proof": [
+        {
+          "facts": [
+            "one king is on files a-c and the other on f-h"
+          ]
+        },
+        {
+          "side": "white",
+          "squares": [
+            {
+              "role": "king",
+              "squares": [
+                "b2"
+              ]
+            }
+          ],
+          "facts": [
+            "the king is on files a-c or f-h, on its first two ranks"
+          ]
+        },
+        {
+          "side": "black",
+          "squares": [
+            {
+              "role": "king",
+              "squares": [
+                "g8"
+              ]
+            }
+          ],
+          "facts": [
+            "the king is on files a-c or f-h, on its first two ranks"
+          ]
+        }
+      ]
+    },
+    {
+      "type": "thin-shield",
+      "role": "member",
+      "fen": "r1bq1r1k/1p5B/n1p2b2/p2pp1NP/P2P3P/2P1B3/2P3P1/R2Q1RK1 b - - 0 18",
+      "lastMove": [
+        "g4",
+        "h5"
+      ],
+      "game": {
+        "id": "1739919",
+        "ply": 35
+      },
+      "seed": "stone-position-types-2.0.0-examples-thin-shield",
+      "drawIndex": 0,
+      "types": [
+        "phase-middlegame",
+        "men-8-plus",
+        "material-edge-2",
+        "thin-shield"
+      ],
+      "proof": [
+        {
+          "side": "black",
+          "numbers": [
+            {
+              "what": "own pawns on the three files nearest the king, on its own 2nd and 3rd ranks",
+              "value": 0,
+              "max": 1
+            },
+            {
+              "what": "the other side's queens",
+              "value": 1,
+              "min": 1
+            },
+            {
+              "what": "the other side's pieces attacking a square next to the king",
+              "value": 2,
+              "min": 2
+            }
+          ],
+          "squares": [
+            {
+              "role": "king",
+              "squares": [
+                "h8"
+              ]
+            },
+            {
+              "role": "shield square with no own pawn",
+              "squares": [
+                "f6",
+                "g6",
+                "h6",
+                "f7",
+                "g7",
+                "h7"
+              ]
+            },
+            {
+              "role": "the other side's queen",
+              "squares": [
+                "d1"
+              ]
+            },
+            {
+              "role": "attacks",
+              "piece": "knight",
+              "from": "g5",
+              "squares": [
+                "h7"
+              ]
+            },
+            {
+              "role": "attacks",
+              "piece": "bishop",
+              "from": "h7",
+              "squares": [
+                "g8"
+              ]
+            }
+          ],
+          "facts": [
+            "the king is on files a-c or f-h, on its first two ranks"
+          ]
+        }
+      ]
+    },
+    {
+      "type": "king-in-center",
+      "role": "member",
+      "fen": "R2bk3/1p1r1pp1/1Q6/8/1P1Pp3/2P1Bqp1/5P1r/1K2R3 w - - 0 30",
+      "lastMove": [
+        "g4",
+        "g3"
+      ],
+      "game": {
+        "id": "2553036",
+        "ply": 58
+      },
+      "seed": "stone-position-types-2.0.0-examples-king-in-center",
+      "drawIndex": 2,
+      "types": [
+        "phase-middlegame",
+        "men-8-plus",
+        "material-level",
+        "king-in-center"
+      ],
+      "proof": [
+        {
+          "numbers": [
+            {
+              "what": "both sides' knights, bishops, rooks and queens, in points",
+              "value": 44,
+              "min": 32
+            }
+          ]
+        },
+        {
+          "side": "black",
+          "numbers": [
+            {
+              "what": "the other side's queens",
+              "value": 1,
+              "min": 1
+            }
+          ],
+          "squares": [
+            {
+              "role": "king",
+              "squares": [
+                "e8"
+              ]
+            },
+            {
+              "role": "the other side's queen",
+              "squares": [
+                "b6"
+              ]
+            },
+            {
+              "role": "corner with no own rook",
+              "squares": [
+                "a8",
+                "h8"
+              ]
+            }
+          ],
+          "facts": [
+            "the king is on the d- or e-file",
+            "the king is on e8, but no own rook is on a8 or h8"
+          ]
+        }
+      ]
+    },
+    {
+      "type": "outpost",
+      "role": "member",
+      "fen": "r1k2r2/1p2q1pp/2p4n/p1bp1bNB/P3p2Q/3nB3/1P1RNPPP/5RK1 w - - 8 22",
+      "lastMove": [
+        "b4",
+        "d3"
+      ],
+      "game": {
+        "id": "3501080",
+        "ply": 42
+      },
+      "seed": "stone-position-types-2.0.0-examples-outpost",
+      "drawIndex": 2,
+      "types": [
+        "phase-middlegame",
+        "men-8-plus",
+        "material-edge-2",
+        "kings-opposite-wings",
+        "outpost"
+      ],
+      "proof": [
+        {
+          "side": "black",
+          "numbers": [
+            {
+              "what": "its own rank",
+              "value": 6,
+              "min": 4,
+              "max": 6
+            },
+            {
+              "what": "own pawns defending it",
+              "value": 1,
+              "min": 1
+            },
+            {
+              "what": "enemy pawns ahead of it on the files beside it",
+              "value": 0,
+              "min": 0,
+              "max": 0
+            }
+          ],
+          "squares": [
+            {
+              "role": "knight",
+              "squares": [
+                "d3"
+              ]
+            },
+            {
+              "role": "pawn",
+              "squares": [
+                "e4"
+              ]
+            },
+            {
+              "role": "square checked for enemy pawns",
+              "squares": [
+                "c1",
+                "e1",
+                "c2",
+                "e2"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "rook-ending",
+      "role": "member",
+      "fen": "8/5r2/3R1p2/7k/6Rp/5K2/7r/8 w - - 4 55",
+      "lastMove": [
+        "g5",
+        "h5"
+      ],
+      "game": {
+        "id": "796722",
+        "ply": 108
+      },
+      "seed": "stone-position-types-2.0.0-examples-rook-ending",
+      "drawIndex": 1,
+      "types": [
+        "phase-endgame",
+        "men-8-plus",
+        "material-edge-2",
+        "queens-off",
+        "rook-ending"
+      ],
+      "proof": [
+        {
+          "side": "white",
+          "facts": [
+            "its only pieces are rooks"
+          ]
+        },
+        {
+          "side": "black",
+          "facts": [
+            "its only pieces are rooks"
+          ]
+        }
+      ]
+    },
+    {
+      "type": "minor-ending",
+      "role": "member",
+      "fen": "8/8/p7/2n1kp2/7P/6P1/5PK1/5B2 w - - 0 49",
+      "lastMove": [
+        "b7",
+        "a6"
+      ],
+      "game": {
+        "id": "3380128",
+        "ply": 96
+      },
+      "seed": "stone-position-types-2.0.0-examples-minor-ending",
+      "drawIndex": 2,
+      "types": [
+        "phase-endgame",
+        "men-8-plus",
+        "material-level",
+        "queens-off",
+        "minor-ending"
+      ],
+      "proof": [
+        {
+          "side": "white",
+          "facts": [
+            "its only pieces are knights and bishops"
+          ]
+        },
+        {
+          "side": "black",
+          "facts": [
+            "its only pieces are knights and bishops"
+          ]
+        }
+      ]
+    },
+    {
+      "type": "queen-ending",
+      "role": "member",
+      "fen": "8/5p2/4qk2/6p1/7p/3Q3P/6PK/8 b - - 10 63",
+      "lastMove": [
+        "c4",
+        "d3"
+      ],
+      "game": {
+        "id": "1200081",
+        "ply": 125
+      },
+      "seed": "stone-position-types-2.0.0-examples-queen-ending",
+      "drawIndex": 1,
+      "types": [
+        "phase-endgame",
+        "men-8-plus",
+        "material-level",
+        "queen-ending"
+      ],
+      "proof": [
+        {
+          "side": "white",
+          "facts": [
+            "its only pieces are queens"
+          ]
+        },
+        {
+          "side": "black",
+          "facts": [
+            "its only pieces are queens"
+          ]
+        }
+      ]
+    },
+    {
+      "type": "rook-and-minor-ending",
+      "role": "member",
+      "fen": "4k3/8/4P2N/R4p2/4r3/1P4nP/8/3K4 b - - 1 35",
+      "lastMove": [
+        "a6",
+        "a5"
+      ],
+      "game": {
+        "id": "1956365",
+        "ply": 69
+      },
+      "seed": "stone-position-types-2.0.0-examples-rook-and-minor-ending",
+      "drawIndex": 2,
+      "types": [
+        "phase-endgame",
+        "men-8-plus",
+        "material-edge-2",
+        "queens-off",
+        "rook-and-minor-ending"
+      ],
+      "proof": [
+        {
+          "numbers": [
+            {
+              "what": "phase",
+              "value": 6,
+              "max": 8
+            }
+          ]
+        },
+        {
+          "side": "white",
+          "facts": [
+            "its only pieces are at least one rook and at least one knight or bishop"
+          ]
+        },
+        {
+          "side": "black",
+          "facts": [
+            "its only pieces are at least one rook and at least one knight or bishop"
+          ]
+        }
+      ]
+    },
+    {
+      "type": "few-moves",
+      "role": "member",
+      "fen": "8/6p1/8/4k3/7P/1p3P2/1P6/5K2 b - - 3 59",
+      "lastMove": [
+        "g2",
+        "f1"
+      ],
+      "game": {
+        "id": "1533644",
+        "ply": 117
+      },
+      "seed": "stone-position-types-2.0.0-examples-few-moves",
+      "drawIndex": 4,
+      "types": [
+        "phase-pawn-ending",
+        "men-6-7",
+        "material-level",
+        "few-moves"
+      ],
+      "proof": [
+        {
+          "side": "black",
+          "numbers": [
+            {
+              "what": "legal moves of the side to move",
+              "value": 9,
+              "max": 12
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "safe-checks",
+      "role": "member",
+      "fen": "8/2p3k1/1p6/8/2q1PQ2/8/P4PP1/3K4 b - - 29 53",
+      "lastMove": [
+        "c1",
+        "d1"
+      ],
+      "game": {
+        "id": "3463797a 25",
+        "ply": 105
+      },
+      "seed": "stone-position-types-2.0.0-examples-safe-checks",
+      "drawIndex": 0,
+      "types": [
+        "phase-endgame",
+        "men-8-plus",
+        "material-edge-2",
+        "queen-ending",
+        "safe-checks"
+      ],
+      "proof": [
+        {
+          "side": "black",
+          "numbers": [
+            {
+              "what": "checks by the side to move landing on a square the other side does not attack",
+              "value": 4,
+              "min": 3
+            }
+          ],
+          "moves": [
+            {
+              "piece": "queen",
+              "from": "c4",
+              "to": "f1"
+            },
+            {
+              "piece": "queen",
+              "from": "c4",
+              "to": "d3"
+            },
+            {
+              "piece": "queen",
+              "from": "c4",
+              "to": "a4"
+            },
+            {
+              "piece": "queen",
+              "from": "c4",
+              "to": "d4"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "king-in-center",
+      "role": "second",
+      "branch": "the king has left its start square",
+      "fen": "1n1q2r1/3k2p1/4pnNp/2bp1p2/3P4/r1N1P3/P1P2PPP/1R1QK2R w K - 1 16",
+      "lastMove": [
+        "a8",
+        "a3"
+      ],
+      "game": {
+        "id": "212887",
+        "ply": 30
+      },
+      "seed": "stone-position-types-2.0.0-second-king-in-center",
+      "drawIndex": 0,
+      "types": [
+        "phase-middlegame",
+        "men-8-plus",
+        "material-level",
+        "imb-piece-for-pawns",
+        "king-in-center"
+      ],
+      "proof": [
+        {
+          "numbers": [
+            {
+              "what": "both sides' knights, bishops, rooks and queens, in points",
+              "value": 53,
+              "min": 32
+            }
+          ]
+        },
+        {
+          "side": "black",
+          "numbers": [
+            {
+              "what": "the other side's queens",
+              "value": 1,
+              "min": 1
+            }
+          ],
+          "squares": [
+            {
+              "role": "king",
+              "squares": [
+                "d7"
+              ]
+            },
+            {
+              "role": "the other side's queen",
+              "squares": [
+                "d1"
+              ]
+            }
+          ],
+          "facts": [
+            "the king is on the d- or e-file",
+            "the king is not on e8"
+          ]
+        }
+      ]
+    },
+    {
+      "type": "thin-shield",
+      "role": "second",
+      "branch": "the king is on the c- or f-file",
+      "fen": "r1bq3r/p1p2kbp/1p3nn1/6Q1/P2PP3/1PP5/6PP/RNB2RK1 b - - 2 16",
+      "lastMove": [
+        "h4",
+        "g5"
+      ],
+      "game": {
+        "id": "3554885a 21",
+        "ply": 31
+      },
+      "seed": "stone-position-types-2.0.0-second-thin-shield",
+      "drawIndex": 0,
+      "types": [
+        "phase-middlegame",
+        "men-8-plus",
+        "material-edge-3plus",
+        "bishop-pair-edge",
+        "thin-shield"
+      ],
+      "proof": [
+        {
+          "side": "black",
+          "numbers": [
+            {
+              "what": "own pawns on the three files nearest the king, on its own 2nd and 3rd ranks",
+              "value": 0,
+              "max": 1
+            },
+            {
+              "what": "the other side's queens",
+              "value": 1,
+              "min": 1
+            },
+            {
+              "what": "the other side's pieces attacking a square next to the king",
+              "value": 2,
+              "min": 2
+            }
+          ],
+          "squares": [
+            {
+              "role": "king",
+              "squares": [
+                "f7"
+              ]
+            },
+            {
+              "role": "shield square with no own pawn",
+              "squares": [
+                "e6",
+                "f6",
+                "g6",
+                "e7",
+                "g7"
+              ]
+            },
+            {
+              "role": "the other side's queen",
+              "squares": [
+                "g5"
+              ]
+            },
+            {
+              "role": "attacks",
+              "piece": "rook",
+              "from": "f1",
+              "squares": [
+                "f6"
+              ]
+            },
+            {
+              "role": "attacks",
+              "piece": "queen",
+              "from": "g5",
+              "squares": [
+                "f6",
+                "g6"
+              ]
+            }
+          ],
+          "facts": [
+            "the king is on files a-c or f-h, on its first two ranks"
+          ]
+        }
+      ]
+    },
+    {
+      "type": "backward-pawn",
+      "role": "second",
+      "branch": "the backward pawn is on its relative 2nd rank",
+      "fen": "8/2p2kp1/1p5p/1P2R2P/4P3/3K4/P1P3r1/8 b - - 0 32",
+      "lastMove": [
+        "b4",
+        "b5"
+      ],
+      "game": {
+        "id": "1448954",
+        "ply": 63
+      },
+      "seed": "stone-position-types-2.0.0-second-backward-pawn",
+      "drawIndex": 3,
+      "types": [
+        "phase-endgame",
+        "men-8-plus",
+        "material-level",
+        "queens-off",
+        "backward-pawn",
+        "rook-ending"
+      ],
+      "proof": [
+        {
+          "side": "black",
+          "numbers": [
+            {
+              "what": "own pawns on the files beside it",
+              "value": 1,
+              "min": 1
+            },
+            {
+              "what": "own pawns beside it that are level with it or behind it",
+              "value": 0,
+              "min": 0,
+              "max": 0
+            },
+            {
+              "what": "enemy pawns attacking the square in front of it",
+              "value": 1,
+              "min": 1
+            },
+            {
+              "what": "enemy pawns on its file",
+              "value": 0,
+              "min": 0,
+              "max": 0
+            }
+          ],
+          "squares": [
+            {
+              "role": "pawn",
+              "squares": [
+                "g7"
+              ]
+            },
+            {
+              "role": "pawn beside it",
+              "squares": [
+                "h6"
+              ]
+            },
+            {
+              "role": "square in front",
+              "squares": [
+                "g6"
+              ]
+            },
+            {
+              "role": "attacker",
+              "squares": [
+                "h5"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "locked-center",
+      "role": "near-miss",
+      "fails": "Rams stand on at least two of the files c-f",
+      "fen": "rn1q1rk1/pp2p1bp/2p1b1p1/3p1pB1/3Pn2P/P1N2NPB/1PP1QP2/3R1RK1 b - - 6 12",
+      "lastMove": [
+        "a1",
+        "d1"
+      ],
+      "game": {
+        "id": "2112992",
+        "ply": 23
+      },
+      "seed": "stone-position-types-2.0.0-near-misses-locked-center",
+      "drawIndex": 1,
+      "types": [
+        "phase-middlegame",
+        "men-8-plus",
+        "material-level"
+      ],
+      "candidate": [
+        {
+          "squares": [
+            {
+              "role": "blocked pawn pair",
+              "squares": [
+                "d4",
+                "d5"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "open-center",
+      "role": "near-miss",
+      "fails": "No pawn of either side on the d- or e-file",
+      "fen": "5rk1/pp3p2/5Qpp/2pq4/1b6/4P1P1/5P1P/1NR3K1 b - - 1 26",
+      "lastMove": [
+        "h1",
+        "g1"
+      ],
+      "game": {
+        "id": "63703",
+        "ply": 51
+      },
+      "seed": "stone-position-types-2.0.0-near-misses-open-center",
+      "drawIndex": 3,
+      "types": [
+        "phase-late-middlegame",
+        "men-8-plus",
+        "material-edge-2"
+      ],
+      "candidate": [
+        {
+          "squares": [
+            {
+              "role": "no pawn on",
+              "squares": [
+                "d1",
+                "e1",
+                "d2",
+                "e2",
+                "d3",
+                "e3",
+                "d4",
+                "e4",
+                "d5",
+                "e5",
+                "d6",
+                "e6",
+                "d7",
+                "e7",
+                "d8",
+                "e8"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "isolated-queen-pawn",
+      "role": "near-miss",
+      "fails": "no c- or e-pawn of its own",
+      "fen": "5r1k/1pp2p1p/8/2q3R1/3p3P/5P2/r3PK2/5B1R b - - 3 28",
+      "lastMove": [
+        "g4",
+        "g5"
+      ],
+      "game": {
+        "id": "1394412",
+        "ply": 55
+      },
+      "seed": "stone-position-types-2.0.0-near-misses-isolated-queen-pawn",
+      "drawIndex": 4,
+      "types": [
+        "phase-late-middlegame",
+        "men-8-plus",
+        "material-edge-3plus",
+        "backward-pawn"
+      ],
+      "candidate": [
+        {
+          "side": "black",
+          "squares": [
+            {
+              "role": "pawn",
+              "squares": [
+                "d4"
+              ]
+            },
+            {
+              "role": "no own pawn on",
+              "squares": [
+                "c1",
+                "e1",
+                "c2",
+                "e2",
+                "c3",
+                "e3",
+                "c4",
+                "e4",
+                "c5",
+                "e5",
+                "c6",
+                "e6",
+                "c7",
+                "e7",
+                "c8",
+                "e8"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "backward-pawn",
+      "role": "near-miss",
+      "fails": "an enemy pawn attacks its stop square",
+      "fen": "5Q2/8/3P4/2K3kP/2P3B1/8/8/q6r w - - 1 59",
+      "lastMove": [
+        "g6",
+        "g5"
+      ],
+      "game": {
+        "id": "3372097a 27",
+        "ply": 116
+      },
+      "seed": "stone-position-types-2.0.0-near-misses-backward-pawn",
+      "drawIndex": 0,
+      "types": [
+        "phase-late-middlegame",
+        "men-8-plus",
+        "material-level",
+        "advanced-passer",
+        "safe-checks"
+      ],
+      "candidate": [
+        {
+          "side": "white",
+          "squares": [
+            {
+              "role": "pawn",
+              "squares": [
+                "c4"
+              ]
+            },
+            {
+              "role": "pawn beside it",
+              "squares": [
+                "d6"
+              ]
+            },
+            {
+              "role": "square in front",
+              "squares": [
+                "c5"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "space-edge",
+      "role": "near-miss",
+      "fails": "the other has none there",
+      "fen": "rn2k2r/5p1p/p2b1np1/1p1P1bq1/2p1pN2/P1N1P1P1/BPP4P/R1BQ1RK1 b kq - 1 15",
+      "lastMove": [
+        "b3",
+        "a2"
+      ],
+      "game": {
+        "id": "1985430",
+        "ply": 29
+      },
+      "seed": "stone-position-types-2.0.0-near-misses-space-edge",
+      "drawIndex": 0,
+      "types": [
+        "phase-middlegame",
+        "men-8-plus",
+        "material-level",
+        "opposite-majorities"
+      ],
+      "candidate": [
+        {
+          "side": "black",
+          "squares": [
+            {
+              "role": "pawn",
+              "squares": [
+                "c4",
+                "e4"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "thin-shield",
+      "role": "near-miss",
+      "fails": "at least two of the other side's knights, bishops, rooks and queens each attack a square next to the king",
+      "fen": "2k5/3bQ3/8/p2p4/1p1P4/3P4/PPK1Nq2/8 w - - 16 61",
+      "lastMove": [
+        "c6",
+        "d7"
+      ],
+      "game": {
+        "id": "1507080",
+        "ply": 120
+      },
+      "seed": "stone-position-types-2.0.0-near-misses-thin-shield",
+      "drawIndex": 1,
+      "types": [
+        "phase-late-middlegame",
+        "men-8-plus",
+        "material-level",
+        "isolated-queen-pawn",
+        "doubled-isolated"
+      ],
+      "candidate": [
+        {
+          "side": "black",
+          "squares": [
+            {
+              "role": "king",
+              "squares": [
+                "c8"
+              ]
+            },
+            {
+              "role": "shield square with no own pawn",
+              "squares": [
+                "b6",
+                "c6",
+                "d6",
+                "b7",
+                "c7",
+                "d7"
+              ]
+            },
+            {
+              "role": "the other side's queen",
+              "squares": [
+                "e7"
+              ]
+            },
+            {
+              "role": "attacks",
+              "piece": "queen",
+              "from": "e7",
+              "squares": [
+                "d7",
+                "d8"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "king-in-center",
+      "role": "near-miss",
+      "fails": "it is not on its start square with an own rook still in a corner",
+      "fen": "r2qkbr1/1p3pp1/7p/p2Rp3/P6P/4PQ2/1P3PP1/R1B3K1 b q - 0 17",
+      "lastMove": [
+        "d1",
+        "d5"
+      ],
+      "game": {
+        "id": "655882",
+        "ply": 33
+      },
+      "seed": "stone-position-types-2.0.0-near-misses-king-in-center",
+      "drawIndex": 2,
+      "types": [
+        "phase-middlegame",
+        "men-8-plus",
+        "material-level",
+        "symmetric-pawn-files"
+      ],
+      "candidate": [
+        {
+          "side": "black",
+          "squares": [
+            {
+              "role": "king",
+              "squares": [
+                "e8"
+              ]
+            },
+            {
+              "role": "the other side's queen",
+              "squares": [
+                "f3"
+              ]
+            },
+            {
+              "role": "corner with no own rook",
+              "squares": [
+                "h8"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "outpost",
+      "role": "near-miss",
+      "fails": "with no enemy pawn on an adjacent file ahead of it",
+      "fen": "5r2/ppp3kB/4p3/3n2BR/2NP4/2P5/PP3rP1/4K3 w - - 7 26",
+      "lastMove": [
+        "g8",
+        "g7"
+      ],
+      "game": {
+        "id": "1752532a 27",
+        "ply": 50
+      },
+      "seed": "stone-position-types-2.0.0-near-misses-outpost",
+      "drawIndex": 4,
+      "types": [
+        "phase-late-middlegame",
+        "men-8-plus",
+        "material-edge-2",
+        "queens-off",
+        "bishop-pair-edge"
+      ],
+      "candidate": [
+        {
+          "side": "black",
+          "squares": [
+            {
+              "role": "knight",
+              "squares": [
+                "d5"
+              ]
+            },
+            {
+              "role": "pawn",
+              "squares": [
+                "e6"
+              ]
+            },
+            {
+              "role": "square checked for enemy pawns",
+              "squares": [
+                "c1",
+                "e1",
+                "c2",
+                "e2",
+                "c3",
+                "e3",
+                "c4",
+                "e4"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "advanced-passer",
+      "role": "near-miss",
+      "fails": "phase 9 or more",
+      "fen": "4k3/R4p1p/1p3pr1/1P3N2/4p2P/2p5/3rBPP1/7K w - - 5 27",
+      "lastMove": [
+        "g7",
+        "g6"
+      ],
+      "game": {
+        "id": "1860591",
+        "ply": 52
+      },
+      "seed": "stone-position-types-2.0.0-near-misses-advanced-passer",
+      "drawIndex": 4,
+      "types": [
+        "phase-endgame",
+        "men-8-plus",
+        "material-level",
+        "queens-off"
+      ],
+      "candidate": [
+        {
+          "side": "black",
+          "squares": [
+            {
+              "role": "pawn",
+              "squares": [
+                "c3"
+              ]
+            },
+            {
+              "role": "square checked for enemy pawns",
+              "squares": [
+                "b1",
+                "c1",
+                "d1",
+                "b2",
+                "c2",
+                "d2"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "safe-checks",
+      "role": "near-miss",
+      "fails": "at least 3 legal moves that give check and land on a square the opponent does not attack after the move",
+      "fen": "rn1r4/p3kppp/2p5/8/Pp1p1R2/3P4/1PP2KBP/R7 w - - 5 23",
+      "lastMove": [
+        "f6",
+        "e7"
+      ],
+      "game": {
+        "id": "1938144",
+        "ply": 44
+      },
+      "seed": "stone-position-types-2.0.0-near-misses-safe-checks",
+      "drawIndex": 2,
+      "types": [
+        "phase-late-middlegame",
+        "men-8-plus",
+        "material-edge-2",
+        "queens-off"
+      ]
+    }
+  ],
+  "noCandidates": []
+}

@@ -1,0 +1,29 @@
+{
+  "producedBy": "The position-types v2.0.0 release. Its Windows program wrote answers.tsv from the corpus it carries, and the release's checksum matches these bytes. Rerunning the program writes the same bytes again.",
+  "commits": [
+    {
+      "label": "position-types-v2.0.0",
+      "sha": "afb31a52467c6cb880c16d64502910f95ae17013"
+    }
+  ],
+  "command": "position-types -answers > answers.tsv",
+  "licence": {
+    "data": "CC0-1.0",
+    "code": "MIT"
+  },
+  "programs": [],
+  "inputs": [
+    {
+      "name": "position-types-v2.0.0-windows-amd64.exe",
+      "bytes": 5033472,
+      "sha256": "9e4e6878142133864e818df3c2f363155a0d7943bbeb2b0a4278007dbdc6c59e"
+    }
+  ],
+  "outputs": [
+    {
+      "file": "answers.tsv",
+      "sha256": "64bf5247ac9b2255247346f5c4f4fb9653f0dbceb37c5150c513eb012aab2b68",
+      "date": "2026-12-30"
+    }
+  ]
+}

@@ -21,7 +21,8 @@
     "check:endings": "vite-node -c vitest.config.ts scripts/release/check-endings.ts --",
     "sample:positions": "vite-node -c vitest.config.ts scripts/release/sample-positions.ts --",
     "level:engine": "vite-node -c vitest.config.ts scripts/release/level-engine.ts --",
-    "print:paper": "vite-node -c vitest.config.ts scripts/archive/print-paper.ts --"
+    "print:paper": "vite-node -c vitest.config.ts scripts/archive/print-paper.ts --",
+    "sync:position-types": "vite-node -c vitest.config.ts scripts/archive/sync-position-types.ts --"
   },
   "dependencies": {
     "@base-ui/react": "^1.9.0",

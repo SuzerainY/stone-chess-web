@@ -16,6 +16,7 @@ import {
   type Contributions,
   type CreditGroup,
   type EvidenceRef,
+  editionSlug,
   type ExampleBoard,
   type FigureBlock,
   type Interval,
@@ -27,12 +28,18 @@ import {
   type TableCell,
 } from "./paper";
 import { parseProvenance, type Provenance } from "./provenance";
+import { boardLabel, positionProblems, type TypeBoard } from "./type-entry";
 
 export type EvidenceReader = (source: EvidenceRef) => Buffer | undefined;
 
 const slugPattern = /^[a-z0-9]+(-[a-z0-9]+)*$/;
+const versionPattern = /^(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)$/;
 const machinePath = /(^|[\s"'(=])([A-Za-z]:[\\/]|\/Users\/|\/home\/)/;
 const knownRoutes: readonly string[] = ["/", "/play", "/archive"];
+
+function slugFits(paper: Paper): boolean {
+  return paper.edition === undefined ? slugPattern.test(paper.slug) : paper.slug === editionSlug(paper.edition);
+}
 
 function isDate(value: string): boolean {
   return /^\d{4}-\d{2}-\d{2}$/.test(value) && !Number.isNaN(Date.parse(`${value}T00:00:00Z`));
@@ -53,6 +60,18 @@ function blockTexts(block: Block): readonly PaperText[] {
       return [block.note, ...block.boards.flatMap((board) => [board.text, ...(board.scores ?? []).map((row) => row.score)])];
     case "pending":
       return [block.what, block.rule];
+    case "code":
+      return [];
+    case "type-entry":
+      return [block.limits, ...Object.values(block.captions)].filter((text) => text !== undefined);
+    case "context-types":
+      return [...block.limits.values()];
+    case "type-bits":
+      return [];
+    case "thresholds":
+      return block.closing === undefined ? [] : [block.closing];
+    case "type-pairs":
+      return block.note === undefined ? [] : [block.note];
   }
 }
 
@@ -84,7 +103,7 @@ function agentProblems(context: string, agent: Agent, index: number): string[] {
     .map(([field]) => `${context}: AI contribution ${index + 1} has no ${field}`);
 }
 
-function groupProblems({ context, agents, credits }: CreditGroup): string[] {
+function groupProblems({ context, agents, credits, runs }: CreditGroup): string[] {
   const names = agents.map((agent) => agent.name);
   const credited = new Set(credits.flatMap((credit) => credit.by));
   return [
@@ -94,7 +113,9 @@ function groupProblems({ context, agents, credits }: CreditGroup): string[] {
       .filter((name) => !blank(name) && !credited.has(name))
       .map((name) => `${context}: ${name} has no description of work`),
     ...(credits.some((credit) => credit.work.some(blank)) ? [`${context}: a credited piece of work is blank`] : []),
+    ...((runs ?? []).some((run) => blank(run.work) || blank(run.model)) ? [`${context}: a model run is blank`] : []),
     ...duplicates(names).map((name) => `${context}: ${name} is listed twice`),
+    ...duplicates(credits.map((credit) => credit.by.join(" and "))).map((by) => `${context}: ${by} is credited twice`),
   ];
 }
 
@@ -119,7 +140,7 @@ function metadataProblems(paper: Paper): string[] {
   const draft = paper.status === "draft";
   const dates = paper.versions.map((version) => version.date);
   return [
-    ...(slugPattern.test(paper.slug) ? [] : [`slug ${paper.slug} is not lower-case words joined by hyphens`]),
+    ...(slugPattern.test(paper.slug) || paper.edition !== undefined ? [] : [`slug ${paper.slug} is not lower-case words joined by hyphens`]),
     ...(paper.title.trim() === "" ? ["the title is empty"] : []),
     ...(paper.abstract.length === 0 ? ["the abstract is empty"] : []),
     ...(paper.abstract.some((part) => typeof part === "object" && ("cite" in part || "ref" in part))
@@ -149,6 +170,23 @@ function boardProblems(paper: Paper): string[] {
     .flatMap(boardProblem);
 }
 
+const typedKinds: ReadonlySet<Block["kind"]> = new Set(["type-entry", "context-types", "type-bits", "thresholds", "type-pairs"]);
+
+function typeBoards(block: Block): readonly TypeBoard[] {
+  return block.kind === "type-entry" || block.kind === "context-types" ? block.boards : [];
+}
+
+function editionProblems(paper: Paper): string[] {
+  const boards = allSections(paper).flatMap((section) => section.blocks.flatMap(typeBoards));
+  const typed = allSections(paper).some((section) => section.blocks.some((block) => typedKinds.has(block.kind)));
+  return [
+    ...(slugFits(paper) ? [] : ["an edition's slug must be its series and version"]),
+    ...(paper.edition === undefined || versionPattern.test(paper.edition.version) ? [] : ["an edition's version must be major.minor.patch"]),
+    ...(typed && paper.edition === undefined ? ["a paper of position types must be an edition of its list"] : []),
+    ...boards.flatMap((board) => positionProblems(board).map((problem) => `the board ${boardLabel(board)} ${problem}`)),
+  ];
+}
+
 function structureProblems(paper: Paper): string[] {
   const sectionIds = allSections(paper).map((section) => section.id);
   const bodyIds = paper.sections.map((section) => section.id);
@@ -159,6 +197,7 @@ function structureProblems(paper: Paper): string[] {
     ...duplicates([...sectionIds, ...blockIds, ...Object.values(pageIds)]).map((id) => `the id ${id} is used twice`),
     ...duplicates(paper.references.map((reference) => reference.id)).map((id) => `reference ${id} is listed twice`),
     ...boardProblems(paper),
+    ...editionProblems(paper),
     ...(paper.status === "complete" && pending.length > 0 ? ["a complete paper still has pending results"] : []),
     ...pending.filter((block) => !isDate(block.ruleFixed)).map((block) => `pending rule date ${block.ruleFixed}`),
     ...paper.references.filter((reference) => !isDate(reference.accessed)).map((r) => `reference ${r.id} access date`),
@@ -206,7 +245,7 @@ function hashProblems(set: string, provenance: Provenance, read: EvidenceReader)
   });
 }
 
-function provenanceProblems(set: string, read: EvidenceReader): string[] {
+export function provenanceProblems(set: string, read: EvidenceReader): string[] {
   const source = read({ set, file: provenanceFile });
   const provenance = source === undefined ? undefined : parseProvenance(source.toString("utf8"));
   if (provenance === undefined) {
@@ -288,10 +327,30 @@ function quoted(source: EvidenceRef, quotes: readonly string[], read: EvidenceRe
     .map((quote) => `"${quote}" is not in ${source.file}`);
 }
 
+function typedSources(block: Block): readonly EvidenceRef[] {
+  if (block.kind === "thresholds") {
+    return block.evidence === undefined ? [] : [block.evidence.steps, block.evidence.limits];
+  }
+  if (block.kind === "type-pairs") {
+    return [block.source];
+  }
+  return (block.kind === "type-entry" || block.kind === "context-types") && block.source !== undefined ? [block.source] : [];
+}
+
+function boardSources(paper: Paper): readonly EvidenceRef[] {
+  return allSections(paper)
+    .flatMap((section) => section.blocks)
+    .flatMap(typedSources);
+}
+
 function evidenceProblems(paper: Paper, parts: readonly PaperTextPart[], read: EvidenceReader): string[] {
   const blocks = figures(paper);
   const quotes: readonly QuotedFigure[] = partsWith(parts, "figure");
-  const sources = [...blocks.map((block) => block.source), ...quotes.map((quote) => quote.source)];
+  const sources = [
+    ...blocks.map((block) => block.source),
+    ...quotes.map((quote) => quote.source),
+    ...boardSources(paper),
+  ];
   const sets = [...new Set(sources.map((source) => source.set))];
   return [
     ...sets.flatMap((set) => provenanceProblems(set, read)),

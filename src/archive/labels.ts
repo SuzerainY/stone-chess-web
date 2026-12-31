@@ -12,7 +12,10 @@ export const appendixLetter = (index: number) => String.fromCharCode(firstLetter
 
 function sectionLabels(paper: Paper): [string, string][] {
   return [
-    ...paper.sections.map((section, index): [string, string] => [section.id, `Section ${index + 1}`]),
+    ...paper.sections.flatMap((section, index): [string, string][] => [
+      [section.id, `Section ${index + 1}`],
+      ...(section.subsections ?? []).map((sub, at): [string, string] => [sub.id, `Section ${index + 1}.${at + 1}`]),
+    ]),
     ...paper.appendices.map((section, index): [string, string] => [section.id, `Appendix ${appendixLetter(index)}`]),
   ];
 }

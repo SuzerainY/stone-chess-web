@@ -16,6 +16,7 @@ function paperCard(paper: Paper) {
     archiveContent.labels.version(versionNumber(paper)),
     lastUpdated(paper),
   ].join(" · ");
+  const edition = archiveContent.editionLine(paper.edition);
   return new ImageResponse(
     <div
       style={{
@@ -30,6 +31,7 @@ function paperCard(paper: Paper) {
     >
       <div style={{ fontSize: 30, color: graphite.muted }}>{`${site.name} · ${archiveContent.title}`}</div>
       <div style={{ marginTop: 28, fontSize: 64, lineHeight: 1.15, letterSpacing: "-0.03em" }}>{paper.title}</div>
+      {edition === undefined ? null : <div style={{ marginTop: 16, fontSize: 38, color: graphite.muted }}>{edition}</div>}
       <div style={{ marginTop: 32, fontSize: 30, color: graphite.muted }}>{line}</div>
     </div>,
     ogSize,

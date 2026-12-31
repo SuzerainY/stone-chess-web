@@ -1,0 +1,44 @@
+{
+  "producedBy": "Stone Chess engine session: the count behind section 4 of the position types 2.0.0 paper. Every position of the training set of Stone's first network, 108,631,760 positions from Stone's self-play games: each type's count, each pair's count, and the count of each of the 79 threshold steps. The games' run settings are hashed as games in run.txt.",
+  "commits": [
+    {
+      "label": "counting program, training type-counts, on main",
+      "sha": "b531d47c91ea0079942f34ee38571043c6558f0c"
+    }
+  ],
+  "command": "training type-counts -out counts -commit b531d47c91ea0079942f34ee38571043c6558f0c games-stripped",
+  "licence": {
+    "data": "CC0-1.0",
+    "code": "MIT"
+  },
+  "programs": [],
+  "inputs": [
+    {
+      "name": "header.txt",
+      "bytes": 267,
+      "sha256": "6d686ad8a0189b4bd73b0755db4f32e677869a933b8fe2207cea28b08ccde64f"
+    }
+  ],
+  "outputs": [
+    {
+      "file": "run.txt",
+      "sha256": "c1978959d6354d5586c63a56844e12646514b4751016bf38fb8d1814b0ba743f",
+      "date": "2026-12-30"
+    },
+    {
+      "file": "types.tsv",
+      "sha256": "56e160ae3f8441ad3f584304b40e59037c7c22fc4e3691ec52b5af034eab98f9",
+      "date": "2026-12-30"
+    },
+    {
+      "file": "steps.tsv",
+      "sha256": "40960ce5d18ae7571fed0264c8fbf01e4bca58b036736a8729858bf6da4b3316",
+      "date": "2026-12-30"
+    },
+    {
+      "file": "pairs.tsv",
+      "sha256": "7ee13ddea5f1d25567530f1f9b9a07b86167803667769dea92b8ff48331b8e7f",
+      "date": "2026-12-30"
+    }
+  ]
+}
