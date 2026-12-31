@@ -91,4 +91,18 @@ describe("the position types 2.0.0 paper", () => {
   test("prints the page's note on the 3-to-4 step of extra-piece-ending, whose own reason gives only its size", () => {
     expect(html).toContain("An edge of exactly 3 points, such as one extra minor piece, no longer counts.");
   });
+
+  test("prints the page's notes in place of the step reasons that read oddly, and none where the cell says it", () => {
+    expect(html).toContain("With one check it would be another type.");
+    expect(html).toContain("Both wings move together, because the rule states one number.");
+    expect(html).not.toContain("At 1 it would be another type.");
+    expect(html).not.toContain("Both center files rammed.");
+  });
+
+  test("explains struck and unmoved limits, and opens the overlaps without claiming that types often meet", () => {
+    expect(html).toContain("A struck step was left out before the count");
+    expect(html).toContain("A limit that is not moved defines its type or has no natural step.");
+    expect(html).toContain("A position can have several types at once, so we counted how often each pair comes together.");
+    expect(html).not.toContain("Many types occur together.");
+  });
 });

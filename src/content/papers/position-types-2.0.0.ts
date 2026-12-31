@@ -87,10 +87,10 @@ const reading: Section = {
       text`${strong("How to read a board.")} Marks show what the rule looked at. An outline marks the pieces that count, a corner triangle marks pieces that support or oppose them, hatching marks squares the rule reads, a dot marks an attacked square, and arrows show checks. The key under each board says what each mark means there. "Why it counts" lists the program's own reasons, each number with the limits it had to meet. The marks come from those reasons, not from our reading of the position.`,
     ),
     paragraph(
-      text`${strong("How the boards were chosen.")} The boards come from Stone's games against itself, and none was picked by hand. The rules were written down before anything was drawn, and the draw ran once. For each board, a random draw gave five candidates from different games. We show the one where the feature occurs only once on the board (one backward pawn, not three) and that has the fewest other types, so that the feature is easy to see. Eight types need both sides to meet the rule, so their boards always mark both. The boards are clear examples, not typical ones.`,
+      text`${strong("How the boards were chosen.")} The boards come from Stone's games against itself, and none was picked by hand. The rules were written down before anything was drawn. The draw ran once, and a second run from the published code gave the same boards. For each board, a random draw gave five candidates from different games. We show the one where the feature occurs only once on the board (one backward pawn, not three) and that has the fewest other types, so that the feature is easy to see. Eight types need both sides to meet the rule, so their boards always mark both. The boards are clear examples, not typical ones.`,
     ),
     paragraph(
-      text`Those games begin with 6 to 9 random moves and are played at fixed node counts, so some positions look unusual. In the positions we drew from, the side to move is never in check, and the move Stone chose is never a capture or a promotion.`,
+      text`Those games begin with 6 to 9 random half-moves (moves by one side), and each search stops at a node limit instead of a time limit, so some positions look unusual. In the positions we drew from, the side to move is never in check, and the move Stone chose is never a capture or a promotion.`,
     ),
     paragraph(
       text`${strong("Near misses.")} Ten types also have a near miss: a position that fails one part of the rule by the smallest step and meets the rest. The caption says which part.`,
@@ -443,8 +443,15 @@ export const positionTypesPaper2: PublishedPaper = {
               "passed questions, answers and the owner's decisions between the roles and the two sessions",
             ],
           },
-          { by: ["Chad"], work: ["designed and built the page that publishes the paper and draws its boards"] },
-          { by: ["Murphy"], work: ["reviewed this text"] },
+          { by: ["Angela"], work: ["decided the rules for what Section 4 shows"] },
+          {
+            by: ["Chad"],
+            work: [
+              "designed and built the page that publishes the paper and draws its boards",
+              "designed how Section 4 shows the limits and checked the linked pairs against the code",
+            ],
+          },
+          { by: ["Murphy"], work: ["reviewed this text", "proposed the rules for what Section 4 shows"] },
         ],
       },
       {
@@ -461,6 +468,7 @@ export const positionTypesPaper2: PublishedPaper = {
               "wrote the rules and the program that names the types",
               "ran the blind checks of the judgment types",
               "fixed the draw rules and drew the boards",
+              "counted the types, the pairs and the moved limits for Section 4",
             ],
           },
           {

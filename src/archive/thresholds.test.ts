@@ -85,6 +85,7 @@ const words: ThresholdWords = {
   closing: { kings: { text: ["Struck."], struck: { "thin-shield": 1, "kings-opposite-wings": 1 } } },
   sizeOnly: ["One pawn."],
   notes: {},
+  unsaid: [],
 };
 
 const input = {
@@ -196,10 +197,22 @@ describe("thresholdsBlock", () => {
     expect(reasons).toEqual(["No shield pawn at all.", undefined]);
   });
 
-  test("reports a note for a cell that is not printed", () => {
+  test("prints no reason for a cell the page leaves unsaid", () => {
+    const attackerStep = `thin-shield | ${attackers} | 2 | 3`;
+    const group = thresholdsBlock({ ...input, words: { ...words, sizeOnly: [], unsaid: [attackerStep] } }, "kings").groups[1];
+    const cell = group?.kind === "limit" ? group.strip.tighter : undefined;
+    expect(cell?.kind === "counted" ? [stepKey(cell.step), cell.reason] : []).toEqual([attackerStep, undefined]);
+  });
+
+  test("reports a note or an unsaid cell that is not printed, and a cell both noted and unsaid", () => {
     const blocks = [thresholdsBlock(input, "kings")];
-    const notes = { [`thin-shield | ${shield} | 1 | 0`]: "Printed.", [`kings-uncastled | ${phase} | 17 | 16`]: "Not printed." };
-    expect(noteProblems(blocks, notes)).toEqual([`the note for cell kings-uncastled | ${phase} | 17 | 16 is not printed`]);
+    const printedStep = `thin-shield | ${shield} | 1 | 0`;
+    const hiddenStep = `kings-uncastled | ${phase} | 17 | 16`;
+    const noted = { ...words, notes: { [printedStep]: "Printed.", [hiddenStep]: "Not printed." }, unsaid: [printedStep] };
+    expect(noteProblems(blocks, noted)).toEqual([
+      `the note for cell ${hiddenStep} is not printed`,
+      `cell ${printedStep} has a note and is unsaid`,
+    ]);
   });
 
   test("reports a size-only reason that no step gives", () => {

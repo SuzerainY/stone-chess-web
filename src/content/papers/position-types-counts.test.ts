@@ -82,7 +82,7 @@ describe("the position types 2.0.0 counts", () => {
   });
 
   test("print every page note on a printed cell", () => {
-    expect(noteProblems(thresholdBlocks2, thresholdWords2.notes)).toEqual([]);
+    expect(noteProblems(thresholdBlocks2, thresholdWords2)).toEqual([]);
   });
 
   test("hide only reasons that steps.tsv gives", () => {

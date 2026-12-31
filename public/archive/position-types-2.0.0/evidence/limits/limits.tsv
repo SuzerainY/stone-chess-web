@@ -36,7 +36,7 @@ kings-opposite-wings	Each king on its first two ranks	2 ranks	3 ranks	looser	str
 kings-opposite-wings	Each king on its first two ranks	2 ranks	1 rank	tighter	struck	The ranks are a fixed set in the rule, not a count, so no step was measured.
 kings-opposite-wings	one on files a-c and the other on f-h	a-c, f-h	none	none	not moved	They define the wings.
 thin-shield	at least two of the other side's knights, bishops, rooks and queens each attack a square next to the king	2	1	looser	struck	That is the near miss.
-thin-shield	the other side has a queen	1	0	looser	struck	Without the enemy queen, a king with few shield pawns is rarely in danger, so it falls outside the type.
+thin-shield	the other side has a queen	1	0	looser	struck	Without the enemy queen, a king with few shield pawns is in much less danger, so it falls outside the type.
 thin-shield	the king is on files a-c or f-h, on its own first two ranks	as stated	none	none	not moved	The shield's ranks are tied to it.
 king-in-center	the king is on the d- or e-file	d, e	none	none	not moved	It defines "center".
 outpost	its relative rank 4-6, low edge	4th	3rd	looser	struck	A knight on its own half is not an outpost.

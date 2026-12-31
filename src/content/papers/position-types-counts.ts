@@ -195,7 +195,7 @@ const printedLimits = [
   }),
   limit("imb-queen-v-three-minors", "pawns -1..+1, high end", "+1", { heading: upperPawns("queen"), ...oneMoreAtMost }),
   limit("imb-piece-for-pawns", "pawns -2 or -3, high end", "-2", {
-    heading: `${rule("pawns \u22122 or \u22123")}, the smaller number, counted for the side with the extra minor piece`,
+    heading: `${rule("pawns \u22122 or \u22123")}, the \u22122 end, counted for the side with the extra minor piece`,
     published: "2 or 3 pawns fewer",
     steps: { "-3 (-3 only)": "3 fewer only", "-1": "1 to 3 fewer" },
   }),
@@ -283,7 +283,11 @@ export const thresholdWords2: ThresholdWords = {
   notes: {
     [stepKey({ type: "extra-piece-ending", clause: "outweigh the other's by 3 or more", now: "3", to: "4" })]:
       "An edge of exactly 3 points, such as one extra minor piece, no longer counts.",
+    [stepKey({ type: "safe-checks", clause: checks, now: "3", to: "2" })]: "With one check it would be another type.",
+    [stepKey({ type: "opposite-majorities", clause: "exactly one pawn more, both wings together", now: "1", to: "1 or 2" })]:
+      "Both wings move together, because the rule states one number.",
   },
+  unsaid: [stepKey({ type: "locked-center", clause: "at least one of them on d or e", now: "1", to: "2" })],
   closing: {
     context: {
       text: [
@@ -299,7 +303,7 @@ export const thresholdWords2: ThresholdWords = {
     },
     "pawn-structure": {
       text: [
-        "Ten steps are struck. Seven describe something else: one ram, a wing lock or a half-open center for locked-center, a half-open center for open-center, a d-pawn that is not isolated for isolated-queen-pawn, a pawn that can still advance for backward-pawn, and a pawn on its 7th rank only for advanced-passer, which pawn-on-seventh already covers. On space-edge, one advanced pawn is not yet a space advantage, and space for both sides is no edge, and the rank of the advance can't move by one step, because it sets both sides' counts at once.",
+        "Ten steps are struck. Seven describe something else: one ram, a wing lock or a half-open center for locked-center, a half-open center for open-center, a d-pawn that is not isolated for isolated-queen-pawn, a pawn that can still advance for backward-pawn, and a pawn on its 7th rank only for advanced-passer, which pawn-on-seventh already covers. On space-edge, one advanced pawn is not yet a space advantage, and space for both sides is no edge. The rank of the advance can't move by one step, because it sets both sides' counts at once.",
       ],
       struck: {
         "locked-center": 3,
@@ -312,7 +316,7 @@ export const thresholdWords2: ThresholdWords = {
     },
     kings: {
       text: [
-        "Two steps on kings-opposite-wings are struck because the rule fixes its ranks as a set of squares. Two on thin-shield are struck: a single attacker is the near miss, and without the enemy queen a king with few shield pawns is rarely in danger.",
+        "Two steps on kings-opposite-wings are struck because the rule fixes its ranks as a set of squares. Two on thin-shield are struck: a single attacker is the near miss, and without the enemy queen, a king with few shield pawns is in much less danger.",
       ],
       struck: { "kings-opposite-wings": 2, "thin-shield": 2 },
     },
@@ -342,7 +346,7 @@ export const endgameShare = percentOf(endgames, typeCounts2.run.positions);
 export const pairsBlock2: PairsBlock = {
   ...pairsBlock(typeCounts2, contextNames(positionTypes2), countSources.pairs),
   note: [
-    "When the stronger side has at most one pawn left, its edge is usually an extra piece, not extra pawns. An extra minor piece with no pawns to support it often can't win, as with rook and bishop against rook.",
+    "When the stronger side has at most one pawn left, its edge is usually an extra piece, not extra pawns. Many well-known drawn endings are of this kind: with no pawns left, a bishop or a knight alone can't mate a bare king, and rook and bishop against rook is usually a draw.",
   ],
 };
 
@@ -398,7 +402,7 @@ const overlaps: Section = {
   title: "Overlaps",
   blocks: [
     paragraph(
-      text`Many types occur together. For every pair of types we counted the positions that have both. The overlap of a pair is the share of the rarer type's positions that also have the other type. Its lift is the share of positions with both types divided by the product of the two types' own shares: at 1, two types meet as often as they would by chance. The rules fixed before the count leave out the context types and any type that names less than 0.5% of the training positions counted, and look for pairs whose overlap is 50% or more. pairs.tsv holds every pair.`,
+      text`A position can have several types at once, so we counted how often each pair comes together. The overlap of a pair is the share of the rarer type's positions that also have the other type. Its lift is the share of positions with both types divided by the product of the two types' own shares: at 1, two types meet as often as they would by chance. The rules fixed before the count leave out the context types and any type that names less than 0.5% of the training positions counted, and look for pairs whose overlap is 50% or more. pairs.tsv holds every pair.`,
     ),
     pairsBlock2,
     paragraph(
@@ -412,10 +416,13 @@ export const thresholds2: Section = {
   title: "Thresholds and overlaps",
   blocks: [
     paragraph(
-      text`Each rule draws its lines somewhere: 12 legal moves, phase 9, a pawn on the 6th rank. Those lines are our choices. To show how much each matters, we moved each limit one step either way, kept the rest of the rule as published, and counted the positions the moved rule names among the ${total} training positions counted. These positions come from Stone's own self-play games, and they are the whole training set of its first network, the one in Stone 2.0.0. Every one of them was counted, so the shares are exact for this set, not estimates. The boards in this paper were drawn from the same set. Our paper on ${labelDepthPaper} used ${grouped(labelDepthPositions)} of them. ${endgameShare} of the positions are endgames, at phase 8 or less. About 10% of the games were extra ones, started from an attack on a thinly shielded king or from kings on opposite wings, which raises the shares of thin-shield and kings-opposite-wings (${see("stone-uses")}). The shares say how a limit moves the count in this data, not how common a type is in play.`,
+      text`Each rule draws its lines somewhere: 12 legal moves, phase 9, a pawn on the 6th rank. Those lines are our choices. To show how much each matters, we moved each limit one step either way, kept the rest of the rule as published, and counted the positions the moved rule names among the ${total} training positions counted.`,
     ),
     paragraph(
-      text`A step is a natural unit for the limit, such as one pawn, one rank or one unit of phase; for few-moves it is four legal moves. In the phase, a knight or bishop counts one unit, a rook two and a queen four. Each strip shows the published limit in the middle and a step on each side, with the share of positions each names and its ratio to the published count: ×1.4 is 1.4 times as many positions. A limit is shown when a step changes its type's count by a factor of 1.5 or more, either way, or when the moved rule no longer fits the type's sentence, marked †. A phase or men limit is an edge between two types and is shown once, under Context. steps.tsv gives the count of every step, and limits.tsv every struck or unmoved limit with its reason.`,
+      text`These positions come from Stone's own self-play games, and they are the whole training set of its first network, the one in Stone 2.0.0. Every one of them was counted, so the shares are exact for this set, not estimates. The boards in this paper were drawn from the same set. Our paper on ${labelDepthPaper} used ${grouped(labelDepthPositions)} of them. ${endgameShare} of the positions are endgames, at phase 8 or less. About 10% of the games were extra ones, started from an attack on a thinly shielded king or from kings on opposite wings, which raises the shares of thin-shield and kings-opposite-wings (${see("stone-uses")}). The shares say how a limit moves the count in this data, not how common a type is in play.`,
+    ),
+    paragraph(
+      text`A step is a natural unit for the limit, such as one pawn, one rank or one unit of phase; for few-moves it is four legal moves. In the phase, a knight or bishop counts one unit, a rook two and a queen four. Each strip shows the published limit in the middle and a step on each side, with the share of positions each names and its ratio to the published count: ×1.4 is 1.4 times as many positions. A limit is shown when a step changes its type's count by a factor of 1.5 or more, either way, or when the moved rule no longer fits the type's sentence, marked †. A struck step was left out before the count, because the moved rule would name something else or the limit can't move by one step on its own. A limit that is not moved defines its type or has no natural step. A phase or men limit is an edge between two types and is shown once, under Context. steps.tsv gives the count of every step, and limits.tsv every struck or unmoved limit with its reason.`,
     ),
     paragraph(
       text`These rules for what is shown were fixed on 30 December 2026, before the count. Each type's share of this set was already known, and the 0.5% floor for pairs was set knowing the types' shares. Overlaps between draft types had been checked on samples of training positions while the types were being defined. As far as our records show, no pair had been counted on the full set, and none of the steps in this section had been counted at all. Two wider draft rules, for locked-center and king-in-center, had been measured on 100,000 positions on the way to the published ones.`,

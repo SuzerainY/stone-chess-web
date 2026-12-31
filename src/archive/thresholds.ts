@@ -44,6 +44,7 @@ export type ThresholdWords = {
   readonly closing: Readonly<Record<string, ClosingText>>;
   readonly sizeOnly: readonly string[];
   readonly notes: Readonly<Record<string, string>>;
+  readonly unsaid: readonly string[];
 };
 
 export type ThresholdSources = { readonly steps: EvidenceRef; readonly limits: EvidenceRef };
@@ -105,6 +106,12 @@ function fixedSide(limit: FixedLimit): Side | undefined {
 
 type Labels = ThresholdWords["labels"];
 
+function pageReason(step: StepCount, words: ThresholdWords): string | undefined {
+  const key = stepKey(step);
+  const hidden = words.unsaid.includes(key) || words.sizeOnly.includes(step.reason);
+  return words.notes[key] ?? (hidden ? undefined : step.reason);
+}
+
 function stepCell(steps: readonly StepCount[], side: Side, words: ThresholdWords): StepCell | undefined {
   const step = steps.find((candidate) => sideOf(candidate.looser) === side);
   return step === undefined
@@ -113,7 +120,7 @@ function stepCell(steps: readonly StepCount[], side: Side, words: ThresholdWords
         kind: "counted",
         step,
         label: words.labels[stepKey(step)] ?? stepKey(step),
-        reason: words.notes[stepKey(step)] ?? (words.sizeOnly.includes(step.reason) ? undefined : step.reason),
+        reason: pageReason(step, words),
       };
 }
 
@@ -242,9 +249,13 @@ export function labelProblems(blocks: readonly ThresholdsBlock[], labels: Labels
   return keyProblems(printedKeys(blocks), labels, "cell");
 }
 
-export function noteProblems(blocks: readonly ThresholdsBlock[], notes: Labels): readonly string[] {
+export function noteProblems(blocks: readonly ThresholdsBlock[], words: ThresholdWords): readonly string[] {
   const keys = new Set(printedKeys(blocks));
-  return Object.keys(notes).filter((key) => !keys.has(key)).map((key) => `the note for cell ${key} is not printed`);
+  const noted = [...Object.keys(words.notes), ...words.unsaid];
+  return [
+    ...noted.filter((key) => !keys.has(key)).map((key) => `the note for cell ${key} is not printed`),
+    ...words.unsaid.filter((key) => words.notes[key] !== undefined).map((key) => `cell ${key} has a note and is unsaid`),
+  ];
 }
 
 export function headingProblems(blocks: readonly ThresholdsBlock[], headings: Labels): readonly string[] {
