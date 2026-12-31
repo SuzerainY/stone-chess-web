@@ -726,7 +726,7 @@ const types: Section = {
     },
     {
       kind: "paragraph",
-      text: text`${strong("What we intend to do.")} We intend to use the next-ply swing, not position types, to choose which positions get a deeper search. It needs only the scores that self-play already stores, so it costs no extra search once the games are played. The types keep their use in describing our data and in showing where a net is strong or weak. Matches must still show that this makes a stronger net. These labels come from the old evaluation, so whether the swing works as well on a network's labels is also open. So is whether types add anything once the swing is known.`,
+      text: text`${strong("What we intend to do.")} We intend to use the next-ply swing, not position types, to choose which positions get a deeper search. It needs only the scores that self-play already stores, so it costs no extra search once the games are played. The types keep their use in describing our data and in showing where a net is strong or weak. Matches must still show that this makes a stronger net, and the first of them is planned (${see("next")}). These labels come from the old evaluation, so whether the swing works as well on a network's labels is also open. So is whether types add anything once the swing is known.`,
     },
     { kind: "paragraph", text: text`${strong("What it does not show:")}` },
     {
@@ -751,6 +751,18 @@ const next: Section = {
     {
       kind: "paragraph",
       text: text`${strong("Depth by position, and with net labels (C5 to C7).")} Nothing here shows that choosing depth by position makes a stronger net. Only matches between nets can settle that. Those tests are planned, and their rules were made public in the engine repository before any of them ran ${cite("stone-experiments")}. Each result will be published whichever way it goes. Braun's results are a warning: a learned per-position search allocator made AlphaZero-style chess training worse than a fixed budget ${cite("braun")}. The label measurement will also be repeated with labels made by net 1.`,
+    },
+    {
+      kind: "paragraph",
+      text: text`${strong("The first match test: the swing against chance.")} Two nets will train on the same positions, with 20,000-node labels on 25% of them and 5,000-node labels on the rest. They differ only in which positions get the deeper labels. For one net, nine tenths of those are the positions with the largest next-ply swing, measured from the 5,000-node scores, and one tenth is drawn at random from the rest. The random tenth gives some deeper labels to positions whose score is steadily wrong, such as fortresses, which show no swing to give them away. It also measures what the swing leaves behind. For the other net, all of them are drawn at random. The two nets then play 1,000 game pairs at 50,000 fixed nodes a move, and the whole comparison is repeated for 48 training seeds. The swing passes if its mean result over the 48 seeds is above zero by a one-sided 95% t-test, read once at the end. If the true gap is 5 nElo, it passes about 84% of the time. The test has not run.`,
+    },
+    {
+      kind: "paragraph",
+      text: text`${strong("What the test can and cannot show.")} A pass would show that choosing by the swing beats choosing at random in games at fixed nodes, for these two depths and the old evaluation's labels. If it does not pass, any gain in strength is smaller than this test can reliably see, and the interval will say how large it could still be. Every seed starts from the same weights, so the interval covers the order of the data and the games, not the starting weights. Games in this test rarely reach the endings where a steadily wrong score hides, so a separate check of drawn endings, on the nets of 12 seeds, is reported beside the result and decides nothing. A pass would not show that mixed depths beat one node limit for every position (C6). A later test, with labels made by net 1, asks that: 160,000 nodes for the swing's quarter against 20,000 for every position. That match is not at equal search cost. A match at equal cost follows only if deeper labels win.`,
+    },
+    {
+      kind: "paragraph",
+      text: text`${strong("A change of plan.")} The main test was first planned for a chosen set of position types against random positions, on 96 seeds. The swing against random positions was planned beside it, on 12 seeds, with the swing's positions chosen within groups of similar positions. We changed this on 31 December 2026, after seeing the results by type (${see("types")}) and before any net of the test was trained. The swing against random positions is now the main test, on 48 seeds, and the swing chooses from all positions. The tests by type are dropped. The current plan records the change ${cite("stone-experiments")}.`,
     },
     {
       kind: "paragraph",
@@ -865,7 +877,7 @@ const reproducibility: Section = {
         text`the position types: version 2.0.0, frozen on 30 December 2026 at ${commit("f24557b9280c91a2ccb260be444190e058c25709", "f24557b")} (${pullRequest(327)}), before any gain or error was measured by type (${see("deeper-labels")} gives what had been seen by number of men, move count and size of score). Its fingerprint is ${code("85c48c56ed92edd6cfb2260b7b6ad79ebe623b531893c82af1e113ceadb974c4")}. It replaces version 1.0.0, frozen on 29 December 2026 at ${commit("c7f6fc22c7610a50bbe63bad12a34a37bf82070f", "c7f6fc2")} (${pullRequest(320)}), which no result used. We changed the list after the paper's first draft appeared online, and before any result by type was seen. One rule changed, at the owner's request: kings-uncastled now works for Chess960, and also counts kings that have moved along their back rank without castling. Every other type picks the same positions as before;`,
         text`the trial's outputs, by SHA-256, are in its ${code("results.sha256")}: the report ${code("513e12dc792fd63b148deb27952ae18166168be1617b5ca6b5437d9320c9276f")} and the signals ${code("081d221d25b873ecbc7cf7ac4866b6980dd024d307c75dba7ea11756ff5b62ec")} among them;`,
         text`the gain by type (${see("types")}): run once on 30 December 2026, from 16:54:06 to 17:04:04, by the engine's training tool at ${commit("6980d67c359d5f96f6ae615bb28e0cf9407cc200", "6980d67")}. The program's SHA-256 (${code("training.exe")}) is ${code("6dc5ddd7b7a50a88ad99b2f87640006b65757a9235217ce1c3b773c54d662880")}. Its outputs, by SHA-256, are in its ${code("results.sha256")}: the report ${code("5c2888ed1b2c41f81128f97730e3f3896bbb7e15443d1b8d3a22ae2904555138")} and the chosen set ${code("e0f3ac840bca2b7a29715b2ecc722013d5e4f7cc32d72760b930e48c4bdbc6f1")};`,
-        text`the gain shares (${see("types")}): run once on 31 December 2026, from 08:33:34 to 08:41:38, by the engine's training tool at ${commit("8f2f25d853a065aa9ba25af52bdd70c7f974319a", "8f2f25d")}, and registered at 08:33:29. ${evidenceFile("Its report", "gain-share", "report.txt")}'s SHA-256 is ${code("87dad649150d0093e67b690f93f53710a1ad9a0b707cd283d79fdb3f8b775ae0")};`,
+        text`the gain shares (${see("types")}): run once on 31 December 2026, from 08:33:34 to 08:41:38, by the engine's training tool at ${code("8f2f25d")}, merged as ${commit("9b71a6e4eb42c8311319f065318bb30848738cc9", "9b71a6e")} (${pullRequest(334)}), and registered at 08:33:29. ${evidenceFile("Its report", "gain-share", "report.txt")}'s SHA-256 is ${code("87dad649150d0093e67b690f93f53710a1ad9a0b707cd283d79fdb3f8b775ae0")};`,
         text`the forecasts for the gain by type: ${forecastFiles.first}, ${forecastFiles.second} and ${forecastFiles.paper}, with ${forecastFiles.record}, which gives each forecast's hash as recorded on 28 December 2026;`,
         text`the register of looks by type: a snapshot of ${registerOfLooks}, taken on 31 December 2026, published as it stood. The register is still growing;`,
         text`the example draw: ${see("example-rule")}, whose record copy was hashed at 10:36:24 (SHA-256 ${code("8888744817e848cdd5f20626e7f060f3bc474d5c037c00bdc8e16325caf5071c")}).`,
@@ -1198,9 +1210,9 @@ export const labelDepthByPosition: Paper = {
     {
       id: "stone-experiments",
       authors: "Stone Chess",
-      title: "Experiments that decide how Stone's nets are made (docs/experiments/net-data.md in the engine repository, commit ff9e2b6)",
-      href: "https://github.com/SuzerainY/stone-chess-go/blob/ff9e2b6d9c0802dd456e9a144228df31cf9a57a5/docs/experiments/net-data.md",
-      accessed: "2026-12-28",
+      title: "Experiments that decide how Stone's nets are made (docs/experiments/net-data.md in the engine repository, commit 995be8b)",
+      href: "https://github.com/SuzerainY/stone-chess-go/blob/995be8beaffbc5cdf67bf3276f897fbd13465083/docs/experiments/net-data.md",
+      accessed: "2026-12-31",
     },
     {
       id: "stone-experiments-run",
@@ -1224,6 +1236,11 @@ export const labelDepthByPosition: Paper = {
       date: "2026-12-31",
       summary:
         "Results by position type, with version 2.0.0 of the list: which types gain more or less than similar positions, and how they compare with the next-ply swing. The six constructed example boards are replaced by one board from Stone's games.",
+    },
+    {
+      date: "2026-12-31",
+      summary:
+        "Next Steps describes the first match test of the swing, which has not run, and says how its plan changed. The gain-share program links to its merged commit. No result changed.",
     },
   ],
 };
