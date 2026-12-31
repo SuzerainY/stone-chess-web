@@ -41,21 +41,22 @@ function fit(points: readonly LadderPoint[], targetElo: number): number {
   return ladderCrossed(points, targetElo) ? exitCodes.pass : exitCodes.fail;
 }
 
-function confirm(bracket: readonly LadderPoint[], point: LadderPoint, targetElo: number): number {
+function confirm(bracket: readonly LadderPoint[], point: LadderPoint): number {
+  const target = pairingSpecs[point.pairing];
   const fitted = fitLadder(bracket);
   if (fitted.kind === "none") {
     throw new Error(`the bracket gives no fit: ${fitted.reason}`);
   }
   bracket.forEach((other) => console.log(ladderPointText(other)));
   console.log(`confirmation: ${ladderPointText(point)}`);
-  const verdict = ladderVerdict(fitted.line, point, targetElo);
+  const verdict = ladderVerdict(fitted.line, point, target);
   verdict.reasons.forEach((reason) => console.log(reason));
   if (verdict.pass) {
     console.log(`PASS: shallow share ${point.shallow}`);
     return exitCodes.pass;
   }
   console.log("MISS: the refit with the confirmation's point gives the next share to confirm on unused openings");
-  ladderFitLines([...bracket, point], targetElo).forEach((line) => console.log(line));
+  ladderFitLines([...bracket, point], target.targetElo).forEach((line) => console.log(line));
   return exitCodes.fail;
 }
 
@@ -76,10 +77,10 @@ async function main(): Promise<number> {
   }
   const [first] = bracket;
   if (first === undefined || pairingSpecs[first.pairing].reportOnly) {
-    throw new Error("fit:ladder fits the casual and beginner pairings; beginnerAnchor is reported, never fitted");
+    throw new Error("fit:ladder fits the club, casual and beginner pairings; beginnerAnchor is reported, never fitted");
   }
   const [point] = confirmation;
-  return point === undefined ? fit(bracket, targetOf(first)) : confirm(bracket, point, targetOf(first));
+  return point === undefined ? fit(bracket, targetOf(first)) : confirm(bracket, point);
 }
 
 main().then(

@@ -106,8 +106,6 @@ const ownMateInOne = "6k1/5ppp/8/8/3n4/8/8/R2RK3 w - - 0 1";
 const mateForABishop = "6kB/5ppp/8/8/8/8/5PPP/R5K1 b - - 0 1";
 const onlyTheBishopMates = "6kB/8/6K1/8/8/8/8/R7 b - - 0 1";
 const blunderCp = 200;
-const queenAndRookUp = "8/8/4k3/8/8/8/8/Q2RK3 w - - 0 1";
-const onlyMoveInConversion = "Q7/8/8/8/8/2k2p2/6pR/6BK w - - 0 1";
 
 describe("never-rules", () => {
   test.each(Object.entries(horizonStrengths))("%s never misses its own mate in 1", async (_, strength) => {
@@ -210,40 +208,6 @@ describe("pickByHorizon", () => {
     const onlyMove = gameAt("7k/8/8/8/8/8/6q1/7K w - - 0 1");
     const choice = await pickByHorizon(onlyMove, horizonStrengths.casual, stone.search, () => 0);
     expect(choice).toEqual({ kind: "move", move: { from: 7, to: 14 } });
-    expect(stone.requests).toEqual([]);
-  });
-
-  test.each(Object.entries(horizonStrengths))(
-    "%s converts a won ending with one search of the whole game, playing Stone's move",
-    async (_, strength) => {
-      const stone = fakeStone();
-      const game = gameFrom(queenAndRookUp, ["e1e2", "e6e7"]);
-      const choice = await pickByHorizon(game, strength, stone.search, () => 0);
-      expect(stone.requests).toEqual([
-        { position: `position fen ${queenAndRookUp} moves e1e2 e6e7`, go: "go nodes 50000", rootTurn: "white" },
-      ]);
-      expect(choice).toEqual({ kind: "move", move: legalMoves(game.line.current)[0] });
-    },
-  );
-
-  test("searches no conversion from the start position", async () => {
-    const stone = fakeStone();
-    await pickByHorizon(gameAfter([]), horizonStrengths.beginner, stone.search, () => 0);
-    expect(stone.requests.map((request) => request.go)).not.toContain("go nodes 50000");
-  });
-
-  test.each([
-    [{ kind: "cancelled" }, "cancelled"],
-    [{ kind: "failed" }, "failed"],
-  ] as const)("passes a conversion search's %o through as %s", async (answer: SearchOutcome, kind) => {
-    const search: StoneSearch = () => Promise.resolve(answer);
-    expect(await pickByHorizon(gameAt(queenAndRookUp), horizonStrengths.casual, search, () => 0)).toEqual({ kind });
-  });
-
-  test("plays an only move in a won ending without a search", async () => {
-    const stone = fakeStone();
-    const choice = await pickByHorizon(gameAt(onlyMoveInConversion), horizonStrengths.beginner, stone.search, () => 0);
-    expect(choice).toEqual({ kind: "move", move: { from: 15, to: 14 } });
     expect(stone.requests).toEqual([]);
   });
 

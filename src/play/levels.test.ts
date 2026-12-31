@@ -2,6 +2,7 @@ import { describe, expect, expectTypeOf, test } from "vitest";
 
 import type { PlaySettings } from "./game";
 import {
+  belowFullLevels,
   byLevel,
   defaultLevel,
   horizonStrengths,
@@ -33,14 +34,31 @@ describe("levels", () => {
     expect(levelOrder).toEqual(allLevels);
   });
 
+  test("list every level below Full strength, weakest first", () => {
+    expect(belowFullLevels).toEqual(allLevels.filter((level) => levelStrengths[level].kind !== "full"));
+  });
+
   test("start a game only at an offered level", () => {
     expectTypeOf<PlaySettings["level"]>().toEqualTypeOf<OfferedLevelId>();
     expectTypeOf<OfferedLevelId>().toEqualTypeOf<(typeof levelOrder)[number]>();
   });
 
-  test("play Beginner and Casual through the horizon picker", () => {
+  test("play Beginner, Casual and Club through the horizon picker", () => {
     expect(levelStrengths.beginner).toBe(horizonStrengths.beginner);
     expect(levelStrengths.casual).toBe(horizonStrengths.casual);
+    expect(levelStrengths.club).toBe(horizonStrengths.club);
+  });
+
+  test("give Club its confirmed glance share, picking among the top 4 at temperature 60", () => {
+    expect(horizonStrengths.club).toEqual({
+      kind: "horizon",
+      shares: [
+        { horizon: 0, share: 0.06 },
+        { horizon: 1, share: 0.94 },
+      ],
+      topMoves: 4,
+      temperatureCp: 60,
+    });
   });
 
   test("give each stronger node-limited level a higher limit, ending at full strength with none", () => {

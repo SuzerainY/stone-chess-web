@@ -54,8 +54,9 @@ export function completedDepth(info: readonly string[]): DepthResult | undefined
   return last[2] === "mate" ? { kind: "mate" } : { kind: "depth", depth: Number(last[1]) };
 }
 
-export function measuredLimits(clubNodes: number): readonly number[] {
-  return [...new Set([...depthNodeLimits, clubNodes])].sort((a, b) => a - b);
+export function measuredLimits(clubNodes: number | undefined): readonly number[] {
+  const club = clubNodes === undefined ? [] : [clubNodes];
+  return [...new Set([...depthNodeLimits, ...club])].sort((a, b) => a - b);
 }
 
 export function baselineRows(rows: readonly DepthRow[]): readonly DepthRow[] {
@@ -180,7 +181,15 @@ export function depthsByPhase(
   return phases.flatMap((phase) => limits.map((nodes) => phaseDepths(phase, nodes, reference, candidateRows)));
 }
 
-export function depthVerdict(candidate: readonly DepthRow[], clubNodes: number): DepthVerdict {
+export const horizonClubVerdict: DepthVerdict = {
+  pass: true,
+  reason: "Club plays by the horizon picker, so its floor does not apply",
+};
+
+export function depthVerdict(candidate: readonly DepthRow[], clubNodes: number | undefined): DepthVerdict {
+  if (clubNodes === undefined) {
+    return horizonClubVerdict;
+  }
   const middlegames = candidate.filter((row) => row.phase === "middlegame" && row.nodes === clubNodes);
   const deep = middlegames.filter((row) => (depthOf(row) ?? 0) >= clubFloorDepth).length;
   const measured = `${deep} of ${middlegames.length} middlegame positions complete depth ${clubFloorDepth} at Club's ${clubNodes} nodes`;

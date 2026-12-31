@@ -5,6 +5,7 @@ import { opposite } from "chessops/util";
 import type { Line } from "@/game/rules";
 
 import { materialCp, pieceCp, sideMaterialCp } from "./horizon";
+import { convertsWonGames, type Strength } from "./levels";
 
 export const conversionGo = "go nodes 50000";
 
@@ -41,4 +42,8 @@ export function inConversion(line: Line, mover: Color): boolean {
         entersConversion(position, mover) || (converting && materialCp(position, mover) >= conversionLeads.stayCp),
       false,
     );
+}
+
+export function convertsNow(strength: Strength, line: Line): boolean {
+  return convertsWonGames[strength.kind] && inConversion(line, line.current.turn);
 }

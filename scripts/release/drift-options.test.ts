@@ -72,8 +72,8 @@ describe("driftMode for the horizon levels", () => {
   });
 
   test.each<[string, DriftOptions, string]>([
-    ["no pairing", { shallow: "0.15" }, "--pairing takes casual, beginner, beginnerAnchor"],
-    ["an unknown pairing", { pairing: "club", shallow: "0.15" }, "--pairing takes casual"],
+    ["no pairing", { shallow: "0.15" }, "--pairing takes club, casual, beginner, beginnerAnchor"],
+    ["an unknown pairing", { pairing: "strongClub", shallow: "0.15" }, "--pairing takes club"],
     ["no shares", { pairing: "casual" }, "--shallow takes distinct shares from 0 to 1"],
     ["a share beyond the whole", { pairing: "beginner", shallow: "1.05" }, "from 0 to 1"],
     ["a share with three decimals", { pairing: "casual", shallow: "0.125" }, "--shallow takes"],

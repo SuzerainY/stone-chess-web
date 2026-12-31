@@ -150,6 +150,10 @@ describe("measuredLimits and baselineRows", () => {
     expect(measuredLimits(club)).toEqual(limits);
   });
 
+  test("measures only at 400 and 10,000 nodes when Club plays by the horizon picker", () => {
+    expect(measuredLimits(undefined)).toEqual([400, 10_000]);
+  });
+
   test("keeps only the 400 and 10,000 node rows for the baseline", () => {
     const rows = [row("opening", 400, "a", 2), row("opening", 700, "a", 2), row("opening", 10_000, "a", 5)];
     expect(baselineRows(rows).map((entry) => entry.nodes)).toEqual([400, 10_000]);
@@ -157,6 +161,13 @@ describe("measuredLimits and baselineRows", () => {
 });
 
 describe("depthVerdict, Club's floor", () => {
+  test("passes without a floor when Club plays by the horizon picker", () => {
+    expect(depthVerdict([], undefined)).toEqual({
+      pass: true,
+      reason: "Club plays by the horizon picker, so its floor does not apply",
+    });
+  });
+
   function middlegames(deep: number, nodes = 400): readonly DepthRow[] {
     const depths = Array.from({ length: 30 }, (_, index) => (index < deep ? 2 : 1));
     return [
