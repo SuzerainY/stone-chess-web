@@ -28,6 +28,12 @@ describe("ArchiveIndex", () => {
     expect(html).toContain(`${copy.share}</button>`);
   });
 
+  test("names a paper's edition under its title, and nothing for a paper without one", () => {
+    const edition = { ...fixturePaper, edition: { series: "position-types", version: "2.0.0" } } as const;
+    expect(render(edition)).toContain(">Position types 2.0.0</p>");
+    expect(html).not.toContain("Position types");
+  });
+
   test("opens a draft's abstract with the draft notice", () => {
     expect(render(fixtureDraft)).toContain('role="note"');
     expect(html).not.toContain('role="note"');

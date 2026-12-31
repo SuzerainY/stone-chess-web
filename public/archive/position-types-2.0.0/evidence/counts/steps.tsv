@@ -1,0 +1,80 @@
+step	type	clause	now	to	looser	same type	published	stepped	total	published share	stepped share	reason
+0	phase-endgame	Phase 1-8.	8 | 9	edge at 7 | 8	false	true	50296240	44396944	108631760	0.462998	0.408692	One fewer knight or bishop.
+1	phase-late-middlegame	Phase 9-16.	8 | 9	edge at 7 | 8	true	true	25429134	31328430	108631760	0.234086	0.288391	One fewer knight or bishop.
+2	phase-endgame	Phase 1-8.	8 | 9	edge at 9 | 10	true	true	50296240	53890882	108631760	0.462998	0.496088	One more knight or bishop.
+3	phase-late-middlegame	Phase 9-16.	8 | 9	edge at 9 | 10	false	true	25429134	21834492	108631760	0.234086	0.200995	One more knight or bishop.
+4	phase-late-middlegame	Phase 9-16.	16 | 17	edge at 15 | 16	false	true	25429134	22656590	108631760	0.234086	0.208563	One fewer knight or bishop.
+5	phase-middlegame	Phase 17-24.	16 | 17	edge at 15 | 16	true	true	31360559	34133103	108631760	0.288687	0.314209	One fewer knight or bishop.
+6	phase-late-middlegame	Phase 9-16.	16 | 17	edge at 17 | 18	true	true	25429134	27340227	108631760	0.234086	0.251678	One more knight or bishop.
+7	phase-middlegame	Phase 17-24.	16 | 17	edge at 17 | 18	false	true	31360559	29449466	108631760	0.288687	0.271094	One more knight or bishop.
+8	men-2-5	At most 5 men, kings included.	5 | 6	edge at 4 | 5	false	true	4061698	1302554	108631760	0.037390	0.011991	Still inside the 5-man tablebases, but it leaves out every 5-man ending.
+9	men-6-7	6 or 7 men	5 | 6	edge at 4 | 5	true	true	9452525	12211669	108631760	0.087014	0.112413	One fewer piece or pawn.
+10	men-2-5	At most 5 men, kings included.	5 | 6	edge at 6 | 7	true	true	4061698	8440090	108631760	0.037390	0.077694	Takes in 6-man endings, which need larger tablebases.
+11	men-6-7	6 or 7 men	5 | 6	edge at 6 | 7	false	true	9452525	5074133	108631760	0.087014	0.046709	One more piece or pawn.
+12	men-6-7	6 or 7 men	7 | 8	edge at 6 | 7	false	true	9452525	4378392	108631760	0.087014	0.040305	One fewer piece or pawn.
+13	men-8-plus	8 or more men	7 | 8	edge at 6 | 7	true	true	95117537	100191670	108631760	0.875596	0.922306	One fewer piece or pawn.
+14	men-6-7	6 or 7 men	7 | 8	edge at 8 | 9	true	true	9452525	14673698	108631760	0.087014	0.135077	One more piece or pawn.
+15	men-8-plus	8 or more men	7 | 8	edge at 8 | 9	false	true	95117537	89896364	108631760	0.875596	0.827533	One more piece or pawn.
+16	material-level	The material difference is under 2.	at most 1	exactly equal (at most 0)	false	false	55536432	24888857	108631760	0.511236	0.229112	Exactly equal material is narrower than level, which allows a difference of a pawn's worth.
+17	edge-few-pawns	The difference is 2 or more	2	3	false	true	5950589	4557744	108631760	0.054778	0.041956	A pawn's worth more.
+18	edge-few-pawns	the stronger side has at most one pawn	1	2	true	true	5950589	12430567	108631760	0.054778	0.114428	One pawn.
+19	edge-few-pawns	the stronger side has at most one pawn	1	0	false	true	5950589	1898471	108631760	0.054778	0.017476	The "no pawns to win with" case only.
+20	extra-piece-ending	Phase 8 or less	8	9	true	true	16398263	17752121	108631760	0.150953	0.163416	One more knight or bishop.
+21	extra-piece-ending	Phase 8 or less	8	7	false	true	16398263	15645445	108631760	0.150953	0.144023	One fewer knight or bishop.
+22	extra-piece-ending	outweigh the other's by 3 or more	3	4	false	true	16398263	6485772	108631760	0.150953	0.059704	A pawn's worth more.
+23	imb-queen-v-two-rooks	pawns -1..+1, low end	-1	-2	true	true	166578	184206	108631760	0.001533	0.001696	One pawn.
+24	imb-queen-v-two-rooks	pawns -1..+1, low end	-1	0	false	true	166578	127582	108631760	0.001533	0.001174	One pawn.
+25	imb-queen-v-two-rooks	pawns -1..+1, high end	+1	+2	true	true	166578	218391	108631760	0.001533	0.002010	One pawn.
+26	imb-queen-v-two-rooks	pawns -1..+1, high end	+1	0	false	true	166578	101245	108631760	0.001533	0.000932	One pawn.
+27	imb-rook-v-bishop-and-knight	pawns -1..+1, low end	-1	-2	true	true	1061542	1226786	108631760	0.009772	0.011293	One pawn.
+28	imb-rook-v-bishop-and-knight	pawns -1..+1, low end	-1	0	false	true	1061542	761524	108631760	0.009772	0.007010	One pawn.
+29	imb-rook-v-bishop-and-knight	pawns -1..+1, high end	+1	+2	true	true	1061542	1300481	108631760	0.009772	0.011971	One pawn.
+30	imb-rook-v-bishop-and-knight	pawns -1..+1, high end	+1	0	false	true	1061542	690948	108631760	0.009772	0.006360	One pawn.
+31	imb-exchange	pawns -2..0, low end	-2	-3	true	true	7051364	7428175	108631760	0.064911	0.068379	The side with the minor piece is then a pawn's worth ahead.
+32	imb-exchange	pawns -2..0, low end	-2	-1	false	true	7051364	5916470	108631760	0.064911	0.054464	One pawn.
+33	imb-exchange	pawns -2..0, high end	0	-1	false	true	7051364	3596004	108631760	0.064911	0.033103	One pawn.
+34	imb-queen-v-three-minors	pawns -1..+1, low end	-1	-2	true	true	11310	12580	108631760	0.000104	0.000116	One pawn.
+35	imb-queen-v-three-minors	pawns -1..+1, low end	-1	0	false	true	11310	8669	108631760	0.000104	0.000080	One pawn.
+36	imb-queen-v-three-minors	pawns -1..+1, high end	+1	+2	true	true	11310	15003	108631760	0.000104	0.000138	One pawn.
+37	imb-queen-v-three-minors	pawns -1..+1, high end	+1	0	false	true	11310	7009	108631760	0.000104	0.000065	One pawn.
+38	imb-piece-for-pawns	pawns -2 or -3, low end	-3	-4	true	true	2834296	3001694	108631760	0.026091	0.027632	One pawn.
+39	imb-piece-for-pawns	pawns -2 or -3, low end	-3	-2 (-2 only)	false	true	2834296	2126768	108631760	0.026091	0.019578	One pawn.
+40	imb-piece-for-pawns	pawns -2 or -3, high end	-2	-3 (-3 only)	false	true	2834296	707528	108631760	0.026091	0.006513	One pawn.
+41	locked-center	Rams stand on at least two of the files c-f	2	3	false	true	3520812	357339	108631760	0.032411	0.003289	One file.
+42	locked-center	at least one of them on d or e	1	2	false	true	3520812	2147767	108631760	0.032411	0.019771	Both center files rammed.
+43	locked-center	at most one file has no pawns	1	2	true	true	3520812	4044378	108631760	0.032411	0.037230	One file.
+44	locked-center	at most one file has no pawns	1	0	false	true	3520812	2349193	108631760	0.032411	0.021625	One file.
+45	open-center	phase 9 or more	9	8	true	true	5193117	7057414	108631760	0.047805	0.064966	One fewer knight or bishop.
+46	open-center	phase 9 or more	9	10	false	true	5193117	4218068	108631760	0.047805	0.038829	One more knight or bishop.
+47	isolated-queen-pawn	phase 9 or more	9	8	true	true	7826536	8875748	108631760	0.072046	0.081705	One fewer knight or bishop.
+48	isolated-queen-pawn	phase 9 or more	9	10	false	true	7826536	7156123	108631760	0.072046	0.065875	One more knight or bishop.
+49	backward-pawn	an enemy pawn attacks its stop square	1	2	false	true	13573057	1673614	108631760	0.124946	0.015406	One pawn.
+50	backward-pawn	no enemy pawn stands on its file	0	1	true	true	13573057	28115138	108631760	0.124946	0.258811	Still backward by the textbook. The clause asks for no enemy pawn on the file, so that the pawn can be attacked along it.
+51	doubled-isolated	two or more pawns on one file	2	3	false	true	16641702	239940	108631760	0.153194	0.002209	Tripled, the worse case of the same weakness.
+52	space-edge	Phase 9 or more	9	8	true	true	1493842	1705629	108631760	0.013751	0.015701	One fewer knight or bishop.
+53	space-edge	Phase 9 or more	9	10	false	true	1493842	1366156	108631760	0.013751	0.012576	One more knight or bishop.
+54	space-edge	at least two pawns on files c-f	2	3	false	true	1493842	34948	108631760	0.013751	0.000322	One pawn.
+55	symmetric-pawn-files	each side has at least 4 pawns	4	3	true	true	4903276	5144987	108631760	0.045137	0.047362	Nearer the drawn endings.
+56	symmetric-pawn-files	each side has at least 4 pawns	4	5	false	true	4903276	4693926	108631760	0.045137	0.043210	One pawn.
+57	opposite-majorities	exactly one pawn more, both wings together	1	1 or 2	true	true	13466580	24770144	108631760	0.123965	0.228019	One pawn. Below 1 there is no majority. Both wings move together because the rule states one number.
+58	advanced-passer	on its relative 6th or 7th rank	6th	5th	true	true	5303223	10966557	108631760	0.048818	0.100952	One rank.
+59	advanced-passer	phase 9 or more	9	8	true	true	5303223	6608352	108631760	0.048818	0.060833	One fewer knight or bishop.
+60	advanced-passer	phase 9 or more	9	10	false	true	5303223	4570606	108631760	0.048818	0.042074	One more knight or bishop.
+61	kings-uncastled	Phase 17 or more	17	16	true	true	8712280	9168139	108631760	0.080200	0.084396	One fewer knight or bishop.
+62	kings-uncastled	Phase 17 or more	17	18	false	true	8712280	8585163	108631760	0.080200	0.079030	One more knight or bishop.
+63	thin-shield	at most one own pawn stands on its relative 2nd or 3rd rank	1	2	true	false	3403547	5303644	108631760	0.031331	0.048822	Takes in kings that have lost one shield pawn, or pushed it past the 3rd rank. That is common, and often safe.
+64	thin-shield	at most one own pawn stands on its relative 2nd or 3rd rank	1	0	false	true	3403547	1090390	108631760	0.031331	0.010037	One pawn.
+65	thin-shield	at least two of the other side's knights, bishops, rooks and queens each attack a square next to the king	2	3	false	true	3403547	418213	108631760	0.031331	0.003850	A rarer, stronger attack.
+66	king-in-center	worth more than 31, at 3, 3, 5 and 9	more than 31	more than 28	true	true	5317044	5646829	108631760	0.048946	0.051981	One fewer knight or bishop.
+67	king-in-center	worth more than 31, at 3, 3, 5 and 9	more than 31	more than 34	false	true	5317044	4813918	108631760	0.048946	0.044314	One more knight or bishop.
+68	king-in-center	The other side has a queen	1	0	true	false	5317044	7341041	108631760	0.048946	0.067577	Without an enemy queen, a central king is often safe or even well placed.
+69	outpost	its relative rank 4-6, low edge	4th	5th	false	true	6945819	4682534	108631760	0.063939	0.043105	One rank.
+70	outpost	its relative rank 4-6, high edge	6th	7th	true	true	6945819	7094593	108631760	0.063939	0.065309	One rank.
+71	outpost	its relative rank 4-6, high edge	6th	5th	false	true	6945819	5753761	108631760	0.063939	0.052966	One rank.
+72	outpost	defended by an own pawn	1	2	false	true	6945819	717683	108631760	0.063939	0.006607	One pawn.
+73	rook-and-minor-ending	Phase 8 or less	8	9	true	true	10488124	12151524	108631760	0.096547	0.111860	One more knight or bishop.
+74	rook-and-minor-ending	Phase 8 or less	8	7	false	true	10488124	8074133	108631760	0.096547	0.074326	One fewer knight or bishop.
+75	few-moves	12 legal moves or fewer	12	16	true	true	8482847	17692085	108631760	0.078088	0.162863	Four moves.
+76	few-moves	12 legal moves or fewer	12	8	false	true	8482847	3842016	108631760	0.078088	0.035367	Four moves.
+77	safe-checks	at least 3 legal moves that give check and land on a square the opponent does not attack	3	2	true	true	3708457	10287104	108631760	0.034138	0.094697	One check. At 1 it would be another type.
+78	safe-checks	at least 3 legal moves that give check and land on a square the opponent does not attack	3	4	false	true	3708457	1580089	108631760	0.034138	0.014545	One check.

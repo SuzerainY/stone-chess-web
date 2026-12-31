@@ -9,3 +9,6 @@ public/archive/** -text
 src/archive/testdata/evidence/** -text
 # The archive PDFs are kept byte for byte, so the SHA-256 in their manifest holds in every checkout.
 archive-pdf/*.pdf -text
+# The position-types program's output and its synced list are kept byte for byte, so tests compare them as released.
+src/archive/testdata/position-types/** -text
+src/content/papers/position-types/** -text

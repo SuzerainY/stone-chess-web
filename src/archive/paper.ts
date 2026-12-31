@@ -4,6 +4,9 @@ import type { ArchiveHref, PaperHref, ExternalHref, InlineCode, Link } from "@/c
 import type { BoardData } from "./board";
 import type { MathNode } from "./math";
 import type { EvidenceLicence } from "./provenance";
+import type { ThresholdsBlock } from "./thresholds";
+import type { ContextTypesBlock, TypeBitsBlock, TypeEntryBlock } from "./type-entry";
+import type { PairsBlock } from "./type-pairs";
 
 export type IsoDate = `${number}-${number}-${number}`;
 
@@ -137,17 +140,24 @@ export type BoardsBlock = {
 
 export type Block =
   | { readonly kind: "paragraph"; readonly text: PaperText }
-  | { readonly kind: "list"; readonly items: readonly PaperText[] }
+  | { readonly kind: "list"; readonly items: readonly PaperText[]; readonly numbered?: true }
+  | { readonly kind: "code"; readonly lines: readonly [string, ...string[]] }
   | { readonly kind: "equation"; readonly math: MathNode }
   | FigureBlock
   | TableBlock
   | BoardsBlock
-  | PendingBlock;
+  | PendingBlock
+  | TypeEntryBlock
+  | ContextTypesBlock
+  | TypeBitsBlock
+  | ThresholdsBlock
+  | PairsBlock;
 
 export type Section = {
   readonly id: string;
   readonly title: string;
   readonly blocks: readonly Block[];
+  readonly subsections?: readonly Section[];
 };
 
 export type Reference = {
@@ -180,10 +190,16 @@ export type Credit = {
   readonly work: readonly [string, ...string[]];
 };
 
+export type ModelRun = {
+  readonly work: string;
+  readonly model: string;
+};
+
 export type CreditGroup = {
   readonly context: string;
   readonly agents: readonly [Agent, ...Agent[]];
   readonly credits: readonly [Credit, ...Credit[]];
+  readonly runs?: readonly [ModelRun, ...ModelRun[]];
 };
 
 export type Contributions = {
@@ -192,8 +208,15 @@ export type Contributions = {
   readonly groups: readonly [CreditGroup, ...CreditGroup[]];
 };
 
+export const editionSeries = ["position-types"] as const;
+
+export type EditionSeries = (typeof editionSeries)[number];
+
+export type Edition = { readonly series: EditionSeries; readonly version: string };
+
 type PaperContent = {
   readonly slug: string;
+  readonly edition?: Edition;
   readonly kind: PaperKind;
   readonly title: string;
   readonly authors: string | undefined;
@@ -266,7 +289,7 @@ export function provenancePath(paper: Paper, source: EvidenceRef): ArchiveHref {
 export const provenanceFile = "provenance.json";
 
 export function allSections(paper: Paper): readonly Section[] {
-  return [...paper.sections, ...paper.appendices];
+  return [...paper.sections, ...paper.appendices].flatMap((section) => [section, ...(section.subsections ?? [])]);
 }
 
 export function figures(paper: Paper): readonly (FigureBlock | TableBlock)[] {
@@ -279,4 +302,24 @@ export function pendingBlocks(paper: Paper): readonly PendingBlock[] {
   return allSections(paper).flatMap((section) =>
     section.blocks.filter((block): block is PendingBlock => block.kind === "pending"),
   );
+}
+
+export function editionSlug(edition: Edition): string {
+  return `${edition.series}-${edition.version}`;
+}
+
+function versionParts(version: string): readonly number[] {
+  return version.split(".").map(Number);
+}
+
+function newerVersion(a: string, b: string): number {
+  const [left, right] = [versionParts(a), versionParts(b)];
+  return left.reduce((order, part, at) => order || part - (right[at] ?? 0), 0);
+}
+
+export function latestEdition(papers: readonly Paper[], series: EditionSeries): Paper | undefined {
+  return papers
+    .filter((paper) => paper.edition?.series === series)
+    .toSorted((a, b) => newerVersion(b.edition?.version ?? "", a.edition?.version ?? ""))
+    .at(0);
 }

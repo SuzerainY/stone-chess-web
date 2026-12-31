@@ -13,6 +13,11 @@ const copy = archiveContent.labels;
 
 export type ArchiveEntry = { readonly paper: Paper; readonly pdf: SharePdf | undefined };
 
+function EditionLine({ paper }: { paper: Paper }) {
+  const line = archiveContent.editionLine(paper.edition);
+  return line === undefined ? null : <p className="mt-1 font-medium text-muted-foreground">{line}</p>;
+}
+
 type EntryProps = { readonly entry: ArchiveEntry; readonly siteUrl: string };
 
 function Entry({ entry: { paper, pdf }, siteUrl }: EntryProps) {
@@ -30,6 +35,7 @@ function Entry({ entry: { paper, pdf }, siteUrl }: EntryProps) {
             </h2>
             <Badge variant="secondary">{archiveContent.statusLabels[paper.status]}</Badge>
           </div>
+          <EditionLine paper={paper} />
           <p className="mt-1 mb-3 text-muted-foreground">{details.join(" · ")}</p>
           <ExpandableAbstract
             label={copy.abstract}
