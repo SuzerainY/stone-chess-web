@@ -2,7 +2,9 @@ import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, test } from "vitest";
 
+import { paperPath } from "@/archive/paper";
 import { SiteLink } from "@/components/site-link";
+import { papers } from "@/content/archive";
 import type { Href } from "@/content/site";
 
 const render = (href: Href, download?: string) => renderToStaticMarkup(createElement(SiteLink, { href, download }));
@@ -23,6 +25,11 @@ describe("SiteLink", () => {
       expect(render(href)).not.toContain("target=");
     },
   );
+
+  test.each(papers.map(paperPath))("keeps the paper at %s, and its sections, in the same tab", (path) => {
+    expect(render(path)).not.toContain("target=");
+    expect(render(`${path}#limits`)).not.toContain("target=");
+  });
 
   test("downloads a file without opening a tab", () => {
     expect(render("/archive/label-depth-by-position/paper.pdf", "paper.pdf")).not.toContain("target=");
