@@ -90,7 +90,7 @@ const reading: Section = {
       text`${strong("How the boards were chosen.")} The boards come from Stone's games against itself, and none was picked by hand. The rules were written down before anything was drawn. The draw ran once, and a second run from the published code gave the same boards. For each board, a random draw gave five candidates from different games. We show the one where the feature occurs only once on the board (one backward pawn, not three) and that has the fewest other types, so that the feature is easy to see. Eight types need both sides to meet the rule, so their boards always mark both. The boards are clear examples, not typical ones.`,
     ),
     paragraph(
-      text`Those games begin with 6 to 9 random half-moves (moves by one side), and each search stops at a node limit instead of a time limit, so some positions look unusual. In the positions we drew from, the side to move is never in check, and the move Stone chose is never a capture or a promotion.`,
+      text`Those games begin with 6 to 9 random half-moves (moves by one side), and each search stops at a node limit instead of a time limit, so some positions look unusual. A game number such as 842152a 29 marks one of the extra games described in ${see("stone-uses")}: it left game 842152 at half-move 29, from an attacking position. In the positions we drew from, the side to move is never in check, and the move Stone chose is never a capture or a promotion.`,
     ),
     paragraph(
       text`${strong("Near misses.")} Ten types also have a near miss: a position that fails one part of the rule by the smallest step and meets the rest. The caption says which part.`,

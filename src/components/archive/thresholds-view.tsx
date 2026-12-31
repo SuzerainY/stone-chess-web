@@ -138,7 +138,7 @@ function GroupView({ group, first }: { group: ThresholdGroup; first: (type: stri
   }
   return (
     <div className="mt-8">
-      <p className="font-medium">{copy.edge(group.strips.map((strip) => strip.type))}</p>
+      <p className="font-medium print:break-after-avoid">{copy.edge(group.strips.map((strip) => strip.type))}</p>
       {group.strips.map((strip) => (
         <div key={strip.type}>
           <TypeHeading type={strip.type} anchored={first(strip.type)} />

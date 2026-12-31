@@ -127,8 +127,12 @@
     min-height: 0;
   }
   h2,
-  h3 {
+  h3,
+  h4 {
     break-after: avoid;
+  }
+  tr {
+    break-inside: avoid;
   }
   .cg-wrap {
     -webkit-print-color-adjust: exact;

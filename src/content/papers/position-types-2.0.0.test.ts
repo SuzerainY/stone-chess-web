@@ -65,6 +65,13 @@ describe("the position types 2.0.0 paper", () => {
     expect(registered).toBe(false);
   });
 
+  test("explains the game numbers of extra games with one that a board really has", () => {
+    const example = "842152a 29";
+    expect(positionTypeExamples2.boards.map((board) => board.game.id)).toContain(example);
+    expect(html).toContain(`A game number such as ${example} marks one of the extra games`);
+    expect(html).toContain("it left game 842152 at half-move 29, from an attacking position.");
+  });
+
   test("draws its boards with the commit that counted section 4", () => {
     expect(positionTypeExamples2.drawCommit).toBe(typeCounts2.run.commit);
   });
@@ -101,7 +108,7 @@ describe("the position types 2.0.0 paper", () => {
 
   test("explains struck and unmoved limits, and opens the overlaps without claiming that types often meet", () => {
     expect(html).toContain("A struck step was left out before the count");
-    expect(html).toContain("A limit that is not moved defines its type or has no natural step.");
+    expect(html).toContain("A limit that is not moved defines its type, keeps another type out, or can&#x27;t move by one step on its own.");
     expect(html).toContain("A position can have several types at once, so we counted how often each pair comes together.");
     expect(html).not.toContain("Many types occur together.");
   });
