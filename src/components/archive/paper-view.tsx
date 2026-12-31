@@ -432,7 +432,7 @@ function PaperHeading({ paper, url, pdf }: HeadingProps) {
   return (
     <>
       <p className="flex items-center gap-2 text-sm font-medium text-muted-foreground">
-        {archiveContent.kindLabels[paper.kind]}
+        {archiveContent.paperLabel}
         <StatusBadge paper={paper} />
       </p>
       <h1 className="mt-2 text-3xl font-semibold tracking-tight">{paper.title}</h1>

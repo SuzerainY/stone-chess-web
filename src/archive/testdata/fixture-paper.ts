@@ -12,7 +12,6 @@ const sigmoid = fn("σ", frac(mi("s"), mn("145")));
 
 export const fixturePaper: PublishedPaper = {
   slug: "label-depth-fixture",
-  kind: "note",
   title: "A fixture paper for the archive's tests",
   authors: "Stone Chess",
   license: "CC BY 4.0",

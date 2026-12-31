@@ -9,7 +9,6 @@ import {
   type EditionSeries,
   type ModelRun,
   type Paper,
-  type PaperKind,
   type PaperStatus,
 } from "@/archive/paper";
 import { codeLicences, dataLicences, type EvidenceLicence } from "@/archive/provenance";
@@ -33,7 +32,7 @@ export type ArchiveContent = {
   readonly intro: string;
   readonly feed: Link<"/archive/feed.xml">;
   readonly author: string;
-  readonly kindLabels: Readonly<Record<PaperKind, string>>;
+  readonly paperLabel: string;
   readonly statusLabels: Readonly<Record<PaperStatus, string>>;
   readonly statusNotices: Readonly<Record<PaperStatus, string | undefined>>;
   readonly markedTitle: (paper: Paper) => string;
@@ -116,7 +115,7 @@ const editionNames: Readonly<Record<EditionSeries, string>> = { "position-types"
 const statusLabels: Readonly<Record<PaperStatus, string>> = {
   draft: "Draft",
   "in-progress": "In progress",
-  complete: "Complete",
+  complete: "Published",
 };
 
 const statusNotices: Readonly<Record<PaperStatus, string | undefined>> = {
@@ -140,7 +139,7 @@ export const archiveContent: ArchiveContent = {
     "NNUE training, position types, and more.",
   feed: { label: "Follow new papers (RSS)", href: "/archive/feed.xml" },
   author: "Stone Chess",
-  kindLabels: { note: "White paper", paper: "Paper" },
+  paperLabel: "White paper",
   statusLabels,
   statusNotices,
   markedTitle: (paper) =>
