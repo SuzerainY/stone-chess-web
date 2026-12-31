@@ -22,6 +22,7 @@ import { labelDepthByPosition } from "@/content/papers/label-depth-by-position";
 import { positionTypesPaper2 } from "@/content/papers/position-types-2.0.0";
 
 import type { ExternalHref, Link } from "./site";
+import { arrowRoleName, typeRoleName } from "./type-role-names";
 
 export type ArchiveContent = {
   readonly link: Link<"/archive">;
@@ -126,19 +127,6 @@ const statusNotices: Readonly<Record<PaperStatus, string | undefined>> = {
   complete: undefined,
 };
 
-const sharedRoleNames: Readonly<Record<string, string>> = {
-  attacks: "attacked square",
-  "no pawn on": "files checked for pawns",
-  "no own pawn on": "files checked for own pawns",
-};
-
-const typeRoleNames: Readonly<Record<string, Readonly<Record<string, string>>>> = {
-  "backward-pawn": {
-    "pawn beside it": "own pawn beside it",
-    attacker: "enemy pawn attacking the square in front",
-  },
-};
-
 const repository = "https://github.com/SuzerainY/stone-chess-web";
 
 export const archiveContent: ArchiveContent = {
@@ -229,8 +217,8 @@ export const archiveContent: ArchiveContent = {
     proof: "Why it counts",
     sideNames: { white: "White", black: "Black" },
     drawn: (game) => `Drawn from Stone's self-play: game ${game.id}, ply ${game.ply}`,
-    arrowRole: "a check counted by the rule",
-    roleName: (type, role) => typeRoleNames[type]?.[role] ?? sharedRoleNames[role] ?? role,
+    arrowRole: arrowRoleName,
+    roleName: typeRoleName,
     contextColumns: ["Type", "Meaning", "Rule"],
     bitColumns: ["Bit", "Type", "Family", "Context type"],
     contextMark: "yes",
