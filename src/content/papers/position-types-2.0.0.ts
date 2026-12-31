@@ -32,10 +32,10 @@ const purpose: Section = {
   title: "What the types are for",
   blocks: [
     paragraph(
-      text`A chess engine learns from millions of positions, and an average over all of them hides a lot. An engine can improve in rook endings and get worse in positions where a king's pawn shield is thin, while its average stays the same. To see that, you first need to say which positions are rook endings and which have a thin shield, in the same way every time.`,
+      text`Engine strength is usually summarized as a single rating, and a network's accuracy as a single average error. Both aggregate over every kind of position, so an improvement in rook endings can conceal a regression in positions with a weakened king. Separating the two requires a classification of positions that is explicit, automated and applied identically in every experiment.`,
     ),
     paragraph(
-      text`The position types do that. Each is a yes-or-no question about the board and the side to move. A position can have several types at once, because a rook ending can also have a passed pawn about to queen.`,
+      text`The position types provide that classification. Each is a yes-or-no question about the board and the side to move, and the types are not exclusive: a rook ending may also contain a passed pawn close to promotion.`,
     ),
     paragraph(text`${strong("What the list does not claim")}`),
     {
@@ -498,5 +498,6 @@ export const positionTypesPaper2: PublishedPaper = {
   versions: [
     { date: "2026-12-31", summary: "First version." },
     { date: "2026-12-31", summary: "A new abstract says what the standard is for. No rule, count or result changed." },
+    { date: "2026-12-31", summary: "The opening of Section 1 is rewritten to match the abstract. No rule, count or result changed." },
   ],
 };
