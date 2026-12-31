@@ -313,7 +313,7 @@ function CreditGroupView({ group }: { group: CreditGroup }) {
       </ul>
       {group.runs === undefined ? null : (
         <>
-          <p className="mt-3 text-sm font-medium">{copy.runsLabel}</p>
+          <p className="mt-3 text-sm font-medium print:break-after-avoid">{copy.runsLabel}</p>
           <ul className="mt-1 list-disc space-y-1 pl-6 text-sm leading-6 text-muted-foreground">
             {group.runs.map((run) => (
               <li key={run.work}>{copy.run(run)}</li>

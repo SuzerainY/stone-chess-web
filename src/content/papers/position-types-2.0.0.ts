@@ -484,7 +484,7 @@ export const positionTypesPaper2: PublishedPaper = {
     ],
   },
   status: "complete",
-  published: "2026-12-30",
+  published: "2026-12-31",
   abstract: text`Chess players name positions by their features: a rook ending, an isolated queen's pawn, kings on opposite wings. This paper gives 41 such names, called position types, an exact rule each, so that a program and a person can decide from the board alone whether a position has one. For each type it gives the sentence that describes it, the rule, what the rule does not capture, and a board from Stone's own games. The program that names the types is free to use, and so are its answers for 8,296 positions, so that anyone can write their own version and check it. This edition describes position types 2.0.0.`,
   findings: [],
   outlook: undefined,
@@ -496,5 +496,5 @@ export const positionTypesPaper2: PublishedPaper = {
     { set: "limits", licence: openLicence },
   ],
   references: [],
-  versions: [{ date: "2026-12-30", summary: "First version." }],
+  versions: [{ date: "2026-12-31", summary: "First version." }],
 };

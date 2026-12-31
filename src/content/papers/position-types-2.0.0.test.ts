@@ -48,7 +48,7 @@ describe("the position types 2.0.0 paper", () => {
 
   test("is published as final, with no draft notice", () => {
     expect(html).not.toContain("preliminary results");
-    expect(html).toContain("First published 2026-12-30");
+    expect(html).toContain("First published 2026-12-31");
   });
 
   test("has no References heading, since it cites no references", () => {
@@ -72,8 +72,8 @@ describe("the position types 2.0.0 paper", () => {
     expect(html).toContain("We call it a standard library in the programmer&#x27;s sense");
   });
 
-  test("stays off the archive until the owner approves its text", () => {
-    expect(registered).toBe(false);
+  test("is on the archive, approved by the owner", () => {
+    expect(registered).toBe(true);
   });
 
   test("explains the game numbers of extra games with one that a board really has", () => {

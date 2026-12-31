@@ -27,6 +27,15 @@ Rules marked **(tested)** fail `npm test` when broken. The rest are for the writ
 - A published paper has a version entry on its publication date **(tested)**, and that date never changes.
 - A result that is still to come is a pending block, with the rule it will be judged by and the date that rule was fixed.
 
+## Editions
+
+A paper that describes a versioned list, such as the position types, is an edition of it: one paper for each version of the list, each at its own address. The model is [position-types-2.0.0.ts](../src/content/papers/position-types-2.0.0.ts).
+
+- The paper sets `edition` to the list and its version. Its slug is the two joined, such as `position-types-2.0.0` **(tested)**, and a paper that shows position types must be an edition **(tested)**.
+- The page, the Archive card, the share image and the citation name the edition, such as "Position types 2.0.0". The name of each list is in `editionNames` in [archive.ts](../src/content/archive.ts).
+- `/archive/<list>` leads to the newest edition. Add a route like [position-types/route.ts](../src/app/archive/position-types/route.ts) for a new list.
+- A new version of the list gets a new edition. Earlier editions stay as they are, so a paper that cites one still points at the right rules. Fix mistakes in an edition with a new `versions` entry, as for any published paper.
+
 ## Title and abstract
 
 - The title says what was measured, like a research paper: "Measuring how the impact of search depth varies by position type". It is not a question or a slogan.
@@ -137,6 +146,7 @@ Marks say what is drawn, not what it means: the key says what it means. Every ki
 - The author is "Stone Chess". The contribution statement names the accountable person, by name and role only.
 - AI agents are named with their role and model, and the statement says what each did and that they are AI. Never imply that a human expert checked something when none did.
 - When an agent proposed an idea, the text credits it. When the owner did, the text says that.
+- Credits are grouped by working session. Each group lists its agents once, and credits each agent or set of agents once **(tested)**. A task given to a model directly, not to an agent, is listed as a single task with its model.
 
 ## Licences
 
@@ -151,7 +161,8 @@ Marks say what is drawn, not what it means: the key says what it means. Every ki
 - The page has the site header, a contents list on the left with a way back to the Archive, and a Share menu.
 - Prose is justified. Files and outside links open in a new tab.
 - The PDF is US Letter with half-inch margins, and is printed again after every change **(tested once published)**. Boards and charts print as shapes, not pictures, and each stays on one page with its caption.
-- The Archive card shows the title, status, dates, an expandable abstract and Share.
+- Headings, and labels that lead into a list or a strip, stay on the page of what follows them. Headings do this through `globals.css`. Give a label of your own `print:break-after-avoid`.
+- The Archive card shows the title, the edition if there is one, status, dates, an expandable abstract and Share.
 
 ## Before asking the owner to approve
 

@@ -19,6 +19,7 @@ import type { LimitStatus } from "@/archive/type-counts";
 export type PairSentence = { readonly rarer: string; readonly other: string; readonly overlap: string; readonly lift: string };
 import type { BoardRole, DrawnGame } from "@/archive/type-entry";
 import { labelDepthByPosition } from "@/content/papers/label-depth-by-position";
+import { positionTypesPaper2 } from "@/content/papers/position-types-2.0.0";
 
 import type { ExternalHref, Link } from "./site";
 
@@ -278,4 +279,4 @@ export const archiveContent: ArchiveContent = {
   },
 };
 
-export const papers: readonly Paper[] = [labelDepthByPosition];
+export const papers: readonly Paper[] = [labelDepthByPosition, positionTypesPaper2];
