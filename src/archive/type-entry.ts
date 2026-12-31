@@ -3,10 +3,10 @@ import { parseFen } from "chessops/fen";
 import type { SquareName } from "chessops/types";
 
 import { type BoardData, boardDataProblems } from "./board";
-import type { PaperText } from "./paper";
+import type { EvidenceRef, PaperText } from "./paper";
 import { contextNames, isJudgmentType, listedType, type ListedType, type TypeList, type TypeNote } from "./type-list";
 import { type KeyNames, proofKey, proofMarks, type ProofMarks } from "./type-marks";
-import type { ProofSquares, TypeProof } from "./type-proof";
+import type { TypeProof } from "./type-proof";
 
 export type BoardRole = "member" | "second" | "near-miss";
 
@@ -24,7 +24,7 @@ export type TypeBoard = {
   readonly drawIndex: number;
   readonly types: readonly string[];
   readonly proof?: TypeProof;
-  readonly candidate?: readonly ProofSquares[];
+  readonly candidate?: TypeProof;
 };
 
 export type TypeExamples = {
@@ -37,10 +37,12 @@ export type TypeExamples = {
   readonly boards: readonly TypeBoard[];
 };
 
+export type BoardCaptions = Partial<Readonly<Record<BoardRole, PaperText>>>;
+
 export type TypeText = {
   readonly limits?: PaperText;
   readonly replacesNotes?: readonly string[];
-  readonly nearMiss?: PaperText;
+  readonly captions?: BoardCaptions;
 };
 
 export type TypeEntryBlock = {
@@ -49,15 +51,18 @@ export type TypeEntryBlock = {
   readonly notes: readonly TypeNote[];
   readonly contextNames: readonly string[];
   readonly limits: PaperText | undefined;
-  readonly nearMissCaption: PaperText | undefined;
+  readonly captions: BoardCaptions;
   readonly boards: readonly [TypeBoard, ...TypeBoard[]];
+  readonly source?: EvidenceRef;
 };
 
 export type ContextTypesBlock = {
   readonly kind: "context-types";
   readonly types: readonly [ListedType, ...ListedType[]];
+  readonly limits: ReadonlyMap<string, PaperText>;
   readonly hiddenNotes: readonly string[];
   readonly boards: readonly TypeBoard[];
+  readonly source?: EvidenceRef;
 };
 
 export type TypeBitsBlock = {
@@ -71,14 +76,14 @@ export const nearMissTypes = ["advanced-passer", "safe-checks", "isolated-queen-
 
 const sha256Pattern = /^[0-9a-f]{64}$/;
 const commitPattern = /^[0-9a-f]{40}$/;
-const plainId = /^[A-Za-z0-9._:-]+$/;
+const plainId = /^[A-Za-z0-9._:-]+(?: [A-Za-z0-9._:-]+)?$/;
 
 export function boardLabel(board: TypeBoard): string {
   return `${board.type} ${board.role}${board.branch === undefined ? "" : ` ${board.branch}`}`;
 }
 
 export function boardMarks(board: TypeBoard): ProofMarks | undefined {
-  const proof = board.proof ?? (board.candidate === undefined ? undefined : [{ squares: board.candidate }]);
+  const proof = board.proof ?? board.candidate;
   return proof === undefined ? undefined : proofMarks(board.type, proof);
 }
 
@@ -207,7 +212,7 @@ export function typeEntry(
         notes: shownNotes(type, [...hiddenNotes, ...(text.replacesNotes ?? [])]),
         contextNames: [...contextNames(list)],
         limits: text.limits,
-        nearMissCaption: text.nearMiss,
+        captions: text.captions ?? {},
         boards: [first, ...rest],
       };
 }
@@ -216,11 +221,18 @@ export function contextTypes(
   list: TypeList,
   examples: TypeExamples,
   hiddenNotes: readonly string[],
+  texts: ReadonlyMap<string, TypeText> = new Map(),
 ): ContextTypesBlock | undefined {
   const [first, ...rest] = list.types.filter((type) => type.context);
   const names = new Set([first, ...rest].map((type) => type?.name));
   const boards = examples.boards.filter((board) => board.role === "member" && names.has(board.type));
-  return first === undefined ? undefined : { kind: "context-types", types: [first, ...rest], hiddenNotes, boards };
+  const limits = new Map(
+    [first, ...rest].flatMap((type) => {
+      const text = type === undefined ? undefined : texts.get(type.name)?.limits;
+      return type === undefined || text === undefined ? [] : [[type.name, text] as const];
+    }),
+  );
+  return first === undefined ? undefined : { kind: "context-types", types: [first, ...rest], limits, hiddenNotes, boards };
 }
 
 export function typeBits(list: TypeList): TypeBitsBlock | undefined {

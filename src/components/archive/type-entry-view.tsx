@@ -63,10 +63,6 @@ function ProofView({ board }: { board: TypeBoard }) {
   );
 }
 
-function detailOf(board: TypeBoard): string | undefined {
-  return board.role === "near-miss" ? board.fails : board.branch;
-}
-
 type BoardViewProps = {
   readonly board: TypeBoard;
   readonly context: readonly string[];
@@ -80,17 +76,19 @@ function boardData(board: TypeBoard) {
 }
 
 function TypeBoardView({ board, context, beside, caption, textContext }: BoardViewProps) {
-  const role = copy.boardRole(board.role, detailOf(board));
+  const role = copy.boardRole(board.role, board.branch);
+  const fails = board.fails === undefined ? undefined : copy.fails(board.fails);
   const others = board.types.filter((name) => name !== board.type && !context.includes(name));
   return (
     <li className="break-inside-avoid">
       <PaperBoard
         board={boardData(board)}
-        label={copy.typeBoard(board.type, role, sideToMove(board.fen))}
+        label={[copy.typeBoard(board.type, role, sideToMove(board.fen)), fails].filter(Boolean).join(". ")}
         title={role}
         beside={beside}
         caption={
           <>
+            {fails === undefined ? null : <p className="mb-2 font-medium text-foreground">{fails}</p>}
             {caption === undefined ? null : (
               <p className="mb-2 text-foreground">
                 <PaperTextView text={caption} context={textContext} />
@@ -148,20 +146,24 @@ function RuleView({ type, notes, context, inline }: RuleProps) {
   );
 }
 
+function LimitsView({ text, context, className = "mt-2" }: { text: PaperText | undefined; context: TextContext; className?: string }) {
+  return text === undefined ? null : (
+    <p className={className}>
+      <span className="font-medium">{copy.doesNotCapture}:</span> <PaperTextView text={text} context={context} />
+    </p>
+  );
+}
+
 export function TypeEntryView({ block, context }: { block: TypeEntryBlock; context: TextContext }) {
   const { type, boards, limits } = block;
   return (
     <article id={typeAnchor(type.name)} className="mt-10 scroll-mt-20">
-      <h3 className="text-lg font-semibold">
+      <h4 className="text-lg font-semibold">
         <TypeName name={type.name} />
-      </h3>
+      </h4>
       <p className="mt-3 leading-7">{type.sentence}</p>
       <RuleView type={type} notes={block.notes} context={context} inline={false} />
-      {limits === undefined ? null : (
-        <p className="mt-3 leading-7">
-          <span className="font-medium">{copy.doesNotCapture}:</span> <PaperTextView text={limits} context={context} />
-        </p>
-      )}
+      <LimitsView text={limits} context={context} className="mt-3 leading-7" />
       <ul className={cn("mt-6 grid gap-x-4 gap-y-8", boardColumns(boards.length))}>
         {boards.map((board) => (
           <TypeBoardView
@@ -169,7 +171,7 @@ export function TypeEntryView({ block, context }: { block: TypeEntryBlock; conte
             board={board}
             context={block.contextNames}
             beside={boards.length === 1}
-            caption={board.role === "near-miss" ? block.nearMissCaption : undefined}
+            caption={block.captions[board.role]}
             textContext={context}
           />
         ))}
@@ -202,6 +204,7 @@ export function ContextTypesView({ block, context }: { block: ContextTypesBlock;
                 <td className="py-1.5 pr-4">{type.sentence}</td>
                 <td className="py-1.5 pr-4">
                   <RuleView type={type} notes={shownNotes(type, block.hiddenNotes)} context={context} inline />
+                  <LimitsView text={block.limits.get(type.name)} context={context} />
                 </td>
               </tr>
             ))}

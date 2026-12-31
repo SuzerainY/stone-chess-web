@@ -17,6 +17,42 @@ const draftHtml = renderToStaticMarkup(
   createElement(PaperView, { paper: fixtureDraft, siteUrl: "https://stonechess.com", pdf: undefined }),
 );
 
+const extra = (blocks: readonly Block[], subsections = false) => ({
+  ...fixturePaper,
+  sections: [
+    {
+      id: "extra",
+      title: "Extra",
+      blocks,
+      ...(subsections ? { subsections: [{ id: "extra-part", title: "Extra part", blocks: [] }] } : {}),
+    },
+    ...fixturePaper.sections,
+  ],
+});
+
+const render = (paper: typeof fixturePaper) =>
+  renderToStaticMarkup(createElement(PaperView, { paper, siteUrl: "https://stonechess.com", pdf: undefined }));
+
+describe("PaperView blocks for reference papers", () => {
+  test("prints a code block line for line, as written", () => {
+    const shown = render(extra([{ kind: "code", lines: ["./run < in.txt", "second line"] }]));
+    expect(shown).toContain(">./run &lt; in.txt\nsecond line</pre>");
+  });
+
+  test("numbers a numbered list and bullets a plain one", () => {
+    const section = (numbered: boolean) =>
+      render(extra([{ kind: "list", ...(numbered ? { numbered: true as const } : {}), items: [["Read."]] }]))
+        .split('<section aria-labelledby="extra">')[1]
+        ?.split("</section>")[0];
+    expect(section(true)).toContain('<ol class="mt-4 space-y-2 pl-6 leading-7 list-decimal"><li>Read.</li></ol>');
+    expect(section(false)).toContain('<ul class="mt-4 space-y-2 pl-6 leading-7 list-disc"><li>Read.</li></ul>');
+  });
+
+  test("heads a subsection with its section's number", () => {
+    expect(render(extra([], true))).toContain('<h3 id="extra-part" class="mt-10 scroll-mt-20 text-lg font-semibold tracking-tight">1.1 Extra part</h3>');
+  });
+});
+
 describe("PaperView", () => {
   test("labels a draft above its title and opens its summary with the draft notice", () => {
     const notice = markup(archiveContent.statusNotices.draft ?? "");

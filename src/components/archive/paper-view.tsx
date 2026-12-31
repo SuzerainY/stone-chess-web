@@ -13,10 +13,12 @@ import {
   type BoardScore,
   type Contributions,
   type DerivedCell,
+  type EvidenceRef,
   type ExampleBoard,
   type CreditGroup,
   type FigureBlock,
   type Paper,
+  type PaperText,
   type PendingBlock,
   type Section,
   type TableBlock,
@@ -40,16 +42,16 @@ const quietLink = "text-muted-foreground underline underline-offset-4 hover:text
 
 type BlockProps<B> = { readonly block: B; readonly paper: Paper; readonly context: TextContext };
 
-function Evidence({ paper, block }: { paper: Paper; block: FigureBlock | TableBlock }) {
-  const licence = paper.evidence.find((entry) => entry.set === block.source.set)?.licence;
+function Evidence({ paper, source }: { paper: Paper; source: EvidenceRef }) {
+  const licence = paper.evidence.find((entry) => entry.set === source.set)?.licence;
   return (
     <p className="mt-2 text-left text-xs text-muted-foreground">
-      <SiteLink href={provenancePath(paper, block.source)} className={quietLink}>
+      <SiteLink href={provenancePath(paper, source)} className={quietLink}>
         {copy.evidence}
       </SiteLink>
       {" · "}
-      <SiteLink href={evidencePath(paper, block.source)} className={quietLink}>
-        {block.source.file}
+      <SiteLink href={evidencePath(paper, source)} className={quietLink}>
+        {source.file}
       </SiteLink>
       {licence === undefined ? null : ` · ${copy.evidenceLicence(licence)}`}
     </p>
@@ -72,7 +74,7 @@ function FigureView({ block, paper, context }: BlockProps<FigureBlock>) {
         <Caption block={block} context={context} />
       </figcaption>
       <ChartView chart={block.chart} title={context.labels.get(block.id) ?? block.id} numbersLabel={copy.numbers} />
-      <Evidence paper={paper} block={block} />
+      <Evidence paper={paper} source={block.source} />
     </figure>
   );
 }
@@ -116,7 +118,7 @@ function TableView({ block, paper, context }: BlockProps<TableBlock>) {
         </tbody>
       </table>
       <Derivations cells={block.rows.flat().filter(isDerived)} />
-      <Evidence paper={paper} block={block} />
+      <Evidence paper={paper} source={block.source} />
     </div>
   );
 }
@@ -194,6 +196,27 @@ function BoardsView({ block, context }: Omit<BlockProps<BoardsBlock>, "paper">) 
   );
 }
 
+function ListView({ items, numbered, context }: { items: readonly PaperText[]; numbered: boolean; context: TextContext }) {
+  const List = numbered ? "ol" : "ul";
+  return (
+    <List className={cn("mt-4 space-y-2 pl-6 leading-7", numbered ? "list-decimal" : "list-disc")}>
+      {items.map((item, index) => (
+        <li key={index}>
+          <PaperTextView text={item} context={context} />
+        </li>
+      ))}
+    </List>
+  );
+}
+
+function CodeView({ lines }: { lines: readonly string[] }) {
+  return (
+    <pre className="mt-4 overflow-x-auto rounded-md bg-muted px-4 py-3 font-mono text-[0.85rem] leading-6 print:whitespace-pre-wrap print:break-all">
+      {lines.join("\n")}
+    </pre>
+  );
+}
+
 function BlockView({ block, paper, context }: BlockProps<Block>) {
   switch (block.kind) {
     case "paragraph":
@@ -203,15 +226,9 @@ function BlockView({ block, paper, context }: BlockProps<Block>) {
         </p>
       );
     case "list":
-      return (
-        <ul className="mt-4 list-disc space-y-2 pl-6 leading-7">
-          {block.items.map((item, index) => (
-            <li key={index}>
-              <PaperTextView text={item} context={context} />
-            </li>
-          ))}
-        </ul>
-      );
+      return <ListView items={block.items} numbered={block.numbered === true} context={context} />;
+    case "code":
+      return <CodeView lines={block.lines} />;
     case "equation":
       return <MathView node={block.math} display="block" />;
     case "figure":
@@ -223,9 +240,19 @@ function BlockView({ block, paper, context }: BlockProps<Block>) {
     case "pending":
       return <PendingView block={block} context={context} />;
     case "type-entry":
-      return <TypeEntryView block={block} context={context} />;
+      return (
+        <>
+          <TypeEntryView block={block} context={context} />
+          {block.source === undefined ? null : <Evidence paper={paper} source={block.source} />}
+        </>
+      );
     case "context-types":
-      return <ContextTypesView block={block} context={context} />;
+      return (
+        <>
+          <ContextTypesView block={block} context={context} />
+          {block.source === undefined ? null : <Evidence paper={paper} source={block.source} />}
+        </>
+      );
     case "type-bits":
       return <TypeBitsView block={block} />;
   }
@@ -326,9 +353,11 @@ function Versions({ paper }: { paper: Paper }) {
 
 const sectionHeading = "mt-12 scroll-mt-20 text-xl font-semibold tracking-tight";
 
-type SectionProps = { section: Section; heading: string; paper: Paper; context: TextContext };
+const subsectionHeading = "mt-10 scroll-mt-20 text-lg font-semibold tracking-tight";
 
-function SectionView({ section, heading, paper, context }: SectionProps) {
+type SectionProps = { section: Section; heading: string; number: string; paper: Paper; context: TextContext };
+
+function SectionView({ section, heading, number, paper, context }: SectionProps) {
   return (
     <section aria-labelledby={section.id}>
       <h2 id={section.id} className={sectionHeading}>
@@ -336,6 +365,16 @@ function SectionView({ section, heading, paper, context }: SectionProps) {
       </h2>
       {section.blocks.map((block, index) => (
         <BlockView key={index} block={block} paper={paper} context={context} />
+      ))}
+      {(section.subsections ?? []).map((sub, at) => (
+        <section key={sub.id} aria-labelledby={sub.id}>
+          <h3 id={sub.id} className={subsectionHeading}>
+            {number}.{at + 1} {sub.title}
+          </h3>
+          {sub.blocks.map((block, index) => (
+            <BlockView key={index} block={block} paper={paper} context={context} />
+          ))}
+        </section>
       ))}
     </section>
   );
@@ -380,7 +419,14 @@ export function PaperView({ paper, siteUrl, pdf }: PaperViewProps) {
         <PaperAbstract paper={paper} context={context} />
       </section>
       {paper.sections.map((section, index) => (
-        <SectionView key={section.id} section={section} heading={`${index + 1}.`} paper={paper} context={context} />
+        <SectionView
+          key={section.id}
+          section={section}
+          heading={`${index + 1}.`}
+          number={`${index + 1}`}
+          paper={paper}
+          context={context}
+        />
       ))}
       {paper.contributions === undefined ? null : (
         <section aria-labelledby={pageIds.contributions}>
@@ -401,6 +447,7 @@ export function PaperView({ paper, siteUrl, pdf }: PaperViewProps) {
           key={section.id}
           section={section}
           heading={copy.appendix(appendixLetter(index))}
+          number={appendixLetter(index)}
           paper={paper}
           context={context}
         />

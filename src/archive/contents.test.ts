@@ -6,6 +6,23 @@ import { contents, currentHeading } from "./contents";
 import { pageIds } from "./paper";
 import { fixturePaper } from "./testdata/fixture-paper";
 
+const withSubsections = {
+  ...fixturePaper,
+  sections: [
+    ...fixturePaper.sections.slice(0, 1),
+    {
+      id: "parts",
+      title: "Parts",
+      blocks: [],
+      subsections: [
+        { id: "first-part", title: "First part", blocks: [] },
+        { id: "second-part", title: "Second part", blocks: [] },
+      ],
+    },
+    ...fixturePaper.sections.slice(1),
+  ],
+};
+
 describe("contents", () => {
   const entries = contents(fixturePaper, archiveContent.labels);
 
@@ -24,6 +41,11 @@ describe("contents", () => {
   test("numbers sections and letters appendices as the page does", () => {
     expect(entries[1]?.label).toBe(`1. ${fixturePaper.sections[0]?.title}`);
     expect(entries.some((entry) => entry.label.startsWith("Appendix A. "))).toBe(true);
+  });
+
+  test("lists subsections under their section, numbered from it", () => {
+    const labelled = contents(withSubsections, archiveContent.labels).map((entry) => entry.label);
+    expect(labelled.slice(2, 5)).toEqual(["2. Parts", "2.1 First part", "2.2 Second part"]);
   });
 
   test("leaves out contributions when the paper has none", () => {

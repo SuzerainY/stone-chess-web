@@ -138,7 +138,8 @@ export type BoardsBlock = {
 
 export type Block =
   | { readonly kind: "paragraph"; readonly text: PaperText }
-  | { readonly kind: "list"; readonly items: readonly PaperText[] }
+  | { readonly kind: "list"; readonly items: readonly PaperText[]; readonly numbered?: true }
+  | { readonly kind: "code"; readonly lines: readonly [string, ...string[]] }
   | { readonly kind: "equation"; readonly math: MathNode }
   | FigureBlock
   | TableBlock
@@ -152,6 +153,7 @@ export type Section = {
   readonly id: string;
   readonly title: string;
   readonly blocks: readonly Block[];
+  readonly subsections?: readonly Section[];
 };
 
 export type Reference = {
@@ -277,7 +279,7 @@ export function provenancePath(paper: Paper, source: EvidenceRef): ArchiveHref {
 export const provenanceFile = "provenance.json";
 
 export function allSections(paper: Paper): readonly Section[] {
-  return [...paper.sections, ...paper.appendices];
+  return [...paper.sections, ...paper.appendices].flatMap((section) => [section, ...(section.subsections ?? [])]);
 }
 
 export function figures(paper: Paper): readonly (FigureBlock | TableBlock)[] {

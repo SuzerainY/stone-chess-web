@@ -15,7 +15,10 @@ export type ContentsLabels = {
 export function contents(paper: Paper, labels: ContentsLabels): readonly ContentsEntry[] {
   return [
     { id: pageIds.abstract, label: labels.abstract },
-    ...paper.sections.map((section, index) => ({ id: section.id, label: `${index + 1}. ${section.title}` })),
+    ...paper.sections.flatMap((section, index) => [
+      { id: section.id, label: `${index + 1}. ${section.title}` },
+      ...(section.subsections ?? []).map((sub, at) => ({ id: sub.id, label: `${index + 1}.${at + 1} ${sub.title}` })),
+    ]),
     ...(paper.contributions === undefined ? [] : [{ id: pageIds.contributions, label: labels.contributions }]),
     { id: pageIds.references, label: labels.references },
     ...paper.appendices.map((section, index) => ({

@@ -8,7 +8,7 @@ import { fixtureExamples } from "./testdata/position-types/examples";
 import { layoutProblems, typeSections, type TypeLayout } from "./type-sections";
 
 const examples = fixtureExamples(["outpost"]);
-const texts = new Map([["outpost", { limits: ["A limit."], nearMiss: ["Nearly."] }]]);
+const texts = new Map([["outpost", { limits: ["A limit."], captions: { "near-miss": ["Nearly."] } }]]);
 const sections = typeSections(positionTypes2, examples, positionTypeLayout2, texts);
 
 function entries(id: string): readonly TypeEntryBlock[] {
@@ -26,7 +26,7 @@ describe("typeSections", () => {
     const [, ...rest] = positionTypeLayout2.themes;
     const layout: TypeLayout = {
       ...positionTypeLayout2,
-      themes: [{ id: "material", title: "M", bits: [19, 11] }, ...rest],
+      themes: [{ id: "material", title: "M", intro: [], bits: [19, 11] }, ...rest],
     };
     expect(layoutProblems(positionTypes2, examples, layout, new Map())).toEqual([
       "edge-few-pawns is not in exactly one theme",
@@ -42,17 +42,17 @@ describe("typeSections", () => {
     ]);
   });
 
-  test("reports a hidden note no type has, a replaced note the type lacks, and a caption with no near miss", () => {
+  test("reports a hidden note no type has, a replaced note the type lacks, and a caption with no board of its role", () => {
     const layout = { ...positionTypeLayout2, hiddenNotes: ["Not the Middle start"] };
     const wrong = new Map([
       ["thin-shield", { replacesNotes: ["Limits"] }],
-      ["rook-ending", { nearMiss: ["Nearly."] }],
+      ["rook-ending", { captions: { "near-miss": ["Nearly."] } }],
       ["no-such-type", {}],
     ]);
     expect(layoutProblems(positionTypes2, examples, layout, wrong)).toEqual([
       "no type has a note Not the Middle start to hide",
       "thin-shield has no note Limits",
-      "rook-ending has a near-miss caption but no near miss",
+      "rook-ending has a near-miss caption but no near-miss board",
       "the paper has text for no-such-type, which the list does not hold",
     ]);
   });
@@ -67,7 +67,7 @@ describe("typeSections", () => {
       "endings",
       "side-to-move",
     ]);
-    expect(sections[0]?.blocks.map((block) => block.kind)).toEqual(["context-types"]);
+    expect(sections[0]?.blocks.map((block) => block.kind)).toEqual(["paragraph", "context-types"]);
   });
 
   test("gives the 30 other types one entry each, in bit order", () => {
@@ -75,9 +75,9 @@ describe("typeSections", () => {
     expect(bits).toEqual(Array.from({ length: 30 }, (_, at) => at + 11));
   });
 
-  test("gives each entry the paper's text on what it does not capture and its near-miss caption", () => {
+  test("gives each entry the paper's text on what it does not capture and its captions", () => {
     expect(entries("pieces")[0]?.limits).toEqual(["A limit."]);
-    expect(entries("pieces")[0]?.nearMissCaption).toEqual(["Nearly."]);
+    expect(entries("pieces")[0]?.captions).toEqual({ "near-miss": ["Nearly."] });
     expect(entries("kings")[0]?.limits).toBeUndefined();
   });
 

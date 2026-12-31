@@ -113,8 +113,13 @@ describe("examplesProblems", () => {
 
   test("lets a near miss carry its candidate's squares, marked like a proof", () => {
     const candidate = [
-      { role: "knight", squares: ["e5" as const] },
-      { role: "pawn", squares: ["d4" as const] },
+      {
+        side: "white" as const,
+        squares: [
+          { role: "knight", squares: ["e5" as const] },
+          { role: "pawn", squares: ["d4" as const] },
+        ],
+      },
     ];
     const examples = replaced("outpost near-miss", (board) => ({ ...board, candidate }));
     expect(examplesProblems(examples, positionTypes2)).toEqual([]);
@@ -126,8 +131,8 @@ describe("examplesProblems", () => {
   });
 
   test("refuses a candidate on a board that is not a near miss, or one with a role no mark knows", () => {
-    const candidate = [{ role: "lonely knight", squares: ["e5" as const] }];
-    const member = replaced("outpost member", (board) => ({ ...board, candidate: [{ role: "knight", squares: ["e5" as const] }] }));
+    const candidate = [{ squares: [{ role: "lonely knight", squares: ["e5" as const] }] }];
+    const member = replaced("outpost member", (board) => ({ ...board, candidate: [{ squares: [{ role: "knight", squares: ["e5" as const] }] }] }));
     expect(examplesProblems(member, positionTypes2)).toEqual([
       "outpost member has a candidate, which only a near miss may have",
     ]);
@@ -135,6 +140,13 @@ describe("examplesProblems", () => {
     expect(examplesProblems(unknown, positionTypes2)).toEqual([
       "outpost near-miss has a proof role with no mark: lonely knight",
     ]);
+  });
+
+  test("accepts a game id that names a branch after its game", () => {
+    const branch = replaced("outpost member", (board) => ({ ...board, game: { id: "24831a 30", ply: 98 } }));
+    expect(examplesProblems(branch, positionTypes2)).toEqual([]);
+    const spaced = replaced("outpost member", (board) => ({ ...board, game: { id: "24831a  30 x", ply: 98 } }));
+    expect(examplesProblems(spaced, positionTypes2)).toEqual(["outpost member needs a plain game id and ply"]);
   });
 
   test("refuses types the list does not hold or out of its order", () => {
@@ -196,10 +208,11 @@ describe("typeEntry", () => {
     expect(labels({}, ["Not covered"])).toEqual(["Limits"]);
   });
 
-  test("carries the paper's caption for the near miss", () => {
+  test("carries the paper's caption for each board role", () => {
     const type = listedType(positionTypes2, "outpost");
-    const entry = type === undefined ? undefined : typeEntry(positionTypes2, complete, type, { nearMiss: ["Nearly."] }, []);
-    expect(entry?.nearMissCaption).toEqual(["Nearly."]);
+    const captions = { member: ["The knight."], "near-miss": ["Nearly."] };
+    const entry = type === undefined ? undefined : typeEntry(positionTypes2, complete, type, { captions }, []);
+    expect(entry?.captions).toEqual(captions);
   });
 
   test("has no entry for a type without boards", () => {

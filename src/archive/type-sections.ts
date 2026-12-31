@@ -1,29 +1,36 @@
-import type { Section } from "./paper";
-import { contextTypes, typeEntry, type TypeExamples, type TypeText } from "./type-entry";
+import type { EvidenceRef, PaperText, Section } from "./paper";
+import { type BoardRole, contextTypes, typeEntry, type TypeExamples, type TypeText } from "./type-entry";
 import { listedType, type TypeList } from "./type-list";
 
 export type TypeTheme = {
   readonly id: string;
   readonly title: string;
+  readonly intro: PaperText;
   readonly bits: readonly [first: number, last: number];
 };
 
-export type ContextTheme = { readonly id: string; readonly title: string };
+export type ContextTheme = { readonly id: string; readonly title: string; readonly intro: PaperText };
 
 export type TypeLayout = {
   readonly context: ContextTheme;
   readonly themes: readonly TypeTheme[];
   readonly hiddenNotes: readonly string[];
+  readonly source?: EvidenceRef;
 };
 
 export type TypeTexts = ReadonlyMap<string, TypeText>;
+
+function sourced<B extends { readonly source?: EvidenceRef }>(block: B, source: EvidenceRef | undefined): B {
+  return source === undefined ? block : { ...block, source };
+}
 
 function themeSection(list: TypeList, examples: TypeExamples, layout: TypeLayout, theme: TypeTheme, texts: TypeTexts) {
   const [first, last] = theme.bits;
   const blocks = list.types
     .filter((type) => !type.context && type.bit >= first && type.bit <= last)
-    .flatMap((type) => typeEntry(list, examples, type, texts.get(type.name) ?? {}, layout.hiddenNotes) ?? []);
-  return { id: theme.id, title: theme.title, blocks };
+    .flatMap((type) => typeEntry(list, examples, type, texts.get(type.name) ?? {}, layout.hiddenNotes) ?? [])
+    .map((block) => sourced(block, layout.source));
+  return { id: theme.id, title: theme.title, blocks: [{ kind: "paragraph" as const, text: theme.intro }, ...blocks] };
 }
 
 export function typeSections(
@@ -32,9 +39,11 @@ export function typeSections(
   layout: TypeLayout,
   texts: TypeTexts,
 ): readonly Section[] {
-  const context = contextTypes(list, examples, layout.hiddenNotes);
+  const found = contextTypes(list, examples, layout.hiddenNotes, texts);
+  const context = found === undefined ? undefined : sourced(found, layout.source);
+  const intro = { kind: "paragraph" as const, text: layout.context.intro };
   return [
-    { id: layout.context.id, title: layout.context.title, blocks: context === undefined ? [] : [context] },
+    { id: layout.context.id, title: layout.context.title, blocks: context === undefined ? [intro] : [intro, context] },
     ...layout.themes.map((theme) => themeSection(list, examples, layout, theme, texts)),
   ];
 }
@@ -55,11 +64,12 @@ function noteLabels(list: TypeList): ReadonlySet<string> {
 function textProblems(list: TypeList, examples: TypeExamples, name: string, text: TypeText): readonly string[] {
   const type = listedType(list, name);
   const labels = new Set(type?.notes.map((note) => note.label));
-  const nearMiss = examples.boards.some((board) => board.type === name && board.role === "near-miss");
+  const roles = new Set(examples.boards.filter((board) => board.type === name).map((board) => board.role));
+  const captioned = Object.keys(text.captions ?? {}).filter((role) => !roles.has(role as BoardRole));
   return [
     ...(type === undefined ? [`the paper has text for ${name}, which the list does not hold`] : []),
     ...(text.replacesNotes ?? []).filter((label) => !labels.has(label)).map((label) => `${name} has no note ${label}`),
-    ...(text.nearMiss !== undefined && !nearMiss ? [`${name} has a near-miss caption but no near miss`] : []),
+    ...captioned.map((role) => `${name} has a ${role} caption but no ${role} board`),
   ];
 }
 

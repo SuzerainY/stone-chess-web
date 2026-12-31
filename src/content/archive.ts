@@ -66,6 +66,7 @@ export type ArchiveContent = {
     readonly rule: string;
     readonly doesNotCapture: string;
     readonly boardRole: (role: BoardRole, detail: string | undefined) => string;
+    readonly fails: (clause: string) => string;
     readonly typeBoard: (type: string, role: string, sideToMove: string) => string;
     readonly context: string;
     readonly alsoHas: string;
@@ -94,7 +95,10 @@ const statusNotices: Readonly<Record<PaperStatus, string | undefined>> = {
   complete: undefined,
 };
 
-const sharedRoleNames: Readonly<Record<string, string>> = { attacks: "attacked square" };
+const sharedRoleNames: Readonly<Record<string, string>> = {
+  attacks: "attacked square",
+  "no pawn on": "files checked for pawns",
+};
 
 const typeRoleNames: Readonly<Record<string, Readonly<Record<string, string>>>> = {
   "backward-pawn": {
@@ -179,9 +183,10 @@ export const archiveContent: ArchiveContent = {
         case "second":
           return `Second example: ${detail ?? ""}`;
         case "near-miss":
-          return `Near miss: fails "${detail ?? ""}"`;
+          return "Near miss";
       }
     },
+    fails: (clause) => `Fails "${clause}"`,
     typeBoard: (type, role, sideToMove) => `${role} of ${type}, ${sideToMove} to move`,
     context: "Context types",
     alsoHas: "Also has",

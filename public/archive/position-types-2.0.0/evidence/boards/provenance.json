@@ -1,0 +1,34 @@
+{
+  "producedBy": "Stone Chess engine session: the 54 boards of the position types 2.0.0 paper, drawn once from the training set of Stone's self-play games under the draw rules fixed before the draw. examples.json holds the chosen boards and draw.json every candidate of every board. The games' run settings are hashed as gamesSha256; no score, label, result or gain was read.",
+  "commits": [
+    {
+      "label": "draw program, training type-examples (not yet on main; a run from main's commit will stamp the same boards)",
+      "sha": "5e195ec218bb08b2bfbd162ea43ff1b2a61d5805"
+    }
+  ],
+  "command": "training type-examples -out draw -commit 5e195ec218bb08b2bfbd162ea43ff1b2a61d5805 games-stripped",
+  "licence": {
+    "data": "CC0-1.0",
+    "code": "MIT"
+  },
+  "programs": [],
+  "inputs": [
+    {
+      "name": "header.txt",
+      "bytes": 267,
+      "sha256": "6d686ad8a0189b4bd73b0755db4f32e677869a933b8fe2207cea28b08ccde64f"
+    }
+  ],
+  "outputs": [
+    {
+      "file": "examples.json",
+      "sha256": "2bb41558ecc82ada1b0e407f0bb6dc8c957f251b22ebe120d9d534d572c8d28b",
+      "date": "2026-12-30"
+    },
+    {
+      "file": "draw.json",
+      "sha256": "354d4b42085cf4e856856774eab68f9be3f6627e2d89b646c185dd48ab442364",
+      "date": "2026-12-30"
+    }
+  ]
+}

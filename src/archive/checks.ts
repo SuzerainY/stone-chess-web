@@ -60,9 +60,12 @@ function blockTexts(block: Block): readonly PaperText[] {
       return [block.note, ...block.boards.flatMap((board) => [board.text, ...(board.scores ?? []).map((row) => row.score)])];
     case "pending":
       return [block.what, block.rule];
+    case "code":
+      return [];
     case "type-entry":
-      return [block.limits, block.nearMissCaption].filter((text) => text !== undefined);
+      return [block.limits, ...Object.values(block.captions)].filter((text) => text !== undefined);
     case "context-types":
+      return [...block.limits.values()];
     case "type-bits":
       return [];
   }
@@ -318,10 +321,20 @@ function quoted(source: EvidenceRef, quotes: readonly string[], read: EvidenceRe
     .map((quote) => `"${quote}" is not in ${source.file}`);
 }
 
+function boardSources(paper: Paper): readonly EvidenceRef[] {
+  return allSections(paper)
+    .flatMap((section) => section.blocks)
+    .flatMap((block) => (block.kind === "type-entry" || block.kind === "context-types") && block.source !== undefined ? [block.source] : []);
+}
+
 function evidenceProblems(paper: Paper, parts: readonly PaperTextPart[], read: EvidenceReader): string[] {
   const blocks = figures(paper);
   const quotes: readonly QuotedFigure[] = partsWith(parts, "figure");
-  const sources = [...blocks.map((block) => block.source), ...quotes.map((quote) => quote.source)];
+  const sources = [
+    ...blocks.map((block) => block.source),
+    ...quotes.map((quote) => quote.source),
+    ...boardSources(paper),
+  ];
   const sets = [...new Set(sources.map((source) => source.set))];
   return [
     ...sets.flatMap((set) => provenanceProblems(set, read)),

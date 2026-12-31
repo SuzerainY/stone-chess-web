@@ -17,7 +17,7 @@ const copy = archiveContent.types;
 const context = textContext(fixturePaper, "");
 const examples = fixtureExamples(["thin-shield", "king-in-center"]);
 const hidden = positionTypeLayout2.hiddenNotes;
-const text = { limits: ["It misses a fixture."], nearMiss: ["A fixture caption."] };
+const text = { limits: ["It misses a fixture."], captions: { "near-miss": ["A fixture caption."] } };
 const markup = (text: string) => renderToStaticMarkup(createElement(Fragment, null, text));
 
 function entry(name: string): TypeEntryBlock {
@@ -83,8 +83,15 @@ describe("TypeEntryView", () => {
     );
   });
 
+  test("titles a near miss plainly and puts its failing clause under the board, before its caption", () => {
+    const nearMiss = thinShield.indexOf(">Near miss</p>");
+    const fails = thinShield.indexOf(">Fails &quot;", nearMiss);
+    expect(fails).toBeGreaterThan(thinShield.indexOf("</cg-board>", nearMiss));
+    expect(thinShield.indexOf("A fixture caption.")).toBeGreaterThan(fails);
+  });
+
   test("shows the paper's caption under the near miss only", () => {
-    const nearMiss = thinShield.indexOf(">Near miss: fails");
+    const nearMiss = thinShield.indexOf(">Near miss</p>");
     expect(thinShield.indexOf("A fixture caption.")).toBeGreaterThan(nearMiss);
     expect(thinShield.match(/A fixture caption\./g)).toHaveLength(1);
   });
@@ -97,7 +104,7 @@ describe("TypeEntryView", () => {
   test("shows member, second and near-miss boards in that order", () => {
     const member = thinShield.indexOf(">Example</p>");
     const second = thinShield.indexOf(">Second example: fixture branch</p>");
-    const nearMiss = thinShield.indexOf(">Near miss: fails");
+    const nearMiss = thinShield.indexOf(">Near miss</p>");
     expect(member).toBeGreaterThan(-1);
     expect(second).toBeGreaterThan(member);
     expect(nearMiss).toBeGreaterThan(second);
@@ -123,7 +130,7 @@ describe("TypeEntryView", () => {
   });
 
   test("gives a near miss no proof and no marks", () => {
-    const nearMiss = thinShield.slice(thinShield.indexOf(">Near miss: fails"));
+    const nearMiss = thinShield.slice(thinShield.indexOf(">Near miss</p>"));
     expect(nearMiss).not.toContain(markup(copy.proof));
     expect(nearMiss).not.toContain("<pattern");
     expect(nearMiss).not.toContain("<circle");
