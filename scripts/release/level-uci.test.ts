@@ -1,9 +1,10 @@
+import { INITIAL_FEN } from "chessops/fen";
 import { makeUci } from "chessops/util";
 import { describe, expect, test } from "vitest";
 
 import { legalMoves } from "@/game/moves";
 import type { HorizonStrength } from "@/play/horizon";
-import { horizonStrengths } from "@/play/levels";
+import { belowFullLevels, horizonStrengths, levelStrengths, type BelowFullLevelId, type Strength } from "@/play/levels";
 
 import {
   createLevelEngine,
@@ -53,11 +54,7 @@ function fakeStone(answer?: (position: string, go: string) => SearchLines): Fake
   };
 }
 
-function wired(
-  level: "beginner" | "casual",
-  stone: UciEngine = fakeStone(),
-  strength: HorizonStrength = horizonStrengths[level],
-) {
+function wired(level: BelowFullLevelId, stone: UciEngine = fakeStone(), strength: Strength = levelStrengths[level]) {
   const written: string[] = [];
   const engine = createLevelEngine(level, strength, stone, (line) => written.push(line));
   return { engine, written };
@@ -91,10 +88,18 @@ async function selfPlay(plies: number): Promise<readonly string[]> {
 }
 
 describe("levelEngineArgs", () => {
-  test.each(["beginner", "casual"] as const)("accepts the %s level with a Stone binary, at its own strength", (level) => {
+  test.each(belowFullLevels)("accepts the %s level with a Stone binary, at its own strength", (level) => {
     expect(levelEngineArgs(["--level", level, "--stone", "stone.exe"])).toEqual({
       level,
-      strength: horizonStrengths[level],
+      strength: levelStrengths[level],
+      stone: "stone.exe",
+    });
+  });
+
+  test.each(["strongClub", "club"] as const)("plays %s at the node limit --nodes gives", (level) => {
+    expect(levelEngineArgs(["--level", level, "--nodes", "1000", "--stone", "stone.exe"])).toEqual({
+      level,
+      strength: { kind: "nodeLimit", nodes: 1000 },
       stone: "stone.exe",
     });
   });
@@ -114,7 +119,11 @@ describe("levelEngineArgs", () => {
   });
 
   test.each([
-    ["a node-limit level", ["--level", "club", "--stone", "stone.exe"]],
+    ["Full strength", ["--level", "full", "--stone", "stone.exe"]],
+    ["shares for a node-limit level", ["--level", "strongClub", "--shares", "1:1", "--stone", "stone.exe"]],
+    ["both shares and nodes", ["--level", "club", "--shares", "1:1", "--nodes", "400", "--stone", "stone.exe"]],
+    ["zero nodes", ["--level", "strongClub", "--nodes", "0", "--stone", "stone.exe"]],
+    ["nodes that do not parse", ["--level", "strongClub", "--nodes", "1e3", "--stone", "stone.exe"]],
     ["an unknown level", ["--level", "grandmaster", "--stone", "stone.exe"]],
     ["no level", ["--stone", "stone.exe"]],
     ["no Stone binary", ["--level", "beginner"]],
@@ -211,6 +220,13 @@ describe("the level's UCI commands", () => {
     const { engine, written } = wired("beginner", stone, onlyH3);
     await bestMove(engine, written, "position startpos moves e2e4");
     expect(new Set(stone.searches.map((search) => search.split(" | ")[1]))).toEqual(new Set(["go depth 3"]));
+  });
+
+  test("go searches a node-limit level once at its limit, ignoring the clock", async () => {
+    const stone = fakeStone();
+    const { engine, written } = wired("strongClub", stone);
+    expect(await bestMove(engine, written, "position startpos")).toBe("e2e4");
+    expect(stone.searches).toEqual([`position fen ${INITIAL_FEN} moves | go movetime 3000 nodes 820`]);
   });
 
   test("go plays an only move without a search", async () => {

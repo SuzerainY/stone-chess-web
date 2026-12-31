@@ -69,15 +69,7 @@ async function readBaseline(): Promise<readonly DepthRow[]> {
   return rows;
 }
 
-function clubNodeLimit(): number {
-  const nodes = nodeLimit(levelStrengths.club);
-  if (nodes === undefined) {
-    throw new Error("Club has no node limit");
-  }
-  return nodes;
-}
-
-async function check(workDir: string, writeBaseline: boolean, clubNodes: number): Promise<number> {
+async function check(workDir: string, writeBaseline: boolean, clubNodes: number | undefined): Promise<number> {
   const positions = await readPositions();
   const limits = measuredLimits(clubNodes);
   const reference = await measure(referenceRelease, workDir, positions, limits);
@@ -109,9 +101,10 @@ async function main(): Promise<number> {
   });
   const [workDir, ...extra] = positionals;
   const clubNodesArg = values["club-nodes"];
-  const clubNodes = clubNodesArg === undefined ? clubNodeLimit() : parseCount(clubNodesArg);
+  const clubNodes = clubNodesArg === undefined ? nodeLimit(levelStrengths.club) : parseCount(clubNodesArg);
+  const unreadable = clubNodesArg !== undefined && clubNodes === undefined;
   const bothModes = values["write-baseline"] && clubNodesArg !== undefined;
-  if (workDir === undefined || extra.length > 0 || clubNodes === undefined || bothModes) {
+  if (workDir === undefined || extra.length > 0 || unreadable || bothModes) {
     console.error(usage);
     return exitCodes.invalid;
   }

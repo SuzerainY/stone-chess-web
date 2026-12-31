@@ -1,13 +1,13 @@
 import { isKeyOf } from "@/lichess/json";
 import type { HorizonShare, NonEmpty } from "@/play/horizon";
 import { glanceHorizon } from "@/play/horizon-pick";
-import type { HorizonLevelId } from "@/play/levels";
+import { nodeLimit, type BelowFullLevelId, type HorizonLevelId, type LevelId, type Strength } from "@/play/levels";
 
 import { parseCount } from "./bracket";
-import { eloEstimate, eloText, type Decision, type MatchScore } from "./drift";
+import { driftLevels, eloEstimate, eloText, type Decision, type DriftLevel, type MatchScore } from "./drift";
 import { crossingPoint, fitSamples, hasTwoXs, predictedAt, slopeInterval, type FittedLine } from "./line-fit";
 
-export const ladderPairings = ["casual", "beginner", "beginnerAnchor"] as const;
+export const ladderPairings = ["club", "casual", "beginner", "beginnerAnchor"] as const;
 
 export type LadderPairing = (typeof ladderPairings)[number];
 
@@ -17,6 +17,7 @@ export type PairingSpec = {
   readonly level: HorizonLevelId;
   readonly opponent: LadderOpponent;
   readonly targetElo: number;
+  readonly confirmWithinElo: number;
   readonly reportOnly: boolean;
 };
 
@@ -44,18 +45,30 @@ export type LadderCrossing =
 export type LadderVerdict = { readonly pass: boolean; readonly reasons: readonly string[] };
 
 export const pairingSpecs: Readonly<Record<LadderPairing, PairingSpec>> = {
-  casual: { level: "casual", opponent: "anchor", targetElo: -250, reportOnly: false },
-  beginner: { level: "beginner", opponent: "casual", targetElo: -250, reportOnly: false },
-  beginnerAnchor: { level: "beginner", opponent: "anchor", targetElo: -500, reportOnly: true },
+  club: { level: "club", opponent: "anchor", targetElo: 0, confirmWithinElo: 30, reportOnly: false },
+  casual: { level: "casual", opponent: "anchor", targetElo: -250, confirmWithinElo: 50, reportOnly: false },
+  beginner: { level: "beginner", opponent: "casual", targetElo: -250, confirmWithinElo: 50, reportOnly: false },
+  beginnerAnchor: { level: "beginner", opponent: "anchor", targetElo: -500, confirmWithinElo: 50, reportOnly: true },
 };
 
 export const releasePairings = ["casual", "beginner"] as const satisfies readonly LadderPairing[];
 
+export type ReleaseRuns = { readonly levels: readonly DriftLevel[]; readonly pairings: readonly LadderPairing[] };
+
+export function releaseRuns(strengths: Readonly<Record<LevelId, Strength>>): ReleaseRuns {
+  const limited = (level: DriftLevel) => nodeLimit(strengths[level]) !== undefined;
+  const club: readonly LadderPairing[] = limited("club") ? [] : ["club"];
+  return { levels: driftLevels.filter(limited), pairings: [...club, ...releasePairings] };
+}
+
+export function releaseRunNames(strengths: Readonly<Record<LevelId, Strength>>): readonly string[] {
+  const { levels, pairings } = releaseRuns(strengths);
+  return [...levels, ...pairings];
+}
+
 export const ladderFirstPairs = 300;
 
 export const ladderExtensionPairs = 400;
-
-export const confirmWithinTargetElo = 50;
 
 export const reportBandElo = 100;
 
@@ -123,13 +136,26 @@ export const levelEngineScript = [
   "--",
 ] as const;
 
-export function levelEngineCommand(
-  level: HorizonLevelId,
-  shares: readonly HorizonShare[] | undefined,
-  stone: string,
-): readonly string[] {
-  const sharesArgs = shares === undefined ? [] : ["--shares", sharesText(shares)];
-  return [...levelEngineScript, "--level", level, ...sharesArgs, "--stone", stone];
+export type LevelSetting =
+  | { readonly kind: "own" }
+  | { readonly kind: "shares"; readonly shares: readonly HorizonShare[] }
+  | { readonly kind: "nodes"; readonly nodes: number };
+
+export const ownSetting: LevelSetting = { kind: "own" };
+
+function settingArgs(setting: LevelSetting): readonly string[] {
+  switch (setting.kind) {
+    case "own":
+      return [];
+    case "shares":
+      return ["--shares", sharesText(setting.shares)];
+    case "nodes":
+      return ["--nodes", String(setting.nodes)];
+  }
+}
+
+export function levelEngineCommand(level: BelowFullLevelId, setting: LevelSetting, stone: string): readonly string[] {
+  return [...levelEngineScript, "--level", level, ...settingArgs(setting), "--stone", stone];
 }
 
 export function ladderPoint(
@@ -316,15 +342,18 @@ export function ladderConfirmationProblem(
     : undefined;
 }
 
-export function ladderVerdict(line: FittedLine, point: LadderPoint, targetElo: number): LadderVerdict {
+export type LadderTarget = Pick<PairingSpec, "targetElo" | "confirmWithinElo">;
+
+export function ladderVerdict(line: FittedLine, point: LadderPoint, target: LadderTarget): LadderVerdict {
+  const { targetElo, confirmWithinElo } = target;
   const predicted = predictedAt(line, point.shallow).delta;
-  const near = Math.abs(point.delta - targetElo) <= confirmWithinTargetElo;
+  const near = Math.abs(point.delta - targetElo) <= confirmWithinElo;
   const agrees = point.low <= predicted && predicted <= point.high;
   const measured = `delta ${eloText(point.delta)} Elo (95%: ${eloText(point.low)} to ${eloText(point.high)})`;
   return {
     pass: near && agrees,
     reasons: [
-      `${measured} is ${near ? "within" : "beyond"} ${confirmWithinTargetElo} Elo of ${eloText(targetElo)}`,
+      `${measured} is ${near ? "within" : "beyond"} ${confirmWithinElo} Elo of ${eloText(targetElo)}`,
       `the fit predicts ${eloText(predicted)} Elo at shallow share ${point.shallow}, ` +
         `${agrees ? "inside" : "outside"} that interval`,
     ],

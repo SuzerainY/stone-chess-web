@@ -25,6 +25,8 @@ fi
 
 clone_stone "$repository" "$tag" "$work/stone"
 GOTOOLCHAIN=$(pinned goToolchain)
+GOEXPERIMENT=$(pinned goExperiment)
+export GOEXPERIMENT
 cd "$work/stone"
 goroot=$(go env GOROOT)
 native="$work/stone-native$(go env GOEXE)"

@@ -27,8 +27,8 @@ function horizonGos(level: HorizonLevelId): ReadonlySet<string> {
 const levelGos: Readonly<Record<OfferedLevelId, ReadonlySet<string>>> = {
   beginner: horizonGos("beginner"),
   casual: horizonGos("casual"),
-  club: new Set(["go movetime 3000 nodes 260"]),
-  strongClub: new Set(["go movetime 3000 nodes 4000"]),
+  club: horizonGos("club"),
+  strongClub: new Set(["go movetime 3000 nodes 820"]),
   full: new Set(["go movetime 3000"]),
 };
 

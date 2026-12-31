@@ -202,7 +202,7 @@ export function createPlayController(deps: PlayDependencies): PlayController {
     }
     const level = game.settings.level;
     const fromTable = tableCandidates(openingPositions, line.current, level).length > 0;
-    const facts = replyFacts(levelStrengths[level], line, nodesAlong(game.tree, game.path).at(-1)?.move, move, fromTable);
+    const facts = replyFacts(line, nodesAlong(game.tree, game.path).at(-1)?.move, move, fromTable);
     const delay = replyDelayMs(levelStrengths[level], facts, replyTiming(game, current, deps.now()), random());
     current.cancelPacing = deps.after(delay, () => {
       if (job === current && view.game !== undefined) {
