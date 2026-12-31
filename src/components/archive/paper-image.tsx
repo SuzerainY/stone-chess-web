@@ -11,7 +11,7 @@ export const paperImageSize = ogSize;
 
 function paperCard(paper: Paper) {
   const line = [
-    archiveContent.kindLabels[paper.kind],
+    archiveContent.paperLabel,
     archiveContent.statusLabels[paper.status],
     archiveContent.labels.version(versionNumber(paper)),
     lastUpdated(paper),

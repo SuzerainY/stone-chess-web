@@ -4,7 +4,7 @@ import { describe, expect, test } from "vitest";
 
 import { fixtureDraft, fixturePaper } from "@/archive/testdata/fixture-paper";
 import { ArchiveIndex } from "@/components/archive/archive-index";
-import { archiveContent } from "@/content/archive";
+import { archiveContent, papers } from "@/content/archive";
 
 const copy = archiveContent.labels;
 const siteUrl = "https://stonechess.com";
@@ -37,5 +37,14 @@ describe("ArchiveIndex", () => {
   test("opens a draft's abstract with the draft notice", () => {
     expect(render(fixtureDraft)).toContain('role="note"');
     expect(html).not.toContain('role="note"');
+  });
+
+  test("calls every paper a white paper, and a complete one published", () => {
+    const index = renderToStaticMarkup(
+      createElement(ArchiveIndex, { entries: papers.map((paper) => ({ paper, pdf: undefined })), siteUrl }),
+    );
+    expect(index.match(/>White paper · Version/g)).toHaveLength(papers.length);
+    expect(index).toContain(">Published<");
+    expect(index).not.toContain(">Complete<");
   });
 });

@@ -415,7 +415,6 @@ const bits: Section = {
 export const positionTypesPaper2: PublishedPaper = {
   slug: "position-types-2.0.0",
   edition: { series: "position-types", version: positionTypes2.list },
-  kind: "paper",
   title: "Exploring structured rules for naming chess positions: a standard library by Stone Chess",
   authors: "Stone Chess",
   license: "CC BY 4.0",
@@ -485,7 +484,7 @@ export const positionTypesPaper2: PublishedPaper = {
   },
   status: "complete",
   published: "2026-12-31",
-  abstract: text`Chess players name positions by their features: a rook ending, an isolated queen's pawn, kings on opposite wings. This paper gives 41 such names, called position types, an exact rule each, so that a program and a person can decide from the board alone whether a position has one. For each type it gives the sentence that describes it, the rule, what the rule does not capture, and a board from Stone's own games. The program that names the types is free to use, and so are its answers for 8,296 positions, so that anyone can write their own version and check it. This edition describes position types 2.0.0.`,
+  abstract: text`In chess engine development, identifying where an engine underperforms requires extensive study of its games. We explore an automated standard that labels chess positions by 41 types, to support dataset generation, neural network training and cross-sectional analysis for Stone. Each type is an exact rule, decidable from the board and the side to move alone, so that results by type can be reproduced and compared across datasets, networks and engines. For each type we give its definition, its rule, the rule's known limits and an example from Stone's own games. We also measure how sensitive the rules are to their thresholds and how often types overlap. The program and its answers for 8,296 positions are free to use, so that independent implementations can be verified. This edition describes position types 2.0.0.`,
   findings: [],
   outlook: undefined,
   sections: [purpose, reading, types, thresholds2, program, ownVersion, stoneUses, versions, limits, whatDidntWork],
@@ -496,5 +495,8 @@ export const positionTypesPaper2: PublishedPaper = {
     { set: "limits", licence: openLicence },
   ],
   references: [],
-  versions: [{ date: "2026-12-31", summary: "First version." }],
+  versions: [
+    { date: "2026-12-31", summary: "First version." },
+    { date: "2026-12-31", summary: "A new abstract says what the standard is for. No rule, count or result changed." },
+  ],
 };
