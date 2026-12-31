@@ -301,7 +301,7 @@ const stoneUses: Section = {
       text`Stone's evaluation is a small neural network trained on positions from its own games. We use the types to describe that data: which kinds of position it holds, and how many of each. No type chooses or weights a training position today. Before the list existed, though, an older rule of the same kind chose where some extra training games started: about 10% of the games were extra ones that began, with queens on the board, from an attack on a thinly shielded king or from kings on opposite wings. Older rules also set aside extra games with two rare material imbalances for testing.`,
     ),
     paragraph(
-      text`We measured one use: which types' labels gain more from a deeper search. Some types gain more than others. On that measure, a position's own swing, meaning how far Stone's estimated chance of winning moves by the next ply, picked out more of the gain than any type. Whether either makes a stronger network is still to be tested. That result will appear in our paper on ${labelDepthPaper}.`,
+      text`We measured one use: which types' labels gain more from a deeper search. Some types gain more than others. On that measure, a position's own swing, meaning how far Stone's estimated chance of winning moves by the next ply, picked out more of the gain than any type. Whether either makes a stronger network is still to be tested. The measurements are in our paper on ${labelDepthPaper}.`,
     ),
     paragraph(
       text`We plan to test two more. One is whether a different mix of types makes a stronger network. The other is whether the network gets stronger when it is given the features behind some types as inputs, such as how well a king is protected. That will be a paper of its own. Neither has a result yet.`,
@@ -499,5 +499,6 @@ export const positionTypesPaper2: PublishedPaper = {
     { date: "2026-12-31", summary: "First version." },
     { date: "2026-12-31", summary: "A new abstract says what the standard is for. No rule, count or result changed." },
     { date: "2026-12-31", summary: "The opening of Section 1 is rewritten to match the abstract. No rule, count or result changed." },
+    { date: "2026-12-31", summary: "Section 7 says that the result by type is now in the label-depth paper. No rule, count or result changed." },
   ],
 };
