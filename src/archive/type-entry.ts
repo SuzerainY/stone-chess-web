@@ -53,6 +53,7 @@ export type TypeEntryBlock = {
   readonly limits: PaperText | undefined;
   readonly captions: BoardCaptions;
   readonly boards: readonly [TypeBoard, ...TypeBoard[]];
+  readonly countedIn?: string;
   readonly source?: EvidenceRef;
 };
 
@@ -62,6 +63,7 @@ export type ContextTypesBlock = {
   readonly limits: ReadonlyMap<string, PaperText>;
   readonly hiddenNotes: readonly string[];
   readonly boards: readonly TypeBoard[];
+  readonly countedIn?: ReadonlyMap<string, string>;
   readonly source?: EvidenceRef;
 };
 

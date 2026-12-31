@@ -1,0 +1,23 @@
+{
+  "producedBy": "Stone Chess website session: the limits of position types 2.0.0 that were struck or not moved, with their reasons, taken from the table of threshold steps fixed on 2026-12-30 before the count ran. The counted steps are in the counts set.",
+  "commits": [
+    {
+      "label": "rules of position types 2.0.0",
+      "sha": "afb31a52467c6cb880c16d64502910f95ae17013"
+    }
+  ],
+  "command": "written by hand from the fixed table of threshold steps",
+  "licence": {
+    "data": "CC0-1.0",
+    "code": "MIT"
+  },
+  "programs": [],
+  "inputs": [],
+  "outputs": [
+    {
+      "file": "limits.tsv",
+      "sha256": "8a7121f11570b8efa21285045d0ec77e275e921493363683e8e68fb4ad630595",
+      "date": "2026-12-30"
+    }
+  ]
+}

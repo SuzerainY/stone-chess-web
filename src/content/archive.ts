@@ -11,6 +11,8 @@ import {
   type PaperStatus,
 } from "@/archive/paper";
 import { codeLicences, dataLicences, type EvidenceLicence } from "@/archive/provenance";
+import type { Side } from "@/archive/thresholds";
+import type { LimitStatus } from "@/archive/type-counts";
 import type { BoardRole, DrawnGame } from "@/archive/type-entry";
 import { labelDepthByPosition } from "@/content/papers/label-depth-by-position";
 
@@ -83,8 +85,27 @@ export type ArchiveContent = {
     readonly contextColumns: readonly [string, string, string];
     readonly bitColumns: readonly [string, string, string, string];
     readonly contextMark: string;
+    readonly countedIn: string;
+  };
+  readonly thresholds: {
+    readonly sides: Readonly<Record<Side | "published", string>>;
+    readonly fixed: Readonly<Record<LimitStatus, string>>;
+    readonly noFit: string;
+    readonly stillFits: (sides: readonly Side[]) => string | undefined;
+    readonly noLongerFits: (side: Side) => string;
+    readonly reason: (side: Side, fits: boolean) => string;
+    readonly edge: (types: readonly string[]) => string;
+    readonly quiet: (quiet: number, shown: number) => string;
+    readonly notMoved: (count: number) => string | undefined;
+    readonly listed: (file: string) => string;
+    readonly pairColumns: readonly [string, string, string, string];
+    readonly linked: string;
+    readonly more: (count: number) => string | undefined;
+    readonly linkedRows: (linked: number, rows: number) => string;
   };
 };
+
+const count = (n: number, one: string, many: string) => (n === 1 ? one : many.replace("#", String(n)));
 
 const statusLabels: Readonly<Record<PaperStatus, string>> = {
   draft: "Draft",
@@ -207,6 +228,43 @@ export const archiveContent: ArchiveContent = {
     contextColumns: ["Type", "Meaning", "Rule"],
     bitColumns: ["Bit", "Type", "Family", "Context type"],
     contextMark: "yes",
+    countedIn: "Its limits, moved one step either way",
+  },
+  thresholds: {
+    sides: { tighter: "Tighter", published: "Published", looser: "Looser" },
+    fixed: { struck: "struck", "not moved": "not moved" },
+    noFit: "†",
+    stillFits: (sides) => {
+      if (sides.length === 2) return "Both steps still fit the sentence.";
+      const [side] = sides;
+      return side === undefined ? undefined : `The ${side} step still fits.`;
+    },
+    noLongerFits: (side) => `† The ${side} step no longer fits the sentence.`,
+    reason: (side, fits) => `${fits ? "" : "† "}${side === "tighter" ? "Tighter" : "Looser"}:`,
+    edge: (types) => `The edge between ${types.join(" and ")}`,
+    quiet: (quiet, shown) => {
+      if (quiet === 0) return "No other limit was counted in this theme.";
+      const other = shown === 0 ? "" : " other";
+      return count(
+        quiet,
+        `The${other} limit counted in this theme moved its type's count by less than a factor of 1.5, either way.`,
+        `The${other} # limits counted in this theme each moved their type's count by less than a factor of 1.5, either way.`,
+      );
+    },
+    notMoved: (n) =>
+      n === 0
+        ? undefined
+        : count(
+            n,
+            "One limit is not moved, because it defines its type.",
+            "# limits are not moved, because they define their type.",
+          ),
+    listed: (file) => `${file} lists every struck or unmoved limit with its reason.`,
+    pairColumns: ["Pair", "Overlap", "Positions with each", "Lift"],
+    linked: "Linked by the rules:",
+    more: (n) => (n === 0 ? undefined : count(n, "One more pair qualifies.", "# more pairs qualify.")),
+    linkedRows: (linked, rows) =>
+      `${linked === 0 ? "None" : String(linked)} of the ${rows} rows ${linked === 1 ? "is" : "are"} linked by the rules.`,
   },
 };
 

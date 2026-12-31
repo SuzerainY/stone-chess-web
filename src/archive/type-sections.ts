@@ -20,15 +20,26 @@ export type TypeLayout = {
 
 export type TypeTexts = ReadonlyMap<string, TypeText>;
 
+export type CountedIn = ReadonlyMap<string, string>;
+
+type Built = { readonly list: TypeList; readonly examples: TypeExamples; readonly layout: TypeLayout };
+
 function sourced<B extends { readonly source?: EvidenceRef }>(block: B, source: EvidenceRef | undefined): B {
   return source === undefined ? block : { ...block, source };
 }
 
-function themeSection(list: TypeList, examples: TypeExamples, layout: TypeLayout, theme: TypeTheme, texts: TypeTexts) {
+function counted<B extends { readonly countedIn?: unknown }>(block: B, section: B["countedIn"]): B {
+  return section === undefined ? block : { ...block, countedIn: section };
+}
+
+function themeSection({ list, examples, layout }: Built, theme: TypeTheme, texts: TypeTexts, countedIn: CountedIn) {
   const [first, last] = theme.bits;
   const blocks = list.types
     .filter((type) => !type.context && type.bit >= first && type.bit <= last)
-    .flatMap((type) => typeEntry(list, examples, type, texts.get(type.name) ?? {}, layout.hiddenNotes) ?? [])
+    .flatMap((type) => {
+      const entry = typeEntry(list, examples, type, texts.get(type.name) ?? {}, layout.hiddenNotes);
+      return entry === undefined ? [] : [counted(entry, countedIn.get(type.name))];
+    })
     .map((block, at, all) => (at === all.length - 1 ? sourced(block, layout.source) : block));
   return { id: theme.id, title: theme.title, blocks: [{ kind: "paragraph" as const, text: theme.intro }, ...blocks] };
 }
@@ -38,13 +49,15 @@ export function typeSections(
   examples: TypeExamples,
   layout: TypeLayout,
   texts: TypeTexts,
+  countedIn: CountedIn = new Map(),
 ): readonly Section[] {
   const found = contextTypes(list, examples, layout.hiddenNotes, texts);
-  const context = found === undefined ? undefined : sourced(found, layout.source);
+  const contextCounted = new Map([...countedIn].filter(([name]) => listedType(list, name)?.context === true));
+  const context = found === undefined ? undefined : sourced(counted(found, contextCounted), layout.source);
   const intro = { kind: "paragraph" as const, text: layout.context.intro };
   return [
     { id: layout.context.id, title: layout.context.title, blocks: context === undefined ? [intro] : [intro, context] },
-    ...layout.themes.map((theme) => themeSection(list, examples, layout, theme, texts)),
+    ...layout.themes.map((theme) => themeSection({ list, examples, layout }, theme, texts, countedIn)),
   ];
 }
 

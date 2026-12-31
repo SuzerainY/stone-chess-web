@@ -1,0 +1,38 @@
+{
+  "producedBy": "FIXTURE, not a count. Made-up numbers in the exact format of the training typecounts program, so that section 4 can be built before the count runs. The paper cannot be registered while these files are in place.",
+  "commits": [
+    {
+      "label": "format of the training typecounts program (fixture only, no run)",
+      "sha": "73d23bb10efe46ba973366cd29756a776f307516"
+    }
+  ],
+  "command": "FIXTURE: written by a script, not by the program",
+  "licence": {
+    "data": "CC0-1.0",
+    "code": "MIT"
+  },
+  "programs": [],
+  "inputs": [],
+  "outputs": [
+    {
+      "file": "run.txt",
+      "sha256": "17394c0b097be1d753a3e402a5d0fdefaf5429eb8775b5ba816eef59d459e434",
+      "date": "2026-12-30"
+    },
+    {
+      "file": "types.tsv",
+      "sha256": "4940f937156209f9aa69807568cad8c32279939af671ec622e2824e20f56aeac",
+      "date": "2026-12-30"
+    },
+    {
+      "file": "steps.tsv",
+      "sha256": "1b3482e7c8e78e7f27f57019cb1b1e5704208cd0db28fde2f909c7ac5ec321b1",
+      "date": "2026-12-30"
+    },
+    {
+      "file": "pairs.tsv",
+      "sha256": "c5acbd8974e02847dce9f1d4fcf45890208797457743a712e1d1dcfd851725b0",
+      "date": "2026-12-30"
+    }
+  ]
+}

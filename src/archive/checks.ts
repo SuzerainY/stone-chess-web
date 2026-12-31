@@ -68,6 +68,10 @@ function blockTexts(block: Block): readonly PaperText[] {
       return [...block.limits.values()];
     case "type-bits":
       return [];
+    case "thresholds":
+      return block.closing === undefined ? [] : [block.closing];
+    case "type-pairs":
+      return [block.caption];
   }
 }
 
@@ -165,7 +169,7 @@ function boardProblems(paper: Paper): string[] {
     .flatMap(boardProblem);
 }
 
-const typedKinds: ReadonlySet<Block["kind"]> = new Set(["type-entry", "context-types", "type-bits"]);
+const typedKinds: ReadonlySet<Block["kind"]> = new Set(["type-entry", "context-types", "type-bits", "thresholds", "type-pairs"]);
 
 function typeBoards(block: Block): readonly TypeBoard[] {
   return block.kind === "type-entry" || block.kind === "context-types" ? block.boards : [];
@@ -322,10 +326,20 @@ function quoted(source: EvidenceRef, quotes: readonly string[], read: EvidenceRe
     .map((quote) => `"${quote}" is not in ${source.file}`);
 }
 
+function typedSources(block: Block): readonly EvidenceRef[] {
+  if (block.kind === "thresholds") {
+    return [block.steps, block.limits];
+  }
+  if (block.kind === "type-pairs") {
+    return [block.source];
+  }
+  return (block.kind === "type-entry" || block.kind === "context-types") && block.source !== undefined ? [block.source] : [];
+}
+
 function boardSources(paper: Paper): readonly EvidenceRef[] {
   return allSections(paper)
     .flatMap((section) => section.blocks)
-    .flatMap((block) => (block.kind === "type-entry" || block.kind === "context-types") && block.source !== undefined ? [block.source] : []);
+    .flatMap(typedSources);
 }
 
 function evidenceProblems(paper: Paper, parts: readonly PaperTextPart[], read: EvidenceReader): string[] {

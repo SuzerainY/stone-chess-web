@@ -13,6 +13,7 @@ import {
 import { listText, type ListedType, type TypeNote } from "@/archive/type-list";
 import { partItems } from "@/archive/type-proof";
 import { PaperBoard } from "@/components/archive/paper-board";
+import { limitsAnchor } from "@/components/archive/thresholds-view";
 import { PaperTextView } from "@/components/archive/paper-text";
 import { SiteLink } from "@/components/site-link";
 import { archiveContent } from "@/content/archive";
@@ -154,6 +155,15 @@ function LimitsView({ text, context, className = "mt-2" }: { text: PaperText | u
   );
 }
 
+function CountedLink({ type, section, context }: { type: string; section: string | undefined; context: TextContext }) {
+  return section === undefined ? null : (
+    <p className="mt-2">
+      <span className="font-medium">{copy.countedIn}:</span>{" "}
+      <SiteLink href={`#${limitsAnchor(type)}`}>{context.labels.get(section) ?? section}</SiteLink>
+    </p>
+  );
+}
+
 export function TypeEntryView({ block, context }: { block: TypeEntryBlock; context: TextContext }) {
   const { type, boards, limits } = block;
   return (
@@ -164,6 +174,7 @@ export function TypeEntryView({ block, context }: { block: TypeEntryBlock; conte
       <p className="mt-3 leading-7">{type.sentence}</p>
       <RuleView type={type} notes={block.notes} context={context} inline={false} />
       <LimitsView text={limits} context={context} className="mt-3 leading-7" />
+      <CountedLink type={type.name} section={block.countedIn} context={context} />
       <ul className={cn("mt-6 grid gap-x-4 gap-y-8", boardColumns(boards.length))}>
         {boards.map((board) => (
           <TypeBoardView
@@ -205,6 +216,7 @@ export function ContextTypesView({ block, context }: { block: ContextTypesBlock;
                 <td className="py-1.5 pr-4">
                   <RuleView type={type} notes={shownNotes(type, block.hiddenNotes)} context={context} inline />
                   <LimitsView text={block.limits.get(type.name)} context={context} />
+                  <CountedLink type={type.name} section={block.countedIn?.get(type.name)} context={context} />
                 </td>
               </tr>
             ))}

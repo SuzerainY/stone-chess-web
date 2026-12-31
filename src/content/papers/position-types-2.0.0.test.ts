@@ -5,11 +5,13 @@ import { describe, expect, test } from "vitest";
 import { paperProblems } from "@/archive/checks";
 import { evidenceReader, evidenceRoot } from "@/archive/evidence";
 import { allSections, pageIds } from "@/archive/paper";
+import { linkedRows } from "@/archive/type-pairs";
 import { layoutProblems } from "@/archive/type-sections";
 import { PaperView } from "@/components/archive/paper-view";
-import { papers } from "@/content/archive";
+import { archiveContent, papers } from "@/content/archive";
 
 import { positionTypesPaper2, positionTypeTexts2 } from "./position-types-2.0.0";
+import { countedIn2, fixtureList, pairsBlock2, typeCounts2 } from "./position-types-counts";
 import { positionTypeExamples2 } from "./position-types-examples";
 import { positionTypeLayout2 } from "./position-types-layout";
 import { positionTypes2 } from "./position-types-list";
@@ -64,5 +66,22 @@ describe("the position types 2.0.0 paper", () => {
 
   test("stays off the archive until its boards are stamped with a draw commit on main", () => {
     expect(registered && provisionalDrawCommits.includes(positionTypeExamples2.drawCommit)).toBe(false);
+  });
+
+  test("stays off the archive while section 4 reads the fixture counts", () => {
+    expect(registered && typeCounts2.run.list === fixtureList).toBe(false);
+  });
+
+  test("links a type's entry in section 3 to its limits only when section 4 prints them", () => {
+    const links = [...html.matchAll(/href="#limits-([a-z0-9-]+)"/g)].map(([, type]) => type);
+    expect(links.toSorted()).toEqual([...countedIn2.keys()].toSorted());
+    for (const type of countedIn2.keys()) {
+      expect(html).toContain(`id="limits-${type}"`);
+    }
+  });
+
+  test("says how many of the printed pair rows are linked", () => {
+    const { rows } = pairsBlock2;
+    expect(html).toContain(archiveContent.thresholds.linkedRows(linkedRows(rows), rows.length));
   });
 });

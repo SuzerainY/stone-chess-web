@@ -4,7 +4,9 @@ import type { ArchiveHref, PaperHref, ExternalHref, InlineCode, Link } from "@/c
 import type { BoardData } from "./board";
 import type { MathNode } from "./math";
 import type { EvidenceLicence } from "./provenance";
+import type { ThresholdsBlock } from "./thresholds";
 import type { ContextTypesBlock, TypeBitsBlock, TypeEntryBlock } from "./type-entry";
+import type { PairsBlock } from "./type-pairs";
 
 export type IsoDate = `${number}-${number}-${number}`;
 
@@ -147,7 +149,9 @@ export type Block =
   | PendingBlock
   | TypeEntryBlock
   | ContextTypesBlock
-  | TypeBitsBlock;
+  | TypeBitsBlock
+  | ThresholdsBlock
+  | PairsBlock;
 
 export type Section = {
   readonly id: string;

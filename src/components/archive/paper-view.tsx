@@ -31,6 +31,7 @@ import { PaperBoard } from "@/components/archive/paper-board";
 import { PaperShare } from "@/components/archive/paper-share";
 import { PaperTextView, referenceAnchor } from "@/components/archive/paper-text";
 import type { SharePdf } from "@/components/archive/share-menu";
+import { PairsView, ThresholdsView } from "@/components/archive/thresholds-view";
 import { ContextTypesView, TypeBitsView, TypeEntryView } from "@/components/archive/type-entry-view";
 import { SiteLink } from "@/components/site-link";
 import { Badge } from "@/components/ui/badge";
@@ -255,6 +256,21 @@ function BlockView({ block, paper, context }: BlockProps<Block>) {
       );
     case "type-bits":
       return <TypeBitsView block={block} />;
+    case "thresholds":
+      return (
+        <>
+          <ThresholdsView block={block} context={context} />
+          <Evidence paper={paper} source={block.steps} />
+          <Evidence paper={paper} source={block.limits} />
+        </>
+      );
+    case "type-pairs":
+      return (
+        <>
+          <PairsView block={block} context={context} />
+          <Evidence paper={paper} source={block.source} />
+        </>
+      );
   }
 }
 

@@ -5,6 +5,7 @@ import { typeSections } from "@/archive/type-sections";
 import { code, see, strong, text } from "@/archive/text";
 import type { Link } from "@/content/site";
 
+import { countedIn2, thresholds2 } from "./position-types-counts";
 import { positionTypeExamples2 } from "./position-types-examples";
 import { positionTypeLayout2 } from "./position-types-layout";
 import { positionTypes2 } from "./position-types-list";
@@ -230,7 +231,7 @@ const types: Section = {
   id: "types",
   title: "The types",
   blocks: [],
-  subsections: typeSections(positionTypes2, positionTypeExamples2, positionTypeLayout2, positionTypeTexts2),
+  subsections: typeSections(positionTypes2, positionTypeExamples2, positionTypeLayout2, positionTypeTexts2, countedIn2),
 };
 
 const program: Section = {
@@ -480,10 +481,12 @@ export const positionTypesPaper2: PublishedPaper = {
   abstract: text`Chess players name positions by their features: a rook ending, an isolated queen's pawn, kings on opposite wings. This paper gives 41 such names, called position types, an exact rule each, so that a program and a person can decide from the board alone whether a position has one. For each type it gives the sentence that describes it, the rule, what the rule does not capture, and a board from Stone's own games. The program that names the types is free to use, and so are its answers for 8,296 positions, so that anyone can write their own version and check it. This edition describes position types 2.0.0.`,
   findings: [],
   outlook: undefined,
-  sections: [purpose, reading, types, program, ownVersion, stoneUses, versions, limits, whatDidntWork],
+  sections: [purpose, reading, types, thresholds2, program, ownVersion, stoneUses, versions, limits, whatDidntWork],
   appendices: [bits],
   evidence: [
     { set: "boards", licence: openLicence },
+    { set: "counts", licence: openLicence },
+    { set: "limits", licence: openLicence },
   ],
   references: [],
   versions: [{ date: "2026-12-30", summary: "First version." }],

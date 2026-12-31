@@ -1,0 +1,7 @@
+list FIXTURE
+fingerprint FIXTURE
+games FIXTURE
+selection FIXTURE
+commit FIXTURE
+program FIXTURE
+positions 1000000
