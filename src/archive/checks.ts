@@ -343,6 +343,15 @@ function boardSources(paper: Paper): readonly EvidenceRef[] {
     .flatMap(typedSources);
 }
 
+function linkedSources(paper: Paper, parts: readonly PaperTextPart[]): readonly EvidenceRef[] {
+  const folder = `/archive/${paper.slug}/evidence/`;
+  return partsWith(parts, "href")
+    .map((link) => link.href)
+    .filter((href) => href.startsWith(folder))
+    .map((href) => href.slice(folder.length).split("/"))
+    .flatMap(([set = "", ...file]) => (file.length === 0 ? [] : [{ set, file: file.join("/") }]));
+}
+
 function evidenceProblems(paper: Paper, parts: readonly PaperTextPart[], read: EvidenceReader): string[] {
   const blocks = figures(paper);
   const quotes: readonly QuotedFigure[] = partsWith(parts, "figure");
@@ -350,6 +359,7 @@ function evidenceProblems(paper: Paper, parts: readonly PaperTextPart[], read: E
     ...blocks.map((block) => block.source),
     ...quotes.map((quote) => quote.source),
     ...boardSources(paper),
+    ...linkedSources(paper, parts),
   ];
   const sets = [...new Set(sources.map((source) => source.set))];
   return [

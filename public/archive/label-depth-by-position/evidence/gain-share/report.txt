@@ -1,0 +1,51 @@
+gain-share, training Stone 2.0.1-0.20261231143240-8f2f25d853a0
+position types 2.0.0 85c48c56ed92edd6cfb2260b7b6ad79ebe623b531893c82af1e113ceadb974c4
+games 4a975da0283388fe7c7b3cef93f223da78fa5baac8fec82a4a33ad3cf82a6fa6 SHA256SUMS
+shallow 82ae9dd05109c38b3e99a95d623748425b175810ce3e8e2077f5d9870d9a68ce ../../../data/labelling/2026-12-25-v1.0.0/relabel-20k/train.bin
+deep d7c68d85e060997f1340875f39d43d22f6b081d378169e1ab7ce737154374ca3 ../../../data/labelling/2026-12-25-v1.0.0/relabel-20k/train-relabelled.bin
+positions 48985510 paired, 1434745 left out by the relabel
+chosen e0f3ac840bca2b7a29715b2ecc722013d5e4f7cc32d72760b930e48c4bdbc6f1 ../2026-12-30-depth-gain/chosen.txt
+chosen: space-edge advanced-passer pawn-on-seventh thin-shield king-in-center safe-checks
+share: a set's gain divided by the gain of all positions in the same column; 95% intervals from whole games, as for the mean gain, with each set's cut held fixed
+
+all positions
+                    finding   confirming          all
+positions          24511454     24474056     48985510
+mean gain         0.0018785    0.0018643    0.0018714
+
+the union of the chosen types, each position counted once
+                    finding   confirming          all
+positions           4791875      4788549      9580424
+coverage%            19.550       19.566       19.558
+mean gain         0.0028560    0.0028382    0.0028471
+gain share%          29.722       29.787       29.754
+95% low              29.403       29.473       29.531
+95% high             30.041       30.101       29.978
+
+the swing at the union's coverage: positions from the largest swing down, each column cut on its own positions; positions tied at the cut are taken in proportion, at their mean gain, so the coverage is the union's exactly and the order of the positions does not matter
+                    finding   confirming          all
+cut swing         0.0268678    0.0268378    0.0268492
+above the cut       4791628      4788370      9580152
+tied at it             1526          704          408
+of them taken           247          179          272
+positions           4791875      4788549      9580424
+coverage%            19.550       19.566       19.558
+mean gain         0.0056657    0.0056369    0.0056516
+gain share%          58.962       59.160       59.064
+95% low              58.647       58.850       58.845
+95% high             59.277       59.469       59.282
+
+the swing's share minus the union's, in percentage points, from the same resamples
+                    finding   confirming          all
+points               29.240       29.373       29.309
+95% low              28.795       28.928       29.002
+95% high             29.685       29.817       29.617
+
+the swing's top fifth: fifth 5 of the depth-gain report, swing from 0.0264, cut once on all positions
+                    finding   confirming          all
+positions           4873008      4863593      9736601
+coverage%            19.881       19.872       19.876
+mean gain         0.0056027    0.0055785    0.0055906
+gain share%          59.294       59.463       59.378
+95% low              58.978       59.155       59.160
+95% high             59.609       59.772       59.597
