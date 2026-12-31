@@ -29,7 +29,7 @@ function themeSection(list: TypeList, examples: TypeExamples, layout: TypeLayout
   const blocks = list.types
     .filter((type) => !type.context && type.bit >= first && type.bit <= last)
     .flatMap((type) => typeEntry(list, examples, type, texts.get(type.name) ?? {}, layout.hiddenNotes) ?? [])
-    .map((block) => sourced(block, layout.source));
+    .map((block, at, all) => (at === all.length - 1 ? sourced(block, layout.source) : block));
   return { id: theme.id, title: theme.title, blocks: [{ kind: "paragraph" as const, text: theme.intro }, ...blocks] };
 }
 

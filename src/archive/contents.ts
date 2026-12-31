@@ -20,7 +20,7 @@ export function contents(paper: Paper, labels: ContentsLabels): readonly Content
       ...(section.subsections ?? []).map((sub, at) => ({ id: sub.id, label: `${index + 1}.${at + 1} ${sub.title}` })),
     ]),
     ...(paper.contributions === undefined ? [] : [{ id: pageIds.contributions, label: labels.contributions }]),
-    { id: pageIds.references, label: labels.references },
+    ...(paper.references.length === 0 ? [] : [{ id: pageIds.references, label: labels.references }]),
     ...paper.appendices.map((section, index) => ({
       id: section.id,
       label: `${labels.appendix(appendixLetter(index))} ${section.title}`,

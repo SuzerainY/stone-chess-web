@@ -81,6 +81,18 @@ describe("typeSections", () => {
     expect(entries("kings")[0]?.limits).toBeUndefined();
   });
 
+  test("cites the boards' evidence once a section, after its last entry and on the context table", () => {
+    const source = { set: "boards", file: "examples.json" };
+    const cited = typeSections(positionTypes2, examples, { ...positionTypeLayout2, source }, texts);
+    const sources = cited.map((section) =>
+      section.blocks.flatMap((block) => ("source" in block && block.source !== undefined ? [block.kind] : [])),
+    );
+    expect(sources).toEqual(cited.map((section) => [section.id === "context" ? "context-types" : "type-entry"]));
+    expect(cited.map((section) => section.blocks.at(-1))).toEqual(
+      cited.map(() => expect.objectContaining({ source })),
+    );
+  });
+
   test("hides the notes that compare a rule with internal training code", () => {
     const shown = sections.flatMap((section) => section.id === "context" ? [] : entries(section.id)).flatMap((entry) => entry.notes);
     expect(shown.map((note) => note.label).toSorted()).toEqual(["Limits", "Limits", "Not covered"]);

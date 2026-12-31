@@ -114,7 +114,7 @@ describe("TypeEntryView", () => {
     const proof = entry("thin-shield").boards[0].proof ?? [];
     expect(proof.length).toBeGreaterThan(0);
     for (const part of proof) {
-      expect(thinShield).toContain(`${part.side ?? ""}:</span>`);
+      expect(thinShield).toContain(`>${part.side === undefined ? "" : archiveContent.types.sideNames[part.side]}:</span>`);
       for (const item of partItems(part)) {
         expect(thinShield).toContain(`<li>${markup(item)}</li>`);
       }

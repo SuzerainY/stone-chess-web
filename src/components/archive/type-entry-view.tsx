@@ -50,7 +50,7 @@ function ProofView({ board }: { board: TypeBoard }) {
       <ul className="mt-1 space-y-1.5 text-xs leading-5 wrap-anywhere">
         {board.proof.map((part, at) => (
           <li key={at}>
-            {part.side === undefined ? null : <span className="font-medium text-foreground">{part.side}:</span>}
+            {part.side === undefined ? null : <span className="font-medium text-foreground">{copy.sideNames[part.side]}:</span>}
             <ul className="list-disc pl-4">
               {partItems(part).map((item) => (
                 <li key={item}>{item}</li>

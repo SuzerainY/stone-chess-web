@@ -99,7 +99,7 @@ function agentProblems(context: string, agent: Agent, index: number): string[] {
     .map(([field]) => `${context}: AI contribution ${index + 1} has no ${field}`);
 }
 
-function groupProblems({ context, agents, credits }: CreditGroup): string[] {
+function groupProblems({ context, agents, credits, runs }: CreditGroup): string[] {
   const names = agents.map((agent) => agent.name);
   const credited = new Set(credits.flatMap((credit) => credit.by));
   return [
@@ -109,6 +109,7 @@ function groupProblems({ context, agents, credits }: CreditGroup): string[] {
       .filter((name) => !blank(name) && !credited.has(name))
       .map((name) => `${context}: ${name} has no description of work`),
     ...(credits.some((credit) => credit.work.some(blank)) ? [`${context}: a credited piece of work is blank`] : []),
+    ...((runs ?? []).some((run) => blank(run.work) || blank(run.model)) ? [`${context}: a model run is blank`] : []),
     ...duplicates(names).map((name) => `${context}: ${name} is listed twice`),
   ];
 }

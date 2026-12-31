@@ -291,6 +291,16 @@ function CreditGroupView({ group }: { group: CreditGroup }) {
           </li>
         ))}
       </ul>
+      {group.runs === undefined ? null : (
+        <>
+          <p className="mt-3 text-sm font-medium">{copy.runsLabel}</p>
+          <ul className="mt-1 list-disc space-y-1 pl-6 text-sm leading-6 text-muted-foreground">
+            {group.runs.map((run) => (
+              <li key={run.work}>{copy.run(run)}</li>
+            ))}
+          </ul>
+        </>
+      )}
     </>
   );
 }
@@ -436,12 +446,14 @@ export function PaperView({ paper, siteUrl, pdf }: PaperViewProps) {
           <ContributionsView contributions={paper.contributions} context={context} />
         </section>
       )}
-      <section aria-labelledby={pageIds.references}>
-        <h2 id={pageIds.references} className={sectionHeading}>
-          {copy.references}
-        </h2>
-        <References paper={paper} />
-      </section>
+      {paper.references.length === 0 ? null : (
+        <section aria-labelledby={pageIds.references}>
+          <h2 id={pageIds.references} className={sectionHeading}>
+            {copy.references}
+          </h2>
+          <References paper={paper} />
+        </section>
+      )}
       {paper.appendices.map((section, index) => (
         <SectionView
           key={section.id}

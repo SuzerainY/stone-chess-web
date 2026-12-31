@@ -1,4 +1,4 @@
-import type { DraftPaper, PaperText, Section } from "@/archive/paper";
+import type { PaperText, PublishedPaper, Section } from "@/archive/paper";
 import type { EvidenceLicence } from "@/archive/provenance";
 import { typeBits, type TypeText } from "@/archive/type-entry";
 import { typeSections } from "@/archive/type-sections";
@@ -44,7 +44,7 @@ const purpose: Section = {
         text`${strong("A type is a rule, not a judgment of the position.")} It does not say who is better, or what to play.`,
         text`${strong("The rules simplify.")} Each entry says what its rule does not capture. An outpost, for example, is a knight whose post is judged by pawns alone. The knight counts even if a piece can take it, or if a pawn could capture onto a neighboring file and chase it away.`,
         text`${strong("Almost every type is static.")} It reads where the pawns, pieces and kings stand, not what they threaten. Only few-moves and safe-checks look at moves. There is no type yet for a piece that is trapped or can be won.`,
-        text`${strong("Agreement is not proof of chess truth.")} Seven types depend most on judgment: locked-center, open-center, backward-pawn, space-edge, thin-shield, king-in-center and outpost. For each, a reader who saw only the types' sentences judged positions, and we compared the answers with the rule's. A pass shows that, on the positions checked, the two agreed often enough to meet a mark set in advance. ${see("what-didnt-work")} gives the marks and the failures. The reader was an AI model, and AI agents also wrote the rules, so they may share blind spots. A pass does not show that the rule captures the idea chess players have in mind, and no human expert has checked that.`,
+        text`${strong("Agreement is not proof of chess truth.")} Seven types depend most on judgment: locked-center, open-center, backward-pawn, space-edge, thin-shield, king-in-center and outpost. For each, a reader who saw only the types' sentences judged positions, and we compared the answers with the rule's. A pass shows that, on the positions checked, the two agreed often enough to meet a mark set in advance. ${see("what-didnt-work")} gives the marks and the failures. The reader was an AI model, the same one that ran Angela, the AI agent who led the work on the rules, so they may share blind spots. A pass does not show that the rule captures the idea chess players have in mind, and no human expert has checked that.`,
         text`${strong("Some rules follow Stone's own evaluation.")} backward-pawn uses the definition from the evaluation we wrote by hand before Stone had a neural network. Phase, which several rules use, counts pieces the way that evaluation did. Stone's first network learned from searches that used it, so its results on such types may partly reflect that.`,
         text`${strong("The ideas are not new.")} Players and engine authors have used most of these names for a long time, and the ${strategicTestSuite} already groups test positions by themes such as knight outposts. What we offer is a fixed, versioned set of rules that anyone can run and check.`,
         text`${strong("We do not claim that the types make an engine stronger.")} That has to be tested, and ${see("stone-uses")} says where Stone's tests stand.`,
@@ -59,6 +59,9 @@ const reading: Section = {
   blocks: [
     paragraph(
       text`Each entry has a name, one sentence in plain words, the exact rule, and what the rule does not capture. If the sentence and the rule ever seem to differ, the rule decides.`,
+    ),
+    paragraph(
+      text`We quote the sentences and rules word for word from the published list. In the rules for imbalances, each number is one side's count minus the other's. "Queens +1, rooks −2" means that one side has one queen more and two rooks fewer, and "pawns −1..+1" means anything from one pawn fewer to one pawn more. A few rules also mention parts of Stone's own code: netdata is the program that prepares our training data, its recipes are the patterns it looks for, "the net" is Stone's neural network, "our eval" is the evaluation we wrote by hand before it, and OppositeWings is the test our extra training games used. You don't need any of them to apply a rule.`,
     ),
     paragraph(text`A few words have a fixed meaning throughout:`),
     {
@@ -135,14 +138,12 @@ const limitsOf: Readonly<Record<string, string>> = {
   "advanced-passer":
     "A passed pawn on the 6th in a rook ending is not counted. It does not check whether the pawn is blocked, defended or about to fall.",
   "pawn-on-seventh": "The queening square is not checked, so a blocked pawn counts.",
-  "kings-uncastled":
-    "It reads the board, not castling rights. A castled king that walks back to d1 counts again. A king on f1 whose h-side rook has gone does not count, because it looks like a castled king.",
   "kings-opposite-wings":
     "It does not check that either king castled. Kings that walked to b1 and g8 in a rook ending count.",
   "thin-shield":
     "It counts pieces that attack squares next to the king, not pawns, so a pawn storm alone does not count. It also ignores defenders, such as a knight on f3.",
   "king-in-center":
-    "It treats e1 and e8 as every king's starting square. In Chess960, a king that starts on d1, or on e1 with no rook in a corner, counts from the first move until it castles away. That is so in 306 of the 960 starting positions. No rule that reads only the board can avoid it without missing a king driven from e1 to d1 in standard chess.",
+    "The Chess960 limit above affects 306 of the 960 starting positions. No rule that reads only the board can avoid it without missing a king driven from e1 to d1 in standard chess.",
   outpost:
     "It checks only pawns. A knight on e5 counts even if an enemy piece can take it off next move, and a pawn that captures onto a neighboring file could still drive it away.",
   "rook-ending": "Two rooks against two rooks counts as well as one against one.",
@@ -370,7 +371,7 @@ const whatDidntWork: Section = {
   blocks: [
     paragraph(text`Several rules in this list are not the first ones we wrote.`),
     paragraph(
-      text`${strong("How the seven judgment types were checked.")} An AI reader saw the types' sentences, but not the rules or their answers, and marked every sentence that fitted each position. The positions were 1,000 random ones from Stone's games and, for each type, 50 that the rule counts and 50 near misses, which fail one part of the rule. They were shuffled together, and the reader was not told which was which. The pass marks were fixed before the positions were drawn:`,
+      text`${strong("How the seven judgment types were checked.")} An AI reader, Claude Opus 5.6, saw the types' sentences, but not the rules or their answers, and marked every sentence that fitted each position. The positions were 1,000 random ones from Stone's games and, for each type, 50 that the rule counts and 50 near misses, which fail one part of the rule. They were shuffled together, and the reader was not told which was which. The pass marks were fixed before the positions were drawn:`,
     ),
     {
       kind: "list",
@@ -381,7 +382,7 @@ const whatDidntWork: Section = {
       ],
     },
     paragraph(
-      text`The reader also had to pass a test of reading the board, on two types that can simply be counted. A second session of the same AI model repeated each round. The first session decided the result. The two reached the same verdict on every type, but they are one reader asked twice, not two independent ones.`,
+      text`The reader also had to pass a test of reading the board, on two types that can simply be counted. Each batch of positions went to a fresh session with no tools, no memory and none of our files. The same model then read every round a second time. The first reading decided the result. The two reached the same verdict on every type, but they are one reader asked twice, not two independent ones. The reader is also the same model as Angela, the agent who led the work on the rules.`,
     ),
     paragraph(text`${strong("What failed")}`),
     {
@@ -411,7 +412,7 @@ const bits: Section = {
   blocks: bitOrder === undefined ? [] : [bitOrder],
 };
 
-export const positionTypesPaper2: DraftPaper = {
+export const positionTypesPaper2: PublishedPaper = {
   slug: "position-types-2.0.0",
   edition: { series: "position-types", version: positionTypes2.list },
   kind: "paper",
@@ -425,12 +426,12 @@ export const positionTypesPaper2: DraftPaper = {
       statement:
         "He asked for the position types, the program that names them, and this paper. He approves this paper and takes responsibility for its content. He is the only person who worked on it.",
     },
-    disclosure: text`All other work was done by three AI agents. Each is Claude, a model made by Anthropic, running under its own role brief. The agents' names are role names, not people. Murphy is a persona: a chess-consultant agent with no human credentials. No human grandmaster or other human chess expert checked the rules, judged the positions or reviewed the chess claims. The same three agents worked in two working sessions: the paper's session and the engine session.`,
+    disclosure: text`All other work was done by three AI agents, apart from two single tasks in the engine session that were given to a Claude model directly and are listed with it. Each agent is Claude, a model made by Anthropic, running under its own role brief. The agents' names are role names, not people. Murphy is a persona: a chess-consultant agent with no human credentials. No human grandmaster or other human chess expert checked the rules, judged the positions or reviewed the chess claims. The same three agents worked in two working sessions: the paper's session and the engine session.`,
     groups: [
       {
         context: "In the paper's session",
         agents: [
-          { name: "Angela", role: "product lead", model: "Claude Opus 5.5 and 5.6" },
+          { name: "Angela", role: "product lead", model: "Claude Opus 5.6" },
           { name: "Chad", role: "lead developer", model: "Claude Opus 5.5" },
           { name: "Murphy", role: "chess consultant", model: "Claude Opus 5.5" },
         ],
@@ -449,7 +450,7 @@ export const positionTypesPaper2: DraftPaper = {
       {
         context: "In the engine session",
         agents: [
-          { name: "Angela", role: "product lead", model: "Claude Opus 5.5 and 5.6" },
+          { name: "Angela", role: "product lead", model: "Claude Opus 5.6" },
           { name: "Chad", role: "lead developer", model: "Claude Opus 5.5" },
           { name: "Murphy", role: "chess consultant", model: "Claude Opus 5.5" },
         ],
@@ -467,10 +468,15 @@ export const positionTypesPaper2: DraftPaper = {
             work: ["drafted the lines on what each rule does not capture", "wrote the boards' captions"],
           },
         ],
+        runs: [
+          { work: "the reader in the blind checks", model: "Claude Opus 5.6" },
+          { work: "a one-time web search for existing position types", model: "Claude Haiku 5.5" },
+        ],
       },
     ],
   },
-  status: "draft",
+  status: "complete",
+  published: "2026-12-30",
   abstract: text`Chess players name positions by their features: a rook ending, an isolated queen's pawn, kings on opposite wings. This paper gives 41 such names, called position types, an exact rule each, so that a program and a person can decide from the board alone whether a position has one. For each type it gives the sentence that describes it, the rule, what the rule does not capture, and a board from Stone's own games. The program that names the types is free to use, and so are its answers for 8,296 positions, so that anyone can write their own version and check it. This edition describes position types 2.0.0.`,
   findings: [],
   outlook: undefined,
@@ -480,5 +486,5 @@ export const positionTypesPaper2: DraftPaper = {
     { set: "boards", licence: openLicence },
   ],
   references: [],
-  versions: [{ date: "2026-12-30", summary: "First draft." }],
+  versions: [{ date: "2026-12-30", summary: "First version." }],
 };

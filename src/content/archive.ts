@@ -1,9 +1,11 @@
+import type { Color } from "chessops/types";
 import type { KeyMark } from "@/archive/board";
 import {
   firstDrafted,
   lastUpdated,
   type AccountablePerson,
   type Agent,
+  type ModelRun,
   type Paper,
   type PaperKind,
   type PaperStatus,
@@ -37,6 +39,8 @@ export type ArchiveContent = {
     readonly accountable: (person: AccountablePerson) => string;
     readonly agent: (agent: Agent) => string;
     readonly credited: (names: readonly string[]) => string;
+    readonly runsLabel: string;
+    readonly run: (run: ModelRun) => string;
     readonly evidenceLicence: (licence: EvidenceLicence) => string;
     readonly appendix: (letter: string) => string;
     readonly derivation: (label: string, formula: string, value: string) => string;
@@ -72,6 +76,7 @@ export type ArchiveContent = {
     readonly alsoHas: string;
     readonly none: string;
     readonly proof: string;
+    readonly sideNames: Readonly<Record<Color, string>>;
     readonly drawn: (game: DrawnGame) => string;
     readonly arrowRole: string;
     readonly roleName: (type: string, role: string) => string;
@@ -98,6 +103,7 @@ const statusNotices: Readonly<Record<PaperStatus, string | undefined>> = {
 const sharedRoleNames: Readonly<Record<string, string>> = {
   attacks: "attacked square",
   "no pawn on": "files checked for pawns",
+  "no own pawn on": "files checked for own pawns",
 };
 
 const typeRoleNames: Readonly<Record<string, Readonly<Record<string, string>>>> = {
@@ -138,6 +144,8 @@ export const archiveContent: ArchiveContent = {
     contributions: "Contributions",
     accountable: (person) => `${person.name}, ${person.role}.`,
     agent: (agent) => `${agent.name}, ${agent.role} (AI agent, ${agent.model})`,
+    runsLabel: "Single tasks given to a model, not to an agent:",
+    run: (run) => `${run.work}: ${run.model}`,
     credited: (names) => `${[names.slice(0, -1).join(", "), names.at(-1)].filter(Boolean).join(" and ")}:`,
     evidenceLicence: (licence) => `Data ${dataLicences[licence.data]} · Code ${codeLicences[licence.code]}`,
     appendix: (letter) => `Appendix ${letter}.`,
@@ -192,6 +200,7 @@ export const archiveContent: ArchiveContent = {
     alsoHas: "Also has",
     none: "none",
     proof: "Why it counts",
+    sideNames: { white: "White", black: "Black" },
     drawn: (game) => `Drawn from Stone's self-play: game ${game.id}, ply ${game.ply}`,
     arrowRole: "a check counted by the rule",
     roleName: (type, role) => typeRoleNames[type]?.[role] ?? sharedRoleNames[role] ?? role,

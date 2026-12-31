@@ -48,6 +48,11 @@ describe("contents", () => {
     expect(labelled.slice(2, 5)).toEqual(["2. Parts", "2.1 First part", "2.2 Second part"]);
   });
 
+  test("leaves out references when the paper has none", () => {
+    const without = contents({ ...fixturePaper, references: [] }, archiveContent.labels);
+    expect(without.map((entry) => entry.id)).not.toContain(pageIds.references);
+  });
+
   test("leaves out contributions when the paper has none", () => {
     const without = contents({ ...fixturePaper, contributions: undefined }, archiveContent.labels);
     expect(without.map((entry) => entry.id)).not.toContain(pageIds.contributions);

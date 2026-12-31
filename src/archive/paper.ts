@@ -186,10 +186,16 @@ export type Credit = {
   readonly work: readonly [string, ...string[]];
 };
 
+export type ModelRun = {
+  readonly work: string;
+  readonly model: string;
+};
+
 export type CreditGroup = {
   readonly context: string;
   readonly agents: readonly [Agent, ...Agent[]];
   readonly credits: readonly [Credit, ...Credit[]];
+  readonly runs?: readonly [ModelRun, ...ModelRun[]];
 };
 
 export type Contributions = {
