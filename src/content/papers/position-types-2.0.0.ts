@@ -46,7 +46,7 @@ const purpose: Section = {
         text`${strong("Almost every type is static.")} It reads where the pawns, pieces and kings stand, not what they threaten. Only few-moves and safe-checks look at moves. There is no type yet for a piece that is trapped or can be won.`,
         text`${strong("Agreement is not proof of chess truth.")} Seven types depend most on judgment: locked-center, open-center, backward-pawn, space-edge, thin-shield, king-in-center and outpost. For each, a reader who saw only the types' sentences judged positions, and we compared the answers with the rule's. A pass shows that, on the positions checked, the two agreed often enough to meet a mark set in advance. ${see("what-didnt-work")} gives the marks and the failures. The reader was an AI model, the same one that ran Angela, the AI agent who led the work on the rules, so they may share blind spots. A pass does not show that the rule captures the idea chess players have in mind, and no human expert has checked that.`,
         text`${strong("Some rules follow Stone's own evaluation.")} backward-pawn uses the definition from the evaluation we wrote by hand before Stone had a neural network. Phase, which several rules use, counts pieces the way that evaluation did. Stone's first network learned from searches that used it, so its results on such types may partly reflect that.`,
-        text`${strong("The ideas are not new.")} Players and engine authors have used most of these names for a long time, and the ${strategicTestSuite} already groups test positions by themes such as knight outposts. What we offer is a fixed, versioned set of rules that anyone can run and check.`,
+        text`${strong("The ideas are not new.")} Players and engine authors have used most of these names for a long time, and the ${strategicTestSuite} already groups test positions by themes such as knight outposts. What we offer is a fixed, versioned set of rules that anyone can run and check. We call it a standard library in the programmer's sense: a common set of parts that others can build on. It is not an agreed standard in chess.`,
         text`${strong("We do not claim that the types make an engine stronger.")} That has to be tested, and ${see("stone-uses")} says where Stone's tests stand.`,
       ],
     },
@@ -416,7 +416,7 @@ export const positionTypesPaper2: PublishedPaper = {
   slug: "position-types-2.0.0",
   edition: { series: "position-types", version: positionTypes2.list },
   kind: "paper",
-  title: "Position types 2.0.0: exact rules for naming chess positions",
+  title: "Exploring structured rules for naming chess positions: a standard library by Stone Chess",
   authors: "Stone Chess",
   license: "CC BY 4.0",
   contributions: {

@@ -416,6 +416,16 @@ function StatusBadge({ paper }: { paper: Paper }) {
   );
 }
 
+const citationLead = (paper: Paper) => ({
+  statusNotice: archiveContent.statusNotices[paper.status],
+  edition: archiveContent.editionLine(paper.edition),
+});
+
+function EditionLine({ paper }: { paper: Paper }) {
+  const line = archiveContent.editionLine(paper.edition);
+  return line === undefined ? null : <p className="mt-1 text-lg text-muted-foreground">{line}</p>;
+}
+
 type HeadingProps = { readonly paper: Paper; readonly url: string; readonly pdf: SharePdf | undefined };
 
 function PaperHeading({ paper, url, pdf }: HeadingProps) {
@@ -426,6 +436,7 @@ function PaperHeading({ paper, url, pdf }: HeadingProps) {
         <StatusBadge paper={paper} />
       </p>
       <h1 className="mt-2 text-3xl font-semibold tracking-tight">{paper.title}</h1>
+      <EditionLine paper={paper} />
       <Byline paper={paper} />
       <p className="mt-1 hidden text-sm text-muted-foreground print:block">{copy.onlineAt(url)}</p>
       <div className="mt-4 flex flex-wrap items-center gap-2 print:hidden">
@@ -494,7 +505,7 @@ export function PaperView({ paper, siteUrl, pdf }: PaperViewProps) {
         <h2 id={pageIds.cite} className={sectionHeading}>
           {copy.cite}
         </h2>
-        <BibtexCopy bibtex={bibtex(paper, siteUrl, archiveContent.statusNotices[paper.status])} copyLabel={copy.copy} copiedLabel={copy.copied} />
+        <BibtexCopy bibtex={bibtex(paper, siteUrl, citationLead(paper))} copyLabel={copy.copy} copiedLabel={copy.copied} />
       </section>
     </article>
   );

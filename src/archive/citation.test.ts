@@ -4,9 +4,11 @@ import { bibtex, plainText } from "./citation";
 import { fn, frac, mi, mn } from "./math";
 import { fixturePaper } from "./testdata/fixture-paper";
 
+const noLead = { statusNotice: undefined, edition: undefined };
+
 describe("bibtex", () => {
   test("cites the page as a versioned web document by Stone Chess, naming who is accountable in the note", () => {
-    expect(bibtex(fixturePaper, "https://stonechess.com", undefined)).toBe(
+    expect(bibtex(fixturePaper, "https://stonechess.com", noLead)).toBe(
       [
         "@misc{stonechess-label-depth-fixture,",
         "  title = {{A fixture paper for the archive's tests}},",
@@ -20,12 +22,19 @@ describe("bibtex", () => {
   });
 
   test("escapes BibTeX's special characters and drops braces", () => {
-    const entry = bibtex({ ...fixturePaper, title: "50% of {gain} & more_x" }, "https://stonechess.com", undefined);
+    const entry = bibtex({ ...fixturePaper, title: "50% of {gain} & more_x" }, "https://stonechess.com", noLead);
     expect(entry).toContain("title = {{50\\% of gain \\& more\\_x}}");
   });
 
+  test("names the edition in the note, after the status notice and before the version", () => {
+    const lead = { statusNotice: "Draft: preliminary results.", edition: "Position types 2.0.0" };
+    expect(bibtex(fixturePaper, "https://stonechess.com", lead)).toContain(
+      "note = {Draft: preliminary results. Position types 2.0.0. Version 2, updated 2026-12-29. Accountable: A. Owner (project owner)}",
+    );
+  });
+
   test("leads the note with the paper's status notice when it has one", () => {
-    expect(bibtex(fixturePaper, "https://stonechess.com", "Draft: preliminary results.")).toContain(
+    expect(bibtex(fixturePaper, "https://stonechess.com", { ...noLead, statusNotice: "Draft: preliminary results." })).toContain(
       "note = {Draft: preliminary results. Version 2, updated 2026-12-29. Accountable: A. Owner (project owner)}",
     );
   });

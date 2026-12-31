@@ -61,6 +61,17 @@ describe("the position types 2.0.0 paper", () => {
     expect(html).not.toMatch(/>(white|black):<\/span>/);
   });
 
+  test("carries the owner's title, with the list's version on its own line under it", () => {
+    expect(positionTypesPaper2.title).toBe("Exploring structured rules for naming chess positions: a standard library by Stone Chess");
+    expect(html).toContain(`${positionTypesPaper2.title}</h1><p class="mt-1 text-lg text-muted-foreground">Position types 2.0.0</p>`);
+    expect(html).toContain("note = {Position types 2.0.0. Version 1, updated");
+    expect(html).not.toContain("exact rules for naming");
+  });
+
+  test("says in what sense it is a standard library", () => {
+    expect(html).toContain("We call it a standard library in the programmer&#x27;s sense");
+  });
+
   test("stays off the archive until the owner approves its text", () => {
     expect(registered).toBe(false);
   });

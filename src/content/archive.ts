@@ -5,6 +5,8 @@ import {
   lastUpdated,
   type AccountablePerson,
   type Agent,
+  type Edition,
+  type EditionSeries,
   type ModelRun,
   type Paper,
   type PaperKind,
@@ -33,6 +35,7 @@ export type ArchiveContent = {
   readonly statusLabels: Readonly<Record<PaperStatus, string>>;
   readonly statusNotices: Readonly<Record<PaperStatus, string | undefined>>;
   readonly markedTitle: (paper: Paper) => string;
+  readonly editionLine: (edition: Edition | undefined) => string | undefined;
   readonly markedDescription: (paper: Paper, description: string) => string;
   readonly dateline: (paper: Paper) => string;
   readonly labels: {
@@ -106,6 +109,8 @@ export type ArchiveContent = {
 
 const count = (n: number, one: string, many: string) => (n === 1 ? one : many.replace("#", String(n)));
 
+const editionNames: Readonly<Record<EditionSeries, string>> = { "position-types": "Position types" };
+
 const statusLabels: Readonly<Record<PaperStatus, string>> = {
   draft: "Draft",
   "in-progress": "In progress",
@@ -151,6 +156,7 @@ export const archiveContent: ArchiveContent = {
   statusNotices,
   markedTitle: (paper) =>
     statusNotices[paper.status] === undefined ? paper.title : `${statusLabels[paper.status]}: ${paper.title}`,
+  editionLine: (edition) => (edition === undefined ? undefined : `${editionNames[edition.series]} ${edition.version}`),
   markedDescription: (paper, description) => [statusNotices[paper.status], description].filter(Boolean).join(" "),
   dateline: (paper) => {
     const first =
