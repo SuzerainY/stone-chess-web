@@ -1,0 +1,77 @@
+{
+  "producedBy": "Stone Chess engine session: the gain shares for the label-depth paper, the six chosen types' union and the swing over the same number of positions, on the depth-gain run's positions. run.sh ran once. report.txt is its output, errors.txt (empty) its error output and events.txt its start and exit, on 31 December 2026, UTC-6. results.sha256 holds their hashes and training.sha256 the training program's.",
+  "commits": [
+    {
+      "label": "games and 5,000-node labels",
+      "sha": "8c2578b06be2c01fcd1ed35aebf09c31128a5aea"
+    },
+    {
+      "label": "20,000-node relabelling tool",
+      "sha": "8f14b2bcedf491cab689f16a22c190d03ac3d0d7"
+    },
+    {
+      "label": "training tool (gain-share)",
+      "sha": "8f2f25d853a065aa9ba25af52bdd70c7f974319a"
+    }
+  ],
+  "command": "sh run.sh (training built from cmd/training at the gain-share commit)",
+  "licence": {
+    "data": "CC0-1.0",
+    "code": "MIT"
+  },
+  "programs": [
+    {
+      "file": "run.sh",
+      "sha256": "daaa73adedc42b2a1f1cd518939a2e837146bbdc0480c955704c354f6ae6d796"
+    }
+  ],
+  "inputs": [
+    {
+      "name": "train.bin (5,000-node labels)",
+      "bytes": 1567536320,
+      "sha256": "82ae9dd05109c38b3e99a95d623748425b175810ce3e8e2077f5d9870d9a68ce"
+    },
+    {
+      "name": "train-relabelled.bin (20,000-node labels)",
+      "bytes": 1567536320,
+      "sha256": "d7c68d85e060997f1340875f39d43d22f6b081d378169e1ab7ce737154374ca3"
+    },
+    {
+      "name": "games-50m/SHA256SUMS (the games' hash list)",
+      "bytes": 146621,
+      "sha256": "4a975da0283388fe7c7b3cef93f223da78fa5baac8fec82a4a33ad3cf82a6fa6"
+    },
+    {
+      "name": "depth-gain/chosen.txt",
+      "bytes": 168,
+      "sha256": "e0f3ac840bca2b7a29715b2ecc722013d5e4f7cc32d72760b930e48c4bdbc6f1"
+    }
+  ],
+  "outputs": [
+    {
+      "file": "report.txt",
+      "sha256": "87dad649150d0093e67b690f93f53710a1ad9a0b707cd283d79fdb3f8b775ae0",
+      "date": "2026-12-31"
+    },
+    {
+      "file": "errors.txt",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "date": "2026-12-31"
+    },
+    {
+      "file": "events.txt",
+      "sha256": "d788673d5a999dca1b353d5515f2df28fce2c86daca60218ba1bc78a552e2170",
+      "date": "2026-12-31"
+    },
+    {
+      "file": "results.sha256",
+      "sha256": "da46f84a393e6826065741889fc8ac78abc8bd6728d53f0769f28397513061fd",
+      "date": "2026-12-31"
+    },
+    {
+      "file": "training.sha256",
+      "sha256": "14206fb02822ba1284a2cb7c9fc54f39353cf54d68c1e5932a0631c0a1f3d7af",
+      "date": "2026-12-31"
+    }
+  ]
+}

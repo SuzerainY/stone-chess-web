@@ -1,13 +1,15 @@
 """Work out the label-depth paper's figures by position type from two reports.
 
-Usage: python shares.py depth-gain-report.txt trial-report.txt > shares.txt
+Usage: python shares.py depth-gain-report.txt trial-report.txt gain-share-report.txt > shares.txt
 
-The first report is the gain by type (depth-gain), the second the label-depth trial's.
-Every figure printed here is a ratio of figures those reports print.
+The first report is the gain by type (depth-gain), the second the label-depth trial's, the third
+the gain shares of the chosen types and the swing over as many positions (gain-share).
+Every figure printed here is a figure those reports print, rounded, or a ratio of them.
 """
 
 import re
 import sys
+from decimal import ROUND_HALF_UP, Decimal
 
 SHOWN_TYPES = [
     "thin-shield",
@@ -58,11 +60,19 @@ def coverage(lines):
     raise SystemExit("no coverage line")
 
 
-def top_fifth(lines):
-    for line in lines:
-        if line.startswith("fifths of the swing:"):
-            return float(re.findall(r"\) (\d+\.\d+)%", line)[-1])
-    raise SystemExit("no fifths line")
+def tenth(figure):
+    return Decimal(figure).quantize(Decimal("0.1"), rounding=ROUND_HALF_UP)
+
+
+def confirming_column(lines, title):
+    start = next(i for i, line in enumerate(lines) if line.startswith(title)) + 2
+    rows = {}
+    for line in lines[start:]:
+        if not line.strip():
+            break
+        fields = line.split()
+        rows[" ".join(fields[:-3])] = fields[-2]
+    return rows
 
 
 def swing_shares(trial):
@@ -82,10 +92,11 @@ def signed(percent):
     return f"{percent:+.0f}%"
 
 
-def main(depth_gain_path, trial_path):
+def main(depth_gain_path, trial_path, gain_share_path):
     sys.stdout.reconfigure(encoding="utf-8", newline="\n")
     lines = read(depth_gain_path)
     trial = read(trial_path)
+    gain_share = read(gain_share_path)
     mean = mean_gain(lines)
     confirming = table_after(lines, "type                               beyond")
     everything = table_after(lines, "type                            positions       gain")
@@ -108,21 +119,27 @@ def main(depth_gain_path, trial_path):
     print("picked by | share of positions | share of the gain | gain for its size")
     for size, share in swing_shares(trial):
         print(f"next-ply swing, top {size}% (trial, half B) | {size}% | {share}% | {share / size:.1f} times")
-    fifth = top_fifth(lines)
-    fifth_gain = float(everything["all"][-1]) / mean
-    print(f"next-ply swing, top fifth, from the rounded fifth {fifth}% | {fifth}% | about {fifth * fifth_gain:.0f}% | {fifth_gain:.1f} times")
+    sets = [
+        ("next-ply swing, as many positions as the six types (confirming half)", "the swing at the union's coverage"),
+        ("the six chosen types together (confirming half)", "the union of the chosen types"),
+    ]
+    intervals = []
+    for label, title in sets:
+        column = confirming_column(gain_share, title)
+        share, held = Decimal(column["coverage%"]), Decimal(column["gain share%"])
+        print(f"{label} | {tenth(share)}% | {tenth(held)}% | {held / share:.1f} times")
+        intervals.append(f"{label}: {tenth(held)}% of the gain, 95% interval {tenth(column['95% low'])}% to {tenth(column['95% high'])}%")
     chosen = [line.strip() for line in lines if line.startswith("chosen, in rank order:")][0].split(": ")[1].split()
-    single = 0.0
     for name in sorted(chosen, key=lambda n: -float(everything[n][1])):
         positions, gain = int(everything[name][0]), float(everything[name][1])
         share = positions / total * 100
         held = positions * gain / (total * mean) * 100
-        single += held
         print(f"{name} | {share:.1f}% | {held:.1f}% | {gain / mean:.1f} times")
     print()
-    print(f"the six chosen types cover {coverage(lines):.1f}% of positions")
-    print(f"their single shares of the gain add up to {single:.2f}%, so together they hold at most {single:.0f}% of the gain")
+    print(f"the six chosen types cover {coverage(lines):.1f}% of all positions")
+    for line in intervals:
+        print(line)
 
 
 if __name__ == "__main__":
-    main(sys.argv[1], sys.argv[2])
+    main(sys.argv[1], sys.argv[2], sys.argv[3])

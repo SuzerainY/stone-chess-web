@@ -57,8 +57,6 @@ const confirming = rowsAfter("type                               beyond");
 const overAll = rowsAfter("type                            positions       gain");
 const meanGain = Number(/mean gain over all positions (\d\.\d+),/.exec(depthGain.join("\n"))?.[1]);
 const allPositions = Number(overAll.get("all")?.[0]);
-const lastField = (fields: readonly string[] | undefined) => Number(fields?.at(-1));
-
 const field = (fields: readonly string[] | undefined, index: number) => Number(fields?.[index]);
 const shown = (cell: string) => Number(/[-−+]?\d+(?:\.\d+)?/.exec(cell)?.[0].replace("−", "-"));
 const decimals = (cell: string) => /\.(\d+)/.exec(cell)?.[1]?.length ?? 0;
@@ -77,6 +75,26 @@ function swingShare(size: number): number {
   const row = trialReport.slice(start).find((candidate) => /^\s+win-chance next-ply swing\s+A\s/.test(candidate)) ?? "";
   return Number(/B\s+(\d+\.\d)%/.exec(row)?.[1]);
 }
+
+const gainShare = readFileSync(`${evidence}/gain-share/report.txt`, "utf8").split("\n");
+
+function gainShareColumn(title: string): ReadonlyMap<string, string> {
+  const start = gainShare.findIndex((candidate) => candidate.startsWith(title)) + 2;
+  const end = gainShare.findIndex((candidate, index) => index > start && candidate.trim() === "");
+  return new Map(
+    gainShare.slice(start, end).map((row) => {
+      const fields = row.trim().split(/\s{2,}|\s+(?=[\d.]+\s+[\d.]+$)/);
+      return [row.slice(0, 18).trim(), fields.at(-2) ?? ""];
+    }),
+  );
+}
+
+const halfUp = (value: string | number | undefined, digits: number) => {
+  const scaled = Number(value) * 10 ** digits;
+  return (Math.floor(scaled + 0.5 + 1e-9) / 10 ** digits).toFixed(digits);
+};
+
+const quotedFigures = [...JSON.stringify(labelDepthByPosition).matchAll(/"figure":"([^"]*)"/g)].map((match) => match[1]);
 
 const typeShare = (name: string) => (field(overAll.get(name), 0) / allPositions) * 100;
 const typeHeld = (name: string) => typeShare(name) * (field(overAll.get(name), 1) / meanGain);
@@ -100,28 +118,40 @@ describe("the figures by position type", () => {
     expect(rows("types-table").map(([name]) => name).toSorted()).toEqual(decided.toSorted());
   });
 
-  test.each(rows("types-against-swing").slice(4))("give %s's share of positions, of the gain, and gain for its size", (label, share = "", held = "", size = "") => {
+  test.each(rows("types-against-swing").slice(5))("give %s's share of positions, of the gain, and gain for its size", (label, share = "", held = "", size = "") => {
     const name = label.split(",")[0] ?? "";
     expect(rounds(typeShare(name), share)).toBe(true);
     expect(rounds(typeHeld(name), held)).toBe(true);
     expect(rounds(field(overAll.get(name), 1) / meanGain, size)).toBe(true);
   });
 
-  test("give the swing's picks from the trial, and its top fifth from the rounded fifth", () => {
-    const [ten, twenty, thirty, fifth] = rows("types-against-swing");
+  test("give the swing's picks from the trial's held-out sample", () => {
+    const [ten, twenty, thirty] = rows("types-against-swing");
     for (const [row, size] of [[ten, 10], [twenty, 20], [thirty, 30]] as const) {
       expect(shown(row?.[2] ?? "")).toBe(swingShare(size));
       expect(rounds(swingShare(size) / size, row?.[3] ?? "")).toBe(true);
     }
-    const fifthShare = Number([...depthGain.find((line) => line.startsWith("fifths of the swing:"))?.matchAll(/\) (\d+\.\d+)%/g) ?? []].at(-1)?.[1]);
-    expect(shown(fifth?.[1] ?? "")).toBe(fifthShare);
-    expect(rounds(fifthShare * (lastField(overAll.get("all")) / meanGain), fifth?.[2] ?? "")).toBe(true);
-    expect(rounds(lastField(overAll.get("all")) / meanGain, fifth?.[3] ?? "")).toBe(true);
   });
 
-  test("bound the chosen types' share of the gain by the sum of their single shares", () => {
-    const chosen = readFileSync(`${evidence}/depth-gain/chosen.txt`, "utf8").trim().split("\n").slice(1);
-    const sum = chosen.reduce((total, name) => total + typeHeld(name), 0);
-    expect(rounds(sum, "39")).toBe(true);
+  test.each([
+    [3, "the swing at the union's coverage"],
+    [4, "the union of the chosen types"],
+  ] as const)("give row %i, over as many positions as the six types, from the confirming half", (index, title) => {
+    const [, share = "", held = "", size = ""] = rows("types-against-swing")[index] ?? [];
+    const set = gainShareColumn(title);
+    expect(`${halfUp(set.get("coverage%"), 1)}%`).toBe(share);
+    expect(`${halfUp(set.get("gain share%"), 1)}%`).toBe(held);
+    expect(`${halfUp(Number(set.get("mean gain")) / Number(gainShareColumn("all positions").get("mean gain")), 1)} times`).toBe(size);
+  });
+
+  test.each([
+    ["the swing at the union's coverage", "", "59.2%", "58.9% to 59.5%"],
+    ["the union of the chosen types", "95% interval ", "29.8%", "29.5% to 30.1%"],
+  ])("quote %s's share and interval in the text as the confirming half rounds them", (title, prefix, held, interval) => {
+    const set = gainShareColumn(title);
+    const [share, low, high] = ["gain share%", "95% low", "95% high"].map((name) => halfUp(set.get(name), 1));
+    expect([`${share}%`, `${low}% to ${high}%`]).toEqual([held, interval]);
+    expect(quotedFigures).toContain(held);
+    expect(quotedFigures).toContain(`${prefix}${interval}`);
   });
 });

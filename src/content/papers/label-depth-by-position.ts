@@ -291,7 +291,7 @@ const deeperLabels: Section = {
     },
     {
       kind: "paragraph",
-      text: text`Of the positions with 6 to 10 moves, 96.4% have 12 men or fewer. Few moves might therefore only mark a late ending. But the other ${byType("52,091")} positions in that group, with 13 men or more, still show a 7.8% cut, against 1.59% to 3.47% for the rows with 13 to 28 men. This hints that the number of moves matters beyond the stage of the game. It is not proof. The trial (${see("trial")}) and the position types (${see("types")}) must separate the two.`,
+      text: text`Of the positions with 6 to 10 moves, 96.4% have 12 men or fewer. Few moves might therefore only mark a late ending. But the other ${byType("52,091")} positions in that group, with 13 men or more, still show a 7.8% cut, against 1.59% to 3.47% for the rows with 13 to 28 men. This hints that the number of moves matters beyond the stage of the game. It is not proof. The comparison by type holds stage, men and material fixed, and it leaves this open: few-moves gained more than similar positions, but not clearly by more than our margin (${see("types")}).`,
     },
   ],
 };
@@ -608,7 +608,16 @@ const trial: Section = {
 
 const positionTypesPaper: Link = { label: "the position types paper", href: "/archive/position-types-2.0.0" };
 
-const provisional = { chosenTypesHold: "at most 39%", swingTopFifthHolds: "about 59%" } as const;
+const evidenceFolder = "/archive/label-depth-by-position/evidence";
+const evidenceFile = (label: string, set: string, file: string): Link => ({ label, href: `${evidenceFolder}/${set}/${file}` });
+const forecastFiles = {
+  first: evidenceFile("the engine session's first forecast", "forecasts", "forecast-first-proof-murphy-engine.md"),
+  second: evidenceFile("its second", "forecasts", "forecast-first-proof-2-murphy-engine.md"),
+  paper: evidenceFile("the paper session's forecast", "forecasts", "forecast-first-proof-website-murphy.md"),
+  record: evidenceFile("their record", "forecasts", "forecast-record.tsv"),
+} as const;
+const partlyKnownList = evidenceFile("A list written before this run", "partly-known", "partly-known-types.md");
+const registerOfLooks = evidenceFile("our register", "register-of-looks", "register-of-looks.tsv");
 
 const isThinShieldMember = (board: TypeBoard) => board.type === "thin-shield" && board.role === "member";
 
@@ -644,7 +653,8 @@ const swingRows: readonly (readonly [string, string, string, string])[] = [
   ["Next-ply swing, top 10%", "10%", "47.9%", "4.8 times"],
   ["Next-ply swing, top 20%", "20%", "60.1%", "3.0 times"],
   ["Next-ply swing, top 30%", "30%", "68.5%", "2.3 times"],
-  ["Next-ply swing, top fifth, same positions as the types", "19.9%", provisional.swingTopFifthHolds, "3.0 times"],
+  ["Next-ply swing, as many positions as the six types", "19.6%", "59.2%", "3.0 times"],
+  ["The six chosen types together", "19.6%", "29.8%", "1.5 times"],
   ["thin-shield, the best tested type", "3.1%", "6.7%", "2.2 times"],
   ["king-in-center", "4.9%", "9.1%", "1.9 times"],
   ["advanced-passer", "4.8%", "8.7%", "1.8 times"],
@@ -667,7 +677,7 @@ const types: Section = {
     },
     {
       kind: "paragraph",
-      text: text`${strong("The rules were fixed first.")} They were public before the run, and the run was entered in our register before it started. Whole games were split into two halves. One half ranked the types and chose a set. The other half was used once, to test every type. A type counts as different only if its whole interval is beyond 20% of the average gain, because with this many positions almost any difference would pass a plain test. Each interval is widened, by Holm's method, to allow for having tested 26 types. Together they are not one joint 95% set.`,
+      text: text`${strong("The rules were fixed first.")} They were public before the run ${cite("stone-experiments-run")}, and the run was entered in ${registerOfLooks} before it started. Whole games were split into two halves. One half ranked the types and chose a set. The other half was used once, to test every type. A type counts as different only if its whole interval is beyond 20% of the average gain, because with this many positions almost any difference would pass a plain test. Each interval is widened, by Holm's method, to allow for having tested 26 types. Together they are not one joint 95% set.`,
     },
     {
       kind: "paragraph",
@@ -692,7 +702,7 @@ const types: Section = {
     ...(thinShieldMember === undefined ? [] : [thinShieldBoards(thinShieldMember)]),
     {
       kind: "paragraph",
-      text: text`${strong("Partly known.")} Before the list was written, we had seen the gain by number of men, by number of legal moves and by size of score. A list written before this run names the types that follow those groups. All five of the largest gains are on it because of score, and our comparison adjusts for stage, men and material, but not for score. So part of their gain may belong to the size of the score. We count only space-edge, imb-exchange and imb-piece-for-pawns as new findings.`,
+      text: text`${strong("Partly known.")} Before the list was written, we had seen the gain by number of men, by number of legal moves and by size of score. ${partlyKnownList}, by our own records, names the types that follow those groups. All five of the largest gains are on it because of score, and our comparison adjusts for stage, men and material, but not for score. The list says the run would also adjust for score. The final comparison did not. So part of their gain may belong to the size of the score. We count only space-edge, imb-exchange and imb-piece-for-pawns as new findings.`,
     },
     {
       kind: "paragraph",
@@ -705,14 +715,14 @@ const types: Section = {
     {
       kind: "table",
       id: "types-against-swing",
-      caption: text`The share of the gain held by the swing's picks and by each chosen type, against the share of positions each picks.`,
+      caption: text`The share of the gain held by the swing's picks and by the chosen types, against the share of positions each picks. The two rows for as many positions as the six types are from the confirming half of the games, the swing's 10%, 20% and 30% rows from the trial's held-out sample, and the single types from all ${byDepthGain("48,985,510")} positions.`,
       columns: ["Picked by", "Share of positions", "Share of the gain", "Gain for its size"],
       rows: swingRows,
       source: shares,
     },
     {
       kind: "paragraph",
-      text: text`The six chosen types together cover ${byShares("19.6%")} of positions and hold ${byShares(provisional.chosenTypesHold)} of the gain (the sum of their single shares, which counts overlaps more than once), against ${byTrial("60.1%")} for the swing's top 20%. We made this comparison after both results were known, and no rule for it was fixed in advance. The swing's 10%, 20% and 30% rows come from the trial's held-out sample. Its top fifth, measured on all ${byDepthGain("48,985,510")} positions, holds ${byShares(provisional.swingTopFifthHolds)} of the gain (worked out from rounded figures), so the comparison does not rest on the sample. Some things favor the swing. It is a graded signal, so it can be cut at any share, while a type is yes or no. It also uses a score from later in the same game, and that game produced the result the gain is measured against (${see("trial")} gives a check that uses no results). And part of the link is built in, because the swing and the gain both measure how unsettled a score is. Only matches are evidence of strength.`,
+      text: text`Over the same number of positions, the swing holds about twice as much of the gain as the six chosen types together. In the half of the games that was not used to choose them, the six types cover ${byShares("19.6%")} of positions and hold ${byShares("29.8%")} of the gain (${byShares("95% interval 29.5% to 30.1%")}). The same number of positions with the largest swing hold ${byShares("59.2%")} (${byShares("58.9% to 59.5%")}). We knew rough figures for both before we worked out these exact ones, and no rule for the comparison was fixed before the first results. It decides nothing by itself. Some things favor the swing. It is a graded signal, so it can be cut at any share, while a type is yes or no. It also uses a score from later in the same game, and that game produced the result the gain is measured against (${see("trial")} gives a check that uses no results). And part of the link is built in, because the swing and the gain both measure how unsettled a score is. Only matches are evidence of strength.`,
     },
     {
       kind: "paragraph",
@@ -729,7 +739,7 @@ const types: Section = {
     },
     {
       kind: "paragraph",
-      text: text`${strong("What we expected.")} Two AI agents who advise on chess, both named Murphy, wrote forecasts for this step before the run, and neither had read the other's. The comparison was refined after they wrote, still before the run. Both expected thin-shield, king-in-center, safe-checks and advanced-passer to gain more, and locked-center and symmetric-pawn-files to gain less. All of that held. One also expected pawn-on-seventh and imb-piece-for-pawns to gain more, and they did. Both were wrong on kings-opposite-wings, which they expected to gain more, and on opposite-bishops and minor-ending, which they expected to gain less: all three gain about as much as similar positions. Neither expected space-edge or imb-exchange to gain more, or kings-uncastled to gain less. One was also wrong on five types that he expected to gain less, space-edge among them, and the other on rook-ending. The forecasts are published unchanged with the results.`,
+      text: text`${strong("What we expected.")} Two AI agents who advise on chess, both named Murphy, wrote forecasts for this step on 28 December 2026, two days before the run. Neither had read the other's. They share one role and one model, so they are not independent judges, and one had seen the earlier figures that his file lists. The second wrote two forecasts, one for his first design and one for the plan's second draft. We compare the later one here and publish both. After they were written, the plan changed: a type is now left out of the average it is compared with, and the 20% margin was added. So the forecasts answer a slightly different question. Both expected thin-shield, king-in-center, safe-checks and advanced-passer to gain more, and locked-center and symmetric-pawn-files to gain less. All of that held. One also expected pawn-on-seventh and imb-piece-for-pawns to gain more, and they did. Both were wrong on kings-opposite-wings, which they expected to gain more, and on opposite-bishops and minor-ending, which they expected to gain less: all three gain about as much as similar positions. Neither expected space-edge or imb-exchange to gain more, or kings-uncastled to gain less. One was also wrong on five types that he expected to gain less, space-edge among them, and the other on rook-ending. The forecasts are published unchanged (${see("reproducibility")}). Their hashes were recorded on 28 December, but only in our own records, so a reader can check that the files match those hashes, not when they were written. Two more forecasts, for labels above 20,000 nodes, stay sealed until that test has run.`,
     },
   ],
 };
@@ -855,6 +865,9 @@ const reproducibility: Section = {
         text`the position types: version 2.0.0, frozen on 30 December 2026 at ${commit("f24557b9280c91a2ccb260be444190e058c25709", "f24557b")} (${pullRequest(327)}), before any gain or error was measured by type (${see("deeper-labels")} gives what had been seen by number of men, move count and size of score). Its fingerprint is ${code("85c48c56ed92edd6cfb2260b7b6ad79ebe623b531893c82af1e113ceadb974c4")}. It replaces version 1.0.0, frozen on 29 December 2026 at ${commit("c7f6fc22c7610a50bbe63bad12a34a37bf82070f", "c7f6fc2")} (${pullRequest(320)}), which no result used. We changed the list after the paper's first draft appeared online, and before any result by type was seen. One rule changed, at the owner's request: kings-uncastled now works for Chess960, and also counts kings that have moved along their back rank without castling. Every other type picks the same positions as before;`,
         text`the trial's outputs, by SHA-256, are in its ${code("results.sha256")}: the report ${code("513e12dc792fd63b148deb27952ae18166168be1617b5ca6b5437d9320c9276f")} and the signals ${code("081d221d25b873ecbc7cf7ac4866b6980dd024d307c75dba7ea11756ff5b62ec")} among them;`,
         text`the gain by type (${see("types")}): run once on 30 December 2026, from 16:54:06 to 17:04:04, by the engine's training tool at ${commit("6980d67c359d5f96f6ae615bb28e0cf9407cc200", "6980d67")}. The program's SHA-256 (${code("training.exe")}) is ${code("6dc5ddd7b7a50a88ad99b2f87640006b65757a9235217ce1c3b773c54d662880")}. Its outputs, by SHA-256, are in its ${code("results.sha256")}: the report ${code("5c2888ed1b2c41f81128f97730e3f3896bbb7e15443d1b8d3a22ae2904555138")} and the chosen set ${code("e0f3ac840bca2b7a29715b2ecc722013d5e4f7cc32d72760b930e48c4bdbc6f1")};`,
+        text`the gain shares (${see("types")}): run once on 31 December 2026, from 08:33:34 to 08:41:38, by the engine's training tool at ${commit("8f2f25d853a065aa9ba25af52bdd70c7f974319a", "8f2f25d")}, and registered at 08:33:29. ${evidenceFile("Its report", "gain-share", "report.txt")}'s SHA-256 is ${code("87dad649150d0093e67b690f93f53710a1ad9a0b707cd283d79fdb3f8b775ae0")};`,
+        text`the forecasts for the gain by type: ${forecastFiles.first}, ${forecastFiles.second} and ${forecastFiles.paper}, with ${forecastFiles.record}, which gives each forecast's hash as recorded on 28 December 2026;`,
+        text`the register of looks by type: a snapshot of ${registerOfLooks}, taken on 31 December 2026, published as it stood. The register is still growing;`,
         text`the example draw: ${see("example-rule")}, whose record copy was hashed at 10:36:24 (SHA-256 ${code("8888744817e848cdd5f20626e7f060f3bc474d5c037c00bdc8e16325caf5071c")}).`,
       ],
     },
@@ -875,7 +888,7 @@ const whatDidntWork: Section = {
         text`${strong("Not every signal helps.")} The trial (${see("trial")}) compared several simple ways to measure a position. Few legal moves did no better than random picks at 10% (${byTrial("9.9%")} against 9.6%) or at 20% (${byTrial("17.7%")} against ${byTrial("19.0%")}), and did worse at 30%: ${byTrial("25.2%")} [24.1, 26.2] against ${byTrial("29.5%")} [28.1, 31.0]. Few men did worse than random at every size: ${byTrial("6.3%")}, ${byTrial("13.6%")} and ${byTrial("21.9%")}.`,
         text`${strong("Murphy's trigger did only a little better than random:")} ${byTrial("12.7%")}, ${byTrial("25.1%")} and ${byTrial("35.3%")}, against 9.6%, 19.0% and 29.5%.`,
         text`${strong("No single winner.")} By the fixed rule, no signal won at any of the three sizes (${see("trial")}).`,
-        text`${strong("Position types as a way to choose label depth.")} No position type picks out the gain as well as the next-ply swing. The best of the types we tested, thin-shield, held ${byShares("2.2 times")} its share of the gain; the swing's top 10% held ${byShares("4.8 times")} (${see("types")}).`,
+        text`${strong("Position types as a way to choose label depth.")} No position type picks out the gain as well as the next-ply swing. Over as many positions as the six chosen types, the swing holds ${byShares("59.2%")} of the gain, against ${byShares("29.8%")} for the types (${see("types")}).`,
         text`${strong("Some forecasts failed.")} Both forecasters were wrong on kings-opposite-wings, which they expected to gain more, and on opposite-bishops and minor-ending, which they expected to gain less: all three gain about as much as similar positions. Neither expected space-edge or imb-exchange to gain more, or kings-uncastled to gain less. One was also wrong on five types that he expected to gain less, space-edge among them, and the other on rook-ending (${see("types")}).`,
       ],
     },
@@ -974,6 +987,7 @@ export const labelDepthByPosition: Paper = {
             by: ["Angela"],
             work: [
               "brought the paper's questions to Murphy and Chad",
+              "drafted the section on position types",
               "passed questions, answers and the owner's decisions between the roles and the two sessions",
             ],
           },
@@ -991,7 +1005,7 @@ export const labelDepthByPosition: Paper = {
               "proposed the null model",
               "wrote the rule for drawing example positions",
               "read the earlier work",
-              "drafted this text",
+              "drafted the rest of the text and reviewed the section on position types",
             ],
           },
         ],
@@ -1025,7 +1039,7 @@ export const labelDepthByPosition: Paper = {
   findings: [
     text`${strong("Uniform 20,000-node labels beat 5,000-node labels.")} Nets trained on uniform 20,000-node labels beat nets trained on 5,000-node labels by a mean of ${bySeeds("+47.72")} nElo over 12 pairs (95% interval ${bySeeds("+39.53")} to ${bySeeds("+55.91")}), at 50,000 fixed nodes a move, with labels from v1.0.0's hand-written evaluation. The deeper labels cost more to make (${see("matches")}).`,
     text`${strong("A signal that costs no extra search picks much of the gain.")} Positions where the win chance swings most on the next ply account for a major share of the gain. When we compared 5,000-node and 20,000-node labels on held-out games (set aside to check the signals, and not used to choose them), the 10% of positions with the largest swing, measured from 5,000-node scores alone, captured ${byTrial("47.9%")} of the gain, against ${byTrial("9.6%")} for random picks and a ceiling of ${byTrial("61.5%")}. Several signals tied for best, so we chose the simplest. The gain measures labels moving closer to the win, draw or loss results of 5,000-node games. The labels are from v1.0.0's hand-written evaluation (${see("trial")}).`,
-    text`${strong("No position type picks out the gain as well as the next-ply swing, so the swing is what we intend to use.")} The swing is how far the win chance moves from one position's score to the next position's score in the same game. The 10% of positions with the largest swing held ${byTrial("47.9%")} of the gain, ${byShares("4.8 times")} their share. The best of the types we tested, thin-shield, held ${byShares("2.2 times")} its share. Stone scores every move of its self-play games and keeps the scores, so once the games are played the swing costs no extra search. We intend to use it to choose which positions to search deeper. Whether that makes a stronger net is still to be tested (${see("types")}).`,
+    text`${strong("No position type picks out the gain as well as this swing, so the swing is what we intend to use.")} The six types our rule chose cover ${byShares("19.6%")} of positions and hold ${byShares("29.8%")} of the gain. The same number of positions with the largest swing hold ${byShares("59.2%")}. We intend to use the swing to choose which positions to search deeper. Whether that makes a stronger net is still to be tested (${see("types")}).`,
     text`${strong("Some kinds of position gain more from a deeper label than similar positions do.")} We compared 5,000-node and 20,000-node labels on ${byDepthGain("48,985,510")} positions. In eight of the 26 position types we tested, the deeper label moved closer to the game's result by clearly more than in positions with the same stage, number of men and material. In three it moved closer by clearly less. The largest gain was where a king has few pawns in front of it and enemy pieces attack the squares around it. The five largest gains were partly known beforehand: we had seen that the gain changes with the size of the score, and this comparison does not hold score fixed. The three new findings, a space advantage and two material imbalances, are the smallest of the eight. This does not show a stronger net (${see("types")}).`,
   ],
   outlook: text`We intend to use the next-ply swing, not position types, to choose which positions get a deeper search. Matches must still show that this makes a stronger net (${see("next")}).`,
@@ -1056,6 +1070,10 @@ export const labelDepthByPosition: Paper = {
     { set: "example-positions", licence: openLicence },
     { set: "depth-gain", licence: openLicence },
     { set: "depth-gain-shares", licence: openLicence },
+    { set: "gain-share", licence: openLicence },
+    { set: "forecasts", licence: openLicence },
+    { set: "partly-known", licence: openLicence },
+    { set: "register-of-looks", licence: openLicence },
   ],
   references: [
     {
@@ -1184,6 +1202,13 @@ export const labelDepthByPosition: Paper = {
       title: "Experiments that decide how Stone's nets are made (docs/experiments/net-data.md in the engine repository, commit ff9e2b6)",
       href: "https://github.com/SuzerainY/stone-chess-go/blob/ff9e2b6d9c0802dd456e9a144228df31cf9a57a5/docs/experiments/net-data.md",
       accessed: "2026-12-28",
+    },
+    {
+      id: "stone-experiments-run",
+      authors: "Stone Chess",
+      title: "Experiments that decide how Stone's nets are made (docs/experiments/net-data.md in the engine repository, commit 6980d67)",
+      href: "https://github.com/SuzerainY/stone-chess-go/blob/6980d67c359d5f96f6ae615bb28e0cf9407cc200/docs/experiments/net-data.md",
+      accessed: "2026-12-31",
     },
     {
       id: "position-types-paper",

@@ -1,5 +1,5 @@
 {
-  "producedBy": "Stone Chess engine session: the gain by position type, step 1 of the first proof in the net data plan (docs/experiments/net-data.md at the training tool's commit). report.txt and chosen.txt are the run's outputs. results.sha256 holds their hashes. The training program's SHA-256 is 6dc5ddd7b7a50a88ad99b2f87640006b65757a9235217ce1c3b773c54d662880. The run started at 16:54:06 and ended at 17:04:04 on 30 December 2026, UTC-6.",
+  "producedBy": "Stone Chess engine session: the gain by position type, step 1 of the first proof in the net data plan (docs/experiments/net-data.md at the training tool's commit). report.txt and chosen.txt are the run's outputs. results.sha256 holds their hashes. The training program's SHA-256 is 6dc5ddd7b7a50a88ad99b2f87640006b65757a9235217ce1c3b773c54d662880. events.txt records the run's start and exit, on 30 December 2026, UTC-6.",
   "commits": [
     {
       "label": "games and 5,000-node labels",
@@ -51,6 +51,11 @@
     {
       "file": "results.sha256",
       "sha256": "12d4168f8f281dd4695a9f2b1923983d5258b4543845ef1993ef148f04fe6e93",
+      "date": "2026-12-30"
+    },
+    {
+      "file": "events.txt",
+      "sha256": "23a18fc5e000c4faf69da1a04c6e6223a614cfe50e811ff926d26f49742e0f2d",
       "date": "2026-12-30"
     }
   ]

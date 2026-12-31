@@ -1,5 +1,5 @@
 {
-  "producedBy": "Stone Chess paper session: figures by position type worked out from the gain by type's report and the label-depth trial's report. Each is a ratio of figures the two reports print.",
+  "producedBy": "Stone Chess paper session: figures by position type worked out from the gain by type's report, the label-depth trial's report and the gain-share report. Each is a figure those reports print, rounded half up, or a ratio of them.",
   "commits": [
     {
       "label": "training tool (depth-gain), which made the first input",
@@ -8,9 +8,13 @@
     {
       "label": "trial tool, which made the second input",
       "sha": "e5559258035d281607539f7942fcb75f693e41ee"
+    },
+    {
+      "label": "training tool (gain-share), which made the third input",
+      "sha": "8f2f25d853a065aa9ba25af52bdd70c7f974319a"
     }
   ],
-  "command": "python shares.py ../depth-gain/report.txt ../trial/report.txt > shares.txt (Python 3)",
+  "command": "python shares.py ../depth-gain/report.txt ../trial/report.txt ../gain-share/report.txt > shares.txt (Python 3)",
   "licence": {
     "data": "CC0-1.0",
     "code": "MIT"
@@ -18,7 +22,7 @@
   "programs": [
     {
       "file": "shares.py",
-      "sha256": "dacdea1f6439a8f7ed9a6bdc0b5835b65fca7ea46767cb5ad4bad405d99333cd"
+      "sha256": "7353b8d01ef502f629ff03db0ed57d90b19787dfcd3919f82bb4c8234739b946"
     }
   ],
   "inputs": [
@@ -31,12 +35,17 @@
       "name": "trial/report.txt",
       "bytes": 6578,
       "sha256": "513e12dc792fd63b148deb27952ae18166168be1617b5ca6b5437d9320c9276f"
+    },
+    {
+      "name": "gain-share/report.txt",
+      "bytes": 3191,
+      "sha256": "87dad649150d0093e67b690f93f53710a1ad9a0b707cd283d79fdb3f8b775ae0"
     }
   ],
   "outputs": [
     {
       "file": "shares.txt",
-      "sha256": "5a40bd6447e28d55b5187d2de977b49cfe57b5b96692f6c65d132b249b490bef",
+      "sha256": "6ddd1a8ce24f00e3994f22b3f9a3b36f21c90d3b5af973c17bf14a9be3163c0e",
       "date": "2026-12-31"
     }
   ]

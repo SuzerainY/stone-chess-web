@@ -205,6 +205,16 @@ const brokenPapers: readonly (readonly [string, Paper, string])[] = [
   ],
   ["evidence with no licence on the page", { ...fixturePaper, evidence: [] }, "evidence set gain has no licence"],
   [
+    "a link to an evidence file its provenance does not list",
+    limitsSaying([{ label: "the program", href: `/archive/${fixturePaper.slug}/evidence/gain/gain.go.txt` }]),
+    "gain/gain.go.txt is not an output in its provenance",
+  ],
+  [
+    "a link to evidence in a set with no licence on the page",
+    limitsSaying([{ label: "the data", href: `/archive/${fixturePaper.slug}/evidence/other/data.txt` }]),
+    "evidence set other has no licence",
+  ],
+  [
     "a licence for evidence never used",
     { ...fixturePaper, evidence: [...fixturePaper.evidence, { set: "other", licence: { data: "CC0-1.0", code: "MIT" } }] },
     "evidence set other is never used",

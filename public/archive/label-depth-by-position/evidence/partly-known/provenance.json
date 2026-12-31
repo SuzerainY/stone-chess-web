@@ -1,0 +1,23 @@
+{
+  "producedBy": "Stone Chess: the list of types whose gain was partly known before the run, written by hand by the AI agent in the role of Murphy on 29 December 2026, from the rules of position types 1.0.0. It was not hashed before the run.",
+  "commits": [
+    {
+      "label": "position types 1.0.0, which the list covers",
+      "sha": "c7f6fc22c7610a50bbe63bad12a34a37bf82070f"
+    }
+  ],
+  "command": "none: written by hand",
+  "licence": {
+    "data": "CC0-1.0",
+    "code": "MIT"
+  },
+  "programs": [],
+  "inputs": [],
+  "outputs": [
+    {
+      "file": "partly-known-types.md",
+      "sha256": "c05731b7388aeb569674b7c0f0551d5578f5af109c24d241f6726c8daf8ef7fc",
+      "date": "2026-12-29"
+    }
+  ]
+}
