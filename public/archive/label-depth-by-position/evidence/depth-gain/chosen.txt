@@ -1,0 +1,7 @@
+position types 2.0.0 85c48c56ed92edd6cfb2260b7b6ad79ebe623b531893c82af1e113ceadb974c4
+thin-shield
+advanced-passer
+king-in-center
+pawn-on-seventh
+safe-checks
+space-edge

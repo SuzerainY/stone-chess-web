@@ -1,0 +1,43 @@
+{
+  "producedBy": "Stone Chess paper session: figures by position type worked out from the gain by type's report and the label-depth trial's report. Each is a ratio of figures the two reports print.",
+  "commits": [
+    {
+      "label": "training tool (depth-gain), which made the first input",
+      "sha": "6980d67c359d5f96f6ae615bb28e0cf9407cc200"
+    },
+    {
+      "label": "trial tool, which made the second input",
+      "sha": "e5559258035d281607539f7942fcb75f693e41ee"
+    }
+  ],
+  "command": "python shares.py ../depth-gain/report.txt ../trial/report.txt > shares.txt (Python 3)",
+  "licence": {
+    "data": "CC0-1.0",
+    "code": "MIT"
+  },
+  "programs": [
+    {
+      "file": "shares.py",
+      "sha256": "dacdea1f6439a8f7ed9a6bdc0b5835b65fca7ea46767cb5ad4bad405d99333cd"
+    }
+  ],
+  "inputs": [
+    {
+      "name": "depth-gain/report.txt",
+      "bytes": 11892,
+      "sha256": "5c2888ed1b2c41f81128f97730e3f3896bbb7e15443d1b8d3a22ae2904555138"
+    },
+    {
+      "name": "trial/report.txt",
+      "bytes": 6578,
+      "sha256": "513e12dc792fd63b148deb27952ae18166168be1617b5ca6b5437d9320c9276f"
+    }
+  ],
+  "outputs": [
+    {
+      "file": "shares.txt",
+      "sha256": "5a40bd6447e28d55b5187d2de977b49cfe57b5b96692f6c65d132b249b490bef",
+      "date": "2026-12-31"
+    }
+  ]
+}
