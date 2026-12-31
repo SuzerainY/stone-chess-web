@@ -9,7 +9,7 @@ type SiteLinkProps = Omit<ComponentProps<"a">, "href" | "target" | "rel"> & {
 const newTab = { target: "_blank", rel: "noopener noreferrer" } as const;
 const sameTab = {} as const;
 
-const archiveFile = /^\/archive\/.+\.\w+$/;
+const archiveFile = /^\/archive\/.+\.[a-z]\w*$/;
 
 const leavesThePage = (href: Href) => href.startsWith("https://") || archiveFile.test(href);
 
