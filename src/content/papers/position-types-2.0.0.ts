@@ -441,9 +441,9 @@ export const positionTypesPaper2: PublishedPaper = {
             work: [
               "drafted this text and edited the captions and the lines on what each rule does not capture",
               "passed questions, answers and the owner's decisions between the roles and the two sessions",
+              "decided the rules for what Section 4 shows",
             ],
           },
-          { by: ["Angela"], work: ["decided the rules for what Section 4 shows"] },
           {
             by: ["Chad"],
             work: [

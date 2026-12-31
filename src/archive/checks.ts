@@ -115,6 +115,7 @@ function groupProblems({ context, agents, credits, runs }: CreditGroup): string[
     ...(credits.some((credit) => credit.work.some(blank)) ? [`${context}: a credited piece of work is blank`] : []),
     ...((runs ?? []).some((run) => blank(run.work) || blank(run.model)) ? [`${context}: a model run is blank`] : []),
     ...duplicates(names).map((name) => `${context}: ${name} is listed twice`),
+    ...duplicates(credits.map((credit) => credit.by.join(" and "))).map((by) => `${context}: ${by} is credited twice`),
   ];
 }
 

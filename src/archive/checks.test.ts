@@ -69,6 +69,17 @@ const brokenPapers: readonly (readonly [string, Paper, string])[] = [
     withFirstGroup({ credits: [{ by: ["Angela", "Chad", "Murphy"], work: [" "] }] }),
     `${where}: a credited piece of work is blank`,
   ],
+  [
+    "the same agents credited twice in a session",
+    withFirstGroup({
+      credits: [
+        { by: ["Angela"], work: ["a"] },
+        { by: ["Chad", "Murphy"], work: ["b"] },
+        { by: ["Angela"], work: ["c"] },
+      ],
+    }),
+    `${where}: Angela is credited twice`,
+  ],
   ["an agent listed twice in a session", withFirstGroup({ agents: [angela, angela, ...otherAgents] }), `${where}: Angela is listed twice`],
   [
     "a session listed twice",
