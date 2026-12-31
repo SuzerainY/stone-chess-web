@@ -762,7 +762,7 @@ const next: Section = {
     },
     {
       kind: "paragraph",
-      text: text`${strong("A change of plan.")} The main test was first planned for a chosen set of position types against random positions, on 96 seeds. The swing against random positions was planned beside it, on 12 seeds, with the swing's positions chosen within groups of similar positions. We changed this on 31 December 2026, after seeing the results by type (${see("types")}) and before any net of the test was trained. The swing against random positions is now the main test, on 48 seeds, and the swing chooses from all positions. The tests by type are dropped. The current plan records the change ${cite("stone-experiments")}.`,
+      text: text`${strong("A change of plan.")} The main test was first planned for a chosen set of position types against random positions, on 96 seeds. The swing against random positions was planned beside it, on 12 seeds, with the swing's positions chosen within groups of similar positions. We changed this on 31 December 2026, after seeing the results by type (${see("types")}) and before any net of the test was trained. The swing against random positions is now the main test, on 48 seeds, and the swing chooses from all positions. The matches that would have chosen depth by type are dropped. The current plan records the change ${cite("stone-experiments")}.`,
     },
     {
       kind: "paragraph",
