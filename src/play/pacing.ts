@@ -3,7 +3,7 @@ import type { NormalMove } from "chessops/types";
 import { legalMoveCount } from "@/game/moves";
 import { extend, type Line } from "@/game/rules";
 
-import { endingLimits, inConversion, materialPhase } from "./conversion";
+import { endingLimits, materialPhase } from "./conversion";
 import { fullStrengthFloors, replyPacing, replyWaits, type ReplyKind, type Strength } from "./levels";
 
 export type ReplyFacts = {
@@ -12,7 +12,6 @@ export type ReplyFacts = {
   readonly legalMoves: number;
   readonly recapture: boolean;
   readonly mates: boolean;
-  readonly converting: boolean;
   readonly fromTable: boolean;
 };
 
@@ -23,7 +22,6 @@ export type ReplyTiming = { readonly searchMs: number; readonly clock: StoneCloc
 const kindRules: readonly (readonly [ReplyKind, (facts: ReplyFacts) => boolean])[] = [
   ["mating", (facts) => facts.mates],
   ["obvious", (facts) => facts.legalMoves === 1 || facts.recapture],
-  ["converting", (facts) => facts.converting],
   ["opening", (facts) => facts.moveNumber <= replyPacing.openingMoves],
   ["ending", (facts) => facts.phase <= endingLimits.phase],
 ];
@@ -40,20 +38,17 @@ export function isRecapture(line: Line, lastMove: NormalMove | undefined, reply:
 }
 
 export function replyFacts(
-  strength: Strength,
   line: Line,
   lastMove: NormalMove | undefined,
   reply: NormalMove,
   fromTable: boolean,
 ): ReplyFacts {
-  const stone = line.current.turn;
   return {
     moveNumber: line.current.fullmoves,
     phase: materialPhase(line.current),
     legalMoves: legalMoveCount(line.current),
     recapture: isRecapture(line, lastMove, reply),
     mates: extend(line, reply).current.isCheckmate(),
-    converting: strength.kind === "horizon" && inConversion(line, stone),
     fromTable,
   };
 }

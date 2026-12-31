@@ -18,7 +18,6 @@ const middlegame: ReplyFacts = {
   legalMoves: 30,
   recapture: false,
   mates: false,
-  converting: false,
   fromTable: false,
 };
 const pacedLevels = ["beginner", "casual", "club", "strongClub"] as const satisfies readonly LevelId[];
@@ -36,22 +35,21 @@ function sanMoves(sans: readonly string[]): NormalMove[] {
   });
 }
 
-function factsAt(level: LevelId, fen: string, ucis: readonly string[], reply: string): ReplyFacts {
+function factsAt(fen: string, ucis: readonly string[], reply: string): ReplyFacts {
   const start = Chess.fromSetup(parseFen(fen).unwrap()).unwrap();
   const moves = legalUciMoves(start, ucis) ?? [];
   const move = parseUci(reply);
   if (move === undefined || !isNormal(move)) {
     throw new Error(`illegal test move ${reply}`);
   }
-  return replyFacts(levelStrengths[level], replay(start, moves), moves.at(-1), move, false);
+  return replyFacts(replay(start, moves), moves.at(-1), move, false);
 }
 
 describe("replyKind", () => {
   test.each([
-    ["a mating move", { ...middlegame, mates: true, legalMoves: 1, recapture: true, converting: true }, "mating"],
-    ["an only move", { ...middlegame, legalMoves: 1, converting: true, moveNumber: 1 }, "obvious"],
-    ["a recapture", { ...middlegame, recapture: true, converting: true, moveNumber: 1 }, "obvious"],
-    ["a move in conversion", { ...middlegame, converting: true, moveNumber: 1, phase: 4 }, "converting"],
+    ["a mating move", { ...middlegame, mates: true, legalMoves: 1, recapture: true }, "mating"],
+    ["an only move", { ...middlegame, legalMoves: 1, moveNumber: 1 }, "obvious"],
+    ["a recapture", { ...middlegame, recapture: true, moveNumber: 1 }, "obvious"],
     ["move 6", { ...middlegame, moveNumber: 6, phase: 4 }, "opening"],
     ["move 7", { ...middlegame, moveNumber: 7 }, "middlegame"],
     ["a move at material phase 9", { ...middlegame, phase: 9 }, "middlegame"],
@@ -67,26 +65,20 @@ describe("replyFacts", () => {
   const blackQueenAndRookUp = "q2rk3/8/8/8/8/4K3/8/8 b - - 0 1";
 
   test("reads the move number, the material phase and the legal moves of the position Stone moves in", () => {
-    const facts = factsAt("club", start, ["e2e4", "e7e5", "g1f3", "b8c6"], "f1b5");
+    const facts = factsAt(start, ["e2e4", "e7e5", "g1f3", "b8c6"], "f1b5");
     expect(facts).toEqual({ ...middlegame, moveNumber: 3, phase: 24, legalMoves: 27 });
-    expect(factsAt("club", "8/8/4k3/8/8/8/8/Q2RK3 w - - 0 41", [], "a1a8")).toMatchObject({ moveNumber: 41, phase: 6 });
+    expect(factsAt("8/8/4k3/8/8/8/8/Q2RK3 w - - 0 41", [], "a1a8")).toMatchObject({ moveNumber: 41, phase: 6 });
   });
 
   test("sees a recapture and a mate", () => {
-    expect(factsAt("club", start, ["e2e4", "d7d5", "e4d5"], "d8d5").recapture).toBe(true);
-    expect(factsAt("club", start, ["f2f3", "e7e5", "g2g4"], "d8h4").mates).toBe(true);
-    expect(factsAt("club", start, ["e2e4", "f7f5", "d2d4", "e7e6"], "d1h5").mates).toBe(false);
+    expect(factsAt(start, ["e2e4", "d7d5", "e4d5"], "d8d5").recapture).toBe(true);
+    expect(factsAt(start, ["f2f3", "e7e5", "g2g4"], "d8h4").mates).toBe(true);
+    expect(factsAt(start, ["e2e4", "f7f5", "d2d4", "e7e6"], "d1h5").mates).toBe(false);
   });
 
-  test.each([
-    ["beginner", true],
-    ["casual", true],
-    ["club", false],
-    ["strongClub", false],
-    ["full", false],
-  ] as const)("marks %s as converting a won ending: %s", (level, converting) => {
-    expect(factsAt(level, queenAndRookUp, [], "a1a8").converting).toBe(converting);
-    expect(factsAt(level, blackQueenAndRookUp, [], "a8a1").converting).toBe(converting);
+  test("paces a move that plays a won ending out as any other move in the ending", () => {
+    expect(replyKind(factsAt(queenAndRookUp.replace(/ 1$/, " 41"), [], "a1a8"))).toBe("ending");
+    expect(replyKind(factsAt(blackQueenAndRookUp.replace(/ 1$/, " 41"), [], "a8a1"))).toBe("ending");
   });
 });
 
@@ -100,7 +92,6 @@ describe("replyDelayMs", () => {
           ["ending", { ...middlegame, phase: 8 }, 1_000, 2_500],
           ["obvious", { ...middlegame, legalMoves: 1 }, 500, 1_000],
           ["mating", { ...middlegame, mates: true }, 1_000, 2_000],
-          ["converting", { ...middlegame, converting: true }, 1_000, 1_500],
         ] as const
       ).map(([kind, facts, low, high]) => [level, kind, facts, low, high] as const),
     ),

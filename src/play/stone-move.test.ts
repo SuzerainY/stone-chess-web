@@ -1,18 +1,20 @@
 import { Chess } from "chessops/chess";
-import { INITIAL_FEN } from "chessops/fen";
+import { INITIAL_FEN, parseFen } from "chessops/fen";
 import { parseSquare } from "chessops/util";
 import { describe, expect, test } from "vitest";
 
 import type { SearchOutcome, SearchRequest } from "@/engine/engine";
 
-import { legalMoveCount } from "@/game/moves";
+import { legalMoveCount, legalMoves, legalUciMoves } from "@/game/moves";
+import { replay } from "@/game/rules";
 
 import { lineOf, newGame, playPlayerMove, type PlayGame } from "./game";
 import type { HorizonStrength } from "./horizon";
-import { horizonStrengths } from "./levels";
+import type { HorizonGame } from "./horizon-pick";
+import { belowFullLevels, horizonStrengths, levelStrengths, type Strength } from "./levels";
 import { nodeKey, tableMoves } from "./opening-table";
 import { openingPositions } from "./opening-variety";
-import { chooseStoneMove, searchWhile, strengthMove, type StoneSearch } from "./stone-move";
+import { chooseStoneMove, levelMove, searchWhile, strengthMove, type StoneSearch } from "./stone-move";
 
 const e2e4 = { from: parseSquare("e2"), to: parseSquare("e4") };
 const e7e5 = { from: parseSquare("e7"), to: parseSquare("e5") };
@@ -32,6 +34,78 @@ function recording(answer: SearchOutcome): { readonly search: StoneSearch; reado
 function blackAfterE4(level: "club" | "full"): PlayGame {
   return playPlayerMove(newGame({ stoneColor: "black", level, control: "unlimited" }, Chess.default(), 0), e2e4, 0);
 }
+
+const queenAndRookUp = "8/8/4k3/8/8/8/8/Q2RK3 w - - 0 1";
+const onlyMoveInConversion = "Q7/8/8/8/8/2k2p2/6pR/6BK w - - 0 1";
+
+function gameFrom(fen: string, ucis: readonly string[]): HorizonGame {
+  const start = Chess.fromSetup(parseFen(fen).unwrap()).unwrap();
+  const moves = legalUciMoves(start, ucis) ?? [];
+  return { startFen: fen, moves, line: replay(start, moves) };
+}
+
+function firstMoveStone(): { readonly search: StoneSearch; readonly requests: SearchRequest[] } {
+  const requests: SearchRequest[] = [];
+  return {
+    requests,
+    search: (request) => {
+      requests.push(request);
+      return Promise.resolve({ kind: "move", move: g1f3, score: { kind: "cp", cp: 0 } });
+    },
+  };
+}
+
+const wonEnding = gameFrom(queenAndRookUp, ["e1e2", "e6e7"]);
+
+const conversionRequest: SearchRequest = {
+  position: `position fen ${queenAndRookUp} moves e1e2 e6e7`,
+  go: "go nodes 50000",
+  rootTurn: "white",
+};
+
+function convertingLevels(): readonly (readonly [string, Strength])[] {
+  return belowFullLevels.map((level) => [level, levelStrengths[level]]);
+}
+
+describe("levelMove", () => {
+  test.each(convertingLevels())(
+    "%s converts a won ending with one search of the whole game, playing Stone's move",
+    async (_, strength) => {
+      const stone = firstMoveStone();
+      const choice = await levelMove(wonEnding, strength, undefined, stone.search, () => 0, 0);
+      expect(stone.requests).toEqual([conversionRequest]);
+      expect(choice).toEqual({ kind: "move", move: g1f3 });
+    },
+  );
+
+  test("searches Full strength's won ending on its own time", async () => {
+    const stone = firstMoveStone();
+    await levelMove(wonEnding, levelStrengths.full, undefined, stone.search, () => 0, 0);
+    expect(stone.requests).toEqual([{ ...conversionRequest, go: "go movetime 3000" }]);
+  });
+
+  test("searches no conversion from the start position", async () => {
+    const stone = firstMoveStone();
+    await levelMove(gameFrom(INITIAL_FEN, []), horizonStrengths.beginner, undefined, stone.search, () => 0, 0);
+    expect(stone.requests.map((request) => request.go)).not.toContain("go nodes 50000");
+  });
+
+  test("plays an only move in a won ending without a search", async () => {
+    const stone = firstMoveStone();
+    const game = gameFrom(onlyMoveInConversion, []);
+    const choice = await levelMove(game, horizonStrengths.beginner, undefined, stone.search, () => 0, 0);
+    expect(choice).toEqual({ kind: "move", move: legalMoves(game.line.current)[0] });
+    expect(stone.requests).toEqual([]);
+  });
+
+  test.each([
+    [{ kind: "cancelled" }, "cancelled"],
+    [{ kind: "failed" }, "failed"],
+  ] as const)("passes a conversion search's %o through as %s", async (answer: SearchOutcome, kind) => {
+    const { search } = recording(answer);
+    expect(await levelMove(wonEnding, horizonStrengths.casual, undefined, search, () => 0, 0)).toEqual({ kind });
+  });
+});
 
 describe("chooseStoneMove", () => {
   test("takes Stone's first move from the table, without a search", async () => {

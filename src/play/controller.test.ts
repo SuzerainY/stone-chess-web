@@ -91,7 +91,7 @@ describe("the play controller", () => {
 
   beforeEach(() => {
     h = harness();
-    h.controller.start({ stoneColor: "black", level: "club", control: "3+2" }, pastTheOpening);
+    h.controller.start({ stoneColor: "black", level: "strongClub", control: "3+2" }, pastTheOpening);
   });
 
   test("asks Stone to search after the player's move, sending the start and every move", () => {
@@ -99,7 +99,7 @@ describe("the play controller", () => {
     expect(h.requests).toEqual([
       {
         position: `position fen ${pastTheOpeningFen} moves e2e4`,
-        go: "go wtime 180000 btime 180000 winc 2000 binc 2000 nodes 260",
+        go: "go wtime 180000 btime 180000 winc 2000 binc 2000 nodes 820",
         rootTurn: "black",
       },
     ]);
@@ -145,7 +145,7 @@ describe("the play controller", () => {
     [
       "a new game starts",
       (controller: PlayController) =>
-        controller.start({ stoneColor: "black", level: "club", control: "3+2" }, pastTheOpening),
+        controller.start({ stoneColor: "black", level: "strongClub", control: "3+2" }, pastTheOpening),
     ],
   ])("cancels a paced reply when %s", async (_, act) => {
     h.controller.move(e2e4);
@@ -179,7 +179,7 @@ describe("the play controller", () => {
     h.controller.resign();
     h.controller.resign();
     expect(h.saved).toHaveLength(1);
-    expect(h.saved[0]?.club).toEqual({ win: 0, draw: 0, loss: 1 });
+    expect(h.saved[0]?.strongClub).toEqual({ win: 0, draw: 0, loss: 1 });
     expect(h.controller.view().announcement).toBe("You resigned");
   });
 
@@ -242,7 +242,7 @@ describe("a draw offer in a level ending on the clock", () => {
 
   beforeEach(async () => {
     h = harness();
-    h.controller.start({ stoneColor: "black", level: "club", control: "3+2" }, rookEnding);
+    h.controller.start({ stoneColor: "black", level: "strongClub", control: "3+2" }, rookEnding);
     h.controller.move({ from: parseSquare("g1"), to: parseSquare("h2") });
     h.answer({ kind: "move", move: { from: parseSquare("g8"), to: parseSquare("h7") }, score: undefined });
     await flush();
@@ -319,11 +319,11 @@ describe("Stone's opening moves", () => {
 
   test("plays White's first move from the opening table as soon as the game starts", async () => {
     const h = harness();
-    h.controller.start({ stoneColor: "white", level: "club", control: "unlimited" }, Chess.default());
+    h.controller.start({ stoneColor: "white", level: "strongClub", control: "unlimited" }, Chess.default());
     await flush();
     expect(h.requests).toEqual([]);
     h.timers[0]?.task();
-    expect(tableUcis([], "club")).toContain(lastUci(h.controller));
+    expect(tableUcis([], "strongClub")).toContain(lastUci(h.controller));
   });
 
   test("varies only Stone's first move: the next one is the level's own search", async () => {
@@ -341,7 +341,7 @@ describe("Stone's opening moves", () => {
 
   test("drops a paced table move when the player takes back", async () => {
     const h = harness();
-    h.controller.start({ stoneColor: "black", level: "club", control: "3+2" }, Chess.default());
+    h.controller.start({ stoneColor: "black", level: "strongClub", control: "3+2" }, Chess.default());
     h.controller.move(e2e4);
     await flush();
     h.controller.takeBack();
@@ -357,7 +357,7 @@ describe("the visitor's premove", () => {
 
   beforeEach(async () => {
     h = harness();
-    h.controller.start({ stoneColor: "black", level: "club", control: "3+2" }, pastTheOpening);
+    h.controller.start({ stoneColor: "black", level: "strongClub", control: "3+2" }, pastTheOpening);
     h.controller.move(e2e4);
     h.answer({ kind: "move", move: e7e5, score: undefined });
     await flush();
@@ -406,7 +406,7 @@ describe("the visitor's premove", () => {
 describe("a premove made before Stone's first move", () => {
   test("is free like any first move: it earns no increment and the clocks start after it", async () => {
     const h = harness();
-    h.controller.start({ stoneColor: "white", level: "club", control: "3+2" }, pastTheOpening);
+    h.controller.start({ stoneColor: "white", level: "strongClub", control: "3+2" }, pastTheOpening);
     h.answer({ kind: "move", move: e2e4, score: undefined });
     await flush();
     h.setNow(3_000);
@@ -440,7 +440,7 @@ describe("a premove when Stone's move ends the game", () => {
     async (reason, fen, stoneMove, premove) => {
       const h = harness();
       const start = Chess.fromSetup(parseFen(fen).unwrap()).unwrap();
-      h.controller.start({ stoneColor: "black", level: "club", control: "3+2" }, start);
+      h.controller.start({ stoneColor: "black", level: "strongClub", control: "3+2" }, start);
       h.answer({ kind: "move", move: uciMove(stoneMove), score: undefined });
       await flush();
       h.timers[0]?.task();
@@ -456,7 +456,7 @@ describe("a premove when Stone's move ends the game", () => {
 describe("a premove when Stone's move repeats the position a third time", () => {
   test("is never played, and the visitor's clock never starts", async () => {
     const h = harness();
-    h.controller.start({ stoneColor: "black", level: "club", control: "3+2" }, pastTheOpening);
+    h.controller.start({ stoneColor: "black", level: "strongClub", control: "3+2" }, pastTheOpening);
     const shuffle = [
       ["g1f3", "g8f6"],
       ["f3g1", "f6g8"],
@@ -480,7 +480,7 @@ describe("a premove when Stone's move repeats the position a third time", () => 
 describe("a move made while Stone is to move", () => {
   test("is not played, even when it is legal for Stone", () => {
     const h = harness();
-    h.controller.start({ stoneColor: "black", level: "club", control: "3+2" }, pastTheOpening);
+    h.controller.start({ stoneColor: "black", level: "strongClub", control: "3+2" }, pastTheOpening);
     h.controller.move(e2e4);
     h.controller.premove(e7e5);
     h.controller.move(e7e5);
@@ -497,8 +497,8 @@ describe("a horizon reply superseded between two of its searches", () => {
     expect(h.requests).toHaveLength(1);
     expect(h.requests[0]?.go).toMatch(/^go depth \d$/);
     h.answer({ kind: "move", move: e7e5, score: { kind: "cp", cp: 0 } });
-    h.controller.start({ stoneColor: "white", level: "club", control: "unlimited" }, pastTheOpening);
+    h.controller.start({ stoneColor: "white", level: "strongClub", control: "unlimited" }, pastTheOpening);
     await flush();
-    expect(h.requests.slice(1).map((request) => request.go)).toEqual(["go movetime 3000 nodes 260"]);
+    expect(h.requests.slice(1).map((request) => request.go)).toEqual(["go movetime 3000 nodes 820"]);
   });
 });
