@@ -7,9 +7,9 @@ step	type	clause	now	to	looser	same type	published	stepped	total	published share
 5	phase-middlegame	Phase 17-24.	16 | 17	edge at 15 | 16	true	true	450000	500345	1000000	0.450000	0.500345	One fewer knight or bishop.
 6	phase-late-middlegame	Phase 9-16.	16 | 17	edge at 17 | 18	true	true	300000	353805	1000000	0.300000	0.353805	One more knight or bishop.
 7	phase-middlegame	Phase 17-24.	16 | 17	edge at 17 | 18	false	true	450000	396195	1000000	0.450000	0.396195	One more knight or bishop.
-8	men-2-5	At most 5 men, kings included.	5 | 6	edge at 4 | 5	false	true	40000	8000	1000000	0.040000	0.008000	With one piece or pawn more or fewer it no longer matches the 5-man tablebases.
+8	men-2-5	At most 5 men, kings included.	5 | 6	edge at 4 | 5	false	true	40000	8000	1000000	0.040000	0.008000	Still inside the 5-man tablebases, but it leaves out every 5-man ending.
 9	men-6-7	6 or 7 men	5 | 6	edge at 4 | 5	true	true	60000	92000	1000000	0.060000	0.092000	One fewer piece or pawn.
-10	men-2-5	At most 5 men, kings included.	5 | 6	edge at 6 | 7	true	true	40000	72000	1000000	0.040000	0.072000	With one piece or pawn more or fewer it no longer matches the 5-man tablebases.
+10	men-2-5	At most 5 men, kings included.	5 | 6	edge at 6 | 7	true	true	40000	72000	1000000	0.040000	0.072000	Takes in 6-man endings, which need larger tablebases.
 11	men-6-7	6 or 7 men	5 | 6	edge at 6 | 7	false	true	60000	28000	1000000	0.060000	0.028000	One more piece or pawn.
 12	men-6-7	6 or 7 men	7 | 8	edge at 6 | 7	false	true	60000	45526	1000000	0.060000	0.045526	One fewer piece or pawn.
 13	men-8-plus	8 or more men	7 | 8	edge at 6 | 7	true	true	900000	914474	1000000	0.900000	0.914474	One fewer piece or pawn.
@@ -49,7 +49,7 @@ step	type	clause	now	to	looser	same type	published	stepped	total	published share
 47	isolated-queen-pawn	phase 9 or more	9	8	true	true	231000	254996	1000000	0.231000	0.254996	One fewer knight or bishop.
 48	isolated-queen-pawn	phase 9 or more	9	10	false	true	231000	209904	1000000	0.231000	0.209904	One more knight or bishop.
 49	backward-pawn	an enemy pawn attacks its stop square	1	2	false	true	110500	82409	1000000	0.110500	0.082409	One pawn.
-50	backward-pawn	no enemy pawn stands on its file	0	1	true	true	110500	198900	1000000	0.110500	0.198900	Still backward by the textbook; the clause only asks that it can be attacked.
+50	backward-pawn	no enemy pawn stands on its file	0	1	true	true	110500	198900	1000000	0.110500	0.198900	Still backward by the textbook. The clause asks for no enemy pawn on the file, so that the pawn can be attacked along it.
 51	doubled-isolated	two or more pawns on one file	2	3	false	true	93600	70608	1000000	0.093600	0.070608	Tripled, the worse case of the same weakness.
 52	space-edge	Phase 9 or more	9	8	true	true	214300	288714	1000000	0.214300	0.288714	One fewer knight or bishop.
 53	space-edge	Phase 9 or more	9	10	false	true	214300	198882	1000000	0.214300	0.198882	One more knight or bishop.
@@ -62,7 +62,7 @@ step	type	clause	now	to	looser	same type	published	stepped	total	published share
 60	advanced-passer	phase 9 or more	9	10	false	true	105400	94919	1000000	0.105400	0.094919	One more knight or bishop.
 61	kings-uncastled	Phase 17 or more	17	16	true	true	31600	42598	1000000	0.031600	0.042598	One fewer knight or bishop.
 62	kings-uncastled	Phase 17 or more	17	18	false	true	31600	27776	1000000	0.031600	0.027776	One more knight or bishop.
-63	thin-shield	at most one own pawn stands on its relative 2nd or 3rd rank	1	2	true	false	93400	120562	1000000	0.093400	0.120562	Takes in every castled king with one advanced pawn.
+63	thin-shield	at most one own pawn stands on its relative 2nd or 3rd rank	1	2	true	false	93400	120562	1000000	0.093400	0.120562	Takes in kings that have lost one shield pawn, or pushed it past the 3rd rank. That is common, and often safe.
 64	thin-shield	at most one own pawn stands on its relative 2nd or 3rd rank	1	0	false	true	93400	69157	1000000	0.093400	0.069157	One pawn.
 65	thin-shield	at least two of the other side's knights, bishops, rooks and queens each attack a square next to the king	2	3	false	true	93400	28954	1000000	0.093400	0.028954	A rarer, stronger attack.
 66	king-in-center	worth more than 31, at 3, 3, 5 and 9	more than 31	more than 28	true	true	26000	49400	1000000	0.026000	0.049400	One fewer knight or bishop.

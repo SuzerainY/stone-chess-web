@@ -93,11 +93,10 @@ export type ArchiveContent = {
     readonly noFit: string;
     readonly stillFits: (sides: readonly Side[]) => string | undefined;
     readonly noLongerFits: (side: Side) => string;
-    readonly reason: (side: Side, fits: boolean) => string;
+    readonly reason: (side: Side | "both", fits: boolean) => string;
     readonly edge: (types: readonly string[]) => string;
     readonly quiet: (quiet: number, shown: number) => string;
     readonly notMoved: (count: number) => string | undefined;
-    readonly listed: (file: string) => string;
     readonly pairColumns: readonly [string, string, string, string];
     readonly linked: string;
     readonly more: (count: number) => string | undefined;
@@ -240,7 +239,7 @@ export const archiveContent: ArchiveContent = {
       return side === undefined ? undefined : `The ${side} step still fits.`;
     },
     noLongerFits: (side) => `† The ${side} step no longer fits the sentence.`,
-    reason: (side, fits) => `${fits ? "" : "† "}${side === "tighter" ? "Tighter" : "Looser"}:`,
+    reason: (side, fits) => `${fits ? "" : "† "}${{ tighter: "Tighter", looser: "Looser", both: "Both steps" }[side]}:`,
     edge: (types) => `The edge between ${types.join(" and ")}`,
     quiet: (quiet, shown) => {
       if (quiet === 0) return "No other limit was counted in this theme.";
@@ -256,10 +255,9 @@ export const archiveContent: ArchiveContent = {
         ? undefined
         : count(
             n,
-            "One limit is not moved, because it defines its type.",
-            "# limits are not moved, because they define their type.",
+            "One limit is not moved.",
+            "# limits are not moved.",
           ),
-    listed: (file) => `${file} lists every struck or unmoved limit with its reason.`,
     pairColumns: ["Pair", "Overlap", "Positions with each", "Lift"],
     linked: "Linked by the rules:",
     more: (n) => (n === 0 ? undefined : count(n, "One more pair qualifies.", "# more pairs qualify.")),

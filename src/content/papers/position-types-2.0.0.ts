@@ -7,6 +7,7 @@ import type { Link } from "@/content/site";
 
 import { countedIn2, thresholds2 } from "./position-types-counts";
 import { positionTypeExamples2 } from "./position-types-examples";
+import { labelDepthPaper } from "./position-types-links";
 import { positionTypeLayout2 } from "./position-types-layout";
 import { positionTypes2 } from "./position-types-list";
 
@@ -23,8 +24,6 @@ const strategicTestSuite: Link = {
   label: "Strategic Test Suite",
   href: "https://sites.google.com/site/strategictestsuite/about",
 };
-
-const labelDepthPaper: Link = { label: "search depth and training positions", href: "/archive/label-depth-by-position" };
 
 const paragraph = (value: PaperText) => ({ kind: "paragraph" as const, text: value });
 

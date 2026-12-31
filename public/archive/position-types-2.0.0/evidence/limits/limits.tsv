@@ -30,17 +30,17 @@ space-edge	on its relative 5th rank or beyond	5th	4th or 6th	none	struck	The cla
 space-edge	the other has none there	0	1	looser	struck	Both sides would have space.
 symmetric-pawn-files	Each file holds the same number of white and black pawns	every file	none	none	not moved	It defines the type. The rule is a fact in the proof, not a count, so moving it would change the program's output.
 advanced-passer	on its relative 6th or 7th rank	6th	7th	tighter	struck	Every pawn on its 7th rank is passed, since no enemy pawn can stand on the 8th, so this would be exactly pawn-on-seventh with phase 9 or more.
-pawn-on-seventh	A pawn on its relative 7th rank	7th	none	none	not moved	At the 6th it overlaps advanced-passer. Any other rank is a different type.
+pawn-on-seventh	A pawn on its relative 7th rank	7th	none	none	not moved	It defines the type: a pawn one step from queening.
 kings-uncastled	an own rook on that rank on the corner side	1	none	none	not moved	It defines "uncastled" for a king off d and e.
 kings-opposite-wings	Each king on its first two ranks	2 ranks	3 ranks	looser	struck	The ranks are a fixed set in the rule, not a count, so no step was measured.
 kings-opposite-wings	Each king on its first two ranks	2 ranks	1 rank	tighter	struck	The ranks are a fixed set in the rule, not a count, so no step was measured.
 kings-opposite-wings	one on files a-c and the other on f-h	a-c, f-h	none	none	not moved	They define the wings.
 thin-shield	at least two of the other side's knights, bishops, rooks and queens each attack a square next to the king	2	1	looser	struck	That is the near miss.
-thin-shield	the other side has a queen	1	0	looser	struck	An attack without the queen is another type.
+thin-shield	the other side has a queen	1	0	looser	struck	Without the enemy queen, a king with few shield pawns is rarely in danger, so it falls outside the type.
 thin-shield	the king is on files a-c or f-h, on its own first two ranks	as stated	none	none	not moved	The shield's ranks are tied to it.
 king-in-center	the king is on the d- or e-file	d, e	none	none	not moved	It defines "center".
 outpost	its relative rank 4-6, low edge	4th	3rd	looser	struck	A knight on its own half is not an outpost.
 outpost	files c-f, both edges together	c-f	b-g	looser	struck	The files are a fixed set in the rule, not a count, so no step was measured. A defended knight on the b- or g-file that can't be chased is still a real outpost, only less central.
-outpost	files c-f, both edges together	c-f	d-e	tighter	struck	The files are a fixed set in the rule, not a count, so no step was measured. A defended knight on the b- or g-file that can't be chased is still a real outpost, only less central.
+outpost	files c-f, both edges together	c-f	d-e	tighter	struck	The files are a fixed set in the rule, not a count, so no step was measured. Only the d- and e-files would count, leaving out outposts such as c5 and f5.
 outpost	defended by an own pawn	1	0	looser	struck	An undefended knight is not an outpost.
 outpost	no enemy pawn on an adjacent file ahead of it	0	1	looser	struck	An enemy pawn can chase the knight. That is the near miss.

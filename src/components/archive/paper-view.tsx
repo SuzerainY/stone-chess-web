@@ -260,8 +260,12 @@ function BlockView({ block, paper, context }: BlockProps<Block>) {
       return (
         <>
           <ThresholdsView block={block} context={context} />
-          <Evidence paper={paper} source={block.steps} />
-          <Evidence paper={paper} source={block.limits} />
+          {block.evidence === undefined ? null : (
+            <>
+              <Evidence paper={paper} source={block.evidence.steps} />
+              <Evidence paper={paper} source={block.evidence.limits} />
+            </>
+          )}
         </>
       );
     case "type-pairs":

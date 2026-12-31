@@ -14,6 +14,7 @@ import {
   printedTypes,
   ratio,
   stepKey,
+  sizeOnlyProblems,
   stripProblems,
   themeOf,
   thresholdsBlock,
@@ -79,6 +80,7 @@ const counts: TypeCounts = {
 const words: ThresholdWords = {
   labels: {},
   closing: { kings: { text: ["Struck."], struck: { "thin-shield": 1, "kings-opposite-wings": 1 } } },
+  sizeOnly: ["One pawn."],
 };
 
 const input = {
@@ -86,7 +88,6 @@ const input = {
   list: positionTypes2,
   layout: positionTypeLayout2,
   words,
-  sources: { steps: { set: "counts", file: "steps.tsv" }, limits: { set: "limits", file: "limits.tsv" } },
 };
 
 describe("the 1.5 rule", () => {
@@ -172,6 +173,21 @@ describe("thresholdsBlock", () => {
     const strip = group?.kind === "limit" ? group.strip : undefined;
     expect(strip?.tighter?.kind).toBe("counted");
     expect(strip?.looser).toMatchObject({ kind: "fixed", limit: { to: "1", status: "struck" } });
+  });
+
+  test("hides a reason that only gives the step's size, and keeps one that says more", () => {
+    const first = kings.groups[0];
+    const strip = first?.kind === "limit" ? first.strip : undefined;
+    const reasons = [strip?.tighter, strip?.looser].map((cell) => (cell?.kind === "counted" ? cell.reason : "fixed"));
+    expect(reasons).toEqual([undefined, undefined]);
+    const plain = thresholdsBlock({ ...input, words: { ...words, sizeOnly: [] } }, "kings").groups[0];
+    expect(plain?.kind === "limit" && plain.strip.tighter?.kind === "counted" && plain.strip.tighter.reason).toBe("One pawn.");
+  });
+
+  test("reports a size-only reason that no step gives", () => {
+    expect(sizeOnlyProblems(counts, { ...words, sizeOnly: ["One pawn.", "Two pawns."] })).toEqual([
+      'no step gives the reason "Two pawns."',
+    ]);
   });
 
   test("names each printed type with the theme it is printed in", () => {

@@ -328,7 +328,7 @@ function quoted(source: EvidenceRef, quotes: readonly string[], read: EvidenceRe
 
 function typedSources(block: Block): readonly EvidenceRef[] {
   if (block.kind === "thresholds") {
-    return [block.steps, block.limits];
+    return block.evidence === undefined ? [] : [block.evidence.steps, block.evidence.limits];
   }
   if (block.kind === "type-pairs") {
     return [block.source];

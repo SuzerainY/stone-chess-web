@@ -67,6 +67,17 @@ function counted(strip: LimitStrip): readonly (readonly [Side, StepCell])[] {
   });
 }
 
+type ReasonLine = { readonly label: string; readonly reason: string };
+
+function reasonLines(steps: readonly (readonly [Side, StepCell])[]): readonly ReasonLine[] {
+  const lines = steps.flatMap(([side, cell]) =>
+    cell.reason === undefined ? [] : [{ label: copy.reason(side, cell.step.sameType), reason: cell.reason, fits: cell.step.sameType }],
+  );
+  const [first, second] = lines;
+  const shared = second !== undefined && first?.reason === second.reason && first.fits && second.fits;
+  return shared ? [{ label: copy.reason("both", true), reason: first.reason }] : lines;
+}
+
 function Notes({ strip }: { strip: LimitStrip }) {
   const steps = counted(strip);
   const fits = copy.stillFits(steps.filter(([, cell]) => cell.step.sameType).map(([side]) => side));
@@ -80,9 +91,9 @@ function Notes({ strip }: { strip: LimitStrip }) {
           </li>
         ),
       )}
-      {steps.map(([side, cell]) => (
-        <li key={side}>
-          <span className="font-medium text-foreground">{copy.reason(side, cell.step.sameType)}</span> {cell.step.reason}
+      {reasonLines(steps).map((line) => (
+        <li key={line.label}>
+          <span className="font-medium text-foreground">{line.label}</span> {line.reason}
         </li>
       ))}
     </ul>
@@ -165,7 +176,7 @@ export function ThresholdsView({ block, context }: { block: ThresholdsBlock; con
             <PaperTextView text={block.closing} context={context} />
           </>
         )}
-        {closing[1] === undefined ? null : ` ${closing[1]}`} {copy.listed(block.limits.file)}
+        {closing[1] === undefined ? null : ` ${closing[1]}`}
       </p>
     </>
   );

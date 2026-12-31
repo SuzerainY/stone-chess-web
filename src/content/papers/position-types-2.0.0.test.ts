@@ -11,7 +11,7 @@ import { PaperView } from "@/components/archive/paper-view";
 import { archiveContent, papers } from "@/content/archive";
 
 import { positionTypesPaper2, positionTypeTexts2 } from "./position-types-2.0.0";
-import { countedIn2, fixtureList, pairsBlock2, typeCounts2 } from "./position-types-counts";
+import { countedIn2, fixtureList, fullSetPositions, pairsBlock2, typeCounts2 } from "./position-types-counts";
 import { positionTypeExamples2 } from "./position-types-examples";
 import { positionTypeLayout2 } from "./position-types-layout";
 import { positionTypes2 } from "./position-types-list";
@@ -70,6 +70,10 @@ describe("the position types 2.0.0 paper", () => {
 
   test("stays off the archive while section 4 reads the fixture counts", () => {
     expect(registered && typeCounts2.run.list === fixtureList).toBe(false);
+  });
+
+  test("stays off the archive until section 4 counts the whole training set of the first network", () => {
+    expect(registered && typeCounts2.run.positions !== fullSetPositions).toBe(false);
   });
 
   test("links a type's entry in section 3 to its limits only when section 4 prints them", () => {

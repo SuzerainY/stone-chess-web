@@ -9,6 +9,7 @@ export type StepCell = {
   readonly kind: "counted";
   readonly step: StepCount;
   readonly label: string;
+  readonly reason: string | undefined;
 };
 
 export type FixedCell = {
@@ -39,7 +40,10 @@ export type ClosingText = { readonly text: PaperText; readonly struck: Readonly<
 export type ThresholdWords = {
   readonly labels: Readonly<Record<string, string>>;
   readonly closing: Readonly<Record<string, ClosingText>>;
+  readonly sizeOnly: readonly string[];
 };
+
+export type ThresholdSources = { readonly steps: EvidenceRef; readonly limits: EvidenceRef };
 
 export type ThresholdsBlock = {
   readonly kind: "thresholds";
@@ -48,8 +52,7 @@ export type ThresholdsBlock = {
   readonly quiet: number;
   readonly notMoved: number;
   readonly closing: PaperText | undefined;
-  readonly steps: EvidenceRef;
-  readonly limits: EvidenceRef;
+  readonly evidence?: ThresholdSources;
 };
 
 export const printFactor = { up: [3, 2], down: [2, 3] } as const;
@@ -99,9 +102,16 @@ function fixedSide(limit: FixedLimit): Side | undefined {
 
 type Labels = ThresholdWords["labels"];
 
-function stepCell(steps: readonly StepCount[], side: Side, labels: Labels): StepCell | undefined {
+function stepCell(steps: readonly StepCount[], side: Side, words: ThresholdWords): StepCell | undefined {
   const step = steps.find((candidate) => sideOf(candidate.looser) === side);
-  return step === undefined ? undefined : { kind: "counted", step, label: labels[stepKey(step)] ?? stepKey(step) };
+  return step === undefined
+    ? undefined
+    : {
+        kind: "counted",
+        step,
+        label: words.labels[stepKey(step)] ?? stepKey(step),
+        reason: words.sizeOnly.includes(step.reason) ? undefined : step.reason,
+      };
 }
 
 function fixedCell(fixed: readonly FixedLimit[], side: Side, labels: Labels): FixedCell | undefined {
@@ -109,10 +119,11 @@ function fixedCell(fixed: readonly FixedLimit[], side: Side, labels: Labels): Fi
   return limit === undefined ? undefined : { kind: "fixed", limit, label: labels[stepKey(limit)] ?? stepKey(limit) };
 }
 
-function strip(steps: readonly [StepCount, ...StepCount[]], fixed: readonly FixedLimit[], labels: Labels): LimitStrip {
+function strip(steps: readonly [StepCount, ...StepCount[]], fixed: readonly FixedLimit[], words: ThresholdWords): LimitStrip {
   const [first] = steps;
+  const { labels } = words;
   const joined = fixed.filter((limit) => limitKey(limit) === limitKey(first));
-  const cell = (side: Side) => stepCell(steps, side, labels) ?? fixedCell(joined, side, labels);
+  const cell = (side: Side) => stepCell(steps, side, words) ?? fixedCell(joined, side, labels);
   return {
     type: first.type,
     clause: first.clause,
@@ -133,16 +144,16 @@ function byType(steps: readonly StepCount[]): readonly (readonly [StepCount, ...
   });
 }
 
-function group(list: TypeList, steps: readonly [StepCount, ...StepCount[]], fixed: readonly FixedLimit[], labels: Labels) {
+function group(list: TypeList, steps: readonly [StepCount, ...StepCount[]], fixed: readonly FixedLimit[], words: ThresholdWords) {
   const [first] = steps;
   return isEdge(first)
     ? {
         kind: "edge" as const,
         family: familyOf(list, first.type),
         now: first.now,
-        strips: byType(steps).map((own) => strip(own, fixed, labels)),
+        strips: byType(steps).map((own) => strip(own, fixed, words)),
       }
-    : { kind: "limit" as const, strip: strip(steps, fixed, labels) };
+    : { kind: "limit" as const, strip: strip(steps, fixed, words) };
 }
 
 export function themeOf(list: TypeList, layout: TypeLayout, type: string): string | undefined {
@@ -159,7 +170,6 @@ type ThemeInput = {
   readonly list: TypeList;
   readonly layout: TypeLayout;
   readonly words: ThresholdWords;
-  readonly sources: { readonly steps: EvidenceRef; readonly limits: EvidenceRef };
 };
 
 function nonEmpty<T>(values: readonly T[]): readonly [T, ...T[]] | undefined {
@@ -177,18 +187,17 @@ function themeGroups({ counts, list, layout }: ThemeInput, theme: string) {
 }
 
 export function thresholdsBlock(input: ThemeInput, theme: string): ThresholdsBlock {
-  const { counts, list, layout, words, sources } = input;
+  const { counts, list, layout, words } = input;
   const groups = themeGroups(input, theme);
   const shown = groups.filter(printed);
   const fixed = counts.limits.filter((limit) => themeOf(list, layout, limit.type) === theme);
   return {
     kind: "thresholds",
     theme,
-    groups: shown.map((steps) => group(list, steps, counts.limits, words.labels)),
+    groups: shown.map((steps) => group(list, steps, counts.limits, words)),
     quiet: groups.length - shown.length,
     notMoved: fixed.filter((limit) => limit.status === "not moved").length,
     closing: words.closing[theme]?.text,
-    ...sources,
   };
 }
 
@@ -257,4 +266,9 @@ export function stripProblems(list: TypeList, counts: TypeCounts): readonly stri
 
 function duplicates(values: readonly string[]): readonly string[] {
   return [...new Set(values.filter((value, at) => values.indexOf(value) !== at))];
+}
+
+export function sizeOnlyProblems(counts: TypeCounts, words: ThresholdWords): readonly string[] {
+  const reasons = new Set(counts.steps.map((step) => step.reason));
+  return words.sizeOnly.filter((reason) => !reasons.has(reason)).map((reason) => `no step gives the reason "${reason}"`);
 }
