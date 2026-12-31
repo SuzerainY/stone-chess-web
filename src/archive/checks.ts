@@ -71,7 +71,7 @@ function blockTexts(block: Block): readonly PaperText[] {
     case "thresholds":
       return block.closing === undefined ? [] : [block.closing];
     case "type-pairs":
-      return [block.caption];
+      return [];
   }
 }
 

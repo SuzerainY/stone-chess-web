@@ -24,6 +24,7 @@ export type LimitStrip = {
   readonly type: string;
   readonly clause: string;
   readonly now: string;
+  readonly heading: string;
   readonly label: string;
   readonly published: number;
   readonly total: number;
@@ -39,6 +40,7 @@ export type ClosingText = { readonly text: PaperText; readonly struck: Readonly<
 
 export type ThresholdWords = {
   readonly labels: Readonly<Record<string, string>>;
+  readonly headings: Readonly<Record<string, string>>;
   readonly closing: Readonly<Record<string, ClosingText>>;
   readonly sizeOnly: readonly string[];
 };
@@ -128,6 +130,7 @@ function strip(steps: readonly [StepCount, ...StepCount[]], fixed: readonly Fixe
     type: first.type,
     clause: first.clause,
     now: first.now,
+    heading: words.headings[limitKey(first)] ?? first.clause,
     label: labels[limitKey(first)] ?? limitKey(first),
     published: first.published,
     total: first.total,
@@ -226,12 +229,23 @@ export function printedKeys(blocks: readonly ThresholdsBlock[]): readonly string
   );
 }
 
-export function labelProblems(blocks: readonly ThresholdsBlock[], labels: Labels): readonly string[] {
-  const keys = new Set(printedKeys(blocks));
+function keyProblems(printed: readonly string[], words: Labels, what: string): readonly string[] {
+  const keys = new Set(printed);
   return [
-    ...[...keys].filter((key) => labels[key] === undefined).map((key) => `the printed cell ${key} has no label`),
-    ...Object.keys(labels).filter((key) => !keys.has(key)).map((key) => `the label ${key} is for no printed cell`),
+    ...[...keys].filter((key) => words[key] === undefined).map((key) => `the printed ${what} ${key} has no words`),
+    ...Object.keys(words).filter((key) => !keys.has(key)).map((key) => `the words for ${what} ${key} are not printed`),
   ];
+}
+
+export function labelProblems(blocks: readonly ThresholdsBlock[], labels: Labels): readonly string[] {
+  return keyProblems(printedKeys(blocks), labels, "cell");
+}
+
+export function headingProblems(blocks: readonly ThresholdsBlock[], headings: Labels): readonly string[] {
+  const limits = blocks.flatMap((block) =>
+    block.groups.flatMap((group) => (group.kind === "edge" ? group.strips : [group.strip]).map(limitKey)),
+  );
+  return keyProblems(limits, headings, "limit");
 }
 
 function struckCounts(counts: TypeCounts, list: TypeList, layout: TypeLayout, theme: string) {

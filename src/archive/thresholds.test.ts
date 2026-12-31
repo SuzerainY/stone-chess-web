@@ -6,6 +6,7 @@ import { positionTypes2 } from "@/content/papers/position-types-list";
 import {
   closingProblems,
   crosses,
+  headingProblems,
   groupSteps,
   labelProblems,
   limitKey,
@@ -79,6 +80,7 @@ const counts: TypeCounts = {
 
 const words: ThresholdWords = {
   labels: {},
+  headings: {},
   closing: { kings: { text: ["Struck."], struck: { "thin-shield": 1, "kings-opposite-wings": 1 } } },
   sizeOnly: ["One pawn."],
 };
@@ -220,9 +222,26 @@ describe("labelProblems", () => {
     const [missing, ...rest] = keys;
     const labels = Object.fromEntries([...rest.map((key) => [key, "label"]), ["outpost | c | 9", "left over"]]);
     expect(labelProblems(blocks, labels)).toEqual([
-      `the printed cell ${missing} has no label`,
-      "the label outpost | c | 9 is for no printed cell",
+      `the printed cell ${missing} has no words`,
+      "the words for cell outpost | c | 9 are not printed",
     ]);
+  });
+});
+
+describe("headingProblems", () => {
+  const blocks = [thresholdsBlock(input, "kings")];
+
+  test("needs a heading for every printed limit, and none left over", () => {
+    expect(headingProblems(blocks, { [`thin-shield | ${shield} | 1`]: "Shield pawns", "outpost | c | 1": "Left over" })).toEqual([
+      `the printed limit thin-shield | ${attackers} | 2 has no words`,
+      "the words for limit outpost | c | 1 are not printed",
+    ]);
+  });
+
+  test("puts a limit's heading on its strip", () => {
+    const block = thresholdsBlock({ ...input, words: { ...words, headings: { [`thin-shield | ${shield} | 1`]: "Shield pawns" } } }, "kings");
+    const group = block.groups[0];
+    expect(group?.kind === "limit" && group.strip.heading).toBe("Shield pawns");
   });
 });
 

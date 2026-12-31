@@ -13,6 +13,8 @@ import {
 import { codeLicences, dataLicences, type EvidenceLicence } from "@/archive/provenance";
 import type { Side } from "@/archive/thresholds";
 import type { LimitStatus } from "@/archive/type-counts";
+
+export type PairSentence = { readonly rarer: string; readonly other: string; readonly overlap: string; readonly lift: string };
 import type { BoardRole, DrawnGame } from "@/archive/type-entry";
 import { labelDepthByPosition } from "@/content/papers/label-depth-by-position";
 
@@ -97,10 +99,8 @@ export type ArchiveContent = {
     readonly edge: (types: readonly string[]) => string;
     readonly quiet: (quiet: number, shown: number) => string;
     readonly notMoved: (count: number) => string | undefined;
-    readonly pairColumns: readonly [string, string, string, string];
-    readonly linked: string;
+    readonly pairs: (considered: number, reaching: readonly PairSentence[]) => string;
     readonly more: (count: number) => string | undefined;
-    readonly linkedRows: (linked: number, rows: number) => string;
   };
 };
 
@@ -258,11 +258,17 @@ export const archiveContent: ArchiveContent = {
             "One limit is not moved.",
             "# limits are not moved.",
           ),
-    pairColumns: ["Pair", "Overlap", "Positions with each", "Lift"],
-    linked: "Linked by the rules:",
+    pairs: (considered, reaching) => {
+      const of = `Of the ${considered} pairs`;
+      const [first] = reaching;
+      if (first === undefined) return `${of}, none reaches 50%.`;
+      if (reaching.length === 1) {
+        return `${of}, one reaches 50%: ${first.overlap} of the positions with ${first.rarer}, the rarer type, also have ${first.other}, ${first.lift} times as many as chance would give.`;
+      }
+      const each = reaching.map((pair) => `${pair.overlap} of ${pair.rarer} with ${pair.other} (lift ${pair.lift})`);
+      return `${of}, ${reaching.length} reach 50%: ${each.join("; ")}.`;
+    },
     more: (n) => (n === 0 ? undefined : count(n, "One more pair qualifies.", "# more pairs qualify.")),
-    linkedRows: (linked, rows) =>
-      `${linked === 0 ? "None" : String(linked)} of the ${rows} rows ${linked === 1 ? "is" : "are"} linked by the rules.`,
   },
 };
 

@@ -8,8 +8,8 @@ import {
   type ThresholdGroup,
   type ThresholdsBlock,
 } from "@/archive/thresholds";
-import { figure, grouped, percentOf, times } from "@/archive/type-counts";
-import { lift, linkedRows, type PairsBlock, type PairRow, rarer } from "@/archive/type-pairs";
+import { figure, percentOf, times } from "@/archive/type-counts";
+import { lift, type PairsBlock, rarer, rarerType } from "@/archive/type-pairs";
 import { PaperTextView } from "@/components/archive/paper-text";
 import { archiveContent } from "@/content/archive";
 import { cn } from "cn";
@@ -103,7 +103,7 @@ function Notes({ strip }: { strip: LimitStrip }) {
 function StripView({ strip }: { strip: LimitStrip }) {
   return (
     <div className="mt-3 break-inside-avoid rounded-lg bg-muted/30 p-3">
-      <p className="text-sm leading-6">&ldquo;{strip.clause}&rdquo;</p>
+      <p className="text-sm leading-6">{strip.heading}</p>
       <ol className="mt-2 grid grid-cols-3 gap-2 text-center leading-5">
         <CellView cell={strip.tighter} side="tighter" />
         <li className="rounded-md border-2 border-foreground/70 p-2">
@@ -182,58 +182,16 @@ export function ThresholdsView({ block, context }: { block: ThresholdsBlock; con
   );
 }
 
-function PairRowView({ row }: { row: PairRow }) {
-  const { pair } = row;
+export function PairsView({ block }: { block: PairsBlock }) {
+  const reaching = block.reaching.map((pair) => {
+    const [rarerName, other] = rarerType(pair);
+    return { rarer: rarerName, other, overlap: percentOf(pair.withBoth, rarer(pair)), lift: figure(lift(pair)) };
+  });
+  const more = copy.more(block.more);
   return (
-    <>
-      <tr className={cn("border-t align-top", row.link === undefined ? undefined : "border-b-0")}>
-        <td className="py-1.5 pr-4">
-          <TypeName name={pair.a} />
-          <br />
-          <TypeName name={pair.b} />
-        </td>
-        <td className="py-1.5 pr-4">{percentOf(pair.withBoth, rarer(pair))}</td>
-        <td className="py-1.5 pr-4">
-          {grouped(pair.withA)}
-          <br />
-          {grouped(pair.withB)}
-        </td>
-        <td className="py-1.5 pr-4">{figure(lift(pair))}</td>
-      </tr>
-      {row.link === undefined ? null : (
-        <tr>
-          <td colSpan={4} className="pb-2 pr-4 text-xs leading-5 text-muted-foreground">
-            <span className="font-medium text-foreground">{copy.linked}</span> {row.link}
-          </td>
-        </tr>
-      )}
-    </>
-  );
-}
-
-export function PairsView({ block, context }: { block: PairsBlock; context: TextContext }) {
-  const notes = [copy.more(block.more), copy.linkedRows(linkedRows(block.rows), block.rows.length)];
-  return (
-    <div className="my-8 break-inside-avoid overflow-x-auto print:overflow-visible">
-      <table className="w-full text-left text-sm tabular-nums">
-        <caption className="mb-3 caption-top text-left text-sm leading-6 text-muted-foreground">
-          <PaperTextView text={block.caption} context={context} /> {notes.filter(Boolean).join(" ")}
-        </caption>
-        <thead>
-          <tr>
-            {copy.pairColumns.map((column) => (
-              <th key={column} scope="col" className="pr-4 pb-2 font-medium">
-                {column}
-              </th>
-            ))}
-          </tr>
-        </thead>
-        <tbody>
-          {block.rows.map((row) => (
-            <PairRowView key={`${row.pair.a} ${row.pair.b}`} row={row} />
-          ))}
-        </tbody>
-      </table>
-    </div>
+    <p className="mt-4 leading-7">
+      {copy.pairs(block.considered, reaching)}
+      {more === undefined ? null : ` ${more}`}
+    </p>
   );
 }

@@ -4,7 +4,7 @@ import { positionTypes2 } from "@/content/papers/position-types-list";
 
 import type { PairCount, TypeCounts } from "./type-counts";
 import { contextNames } from "./type-list";
-import { eligible, lift, linkedRows, linkProblems, pairRows, pairRules, rankedPairs } from "./type-pairs";
+import { eligible, lift, linkedReaching, linkProblems, pairRules, pairsBlock, rankedPairs, rarerType } from "./type-pairs";
 
 const total = 10_000;
 const context = contextNames(positionTypes2);
@@ -40,7 +40,9 @@ describe("eligible", () => {
 const many = Array.from({ length: 24 }, (_, at) => pair(`a${at}`, `b${at}`, 100, 200, 50 + at));
 const tied = [pair("outpost", "space-edge", 100, 100, 60), pair("locked-center", "space-edge", 200, 200, 120)];
 
-describe("pairRows", () => {
+const source = { set: "counts", file: "pairs.tsv" };
+
+describe("pairsBlock", () => {
   test("ranks by overlap, highest first, with ties in the file's order", () => {
     expect(rankedPairs(counts([...tied, pair("x", "y", 100, 100, 70)]), context).map((p) => p.a)).toEqual([
       "x",
@@ -49,24 +51,30 @@ describe("pairRows", () => {
     ]);
   });
 
-  test("prints at most 20 rows and counts the pairs that qualified beyond them", () => {
-    const { rows, more } = pairRows(counts(many), context, []);
-    expect(rows).toHaveLength(pairRules.rows);
-    expect(rows[0]?.pair.a).toBe("a23");
-    expect(more).toBe(4);
+  test("keeps at most 20 pairs and counts the pairs that reached 50% beyond them", () => {
+    const block = pairsBlock(counts(many), context, source);
+    expect(block.reaching).toHaveLength(pairRules.rows);
+    expect(block.reaching[0]?.a).toBe("a23");
+    expect(block.more).toBe(4);
   });
 
-  test("marks a linked pair, in either order, without changing which rows print or their order", () => {
+  test("counts every pair the floor and the context rule let in, whatever its overlap", () => {
+    const pairs = [pair("outpost", "space-edge", 100, 100, 10), pair("queens-off", "outpost", 900, 100, 90)];
+    expect(pairsBlock(counts(pairs), context, source)).toMatchObject({ considered: 1, reaching: [], more: 0 });
+  });
+
+  test("names the rarer type of a pair first", () => {
+    expect(rarerType(pair("outpost", "space-edge", 200, 100, 60))).toEqual(["space-edge", "outpost"]);
+    expect(rarerType(pair("outpost", "space-edge", 100, 100, 60))).toEqual(["outpost", "space-edge"]);
+  });
+
+  test("finds a linked pair, in either order, that reaches 50% on any floor", () => {
+    const pairs = [pair("advanced-passer", "pawn-on-seventh", 10, 20, 6), pair("outpost", "minor-ending", 100, 100, 40)];
     const links = [
-      { a: "b23", b: "a23", reason: "Always both." },
-      { a: "a0", b: "b0", reason: "Below the cut." },
+      { a: "pawn-on-seventh", b: "advanced-passer", reason: "r" },
+      { a: "outpost", b: "minor-ending", reason: "r" },
     ];
-    const plain = pairRows(counts(many), context, []);
-    const marked = pairRows(counts(many), context, links);
-    expect(marked.rows.map((row) => row.pair)).toEqual(plain.rows.map((row) => row.pair));
-    expect(marked.more).toBe(plain.more);
-    expect(marked.rows[0]?.link).toBe("Always both.");
-    expect(linkedRows(marked.rows)).toBe(1);
+    expect(linkedReaching(counts(pairs), links).map((p) => p.a)).toEqual(["advanced-passer"]);
   });
 
   test("gives the lift as the share with both over the product of the two shares", () => {

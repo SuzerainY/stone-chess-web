@@ -4,13 +4,11 @@ import { quoting, see, text } from "@/archive/text";
 import { limitKey, printedTypes, stepKey, thresholdsBlock, type ThresholdWords } from "@/archive/thresholds";
 import { type CountFiles, grouped, parseTypeCounts, percentOf, type TypeCounts } from "@/archive/type-counts";
 import { contextNames } from "@/archive/type-list";
-import { type LinkedPair, pairRows, type PairsBlock } from "@/archive/type-pairs";
+import { type LinkedPair, pairsBlock, type PairsBlock } from "@/archive/type-pairs";
 
 import { positionTypeLayout2 } from "./position-types-layout";
 import { labelDepthPaper } from "./position-types-links";
 import { positionTypes2 } from "./position-types-list";
-
-export const fixtureList = "FIXTURE";
 
 export const countSources = {
   run: { set: "counts", file: "run.txt" },
@@ -116,44 +114,147 @@ export const linkedPairs2: readonly LinkedPair[] = [
   },
 ];
 
-const cells = (type: string, clause: string, now: string, published: string, steps: Readonly<Record<string, string>>) => [
-  [limitKey({ type, clause, now }), published] as const,
-  ...Object.entries(steps).map(([to, label]) => [stepKey({ type, clause, now, to }), label] as const),
-];
+type LimitWords = {
+  readonly heading: string;
+  readonly published: string;
+  readonly steps: Readonly<Record<string, string>>;
+};
 
-const men25 = "At most 5 men, kings included.";
+function limit(type: string, clause: string, now: string, words: LimitWords) {
+  const key = limitKey({ type, clause, now });
+  const steps = Object.entries(words.steps).map(([to, label]) => [stepKey({ type, clause, now, to }), label] as const);
+  return { heading: [key, words.heading] as const, labels: [[key, words.published] as const, ...steps] };
+}
+
+const rule = (words: string) => `\u201c${words}\u201d`;
+
+const upperPawns = (side: string) => `${rule("pawns \u22121..+1")}, the upper end, counted for the side with the ${side}`;
+
+const oneMoreAtMost = { published: "up to 1 more", steps: { 0: "up to equal", "+2": "up to 2 more" } };
+
+const men = {
+  low: rule("At most 5 men, kings included."),
+  middle: rule("6 or 7 men, kings included."),
+  high: rule("8 or more men, kings included."),
+};
+
 const shield = "at most one own pawn stands on its relative 2nd or 3rd rank";
 const attackers =
   "at least two of the other side's knights, bishops, rooks and queens each attack a square next to the king";
 const checks = "at least 3 legal moves that give check and land on a square the opponent does not attack";
 
-const cellLabels = Object.fromEntries([
-  ...cells("men-2-5", men25, "5 | 6", "at most 5", { "edge at 4 | 5": "at most 4", "edge at 6 | 7": "at most 6" }),
-  ...cells("men-6-7", "6 or 7 men", "5 | 6", "6 or 7", { "edge at 4 | 5": "5 to 7", "edge at 6 | 7": "7 only" }),
-  ...cells("material-level", "The material difference is under 2.", "at most 1", "at most 1", {
-    "exactly equal (at most 0)": "exactly equal",
+const printedLimits = [
+  limit("men-2-5", "At most 5 men, kings included.", "5 | 6", {
+    heading: men.low,
+    published: "at most 5",
+    steps: { "edge at 4 | 5": "at most 4", "edge at 6 | 7": "at most 6" },
   }),
-  ...cells("edge-few-pawns", "the stronger side has at most one pawn", "1", "at most 1", { 0: "no pawn", 2: "at most 2" }),
-  ...cells("imb-piece-for-pawns", "pawns -2 or -3, low end", "-3", "2 or 3 pawns fewer", {
-    "-4": "2 to 4 fewer",
-    "-2 (-2 only)": "2 fewer only",
+  limit("men-6-7", "6 or 7 men", "5 | 6", {
+    heading: men.middle,
+    published: "6 or 7",
+    steps: { "edge at 4 | 5": "5 to 7", "edge at 6 | 7": "7 only" },
   }),
-  ...cells("locked-center", "Rams stand on at least two of the files c-f", "2", "at least 2", {
-    3: "at least 3",
-    1: "at least 1",
+  limit("men-6-7", "6 or 7 men", "7 | 8", {
+    heading: men.middle,
+    published: "6 or 7",
+    steps: { "edge at 6 | 7": "6 only", "edge at 8 | 9": "6 to 8" },
   }),
-  ...cells("backward-pawn", "no enemy pawn stands on its file", "0", "none", { 1: "at most 1" }),
-  ...cells("opposite-majorities", "exactly one pawn more, both wings together", "1", "exactly 1", { "1 or 2": "1 or 2" }),
-  ...cells("thin-shield", shield, "1", "at most 1", { 0: "none", 2: "at most 2" }),
-  ...cells("thin-shield", attackers, "2", "at least 2", { 3: "at least 3", 1: "at least 1" }),
-  ...cells("king-in-center", "worth more than 31, at 3, 3, 5 and 9", "more than 31", "more than 31", {
-    "more than 34": "more than 34",
-    "more than 28": "more than 28",
+  limit("men-8-plus", "8 or more men", "7 | 8", {
+    heading: men.high,
+    published: "8 or more",
+    steps: { "edge at 6 | 7": "7 or more", "edge at 8 | 9": "9 or more" },
   }),
-  ...cells("king-in-center", "The other side has a queen", "1", "a queen", { 0: "no queen needed" }),
-  ...cells("few-moves", "12 legal moves or fewer", "12", "at most 12", { 8: "at most 8", 16: "at most 16" }),
-  ...cells("safe-checks", checks, "3", "at least 3", { 4: "at least 4", 2: "at least 2" }),
-]);
+  limit("material-level", "The material difference is under 2.", "at most 1", {
+    heading: rule("The material difference is under 2."),
+    published: "at most 1",
+    steps: { "exactly equal (at most 0)": "exactly equal" },
+  }),
+  limit("edge-few-pawns", "the stronger side has at most one pawn", "1", {
+    heading: rule("the stronger side has at most one pawn"),
+    published: "at most 1",
+    steps: { 0: "no pawn", 2: "at most 2" },
+  }),
+  limit("extra-piece-ending", "outweigh the other's by 3 or more", "3", {
+    heading: rule("one side's knights, bishops and rooks (3, 3 and 5) outweigh the other's by 3 or more"),
+    published: "by 3 or more",
+    steps: { 4: "by 4 or more", 2: "by 2 or more" },
+  }),
+  limit("imb-queen-v-two-rooks", "pawns -1..+1, high end", "+1", { heading: upperPawns("queen"), ...oneMoreAtMost }),
+  limit("imb-rook-v-bishop-and-knight", "pawns -1..+1, high end", "+1", { heading: upperPawns("rook"), ...oneMoreAtMost }),
+  limit("imb-exchange", "pawns -2..0, high end", "0", {
+    heading: `${rule("pawns \u22122..0")}, the upper end, counted for the side with the rook`,
+    published: "up to equal",
+    steps: { "-1": "at least 1 fewer", "+1": "up to 1 more" },
+  }),
+  limit("imb-queen-v-three-minors", "pawns -1..+1, high end", "+1", { heading: upperPawns("queen"), ...oneMoreAtMost }),
+  limit("imb-piece-for-pawns", "pawns -2 or -3, high end", "-2", {
+    heading: `${rule("pawns \u22122 or \u22123")}, the smaller number, counted for the side with the extra minor piece`,
+    published: "2 or 3 pawns fewer",
+    steps: { "-3 (-3 only)": "3 fewer only", "-1": "1 to 3 fewer" },
+  }),
+  limit("locked-center", "Rams stand on at least two of the files c-f", "2", {
+    heading: rule("Rams stand on at least two of the files c-f"),
+    published: "at least 2",
+    steps: { 3: "at least 3", 1: "at least 1" },
+  }),
+  limit("locked-center", "at least one of them on d or e", "1", {
+    heading: rule("at least one of them on d or e"),
+    published: "at least 1",
+    steps: { 2: "on both d and e", 0: "none needed" },
+  }),
+  limit("backward-pawn", "an enemy pawn attacks its stop square", "1", {
+    heading: rule("an enemy pawn attacks its stop square"),
+    published: "at least 1",
+    steps: { 2: "at least 2", 0: "none needed" },
+  }),
+  limit("backward-pawn", "no enemy pawn stands on its file", "0", {
+    heading: rule("no enemy pawn stands on its file"),
+    published: "none",
+    steps: { 1: "at most 1" },
+  }),
+  limit("doubled-isolated", "two or more pawns on one file", "2", {
+    heading: rule("two or more pawns on one file"),
+    published: "at least 2",
+    steps: { 3: "at least 3", 1: "at least 1" },
+  }),
+  limit("space-edge", "at least two pawns on files c-f", "2", {
+    heading: rule("at least two pawns on files c-f"),
+    published: "at least 2",
+    steps: { 3: "at least 3", 1: "at least 1" },
+  }),
+  limit("opposite-majorities", "exactly one pawn more, both wings together", "1", {
+    heading: rule("exactly one pawn more on files a-d, and the other exactly one more on files e-h"),
+    published: "exactly 1",
+    steps: { "1 or 2": "1 or 2" },
+  }),
+  limit("advanced-passer", "on its relative 6th or 7th rank", "6th", {
+    heading: rule("on its relative 6th or 7th rank"),
+    published: "6th or 7th",
+    steps: { "5th": "5th to 7th", "7th": "7th only" },
+  }),
+  limit("thin-shield", shield, "1", { heading: rule(shield), published: "at most 1", steps: { 0: "none", 2: "at most 2" } }),
+  limit("thin-shield", attackers, "2", {
+    heading: rule(attackers),
+    published: "at least 2",
+    steps: { 3: "at least 3", 1: "at least 1" },
+  }),
+  limit("king-in-center", "The other side has a queen", "1", {
+    heading: rule("The other side has a queen"),
+    published: "a queen",
+    steps: { 0: "no queen needed" },
+  }),
+  limit("outpost", "defended by an own pawn", "1", {
+    heading: rule("defended by an own pawn"),
+    published: "at least 1",
+    steps: { 2: "at least 2", 0: "none needed" },
+  }),
+  limit("few-moves", "12 legal moves or fewer", "12", {
+    heading: rule("12 legal moves or fewer"),
+    published: "at most 12",
+    steps: { 8: "at most 8", 16: "at most 16" },
+  }),
+  limit("safe-checks", checks, "3", { heading: rule(checks), published: "at least 3", steps: { 4: "at least 4", 2: "at least 2" } }),
+];
 
 export const sizeOnlyReasons: readonly string[] = [
   "One fewer knight or bishop.",
@@ -169,7 +270,8 @@ export const sizeOnlyReasons: readonly string[] = [
 ];
 
 export const thresholdWords2: ThresholdWords = {
-  labels: cellLabels,
+  labels: Object.fromEntries(printedLimits.flatMap((shown) => shown.labels)),
+  headings: Object.fromEntries(printedLimits.map((shown) => shown.heading)),
   sizeOnly: sizeOnlyReasons,
   closing: {
     context: {
@@ -226,14 +328,7 @@ const endgames = typeCounts2.types
 
 export const endgameShare = percentOf(endgames, typeCounts2.run.positions);
 
-const pairsCaption = text`Pairs of types with the largest overlap, among the ${total} training positions counted. Overlap is the share of the rarer type's positions that also have the other type.`;
-
-export const pairsBlock2: PairsBlock = {
-  kind: "type-pairs",
-  caption: pairsCaption,
-  ...pairRows(typeCounts2, contextNames(positionTypes2), linkedPairs2),
-  source: countSources.pairs,
-};
+export const pairsBlock2: PairsBlock = pairsBlock(typeCounts2, contextNames(positionTypes2), countSources.pairs);
 
 const themeInput = {
   counts: typeCounts2,
@@ -267,12 +362,12 @@ const overlaps: Section = {
   title: "Overlaps",
   blocks: [
     paragraph(
-      text`Many types occur together. For every pair of types we counted the positions that have both. The table takes the pairs where neither type is a context type and each names at least 0.5% of the training positions counted, and shows those whose overlap is 50% or more, highest first, at most 20 rows. Lift is the share of positions with both types divided by the product of the two types' own shares: at 1, two types meet as often as they would by chance. pairs.tsv holds every pair.`,
-    ),
-    paragraph(
-      text`Some pairs are linked by the rules: one type, with conditions only on the stage of the game, the pieces on the board or where its own pawn stands, always gives the other, and those conditions alone would not. The table marks a linked pair with the reason, and takes no pair out of the ranking. Other pairs never occur together, by definition: open-center with isolated-queen-pawn and with locked-center, opposite-bishops with bishop-pair-edge, symmetric-pawn-files with opposite-majorities and with backward-pawn, king-in-center with kings-opposite-wings, any two of the imbalances, and any two of the four endings (${see("types")}).`,
+      text`Many types occur together. For every pair of types we counted the positions that have both. The overlap of a pair is the share of the rarer type's positions that also have the other type. Its lift is the share of positions with both types divided by the product of the two types' own shares: at 1, two types meet as often as they would by chance. The rules fixed before the count leave out the context types and any type that names less than 0.5% of the training positions counted, and look for pairs whose overlap is 50% or more. pairs.tsv holds every pair.`,
     ),
     pairsBlock2,
+    paragraph(
+      text`The rules fixed before the count also marked pairs that the types' own rules link, such as advanced-passer and pawn-on-seventh; none of those reaches 50%. Other pairs never occur together, by definition: open-center with isolated-queen-pawn and with locked-center, opposite-bishops with bishop-pair-edge, symmetric-pawn-files with opposite-majorities and with backward-pawn, king-in-center with kings-opposite-wings, any two of the imbalances, and any two of the four endings (${see("types")}).`,
+    ),
   ],
 };
 
@@ -281,13 +376,13 @@ export const thresholds2: Section = {
   title: "Thresholds and overlaps",
   blocks: [
     paragraph(
-      text`Each rule draws its lines somewhere: 12 legal moves, phase 9, a pawn on the 6th rank. Those lines are our choices. To show how much each matters, we moved each limit one step either way, kept the rest of the rule as published, and counted the positions the moved rule names among the ${total} training positions counted. These positions come from Stone's own self-play games, and they are the whole training set of its first network, the one in Stone 2.0.0. Every one of them was counted, so the shares are exact for this set, not estimates. The boards in this paper were drawn from the same set. Our paper on ${labelDepthPaper} used ${grouped(labelDepthPositions)} of them, so its shares differ slightly. ${endgameShare} of the positions are endgames, at phase 8 or less. About 10% of the games were extra ones, started from an attack on a thinly shielded king or from kings on opposite wings, which raises the shares of thin-shield and kings-opposite-wings (${see("stone-uses")}). The shares say how a limit moves the count in this data, not how common a type is in play.`,
+      text`Each rule draws its lines somewhere: 12 legal moves, phase 9, a pawn on the 6th rank. Those lines are our choices. To show how much each matters, we moved each limit one step either way, kept the rest of the rule as published, and counted the positions the moved rule names among the ${total} training positions counted. These positions come from Stone's own self-play games, and they are the whole training set of its first network, the one in Stone 2.0.0. Every one of them was counted, so the shares are exact for this set, not estimates. The boards in this paper were drawn from the same set. Our paper on ${labelDepthPaper} used ${grouped(labelDepthPositions)} of them. ${endgameShare} of the positions are endgames, at phase 8 or less. About 10% of the games were extra ones, started from an attack on a thinly shielded king or from kings on opposite wings, which raises the shares of thin-shield and kings-opposite-wings (${see("stone-uses")}). The shares say how a limit moves the count in this data, not how common a type is in play.`,
     ),
     paragraph(
-      text`A step is the smallest natural unit, such as one pawn, one rank or one unit of phase. In the phase, a knight or bishop counts one unit, a rook two and a queen four. Each strip shows the published limit in the middle and a step on each side, with the share of positions each names and its ratio to the published count: ×1.4 is 1.4 times as many positions. A limit is shown when a step changes its type's count by a factor of 1.5 or more, either way, or when the moved rule no longer fits the type's sentence, marked †. A phase or men limit is an edge between two types and is shown once, under Context. steps.tsv gives the count of every step, and limits.tsv every struck or unmoved limit with its reason.`,
+      text`A step is a natural unit for the limit, such as one pawn, one rank or one unit of phase; for few-moves it is four legal moves. In the phase, a knight or bishop counts one unit, a rook two and a queen four. Each strip shows the published limit in the middle and a step on each side, with the share of positions each names and its ratio to the published count: ×1.4 is 1.4 times as many positions. A limit is shown when a step changes its type's count by a factor of 1.5 or more, either way, or when the moved rule no longer fits the type's sentence, marked †. A phase or men limit is an edge between two types and is shown once, under Context. steps.tsv gives the count of every step, and limits.tsv every struck or unmoved limit with its reason.`,
     ),
     paragraph(
-      text`These rules for what is shown were fixed on 30 December 2026, before the count. Each type's share of this set was already known, and the 0.5% floor of the pair table was set knowing the types' shares. Overlaps between draft types had been checked on samples of training positions while the types were being defined. As far as our records show, no pair had been counted on the full set, and none of the steps in this section had been counted at all. Two wider draft rules, for locked-center and king-in-center, had been measured on 100,000 positions on the way to the published ones.`,
+      text`These rules for what is shown were fixed on 30 December 2026, before the count. Each type's share of this set was already known, and the 0.5% floor for pairs was set knowing the types' shares. Overlaps between draft types had been checked on samples of training positions while the types were being defined. As far as our records show, no pair had been counted on the full set, and none of the steps in this section had been counted at all. Two wider draft rules, for locked-center and king-in-center, had been measured on 100,000 positions on the way to the published ones.`,
     ),
   ],
   subsections: [

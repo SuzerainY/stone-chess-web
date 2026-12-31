@@ -1,7 +1,7 @@
-list FIXTURE
-fingerprint FIXTURE
-games FIXTURE
-selection FIXTURE
-commit FIXTURE
-program FIXTURE
-positions 1000000
+list 2.0.0
+fingerprint 85c48c56ed92edd6cfb2260b7b6ad79ebe623b531893c82af1e113ceadb974c4
+games 6d686ad8a0189b4bd73b0755db4f32e677869a933b8fe2207cea28b08ccde64f
+selection every record netdata's train selector takes, none sampled
+commit b531d47c91ea0079942f34ee38571043c6558f0c
+program 2.0.1-0.20261231045627-b531d47c91ea
+positions 108631760

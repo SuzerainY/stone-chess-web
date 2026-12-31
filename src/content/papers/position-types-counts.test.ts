@@ -2,6 +2,7 @@ import { describe, expect, test } from "vitest";
 
 import {
   closingProblems,
+  headingProblems,
   labelProblems,
   sizeOnlyProblems,
   stepKey,
@@ -11,13 +12,12 @@ import {
 import { evidenceReader, evidenceRoot } from "@/archive/evidence";
 import { countProblems, percentOf } from "@/archive/type-counts";
 import { listedType } from "@/archive/type-list";
-import { linkProblems } from "@/archive/type-pairs";
+import { linkedReaching, linkProblems } from "@/archive/type-pairs";
 
 import { positionTypesPaper2 } from "./position-types-2.0.0";
 import {
   endgameShare,
   endgameTypes,
-  fixtureList,
   labelDepthPositions,
   linkedPairs2,
   pairsBlock2,
@@ -43,7 +43,8 @@ describe("the position types 2.0.0 counts", () => {
   });
 
   test("are a count of this list, or the fixture that stands in for it", () => {
-    expect([positionTypes2.list, fixtureList]).toContain(typeCounts2.run.list);
+    expect(typeCounts2.run.list).toBe(positionTypes2.list);
+    expect(typeCounts2.run.fingerprint).toBe(positionTypes2.fingerprint);
   });
 
   test("agree with the list and with each other", () => {
@@ -63,8 +64,9 @@ describe("the position types 2.0.0 counts", () => {
     expect(shown).toEqual(expect.arrayContaining(misfits));
   });
 
-  test("have a label for every printed cell, and none left over", () => {
+  test("have a label for every printed cell and a heading for every printed limit, and none left over", () => {
     expect(labelProblems(thresholdBlocks2, thresholdWords2.labels)).toEqual([]);
+    expect(headingProblems(thresholdBlocks2, thresholdWords2.headings)).toEqual([]);
   });
 
   test("keep the reason of every step that no longer fits its sentence", () => {
@@ -117,9 +119,12 @@ describe("the position types 2.0.0 pair table", () => {
     expect(linkProblems(positionTypes2, linkedPairs2)).toEqual([]);
   });
 
-  test("prints at most 20 rows, with no context type", () => {
-    const names = new Set(positionTypes2.types.filter((type) => type.context).map((type) => type.name));
-    expect(pairsBlock2.rows.length).toBeLessThanOrEqual(20);
-    expect(pairsBlock2.rows.filter((row) => names.has(row.pair.a) || names.has(row.pair.b))).toEqual([]);
+  test("has none of the 14 linked pairs reaching 50%, as the text says", () => {
+    expect(linkedReaching(typeCounts2, linkedPairs2)).toEqual([]);
+  });
+
+  test("considers the 378 pairs of the 28 types above the floor, and finds one that reaches 50%", () => {
+    expect(pairsBlock2.considered).toBe(378);
+    expect(pairsBlock2.reaching.map((pair) => [pair.a, pair.b])).toEqual([["edge-few-pawns", "extra-piece-ending"]]);
   });
 });

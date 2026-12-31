@@ -5,18 +5,15 @@ import { describe, expect, test } from "vitest";
 import { paperProblems } from "@/archive/checks";
 import { evidenceReader, evidenceRoot } from "@/archive/evidence";
 import { allSections, pageIds } from "@/archive/paper";
-import { linkedRows } from "@/archive/type-pairs";
 import { layoutProblems } from "@/archive/type-sections";
 import { PaperView } from "@/components/archive/paper-view";
-import { archiveContent, papers } from "@/content/archive";
+import { papers } from "@/content/archive";
 
 import { positionTypesPaper2, positionTypeTexts2 } from "./position-types-2.0.0";
-import { countedIn2, fixtureList, fullSetPositions, pairsBlock2, typeCounts2 } from "./position-types-counts";
+import { countedIn2, fullSetPositions, typeCounts2 } from "./position-types-counts";
 import { positionTypeExamples2 } from "./position-types-examples";
 import { positionTypeLayout2 } from "./position-types-layout";
 import { positionTypes2 } from "./position-types-list";
-
-const provisionalDrawCommits = ["5e195ec218bb08b2bfbd162ea43ff1b2a61d5805"];
 
 const registered = papers.some((paper) => paper.slug === positionTypesPaper2.slug);
 
@@ -64,16 +61,16 @@ describe("the position types 2.0.0 paper", () => {
     expect(html).not.toMatch(/>(white|black):<\/span>/);
   });
 
-  test("stays off the archive until its boards are stamped with a draw commit on main", () => {
-    expect(registered && provisionalDrawCommits.includes(positionTypeExamples2.drawCommit)).toBe(false);
+  test("stays off the archive until the owner approves its text", () => {
+    expect(registered).toBe(false);
   });
 
-  test("stays off the archive while section 4 reads the fixture counts", () => {
-    expect(registered && typeCounts2.run.list === fixtureList).toBe(false);
+  test("draws its boards with the commit that counted section 4", () => {
+    expect(positionTypeExamples2.drawCommit).toBe(typeCounts2.run.commit);
   });
 
-  test("stays off the archive until section 4 counts the whole training set of the first network", () => {
-    expect(registered && typeCounts2.run.positions !== fullSetPositions).toBe(false);
+  test("counts in section 4 the whole training set of the first network", () => {
+    expect(typeCounts2.run.positions).toBe(fullSetPositions);
   });
 
   test("links a type's entry in section 3 to its limits only when section 4 prints them", () => {
@@ -84,8 +81,9 @@ describe("the position types 2.0.0 paper", () => {
     }
   });
 
-  test("says how many of the printed pair rows are linked", () => {
-    const { rows } = pairsBlock2;
-    expect(html).toContain(archiveContent.thresholds.linkedRows(linkedRows(rows), rows.length));
+  test("states the one pair that reaches 50% in a sentence, not a table", () => {
+    expect(html).toContain(
+      "Of the 378 pairs, one reaches 50%: 63.1% of the positions with edge-few-pawns, the rarer type, also have extra-piece-ending, 4.2 times as many as chance would give.",
+    );
   });
 });

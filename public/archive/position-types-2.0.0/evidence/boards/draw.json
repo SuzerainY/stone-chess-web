@@ -8,8 +8,8 @@
     "stone-position-types-2.0.0-second-\u003ctype\u003e",
     "stone-position-types-2.0.0-near-misses-\u003ctype\u003e"
   ],
-  "drawCommit": "5e195ec218bb08b2bfbd162ea43ff1b2a61d5805",
-  "program": "2.0.1-0.20261230231856-5e195ec218bb",
+  "drawCommit": "b531d47c91ea0079942f34ee38571043c6558f0c",
+  "program": "2.0.1-0.20261231045627-b531d47c91ea",
   "boards": [
     {
       "type": "phase-pawn-ending",

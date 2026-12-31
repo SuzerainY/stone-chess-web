@@ -1,15 +1,13 @@
-import type { EvidenceRef, PaperText } from "./paper";
+import type { EvidenceRef } from "./paper";
 import type { PairCount, TypeCounts } from "./type-counts";
 import { listedType, type TypeList } from "./type-list";
 
 export type LinkedPair = { readonly a: string; readonly b: string; readonly reason: string };
 
-export type PairRow = { readonly pair: PairCount; readonly link: string | undefined };
-
 export type PairsBlock = {
   readonly kind: "type-pairs";
-  readonly caption: PaperText;
-  readonly rows: readonly PairRow[];
+  readonly considered: number;
+  readonly reaching: readonly PairCount[];
   readonly more: number;
   readonly source: EvidenceRef;
 };
@@ -22,21 +20,31 @@ export const rarer = (pair: PairCount) => Math.min(pair.withA, pair.withB);
 
 export const lift = (pair: PairCount) => (pair.withBoth * pair.total) / (pair.withA * pair.withB);
 
+export function rarerType(pair: PairCount): readonly [rarer: string, other: string] {
+  return pair.withB < pair.withA ? [pair.b, pair.a] : [pair.a, pair.b];
+}
+
 function common(count: number, total: number): boolean {
   const [top, bottom] = pairRules.floor;
   return count * bottom >= total * top;
 }
 
-export function eligible(pair: PairCount, contextNames: ReadonlySet<string>): boolean {
-  const [top, bottom] = pairRules.overlap;
+export function considered(pair: PairCount, contextNames: ReadonlySet<string>): boolean {
   return (
     !contextNames.has(pair.a) &&
     !contextNames.has(pair.b) &&
     common(pair.withA, pair.total) &&
-    common(pair.withB, pair.total) &&
-    pair.withBoth * bottom >= rarer(pair) * top
+    common(pair.withB, pair.total)
   );
 }
+
+export function reaches(pair: PairCount): boolean {
+  const [top, bottom] = pairRules.overlap;
+  return pair.withBoth * bottom >= rarer(pair) * top;
+}
+
+export const eligible = (pair: PairCount, contextNames: ReadonlySet<string>) =>
+  considered(pair, contextNames) && reaches(pair);
 
 const higher = (a: PairCount, b: PairCount) => b.withBoth * rarer(a) - a.withBoth * rarer(b);
 
@@ -44,14 +52,22 @@ export function rankedPairs(counts: TypeCounts, contextNames: ReadonlySet<string
   return counts.pairs.filter((pair) => eligible(pair, contextNames)).toSorted(higher);
 }
 
-export function pairRows(counts: TypeCounts, contextNames: ReadonlySet<string>, links: readonly LinkedPair[]) {
-  const reasons = new Map(links.map((link) => [pairKey(link.a, link.b), link.reason]));
+export function pairsBlock(counts: TypeCounts, contextNames: ReadonlySet<string>, source: EvidenceRef): PairsBlock {
   const ranked = rankedPairs(counts, contextNames);
-  const rows = ranked.slice(0, pairRules.rows).map((pair) => ({ pair, link: reasons.get(pairKey(pair.a, pair.b)) }));
-  return { rows, more: ranked.length - rows.length };
+  const reaching = ranked.slice(0, pairRules.rows);
+  return {
+    kind: "type-pairs",
+    considered: counts.pairs.filter((pair) => considered(pair, contextNames)).length,
+    reaching,
+    more: ranked.length - reaching.length,
+    source,
+  };
 }
 
-export const linkedRows = (rows: readonly PairRow[]) => rows.filter((row) => row.link !== undefined).length;
+export function linkedReaching(counts: TypeCounts, links: readonly LinkedPair[]): readonly PairCount[] {
+  const keys = new Set(links.map((link) => pairKey(link.a, link.b)));
+  return counts.pairs.filter((pair) => keys.has(pairKey(pair.a, pair.b)) && reaches(pair));
+}
 
 export function linkProblems(list: TypeList, links: readonly LinkedPair[]): readonly string[] {
   const keys = links.map((link) => pairKey(link.a, link.b));
