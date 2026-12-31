@@ -2,7 +2,14 @@ import { evidenceReader, evidenceRoot } from "@/archive/evidence";
 import type { EvidenceRef, PaperText, Section } from "@/archive/paper";
 import { quoting, see, text } from "@/archive/text";
 import { limitKey, printedTypes, stepKey, thresholdsBlock, type ThresholdWords } from "@/archive/thresholds";
-import { type CountFiles, grouped, parseTypeCounts, percentOf, type TypeCounts } from "@/archive/type-counts";
+import {
+  type CountFiles,
+  grouped,
+  parseTypeCounts,
+  percentOf,
+  type StepCount,
+  type TypeCounts,
+} from "@/archive/type-counts";
 import { contextNames } from "@/archive/type-list";
 import { type LinkedPair, pairsBlock, type PairsBlock } from "@/archive/type-pairs";
 
@@ -273,6 +280,10 @@ export const thresholdWords2: ThresholdWords = {
   labels: Object.fromEntries(printedLimits.flatMap((shown) => shown.labels)),
   headings: Object.fromEntries(printedLimits.map((shown) => shown.heading)),
   sizeOnly: sizeOnlyReasons,
+  notes: {
+    [stepKey({ type: "extra-piece-ending", clause: "outweigh the other's by 3 or more", now: "3", to: "4" })]:
+      "An edge of exactly 3 points, such as one extra minor piece, no longer counts.",
+  },
   closing: {
     context: {
       text: [
@@ -328,7 +339,32 @@ const endgames = typeCounts2.types
 
 export const endgameShare = percentOf(endgames, typeCounts2.run.positions);
 
-export const pairsBlock2: PairsBlock = pairsBlock(typeCounts2, contextNames(positionTypes2), countSources.pairs);
+export const pairsBlock2: PairsBlock = {
+  ...pairsBlock(typeCounts2, contextNames(positionTypes2), countSources.pairs),
+  note: [
+    "When the stronger side has at most one pawn left, its edge is usually an extra piece, not extra pawns. An extra minor piece with no pawns to support it often can't win, as with rook and bishop against rook.",
+  ],
+};
+
+export const neverTogether2 = {
+  pairs: [
+    ["open-center", "isolated-queen-pawn"],
+    ["open-center", "locked-center"],
+    ["opposite-bishops", "bishop-pair-edge"],
+    ["symmetric-pawn-files", "opposite-majorities"],
+    ["symmetric-pawn-files", "backward-pawn"],
+    ["king-in-center", "kings-opposite-wings"],
+  ],
+  families: ["imbalance", "ending"],
+} as const;
+
+const phaseFactorDigits = 3;
+
+export const stepFactor = (step: StepCount) => Math.max(step.stepped / step.published, step.published / step.stepped);
+
+export const isPhaseStep = (step: StepCount) => step.clause.toLowerCase().includes("phase");
+
+export const widestPhaseFactor = Math.max(...typeCounts2.steps.filter(isPhaseStep).map(stepFactor));
 
 const themeInput = {
   counts: typeCounts2,
@@ -383,6 +419,9 @@ export const thresholds2: Section = {
     ),
     paragraph(
       text`These rules for what is shown were fixed on 30 December 2026, before the count. Each type's share of this set was already known, and the 0.5% floor for pairs was set knowing the types' shares. Overlaps between draft types had been checked on samples of training positions while the types were being defined. As far as our records show, no pair had been counted on the full set, and none of the steps in this section had been counted at all. Two wider draft rules, for locked-center and king-in-center, had been measured on 100,000 positions on the way to the published ones.`,
+    ),
+    paragraph(
+      text`Moving a stage-of-the-game limit by one unit changed a type's count by a factor of at most ${widestPhaseFactor.toPrecision(phaseFactorDigits)}. Limits that count men, pawns, attackers, legal moves or checks often changed it by a factor of 2 or more. A type's share therefore depends on its definition as well as on the data, and should be quoted with the list version.`,
     ),
   ],
   subsections: [

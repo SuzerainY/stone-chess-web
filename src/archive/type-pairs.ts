@@ -1,4 +1,4 @@
-import type { EvidenceRef } from "./paper";
+import type { EvidenceRef, PaperText } from "./paper";
 import type { PairCount, TypeCounts } from "./type-counts";
 import { listedType, type TypeList } from "./type-list";
 
@@ -10,6 +10,7 @@ export type PairsBlock = {
   readonly reaching: readonly PairCount[];
   readonly more: number;
   readonly source: EvidenceRef;
+  readonly note?: PaperText;
 };
 
 export const pairRules = { floor: [1, 200], overlap: [1, 2], rows: 20 } as const;

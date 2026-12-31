@@ -85,5 +85,10 @@ describe("the position types 2.0.0 paper", () => {
     expect(html).toContain(
       "Of the 378 pairs, one reaches 50%: 63.1% of the positions with edge-few-pawns, the rarer type, also have extra-piece-ending, 4.2 times as many as chance would give.",
     );
+    expect(html).toContain("When the stronger side has at most one pawn left, its edge is usually an extra piece, not extra pawns.");
+  });
+
+  test("prints the page's note on the 3-to-4 step of extra-piece-ending, whose own reason gives only its size", () => {
+    expect(html).toContain("An edge of exactly 3 points, such as one extra minor piece, no longer counts.");
   });
 });

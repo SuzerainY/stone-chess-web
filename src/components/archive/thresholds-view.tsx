@@ -182,7 +182,7 @@ export function ThresholdsView({ block, context }: { block: ThresholdsBlock; con
   );
 }
 
-export function PairsView({ block }: { block: PairsBlock }) {
+export function PairsView({ block, context }: { block: PairsBlock; context: TextContext }) {
   const reaching = block.reaching.map((pair) => {
     const [rarerName, other] = rarerType(pair);
     return { rarer: rarerName, other, overlap: percentOf(pair.withBoth, rarer(pair)), lift: figure(lift(pair)) };
@@ -192,6 +192,12 @@ export function PairsView({ block }: { block: PairsBlock }) {
     <p className="mt-4 leading-7">
       {copy.pairs(block.considered, reaching)}
       {more === undefined ? null : ` ${more}`}
+      {block.note === undefined ? null : (
+        <>
+          {" "}
+          <PaperTextView text={block.note} context={context} />
+        </>
+      )}
     </p>
   );
 }

@@ -9,6 +9,7 @@ import {
   headingProblems,
   groupSteps,
   labelProblems,
+  noteProblems,
   limitKey,
   printed,
   printedKeys,
@@ -83,6 +84,7 @@ const words: ThresholdWords = {
   headings: {},
   closing: { kings: { text: ["Struck."], struck: { "thin-shield": 1, "kings-opposite-wings": 1 } } },
   sizeOnly: ["One pawn."],
+  notes: {},
 };
 
 const input = {
@@ -184,6 +186,20 @@ describe("thresholdsBlock", () => {
     expect(reasons).toEqual([undefined, undefined]);
     const plain = thresholdsBlock({ ...input, words: { ...words, sizeOnly: [] } }, "kings").groups[0];
     expect(plain?.kind === "limit" && plain.strip.tighter?.kind === "counted" && plain.strip.tighter.reason).toBe("One pawn.");
+  });
+
+  test("prints the page's note for a cell in place of the step's reason", () => {
+    const noted = { ...words, notes: { [`thin-shield | ${shield} | 1 | 0`]: "No shield pawn at all." } };
+    const group = thresholdsBlock({ ...input, words: noted }, "kings").groups[0];
+    const strip = group?.kind === "limit" ? group.strip : undefined;
+    const reasons = [strip?.tighter, strip?.looser].map((cell) => (cell?.kind === "counted" ? cell.reason : "fixed"));
+    expect(reasons).toEqual(["No shield pawn at all.", undefined]);
+  });
+
+  test("reports a note for a cell that is not printed", () => {
+    const blocks = [thresholdsBlock(input, "kings")];
+    const notes = { [`thin-shield | ${shield} | 1 | 0`]: "Printed.", [`kings-uncastled | ${phase} | 17 | 16`]: "Not printed." };
+    expect(noteProblems(blocks, notes)).toEqual([`the note for cell kings-uncastled | ${phase} | 17 | 16 is not printed`]);
   });
 
   test("reports a size-only reason that no step gives", () => {

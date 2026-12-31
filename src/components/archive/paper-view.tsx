@@ -271,7 +271,7 @@ function BlockView({ block, paper, context }: BlockProps<Block>) {
     case "type-pairs":
       return (
         <>
-          <PairsView block={block} />
+          <PairsView block={block} context={context} />
           <Evidence paper={paper} source={block.source} />
         </>
       );
