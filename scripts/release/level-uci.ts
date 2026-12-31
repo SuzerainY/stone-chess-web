@@ -4,18 +4,19 @@ import { makeUci } from "chessops/util";
 
 import { parseEngineLine } from "@/engine/uci";
 import { isKeyOf } from "@/lichess/json";
-import type { HorizonShare, HorizonStrength, NonEmpty } from "@/play/horizon";
-import { pickByHorizon, type HorizonGame } from "@/play/horizon-pick";
-import { horizonStrengths, type HorizonLevelId } from "@/play/levels";
+import type { HorizonShare, NonEmpty } from "@/play/horizon";
+import type { HorizonGame } from "@/play/horizon-pick";
+import { belowFullLevels, levelStrengths, type BelowFullLevelId, type Strength } from "@/play/levels";
 import { seededRandom } from "@/play/random";
-import type { StoneSearch } from "@/play/stone-move";
+import { levelMove, type StoneSearch } from "@/play/stone-move";
 
+import { parseCount } from "./bracket";
 import { parseGameTokens } from "./positions";
 import { siteScore, type UciEngine } from "./stone-process";
 
 export type LevelEngineArgs = {
-  readonly level: HorizonLevelId;
-  readonly strength: HorizonStrength;
+  readonly level: BelowFullLevelId;
+  readonly strength: Strength;
   readonly stone: string;
 };
 
@@ -59,26 +60,47 @@ export function parseShares(text: string): NonEmpty<HorizonShare> | undefined {
     : [first, ...rest];
 }
 
-function strengthWith(level: HorizonLevelId, sharesText: unknown): HorizonStrength | undefined {
-  if (sharesText === undefined) {
-    return horizonStrengths[level];
+type Tuning = { readonly shares: unknown; readonly nodes: unknown };
+
+function sharesStrength(level: BelowFullLevelId, text: unknown): Strength | undefined {
+  const strength = levelStrengths[level];
+  const shares = typeof text === "string" ? parseShares(text) : undefined;
+  return strength.kind === "horizon" && shares !== undefined ? { ...strength, shares } : undefined;
+}
+
+function nodesStrength(text: unknown): Strength | undefined {
+  const nodes = typeof text === "string" ? parseCount(text) : undefined;
+  return nodes === undefined ? undefined : { kind: "nodeLimit", nodes };
+}
+
+function strengthWith(level: BelowFullLevelId, tuning: Tuning): Strength | undefined {
+  if (tuning.shares !== undefined) {
+    return tuning.nodes === undefined ? sharesStrength(level, tuning.shares) : undefined;
   }
-  const shares = typeof sharesText === "string" ? parseShares(sharesText) : undefined;
-  return shares === undefined ? undefined : { ...horizonStrengths[level], shares };
+  return tuning.nodes === undefined ? levelStrengths[level] : nodesStrength(tuning.nodes);
+}
+
+function isBelowFull(level: unknown): level is BelowFullLevelId {
+  return belowFullLevels.some((name) => name === level);
 }
 
 export function levelEngineArgs(args: readonly string[]): LevelEngineArgs | undefined {
   const { values, positionals } = parseArgs({
     args: [...args],
-    options: { level: { type: "string" }, stone: { type: "string" }, shares: { type: "string" } },
+    options: {
+      level: { type: "string" },
+      stone: { type: "string" },
+      shares: { type: "string" },
+      nodes: { type: "string" },
+    },
     allowPositionals: true,
     strict: false,
   });
   const { level, stone } = values;
-  if (typeof level !== "string" || !isKeyOf(horizonStrengths, level)) {
+  if (!isBelowFull(level)) {
     return undefined;
   }
-  const strength = strengthWith(level, values.shares);
+  const strength = strengthWith(level, { shares: values.shares, nodes: values.nodes });
   return strength !== undefined && positionals.length === 0 && typeof stone === "string" && stone !== ""
     ? { level, strength, stone }
     : undefined;
@@ -113,8 +135,8 @@ export function parsePosition(tokens: readonly string[]): HorizonGame {
 }
 
 export function createLevelEngine(
-  level: HorizonLevelId,
-  strength: HorizonStrength,
+  level: BelowFullLevelId,
+  strength: Strength,
   stone: UciEngine,
   write: (line: string) => void,
 ): LevelEngine {
@@ -122,7 +144,7 @@ export function createLevelEngine(
   const search = stoneSearch(stone);
 
   async function play(): Promise<Handled> {
-    const choice = await pickByHorizon(game, strength, search, seededRandom(levelSeed(game)));
+    const choice = await levelMove(game, strength, undefined, search, seededRandom(levelSeed(game)), 0);
     if (choice.kind !== "move") {
       throw new Error(`${level}: Stone's search ${choice.kind}`);
     }

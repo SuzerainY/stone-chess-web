@@ -4,8 +4,10 @@ import { createLevelEngine, levelEngineArgs, serve } from "./level-uci";
 import { absolutePath, invocationDir, pinnedRelease, startStone } from "./releases";
 
 const usage = [
-  "usage: npm run -s level:engine -- --level <beginner|casual> [--shares <horizon>:<share>,...] --stone <stone binary>",
-  "       --shares replaces the level's horizon shares, which must sum to 1, such as 1:0.35,3:0.65",
+  "usage: npm run -s level:engine -- --level <beginner|casual|club|strongClub> [--shares <horizon>:<share>,...]",
+  "       [--nodes <N>] --stone <stone binary>",
+  "       --shares replaces a horizon level's shares, which must sum to 1, such as 1:0.35,3:0.65",
+  "       --nodes plays the level at a node limit of N in place of its own strength",
 ].join("\n");
 
 const exitCodes = { ok: 0, invalid: 2 } as const;

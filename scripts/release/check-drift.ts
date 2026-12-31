@@ -12,7 +12,6 @@ import {
   bookOpenings,
   combinedScore,
   driftHashMb,
-  driftLevels,
   eloEstimate,
   estimateText,
   extendedDecision,
@@ -44,8 +43,10 @@ import {
   ladderPointProblem,
   ladderPointText,
   levelEngineCommand,
+  ownSetting,
   pairingSpecs,
-  releasePairings,
+  releaseRunNames,
+  releaseRuns,
   reportOnlyText,
   shallowShares,
   type LadderOpponent,
@@ -66,7 +67,7 @@ const usage = [
   "usage: npm run check:drift -- [--smoke <pairs>] <work-dir> <fastchess> <book.pgn|book.epd> <out-dir>",
   "   or: npm run check:drift -- --level <club|strongClub> --nodes <N,N,...> [--start <opening>] [--games <games>]",
   "       [--smoke <pairs>] <work-dir> <fastchess> <book.pgn|book.epd> <out-dir>",
-  "   or: npm run check:drift -- --pairing <casual|beginner|beginnerAnchor> --shallow <s,s,...> [--start <opening>]",
+  "   or: npm run check:drift -- --pairing <club|casual|beginner|beginnerAnchor> --shallow <s,s,...> [--start <opening>]",
   "       [--games <games>] [--smoke <pairs>] <work-dir> <fastchess> <book.pgn|book.epd> <out-dir>",
 ].join("\n");
 
@@ -141,9 +142,13 @@ function stoneAt(path: string, nodes: number): MatchEngine {
   return { kind: "stone", path, nodes };
 }
 
+function levelAt(setup: Setup, level: DriftLevel, nodes: number): MatchEngine {
+  return levelProcess(levelEngineCommand(level, { kind: "nodes", nodes }, setup.candidate));
+}
+
 function levelPart(setup: Setup, level: DriftLevel, start: number, pairs: number, name: string): Part {
   return {
-    candidate: stoneAt(setup.candidate, levelNodes(level)),
+    candidate: levelAt(setup, level, levelNodes(level)),
     reference: stoneAt(setup.reference, referenceNodeLimits[level]),
     start,
     pairs,
@@ -202,7 +207,7 @@ function levelMatch(setup: Setup, level: DriftLevel): ReleaseMatch {
 function pairingPart(setup: Setup, pairing: LadderPairing, start: number, pairs: number, name: string): Part {
   const spec = pairingSpecs[pairing];
   return {
-    candidate: levelProcess(levelEngineCommand(spec.level, undefined, setup.candidate)),
+    candidate: levelProcess(levelEngineCommand(spec.level, ownSetting, setup.candidate)),
     reference: ladderOpponents[spec.opponent](setup),
     start,
     pairs,
@@ -223,9 +228,10 @@ function pairingMatch(setup: Setup, pairing: LadderPairing): ReleaseMatch {
 }
 
 function releaseMatches(setup: Setup): readonly ReleaseMatch[] {
+  const { levels, pairings } = releaseRuns(levelStrengths);
   return [
-    ...driftLevels.map((level) => levelMatch(setup, level)),
-    ...releasePairings.map((pairing) => pairingMatch(setup, pairing)),
+    ...levels.map((level) => levelMatch(setup, level)),
+    ...pairings.map((pairing) => pairingMatch(setup, pairing)),
   ];
 }
 
@@ -257,7 +263,7 @@ async function smoke(setup: Setup, pairs: number): Promise<number> {
 
 function bracketPart(setup: Setup, bracket: Bracket, nodes: number): Part {
   return {
-    candidate: stoneAt(setup.candidate, nodes),
+    candidate: levelAt(setup, bracket.level, nodes),
     reference: stoneAt(setup.reference, referenceNodeLimits[bracket.level]),
     start: bracket.firstOpening,
     pairs: bracket.pairs,
@@ -331,13 +337,14 @@ function levelProcess(args: readonly string[]): MatchEngine {
 
 const ladderOpponents: Readonly<Record<LadderOpponent, (setup: Setup) => MatchEngine>> = {
   anchor: (setup) => stoneAt(setup.reference, referenceNodeLimits.club),
-  casual: (setup) => levelProcess(levelEngineCommand("casual", undefined, setup.candidate)),
+  casual: (setup) => levelProcess(levelEngineCommand("casual", ownSetting, setup.candidate)),
 };
 
 function ladderPart(setup: Setup, ladder: Ladder, shallow: number): Part {
   const spec = pairingSpecs[ladder.pairing];
+  const setting = { kind: "shares", shares: shallowShares(shallow) } as const;
   return {
-    candidate: levelProcess(levelEngineCommand(spec.level, shallowShares(shallow), setup.candidate)),
+    candidate: levelProcess(levelEngineCommand(spec.level, setting, setup.candidate)),
     reference: ladderOpponents[spec.opponent](setup),
     start: ladder.firstOpening,
     pairs: ladder.pairs,
@@ -398,7 +405,7 @@ function modeDirs(mode: PlayMode, out: string): readonly string[] {
   switch (mode.kind) {
     case "release":
     case "smoke":
-      return [...driftLevels, ...releasePairings].map((name) => `${out}/${name}`);
+      return releaseRunNames(levelStrengths).map((name) => `${out}/${name}`);
     case "bracket":
     case "bracketSmoke":
       return [`${out}/${mode.bracket.level}`];
@@ -420,10 +427,6 @@ function neededOpenings(mode: PlayMode): number {
     case "ladderSmoke":
       return ladderLastOpening({ firstOpening: mode.ladder.firstOpening, games: 2 * mode.ladder.pairs });
   }
-}
-
-function levelProcessPaths(mode: PlayMode): readonly string[] {
-  return mode.kind === "bracket" || mode.kind === "bracketSmoke" ? [] : [process.execPath, checkout];
 }
 
 function play(setup: Setup, mode: PlayMode): Promise<number> {
@@ -467,7 +470,7 @@ async function main(): Promise<number> {
   const format = await checkedBook(book, neededOpenings(mode));
   const candidate = await checkedBuild(pinnedRelease, workDir);
   const reference = await checkedBuild(referenceRelease, workDir);
-  refuseSpaces([candidate, reference, book, out, ...levelProcessPaths(mode)]);
+  refuseSpaces([candidate, reference, book, out, process.execPath, checkout]);
   return play({ fastchess, book, format, out, candidate, reference }, mode);
 }
 

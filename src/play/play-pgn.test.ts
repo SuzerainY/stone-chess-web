@@ -44,7 +44,7 @@ describe("playPgn", () => {
     const game = resign(newGame(stoneBlack, Chess.default(), playedAt), playedAt);
     expect(playPgn(game, "Club", copy)).toBe(
       [
-        '[Event "Play Stone: Club (260 nodes)"]',
+        '[Event "Play Stone: Club"]',
         '[Site "https://stonechess.com/play"]',
         '[Date "2026.12.18"]',
         '[Round "-"]',
@@ -61,7 +61,7 @@ describe("playPgn", () => {
   });
 
   test.each([
-    ["strongClub", "Strong club", "Play Stone: Strong club (4,000 nodes)"],
+    ["strongClub", "Strong club", "Play Stone: Strong club (820 nodes)"],
     ["full", "Full strength in your browser", "Play Stone: Full strength in your browser"],
   ] as const)("records the %s level's node limit, from the level table, in the event", (level, label, event) => {
     const game = newGame({ ...stoneBlack, level }, Chess.default(), playedAt);
@@ -71,6 +71,7 @@ describe("playPgn", () => {
   test.each([
     ["beginner", "Play Stone: Beginner"],
     ["casual", "Play Stone: Casual"],
+    ["club", "Play Stone: Club"],
   ] as const)("names the %s level in the event, with no node limit", (level, event) => {
     expect(pgnEvent(level, playContent.setup.levels[level].label, copy)).toBe(event);
   });
