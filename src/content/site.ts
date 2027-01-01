@@ -293,7 +293,7 @@ export const site: SiteContent = {
           "Better move ordering from what earlier searches learned (histories)",
           "Automatic tuning of search settings (SPSA)",
         ],
-        target: "~3300 CCRL Blitz",
+        target: "~3400 CCRL Blitz",
       },
       {
         number: 7,
