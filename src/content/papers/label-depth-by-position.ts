@@ -766,7 +766,7 @@ const next: Section = {
     },
     {
       kind: "paragraph",
-      text: text`${strong("The depth of the games.")} We had planned a test of games played at 20,000 nodes against games played at 5,000 nodes, both labeled with 20,000-node scores. We dropped it on 1 January 2027, before any game was played for it. The games of our next data set will be played at 20,000 nodes, because one search then gives both the label and a result from deeper play, and we accept the extra days of search. This is a choice, not a finding. The test would have kept the 5,000-node games unless the deeper ones clearly won, so nothing here shows that deeper games train a stronger net ${cite("stone-experiments")}. Every error figure in this paper still rests on the results of 5,000-node play (${see("limits")}).`,
+      text: text`${strong("The depth of the games.")} The games behind this paper were played at 5,000 nodes (${see("limits")}). The games of our next data set will be played at 20,000 nodes, so one search gives both the label and a result from deeper play. On that data we will test how much the game's result should count beside the score when a net trains: not at all or half, against a quarter today ${cite("stone-experiments")}. Whether deeper games by themselves train a stronger net is not tested.`,
     },
   ],
 };
@@ -1245,7 +1245,7 @@ export const labelDepthByPosition: Paper = {
     {
       date: "2027-01-01",
       summary:
-        "Next Steps says that the planned test of 20,000-node games against 5,000-node games was dropped before it ran, and why. No result changed.",
+        "Next Steps describes the games of our next data set, played at 20,000 nodes, and the test of how much their results should count. It replaces a test of game depth that did not run. No result changed.",
     },
   ],
 };
