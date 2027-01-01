@@ -766,7 +766,7 @@ const next: Section = {
     },
     {
       kind: "paragraph",
-      text: text`${strong("The depth of the games.")} A test of games played at 20,000 nodes against games played at 5,000 nodes, both labeled with 20,000-node scores. It addresses the limit that results come from 5,000-node play (${see("limits")}). Its rule is fixed in the engine repository's roadmap, section "The second net learns from the first net's games and scores" ${cite("stone-roadmap")}. No games have been played for it yet.`,
+      text: text`${strong("The depth of the games.")} The games behind this paper were played at 5,000 nodes (${see("limits")}). The games of our next data set will be played at 20,000 nodes, so one search gives both the label and a result from deeper play. On that data we will test how much the game's result should count beside the score when a net trains: not at all or half, against a quarter today ${cite("stone-experiments")}. Whether deeper games by themselves train a stronger net is not tested.`,
     },
   ],
 };
@@ -1210,9 +1210,9 @@ export const labelDepthByPosition: Paper = {
     {
       id: "stone-experiments",
       authors: "Stone Chess",
-      title: "Experiments that decide how Stone's nets are made (docs/experiments/net-data.md in the engine repository, commit 995be8b)",
-      href: "https://github.com/SuzerainY/stone-chess-go/blob/995be8beaffbc5cdf67bf3276f897fbd13465083/docs/experiments/net-data.md",
-      accessed: "2026-12-31",
+      title: "Experiments that decide how Stone's nets are made (docs/experiments/net-data.md in the engine repository, commit 17c8062)",
+      href: "https://github.com/SuzerainY/stone-chess-go/blob/17c8062386b30975d2c08b72f94885cfd55f98ad/docs/experiments/net-data.md",
+      accessed: "2027-01-01",
     },
     {
       id: "stone-experiments-run",
@@ -1241,6 +1241,11 @@ export const labelDepthByPosition: Paper = {
       date: "2026-12-31",
       summary:
         "Next Steps describes the first match test of the swing, which has not run, and says how its plan changed. The gain-share program links to its merged commit. No result changed.",
+    },
+    {
+      date: "2027-01-01",
+      summary:
+        "Next Steps describes the games of our next data set, played at 20,000 nodes, and the test of how much their results should count. It replaces a test of game depth that did not run. No result changed.",
     },
   ],
 };
