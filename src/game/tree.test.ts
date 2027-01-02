@@ -8,8 +8,10 @@ import {
   analysisAt,
   deleteVariation,
   emptyTree,
+  endAt,
   isMainLine,
   keepDeepest,
+  linesAfter,
   markSearched,
   nodesAlong,
   playFirst,
@@ -210,9 +212,29 @@ describe("a very long line", () => {
     const tree: MoveTree = { start: Chess.default(), children: [node] };
     const end = Array.from({ length: plies }, () => 0);
     expect(nodesAlong(tree, end)).toHaveLength(plies);
+    expect(linesAfter(tree, []).map((line) => line.length)).toEqual([plies]);
+    expect(nodesAlong(endAt(tree, end.slice(1)), end)).toHaveLength(plies - 1);
     const scored = keepDeepest(addMove(tree, end, d4, "d4").tree, end, searched(5, 10));
     expect(analysisAt(scored, end)).toEqual(searched(5, 10));
     const branched = addMove(scored, end.slice(1), d4, "d4");
     expect(deleteVariation(branched.tree, branched.path).path).toHaveLength(plies - 1);
+  });
+});
+
+describe("a game's end inside its tree", () => {
+  const first = add(start, "e4", "e5");
+  const branched = add(at(first, [0]), "c5");
+  const both = add(at(branched, []), "d4");
+
+  test("cuts every move after the end and keeps the other lines", () => {
+    expect(outline(endAt(both.tree, [0]).children)).toBe("e4 d4");
+    expect(endAt(both.tree, []).children).toEqual([]);
+  });
+
+  test("lists each line that goes on from there, whole", () => {
+    const sansOf = (path: Path) => linesAfter(both.tree, path).map((line) => line.map((node) => node.san).join(" "));
+    expect(sansOf([0])).toEqual(["e5", "c5"]);
+    expect(sansOf([])).toEqual(["e4 e5", "e4 c5", "d4"]);
+    expect(sansOf([0, 0])).toEqual([]);
   });
 });
