@@ -87,15 +87,15 @@ const brokenPapers: readonly (readonly [string, Paper, string])[] = [
     `${where} is listed twice`,
   ],
   [
-    "versions out of order",
+    "revisions out of order",
     {
       ...fixturePaper,
-      versions: [
+      revisions: [
         { date: "2026-12-29", summary: "b" },
         { date: "2026-12-28", summary: "a" },
       ],
     },
-    "versions are not in date order",
+    "revisions are not in date order",
   ],
   [
     "a board whose position is not legal",
@@ -116,11 +116,11 @@ const brokenPapers: readonly (readonly [string, Paper, string])[] = [
     "the board of Wrong king has a last move that does not lead to its position",
   ],
   [
-    "a publication date that no version has",
+    "a publication date that no revision has",
     { ...fixturePaper, published: "2027-01-04" },
-    "no version is dated 2027-01-04, the day the paper was published",
+    "no revision is dated 2027-01-04, the day the paper was published",
   ],
-  ["a version date that is not a date", { ...fixturePaper, versions: [{ date: "2026-13-45", summary: "a" }] }, "2026-13-45"],
+  ["a revision date that is not a date", { ...fixturePaper, revisions: [{ date: "2026-13-45", summary: "a" }] }, "2026-13-45"],
   [
     "a citation in the abstract",
     { ...fixturePaper, abstract: ["As in ", { cite: "talkchess" }] },

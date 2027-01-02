@@ -54,7 +54,7 @@ describe("ArchiveIndex", () => {
 
   test("calls every work a white paper, and a complete one published", () => {
     const index = renderAll(papers);
-    expect(index.match(/>White paper · Version/g)).toHaveLength(works(papers).length);
+    expect(index.match(/>White paper · Revision/g)).toHaveLength(works(papers).length);
     expect(index).toContain(">Published<");
     expect(index).not.toContain(">Complete<");
   });

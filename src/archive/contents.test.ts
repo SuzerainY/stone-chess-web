@@ -33,7 +33,7 @@ describe("contents", () => {
       pageIds.contributions,
       pageIds.references,
       ...fixturePaper.appendices.map((section) => section.id),
-      pageIds.versions,
+      pageIds.revisions,
       pageIds.cite,
     ]);
   });

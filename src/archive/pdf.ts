@@ -52,8 +52,14 @@ export function sha256(bytes: Uint8Array | string): string {
   return createHash("sha256").update(bytes).digest("hex");
 }
 
+const withMapEntries = (_: string, value: unknown) => (value instanceof Map ? [...value] : value);
+
+export function paperJson(paper: Paper): string {
+  return JSON.stringify(paper, withMapEntries);
+}
+
 export function paperDigest(paper: Paper, siteUrl: string): string {
-  return sha256(JSON.stringify({ siteUrl, paper }));
+  return sha256(JSON.stringify([siteUrl, paperJson(paper)]));
 }
 
 function stateOf(record: PdfRecord | undefined, file: Buffer | undefined, digest: string): PdfState {

@@ -46,7 +46,7 @@ Papers live at `/archive`. Each one is a typed TypeScript file, not markdown, so
 
 | Part | Where |
 |---|---|
-| Text, tables, charts, references and version history | `src/content/papers/<slug>.ts` |
+| Text, tables, charts, references and revision history | `src/content/papers/<slug>.ts` |
 | Results, the programs that made them and a `provenance.json` for each set | `public/archive/<slug>/evidence/` |
 | Page, share image and PDF route | `src/app/archive/<slug>/` |
 | PDF, and the manifest that ties it to the text | `archive-pdf/` |
@@ -58,7 +58,7 @@ A draft is public. It goes live with the next release, marked as a draft, and th
 
 1. Agree on the claims and the text. Whoever ran the experiments checks every claim against the data.
 2. Add the evidence, with a `README.md` in its folder that carries the draft notice from `statusNotices` in `src/content/archive.ts`.
-3. Add the paper file with `status: "draft"` and a first entry in `versions`. That entry's date shows as "First drafted".
+3. Add the paper file with `status: "draft"` and a first entry in `revisions`. That entry's date shows as "First drafted".
 4. Copy the route folder of an existing paper, change its slug, and add the paper to `papers`.
 5. Run `npm test`. It fails when, for example, a quoted figure is not in its evidence, a hash does not match, a reference is never cited, or the "Limits" or "What didn't work" section is missing.
 6. Print the PDF, as below, so that readers can download it.
@@ -69,14 +69,14 @@ To read it first, run `npm run dev` and open `http://localhost:3000/archive`.
 ### Turn a draft into a published paper
 
 1. Get the project owner's approval of the final text.
-2. In the paper file, set `status` to `in-progress` (more results to come) or `complete`, set `published` to the day of publication, and add a `versions` entry with the same date.
+2. In the paper file, set `status` to `in-progress` (more results to come) or `complete`, set `published` to the day of publication, and add a `revisions` entry with the same date.
 3. Remove the draft notice from the evidence `README.md`.
 4. Print the PDF, as below, after the last change to the text.
 5. Open a pull request into `main` with all of it, then release. The page then shows "First published" with that date.
 
 ### Update a published paper
 
-Edit the paper file, add a `versions` entry that says what changed, and print the PDF again in the same pull request. The feed announces the new version. `published` keeps its first date.
+Edit the paper file, add a `revisions` entry that says what changed, and print the PDF again in the same pull request. The feed announces the new revision. `published` keeps its first date.
 
 ### Publish a new edition
 
@@ -101,7 +101,7 @@ Any change to a paper file makes its PDF out of date. The Share menu then stops 
 
 1. Build and start the site: `npm run build && npm run start`.
 2. In another shell, run `npm run print:paper -- <slug> --browser <path to Chrome or Edge>`, or set `STONE_PDF_BROWSER` instead of `--browser`. `--base` gives another server address than `http://localhost:3000`. The script refuses a server built from other content than the checkout's.
-3. Read through the PDF: page breaks, wide tables, charts and maths.
+3. Read through the PDF: page breaks, wide tables, charts and maths. `pdftotext` and `pdftoppm`, from poppler, help to compare it with the last one.
 4. Commit `archive-pdf/<slug>.pdf` and `archive-pdf/manifest.json` with the change that made them.
 5. Build again to see the download in the Share menu.
 

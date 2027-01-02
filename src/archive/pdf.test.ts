@@ -1,6 +1,6 @@
 import { describe, expect, test } from "vitest";
 
-import type { Paper } from "./paper";
+import type { Paper, Section } from "./paper";
 import {
   currentPdf,
   manifestText,
@@ -13,6 +13,7 @@ import {
   type PdfStore,
 } from "./pdf";
 import { fixtureDraft, fixturePaper } from "./testdata/fixture-paper";
+import type { ListedType } from "./type-list";
 
 const siteUrl = "https://stonechess.com";
 const bytes = Buffer.from("%PDF-1.7 fixture");
@@ -23,6 +24,26 @@ function storeWith(manifest: PdfManifest, files: Readonly<Record<string, Buffer>
   return { manifest, file: (slug) => files[slug] };
 }
 
+const queensOff: ListedType = {
+  bit: 0,
+  name: "queens-off",
+  family: "queens",
+  context: true,
+  sentence: "No queens are on the board.",
+  rule: { text: "Queens 0.", items: [] },
+  notes: [],
+  familyText: "",
+  checked: "by code.",
+};
+
+const contextSection = (limit: string): Section => ({
+  id: "context",
+  title: "Context",
+  blocks: [
+    { kind: "context-types", types: [queensOff], limits: new Map([["queens-off", [limit]]]), hiddenNotes: [], boards: [] },
+  ],
+});
+
 const madeFrom = (paper: Paper) => ({ content: paperDigest(paper, siteUrl), pdf: sha256(bytes) });
 const current = storeWith({ [published.slug]: madeFrom(published) }, { [published.slug]: bytes });
 
@@ -32,6 +53,11 @@ describe("paperDigest", () => {
     expect(paperDigest({ ...published }, siteUrl)).toBe(digest);
     expect(paperDigest({ ...published, title: `${published.title}.` }, siteUrl)).not.toBe(digest);
     expect(paperDigest(published, "https://example.com")).not.toBe(digest);
+  });
+
+  test("changes when only a context type's limit does, which the paper holds in a map", () => {
+    const withLimit = (limit: string): Paper => ({ ...published, sections: [contextSection(limit)] });
+    expect(paperDigest(withLimit("one"), siteUrl)).not.toBe(paperDigest(withLimit("two"), siteUrl));
   });
 });
 

@@ -155,7 +155,7 @@ export const fixturePaper: PublishedPaper = {
       accessed: "2026-12-28",
     },
   ],
-  versions: [
+  revisions: [
     { date: "2026-12-28", summary: "First version." },
     { date: "2026-12-29", summary: "Added the 12-seed result." },
   ],
