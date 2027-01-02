@@ -4,7 +4,7 @@ export type ExternalHref = `https://${string}`;
 export type InPageHref = `#${string}`;
 export type PaperHref = `/archive/${string}`;
 export type ArchiveHref = "/archive" | PaperHref;
-export type RouteHref = "/" | "/play" | ArchiveHref;
+export type RouteHref = "/" | "/play" | "/analyze" | ArchiveHref;
 export type HomeAnchorHref = `/${InPageHref}`;
 export type Href = ExternalHref | InPageHref | RouteHref | HomeAnchorHref;
 

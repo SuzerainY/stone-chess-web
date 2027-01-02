@@ -24,9 +24,9 @@ Building the engine for the browser needs git, Go and a POSIX shell; the script 
 
 ## Editing the copy
 
-All text and links on the home page are in [src/content/site.ts](src/content/site.ts), except the Lichess stats and live game, which are in [src/content/lichess.ts](src/content/lichess.ts). The copy of `/play` is in [src/content/play.ts](src/content/play.ts).
+All text and links on the home page are in [src/content/site.ts](src/content/site.ts), except the Lichess stats and live game, which are in [src/content/lichess.ts](src/content/lichess.ts). The copy of `/play` is in [src/content/play.ts](src/content/play.ts), and that of `/analyze`, which nothing links to yet, in [src/content/analyze.ts](src/content/analyze.ts).
 That copy is separate because client components import it, and only what they import is sent to the browser.
-The `SiteContent`, `LichessContent` and `PlayContent` types check every edit at compile time.
+The `SiteContent`, `LichessContent`, `PlayContent` and `AnalyzeContent` types check every edit at compile time.
 A link's href type sets its behaviour: an `https://` link opens in a new tab, a `#` link scrolls within the page, and a route such as `/play` opens in the same tab.
 Every link renders through `SiteLink` in [src/components/site-link.tsx](src/components/site-link.tsx), and lint rejects a bare `<a>`.
 

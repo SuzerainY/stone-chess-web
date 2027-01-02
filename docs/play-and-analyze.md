@@ -111,6 +111,7 @@ The first version runs on the pinned v2.0.0, shows one line, and needs no engine
 - A slim vertical bar stands beside the board at every screen size, with White's share on White's side of the board, so it turns when the board is flipped.
 - It is level at `0.0` and full at a mate. Between them, White's share is 50% + 50% × s / (4 + |s|), with s in pawns: +1 fills 60% and +4 fills 75%. This is a drawing scale, not a chance of winning, and the page shows no percentage.
 - The score is printed inside the bar, at the end of the side that is ahead, in at most four characters: from ±10 on it drops the decimal (`+12`). At a rule draw the bar stands level with no number, and the engine area says "Draw". At checkmate it is full for the winner.
+- While a new position waits for its first score, the bar keeps its last height without a number, so it doesn't jump to level at every move. With nothing being searched, it stands level.
 
 ### Stone's line and arrow
 
