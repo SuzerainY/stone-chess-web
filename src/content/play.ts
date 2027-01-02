@@ -88,6 +88,7 @@ export type PlayContent = {
     readonly stoneName: (version: string) => string;
     readonly visitorName: string;
     readonly takenBack: string;
+    readonly takenBackAtEnd: (lines: readonly string[]) => string;
   };
 };
 
@@ -197,5 +198,6 @@ export const playContent: PlayContent = {
     stoneName: (version) => `Stone ${version} (browser)`,
     visitorName: "Anonymous",
     takenBack: "Taken back",
+    takenBackAtEnd: (lines) => `Taken back: ${lines.join("; ")}`,
   },
 };

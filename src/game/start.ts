@@ -5,13 +5,17 @@ import { COLORS, type ByColor, type Square } from "chessops/types";
 
 import { ruleEnd } from "./rules";
 
-export type StartProblem = "format" | "illegal" | "chess960" | "gameOver";
+export type PositionProblem = "format" | "illegal" | "chess960";
 
-export type StartPosition =
+export type StartProblem = PositionProblem | "gameOver";
+
+type Parsed<Problem> =
   | { readonly kind: "ok"; readonly position: Chess }
-  | { readonly kind: "error"; readonly problem: StartProblem };
+  | { readonly kind: "error"; readonly problem: Problem };
 
-type PlayabilityProblem = Exclude<StartProblem, "format">;
+export type ParsedPosition = Parsed<PositionProblem>;
+
+export type StartPosition = Parsed<StartProblem>;
 
 const homeKing: Readonly<ByColor<Square>> = { white: 4, black: 60 };
 
@@ -26,26 +30,29 @@ function hasStandardCastling(position: Chess): boolean {
   );
 }
 
-const playabilityProblems: readonly PlayabilityProblem[] = ["illegal", "chess960", "gameOver"];
-
-const playabilityTests: Readonly<Record<PlayabilityProblem, (position: Chess) => boolean>> = {
-  illegal: (position) => !isStandardMaterial(position) || isImpossibleCheck(position),
-  chess960: (position) => !hasStandardCastling(position),
-  gameOver: (position) => ruleEnd({ positions: [position], current: position }) !== undefined,
-};
-
-function failed(problem: StartProblem): StartPosition {
+function failed<Problem extends StartProblem>(problem: Problem): Parsed<Problem> {
   return { kind: "error", problem };
 }
 
-function checkPlayable(position: Chess): StartPosition {
-  const problem = playabilityProblems.find((candidate) => playabilityTests[candidate](position));
-  return problem === undefined ? { kind: "ok", position } : failed(problem);
+function checkStandard(position: Chess): ParsedPosition {
+  if (!isStandardMaterial(position) || isImpossibleCheck(position)) {
+    return failed("illegal");
+  }
+  return hasStandardCastling(position) ? { kind: "ok", position } : failed("chess960");
+}
+
+export function parsePosition(fen: string): ParsedPosition {
+  return parseFen(fen.trim()).unwrap(
+    (setup) => Chess.fromSetup(setup).unwrap(checkStandard, () => failed("illegal")),
+    () => failed("format"),
+  );
+}
+
+function isOver(position: Chess): boolean {
+  return ruleEnd({ positions: [position], current: position }) !== undefined;
 }
 
 export function parseStartPosition(fen: string): StartPosition {
-  return parseFen(fen.trim()).unwrap(
-    (setup) => Chess.fromSetup(setup).unwrap(checkPlayable, () => failed("illegal")),
-    () => failed("format"),
-  );
+  const parsed = parsePosition(fen);
+  return parsed.kind === "ok" && isOver(parsed.position) ? failed("gameOver") : parsed;
 }

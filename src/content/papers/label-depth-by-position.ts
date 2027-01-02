@@ -106,32 +106,6 @@ const question: Section = {
   ],
 };
 
-const history: Section = {
-  id: "history",
-  title: "How it came about",
-  blocks: [
-    { kind: "paragraph", text: text`All times are on 28 December 2026, UTC−6.` },
-    {
-      kind: "list",
-      items: [
-        text`${strong("Choosing one node limit.")} A match rule for choosing one node limit for every net was fixed in commit ${code("abf992c")} at 08:44:51 and merged as ${commit("33ea413ab88fd4ec48676c48249a7caf66d07f6a", "33ea413")} (${pullRequest(298)}) at 08:50:49. Two 5k nets trained with the same seed had already played each other before the rule was fixed. That is why the rule asks for 12 pairs.`,
-        text`${strong("What had been seen before the idea.")} One summary comparing the two label sets: 95.8% of scores changed, by 36 cp on average, and 17% changed by more than 50 cp. Nothing had been broken down by position. As far as the engine session knows, nobody had yet looked at the gain position by position.`,
-        text`${strong("The owner's idea, by 09:27:55.")} Murphy, working in the engine session, remarked on mixing depths in one net's training. The owner took that up and proposed going deeper or shallower by position, for example deeper with few pieces or few legal moves, and with forced lines left out. His message reached the engine session by 09:27:55 (15:27:55 UTC).`,
-        text`${strong("The measurement starts, 09:28:11.")} The first measuring program dates from 09:28:11.`,
-        text`${strong("A second trigger, 09:30:17.")} Murphy, working in the engine session, proposed going deeper where "the 5,000-node search hasn't settled". He wrote that "the data partly supports" the owner's idea, so he had already seen early figures. This trigger is therefore not independent of the data. The trial tests it on a fresh split of games, under a rule fixed beforehand (${see("trial")}).`,
-        text`${strong("The saved results, 09:31.")} ${see("deeper-labels")} and ${see("concentration")} report them: 48,985,510 self-play positions labeled a second time at 20,000 nodes.`,
-        text`${strong("The 12-seed run")} started at 09:39:50.`,
-        text`${strong("The trial's tool")} was committed as ${commit("2dfc94897667b84b4d65a2eaf8a0684471088f64", "2dfc948")} at 09:45:14.`,
-        text`${strong("Types first, 10:11:59.")} The owner asked for position types to be defined before any data is sliced by type.`,
-      ],
-    },
-    {
-      kind: "paragraph",
-      text: text`The idea is not new (${see("earlier-work")}). This work may add a measurement on one engine's data, rules fixed before each test, matches between nets, and published definitions of the position types (${see("types")}).`,
-    },
-  ],
-};
-
 const setup: Section = {
   id: "setup",
   title: "Setup",
@@ -476,7 +450,7 @@ const matches: Section = {
     },
     {
       kind: "paragraph",
-      text: text`${strong("Seed 1 takes no part.")} Two 5,000-node nets trained with it had already played each other before the rule was fixed (${see("history")}, step 1), and one scored +12.0 ± 10.8 nElo against its twin ${cite("stone-roadmap")}. That one match suggests that two trainings on identical labels can differ measurably, but it doesn't measure by how much. It is why the rule asks for twelve pairs.`,
+      text: text`${strong("Seed 1 takes no part.")} Two 5,000-node nets trained with it had already played each other before the rule was fixed, and one scored +12.0 ± 10.8 nElo against its twin ${cite("stone-roadmap")}. That one match suggests that two trainings on identical labels can differ measurably, but it doesn't measure by how much. It is why the rule asks for twelve pairs.`,
     },
   ],
 };
@@ -863,13 +837,17 @@ const reproducibility: Section = {
         text`The 2.41% comes from one relabeling; it is not an independent repeat.`,
       ],
     },
-    { kind: "paragraph", text: text`${strong("Rules and looks:")}` },
+    {
+      kind: "paragraph",
+      text: text`${strong("Rules and looks.")} Times are UTC−6, on 28 December 2026 unless another date is given:`,
+    },
     {
       kind: "list",
       items: [
-        text`the match rule: ${code("abf992c")} at 08:44:51, merged as ${commit("33ea413ab88fd4ec48676c48249a7caf66d07f6a", "33ea413")} (${pullRequest(298)}) at 08:50:49;`,
+        text`the match rule: ${code("abf992c")} at 08:44:51, merged as ${commit("33ea413ab88fd4ec48676c48249a7caf66d07f6a", "33ea413")} (${pullRequest(298)}) at 08:50:49. The 12-seed run started at 09:39:50;`,
+        text`the idea and the first look by position (${see("history")}): the owner's message reached the engine session by 09:27:55. The first measuring program dates from 09:28:11, Murphy's proposal from 09:30:17, and the saved results from 09:31. Before the idea, the engine session had seen one summary comparing the two label sets: 95.8% of scores changed, by 36 cp on average, and 17% changed by more than 50 cp. As far as it knows, nobody had yet looked at the gain position by position. The owner asked for the types to be defined first at 10:11:59;`,
         text`the trial: commit ${commit("e5559258035d281607539f7942fcb75f693e41ee", "e555925")}, built on ${commit("2dfc94897667b84b4d65a2eaf8a0684471088f64", "2dfc948")} (09:45:14). The program's SHA-256 (${code("training-trial.exe")}) is ${code("626e2637843fd7cfd287965f2f47cd9bf71d8e538eee36aa1c87ec970cdb4386")}. Its full hash list, which includes the record of ${see("example-rule")}, was fixed at 11:01:21, before any output existed. An earlier list is kept, and the signal-choosing and judging files have not changed since it;`,
-        text`looks before a result: the only ones so far are the engine session's two single-match results seen during the 12-seed run (${see("matches")});`,
+        text`looks at a test's results before it finished: the only ones so far are the engine session's two single-match results seen during the 12-seed run (${see("matches")});`,
         text`looks after a result: one exploratory look on half A after the trial, at mixing the next ply's score into the label. It is not evidence, and it stays out of the findings;`,
         text`the position types: version 2.0.0, frozen on 30 December 2026 at ${commit("f24557b9280c91a2ccb260be444190e058c25709", "f24557b")} (${pullRequest(327)}), before any gain or error was measured by type (${see("deeper-labels")} gives what had been seen by number of men, move count and size of score). Its fingerprint is ${code("85c48c56ed92edd6cfb2260b7b6ad79ebe623b531893c82af1e113ceadb974c4")}. It replaces version 1.0.0, frozen on 29 December 2026 at ${commit("c7f6fc22c7610a50bbe63bad12a34a37bf82070f", "c7f6fc2")} (${pullRequest(320)}), which no result used. We changed the list after the paper's first draft appeared online, and before any result by type was seen. One rule changed, at the owner's request: kings-uncastled now works for Chess960, and also counts kings that have moved along their back rank without castling. Every other type picks the same positions as before;`,
         text`the trial's outputs, by SHA-256, are in its ${code("results.sha256")}: the report ${code("513e12dc792fd63b148deb27952ae18166168be1617b5ca6b5437d9320c9276f")} and the signals ${code("081d221d25b873ecbc7cf7ac4866b6980dd024d307c75dba7ea11756ff5b62ec")} among them;`,
@@ -969,6 +947,25 @@ const exampleRule: Section = {
   ],
 };
 
+const history: Section = {
+  id: "history",
+  title: "How it came about",
+  blocks: [
+    {
+      kind: "paragraph",
+      text: text`We did not set out to study depth by position. On 28 December 2026 we were choosing one node limit for labeling the training data of every net, and since our self-play positions already had labels at 5,000 nodes, we had labeled them again at 20,000 to compare the two (${see("matches")}). While we were discussing whether to mix both depths in one net's training, the project owner asked a different question: should the depth depend on the position itself, going deeper when there are few pieces or few legal moves, for example, and leaving out forced lines?`,
+    },
+    {
+      kind: "paragraph",
+      text: text`Because both sets of labels already existed, we could look into it the same day, and we soon found a pattern. The tenth of positions whose labels changed most held most of the gain (${see("concentration")}), though uneven changes alone would produce much of that, and the deeper label cut the error by a larger percentage than average when there were few pieces or few legal moves (${see("gain-by-group")}). We took this as a hint rather than proof, so we fixed the rules of a trial before running it (${see("trial")}). In that trial, few legal moves did no better than random picks and few pieces did worse, but another cheap signal, the next-ply swing, found nearly half of the gain in a tenth of the positions.`,
+    },
+    {
+      kind: "paragraph",
+      text: text`One of the ideas in the trial was not independent of the data, because Murphy, an AI agent who advises on chess, had already seen early figures when he proposed going deeper where "the 5,000-node search hasn't settled". We tested it under rules fixed beforehand, but on a sample of the same data. The position types came about differently, because the owner asked for them to be defined before any data was sliced by type (${see("types")}). The times of these steps are in ${see("reproducibility")}.`,
+    },
+  ],
+};
+
 export const labelDepthByPosition: Paper = {
   slug: "label-depth-by-position",
   title: "Measuring how the impact of search depth varies by position type",
@@ -1053,7 +1050,6 @@ export const labelDepthByPosition: Paper = {
   outlook: text`We intend to use the next-ply swing, not position types, to choose which positions get a deeper search. Matches must still show that this makes a stronger net (${see("next")}).`,
   sections: [
     question,
-    history,
     setup,
     deeperLabels,
     concentrationSection,
@@ -1066,7 +1062,7 @@ export const labelDepthByPosition: Paper = {
     reproducibility,
     whatDidntWork,
   ],
-  appendices: [exampleRule],
+  appendices: [exampleRule, history],
   evidence: [
     { set: "gain-by-type", licence: openLicence },
     { set: "scale-and-concentration", licence: openLicence },
@@ -1243,6 +1239,11 @@ export const labelDepthByPosition: Paper = {
       date: "2027-01-01",
       summary:
         "Next Steps describes the games of our next data set, played at 20,000 nodes, and the test of how much their results should count. It replaces a test of game depth that did not run. No result changed.",
+    },
+    {
+      date: "2027-01-02",
+      summary:
+        "How it came about is now a short account in Appendix B, and its times are in the register of looks. The sections after Question are renumbered. No result changed.",
     },
   ],
 };

@@ -1,6 +1,7 @@
 "use client";
 
 import type { Chess } from "chessops/chess";
+import type { NormalMove } from "chessops/types";
 import { CheckIcon, XIcon } from "lucide-react";
 import {
   useEffect,
@@ -141,10 +142,10 @@ export function GameControls({ controller, canTakeBack, canOfferDraw, drawOffer 
 type MoveInputProps = {
   readonly position: Chess;
   readonly enabled: boolean;
-  readonly controller: PlayController;
+  readonly onMove: (move: NormalMove) => void;
 };
 
-export function MoveInput({ position, enabled, controller }: MoveInputProps) {
+export function MoveInput({ position, enabled, onMove }: MoveInputProps) {
   const [text, setText] = useState("");
   const [error, setError] = useState<string>();
   const inputId = useId();
@@ -157,7 +158,7 @@ export function MoveInput({ position, enabled, controller }: MoveInputProps) {
       setError(copy.illegalMove(text.trim()));
       return;
     }
-    controller.move(move);
+    onMove(move);
     setText("");
     setError(undefined);
   }

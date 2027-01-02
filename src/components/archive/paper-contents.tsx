@@ -7,24 +7,24 @@ import { currentHeading, type ContentsEntry } from "@/archive/contents";
 import { SiteLink } from "@/components/site-link";
 import type { Link } from "@/content/site";
 
-const readingLinePx = 96;
 const endSlackPx = 2;
 const indentRem = 0.75;
 
 function measure(entries: readonly ContentsEntry[]): string | undefined {
   const page = document.documentElement;
   const headings = entries.flatMap(({ id }) => {
-    const top = document.getElementById(id)?.getBoundingClientRect().top;
-    return top === undefined ? [] : [{ id, top }];
+    const heading = document.getElementById(id);
+    return heading === null
+      ? []
+      : [{ id, top: heading.getBoundingClientRect().top, clearance: parseFloat(getComputedStyle(heading).scrollMarginTop) }];
   });
   return currentHeading(headings, {
-    line: readingLinePx,
     atEnd: window.scrollY + window.innerHeight >= page.scrollHeight - endSlackPx,
     target: window.location.hash.slice(1),
   });
 }
 
-function useCurrentHeading(entries: readonly ContentsEntry[]): string | undefined {
+export function useCurrentHeading(entries: readonly ContentsEntry[]): string | undefined {
   const [current, setCurrent] = useState<string>();
   useEffect(() => {
     let frame = 0;
@@ -61,6 +61,36 @@ export function BackToArchive({ link, className }: { link: Link<"/archive">; cla
   );
 }
 
+type ContentsListProps = {
+  readonly entries: readonly ContentsEntry[];
+  readonly current: string | undefined;
+  readonly className: string;
+  readonly itemClassName: string;
+  readonly onChoose?: () => void;
+};
+
+export function ContentsList({ entries, current, className, itemClassName, onChoose }: ContentsListProps) {
+  return (
+    <ul className={`border-l ${className}`}>
+      {entries.map((entry) => (
+        <li key={entry.id}>
+          <SiteLink
+            href={`#${entry.id}`}
+            aria-current={entry.id === current ? "location" : undefined}
+            onClick={onChoose}
+            style={{ paddingLeft: `${indentRem * (entry.depth + 1)}rem` }}
+            className={`-ml-px border-l border-transparent text-muted-foreground hover:text-foreground aria-[current=location]:border-foreground aria-[current=location]:font-medium aria-[current=location]:text-foreground ${itemClassName}`}
+          >
+            {entry.label}
+          </SiteLink>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+export const currentItem = (panel: HTMLElement) => panel.querySelector<HTMLElement>("[aria-current=location]");
+
 type PaperContentsProps = {
   readonly entries: readonly ContentsEntry[];
   readonly label: string;
@@ -71,7 +101,7 @@ export function PaperContents({ entries, label, back }: PaperContentsProps) {
   const current = useCurrentHeading(entries);
   const panel = useRef<HTMLElement>(null);
   useEffect(() => {
-    const item = panel.current?.querySelector("[aria-current=location]");
+    const item = panel.current && currentItem(panel.current);
     if (panel.current && item) {
       keepInView(panel.current, item);
     }
@@ -84,20 +114,12 @@ export function PaperContents({ entries, label, back }: PaperContentsProps) {
       <BackToArchive link={back} className="flex" />
       <nav aria-label={label} className="mt-5">
         <p className="text-sm font-medium">{label}</p>
-        <ul className="mt-2 border-l text-[0.8rem] leading-5">
-          {entries.map((entry) => (
-            <li key={entry.id}>
-              <SiteLink
-                href={`#${entry.id}`}
-                aria-current={entry.id === current ? "location" : undefined}
-                style={{ paddingLeft: `${indentRem * (entry.depth + 1)}rem` }}
-                className="-ml-px block border-l border-transparent py-[3px] text-muted-foreground hover:text-foreground aria-[current=location]:border-foreground aria-[current=location]:font-medium aria-[current=location]:text-foreground"
-              >
-                {entry.label}
-              </SiteLink>
-            </li>
-          ))}
-        </ul>
+        <ContentsList
+          entries={entries}
+          current={current}
+          className="mt-2 text-[0.8rem] leading-5"
+          itemClassName="block py-[3px]"
+        />
       </nav>
     </aside>
   );

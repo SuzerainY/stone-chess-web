@@ -10,6 +10,7 @@ import { EditionNotice } from "@/components/archive/edition-notice";
 import { BackToArchive, PaperContents } from "@/components/archive/paper-contents";
 import { sharePdf } from "@/components/archive/paper-share";
 import { PaperView } from "@/components/archive/paper-view";
+import { SectionBar } from "@/components/archive/section-bar";
 import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
 import { archiveContent } from "@/content/archive";
@@ -39,18 +40,16 @@ export function PaperRoute({ slug }: { slug: string }) {
     notFound();
   }
   const pdf = sharePdf(paper, isPrinted(paper));
+  const entries = contents(paper, archiveContent.labels);
   return (
     <>
       <SiteHeader current="/archive" />
-      <main className="mx-auto w-full max-w-5xl flex-1 px-6 pt-10 pb-16 print:max-w-none print:p-px">
+      <SectionBar entries={entries} label={archiveContent.contentsLabel} />
+      <main className="mx-auto w-full max-w-5xl flex-1 px-6 pt-10 pb-16 max-lg:[&_[id]]:scroll-mt-[calc(var(--header-height)+var(--section-bar-height)+1.5rem)] print:max-w-none print:p-px">
         <BackToArchive link={archiveContent.backLink} className="mb-6 inline-flex lg:hidden print:hidden" />
         <EditionNotice supersession={archiveSupersession(paper)} />
         <div className="lg:grid lg:grid-cols-[13rem_minmax(0,1fr)] lg:items-start lg:gap-12 print:block">
-          <PaperContents
-            entries={contents(paper, archiveContent.labels)}
-            label={archiveContent.contentsLabel}
-            back={archiveContent.backLink}
-          />
+          <PaperContents entries={entries} label={archiveContent.contentsLabel} back={archiveContent.backLink} />
           <PaperView paper={paper} siteUrl={site.url} pdf={pdf} />
         </div>
       </main>

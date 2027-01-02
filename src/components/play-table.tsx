@@ -1,28 +1,14 @@
 "use client";
 
-import type { Dests, Key } from "@lichess-org/chessground/types";
-import { makeFen } from "chessops/fen";
-import { chessgroundDests, chessgroundMove } from "chessops/compat";
-import type { Color, NormalMove, SquareName } from "chessops/types";
-import { useMemo, useRef, useState } from "react";
+import type { Color } from "chessops/types";
+import { useMemo, type RefObject } from "react";
 
 import { formatClock } from "@/components/live-text";
-import { BoardFrame } from "@/components/board-frame";
-import { PlayBoard, type BoardEvents, type PlayBoardHandle } from "@/components/play-board";
+import { MoveBoard } from "@/components/move-board";
 import { GameControls, MoveInput } from "@/components/play-controls";
 import { MoveList } from "@/components/play-moves";
-import { PromotionPicker } from "@/components/play-promotion";
 import { ResultPanel } from "@/components/play-result";
-import {
-  boardMoveStep,
-  noPick,
-  picked,
-  premoveCleared,
-  premoveSet,
-  type PromotionPick,
-} from "@/components/promotion-pick";
 import { playContent } from "@/content/play";
-import { boardMove, needsPromotion, type PromotionRole } from "@/game/moves";
 import { nodesAlong } from "@/game/tree";
 import { remainingMs, type Clock } from "@/play/clock";
 import type { PlayController, PlayView } from "@/play/controller";
@@ -37,11 +23,6 @@ import {
 } from "@/play/game";
 
 const copy = playContent.game;
-const noDests: Dests = new Map();
-
-function isSquare(key: Key): key is SquareName {
-  return key !== "a0";
-}
 
 type PlayerLineProps = {
   readonly name: string;
@@ -66,17 +47,6 @@ function PlayerLine({ name, clock, color, now }: PlayerLineProps) {
   );
 }
 
-type Picking = Extract<PromotionPick, { readonly kind: "picking" }>;
-
-function showsPicker(pick: PromotionPick, playerTurn: boolean): pick is Picking {
-  return pick.kind === "picking" && (pick.premove || playerTurn);
-}
-
-function visitorPieces(game: PlayGame, pick: PromotionPick): Color | undefined {
-  const picksNormalMove = pick.kind === "picking" && !pick.premove;
-  return game.end === undefined && !picksNormalMove ? playerColor(game) : undefined;
-}
-
 function statusText(playerTurn: boolean, stoneTurn: boolean): string {
   if (playerTurn) {
     return copy.yourMove;
@@ -88,95 +58,33 @@ type PlayTableProps = {
   readonly view: PlayView;
   readonly game: PlayGame;
   readonly controller: PlayController;
+  readonly boardRef: RefObject<HTMLDivElement | null>;
 };
 
-export function PlayTable({ view, game, controller }: PlayTableProps) {
-  const [pick, setPick] = useState<PromotionPick>(noPick);
-  const [revision, setRevision] = useState(0);
-  const board = useRef<PlayBoardHandle>(null);
+export function PlayTable({ view, game, controller, boardRef }: PlayTableProps) {
   const line = useMemo(() => lineOf(game), [game]);
   const nodes = useMemo(() => nodesAlong(game.tree, game.path), [game.tree, game.path]);
   const position = line.current;
   const player = playerColor(game);
   const stoneColor = game.settings.stoneColor;
   const playerTurn = isPlayerTurn(game, line);
-  const dests = useMemo(() => (playerTurn ? chessgroundDests(position) : noDests), [playerTurn, position]);
-  const lastNode = nodes.at(-1);
-  const lastMove = useMemo(() => (lastNode === undefined ? undefined : chessgroundMove(lastNode.move)), [lastNode]);
   const level = playContent.setup.levels[game.settings.level].label;
-
-  function playBoardMove(from: Key, to: Key, play: (move: NormalMove) => void) {
-    if (!isSquare(from) || !isSquare(to)) {
-      return;
-    }
-    const step = boardMoveStep(pick, from, to, needsPromotion(position, from, to));
-    if (step.kind === "pick") {
-      setPick(step.pick);
-      return;
-    }
-    setPick(noPick);
-    play(boardMove(position, from, to, step.role));
-  }
-
-  const events: BoardEvents = {
-    onMove: (from, to) => playBoardMove(from, to, controller.move),
-    onPremove: (from, to) => playBoardMove(from, to, controller.premove),
-    onPremoveSet: (from, to) => {
-      if (isSquare(from) && isSquare(to)) {
-        setPick(premoveSet(from, to, needsPromotion(position, from, to)));
-      }
-    },
-    onPremoveUnset: () => setPick(premoveCleared),
-  };
-
-  function promote(role: PromotionRole) {
-    setPick(picked(pick, role));
-    if (pick.kind === "picking" && !pick.premove) {
-      controller.move(boardMove(position, pick.from, pick.to, role));
-    }
-  }
-
-  function cancelPromotion() {
-    setPick(noPick);
-    board.current?.cancelPremove();
-    setRevision((count) => count + 1);
-  }
 
   return (
     <div className="grid gap-6 md:grid-cols-[minmax(0,32rem)_minmax(17rem,1fr)] md:gap-8">
-      <div className="self-start">
-        <BoardFrame orientation={player}>
-          <div className="relative isolate">
-            <div
-              role="img"
-              aria-label={copy.boardLabel(playContent.colors[position.turn])}
-              className="aspect-square w-full"
-            >
-              <PlayBoard
-                fen={makeFen(position.toSetup())}
-                ply={nodes.length}
-                orientation={player}
-                turnColor={position.turn}
-                movable={visitorPieces(game, pick)}
-                dests={dests}
-                lastMove={lastMove}
-                check={position.isCheck()}
-                revision={revision}
-                events={events}
-                ref={board}
-              />
-            </div>
-            {showsPicker(pick, playerTurn) ? (
-              <PromotionPicker
-                to={pick.to}
-                color={player}
-                orientation={player}
-                onPick={promote}
-                onCancel={cancelPromotion}
-              />
-            ) : null}
-          </div>
-        </BoardFrame>
+      <div ref={boardRef} className="scroll-mt-[calc(var(--header-height)+0.5rem)] self-start">
+        <MoveBoard
+          label={copy.boardLabel(playContent.colors[position.turn])}
+          position={position}
+          ply={nodes.length}
+          lastMove={nodes.at(-1)?.move}
+          orientation={player}
+          mover={player}
+          canMove={playerTurn}
+          locked={game.end !== undefined}
+          onMove={controller.move}
+          onPremove={controller.premove}
+        />
       </div>
       <div className="flex min-w-0 flex-col gap-4">
         <PlayerLine name={copy.stone(level)} clock={game.clock} color={stoneColor} now={view.now} />
@@ -196,7 +104,7 @@ export function PlayTable({ view, game, controller }: PlayTableProps) {
               canOfferDraw={canOfferDraw(game, line) && view.drawOffer !== "considering" && view.engine !== "failed"}
               drawOffer={view.drawOffer}
             />
-            <MoveInput position={position} enabled={playerTurn} controller={controller} />
+            <MoveInput position={position} enabled={playerTurn} onMove={controller.move} />
           </>
         ) : (
           <ResultPanel game={game} end={game.end} record={view.record} controller={controller} />
