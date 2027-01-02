@@ -4,7 +4,8 @@
 @custom-variant dark (&:is(.dark *));
 
 @theme inline {
-  --font-sans: var(--font-geist-sans);
+  --font-sans: var(--font-geist-sans), var(--font-stix-two-math);
+  --font-math: var(--font-stix-two-math), math;
   --font-mono: var(--font-geist-mono);
   --font-heading: var(--font-geist-sans);
   --color-background: var(--background);
@@ -94,6 +95,9 @@
   }
   html {
     @apply font-sans;
+  }
+  math {
+    font-family: var(--font-math);
   }
 }
 
