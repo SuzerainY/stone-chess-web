@@ -38,16 +38,19 @@ export function contents(paper: Paper, labels: ContentsLabels): readonly Content
   ];
 }
 
-export type HeadingPosition = { readonly id: string; readonly top: number };
+export type HeadingPosition = { readonly id: string; readonly top: number; readonly clearance: number };
 
 export type Viewport = {
-  readonly line: number;
   readonly atEnd: boolean;
   readonly target: string;
 };
 
-export function currentHeading(headings: readonly HeadingPosition[], { line, atEnd, target }: Viewport): string | undefined {
-  const passed = headings.findLast((heading) => heading.top <= line)?.id;
-  const targeted = headings.find((heading) => heading.id === target && heading.top > line)?.id;
+const readingSlackPx = 16;
+
+const isReached = ({ top, clearance }: HeadingPosition) => top <= clearance + readingSlackPx;
+
+export function currentHeading(headings: readonly HeadingPosition[], { atEnd, target }: Viewport): string | undefined {
+  const passed = headings.findLast(isReached)?.id;
+  const targeted = headings.find((heading) => heading.id === target && !isReached(heading))?.id;
   return atEnd ? (targeted ?? headings.at(-1)?.id) : (passed ?? headings[0]?.id);
 }
