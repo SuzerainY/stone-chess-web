@@ -127,7 +127,7 @@ The first version runs on the pinned v2.0.0, shows one line, and needs no engine
 
 ### The move list
 
-- **Numbered rows of two columns,** White and Black, on phones and desktops alike. The current move is highlighted and kept in view, and tapping a move goes to it.
+- **Numbered rows of two columns,** White and Black, on phones and desktops alike. The current move is highlighted and kept in view, and tapping a move goes to it. An imported game opens at its start, and the list marks where the game ended, because analysis saved with it can carry the main line past its last move.
 - **Pieces are figurines,** drawn as images and not as Unicode characters, which some phones show as emoji. Pawn moves have no symbol, as in ordinary notation: `e4`, `exd5`. Each move's accessible name says it in words, with its score: "2. knight f3, plus 0.3 at depth 18".
 - **A move has a score only if Stone searched the position after it while the visitor was there.** It stands after the move in small grey type. Other moves show nothing: the first version doesn't search the game in the background.
   - The tree keeps the score with its depth, and the result from the deepest search of that position. Going back to the move shows both in the engine area at once, until a new search passes that depth. That is how a phone shows a score's depth.
