@@ -58,16 +58,15 @@ A paper that describes a versioned list, such as the position types, is an editi
 In this order, leaving out what does not apply:
 
 1. **Question:** the problem, and the claims to test, from weakest to strongest.
-2. **How it came about:** where the idea came from, and what had been seen before each rule was fixed.
-3. **Setup:** engine version, data, exclusions and the measure of error or strength.
-4. **Results:** one section for each claim, with what it shows and what it does not.
-5. **Next Steps**
-6. **Limits** **(tested)**
-7. **Earlier work**
-8. **Reproducibility:** commits, hashes, and every look at the data before and after a result.
-9. **What didn't work** **(tested)**
+2. **Setup:** engine version, data, exclusions and the measure of error or strength.
+3. **Results:** one section for each claim, with what it shows and what it does not.
+4. **Next Steps**
+5. **Limits** **(tested)**
+6. **Earlier work**
+7. **Reproducibility:** commits, hashes, and every look at the data before and after a result, with its time.
+8. **What didn't work** **(tested)**
 
-Contributions, references, appendices, revision history and the citation follow. Long rules, such as how examples were drawn, go in an appendix.
+Contributions, references, appendices, revision history and the citation follow. Long rules, such as how examples were drawn, go in an appendix. So does **How it came about**: a few short paragraphs on what we were looking into, the question it raised and what the first look found. It says plainly when an idea came after seeing data, and leaves the times to Reproducibility.
 
 ## Claims
 
