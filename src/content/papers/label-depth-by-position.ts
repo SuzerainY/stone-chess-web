@@ -48,10 +48,7 @@ const openLicence: EvidenceLicence = { data: "CC0-1.0", code: "MIT" };
 
 const winChance = fn("σ", frac(mi("score"), mn("145")));
 const winChanceDefinition = row(
-  mi("W"),
-  mo("("),
-  mi("s"),
-  mo(")"),
+  fn("W", mi("s")),
   mo("="),
   frac(mn("1"), row(mn("1"), mo("+"), sup(mi("e"), row(mo("−"), mi("s"), mo("/"), mn("145"))))),
 );
@@ -1229,7 +1226,7 @@ export const labelDepthByPosition: Paper = {
       accessed: "2026-12-31",
     },
   ],
-  versions: [
+  revisions: [
     { date: "2026-12-28", summary: "Preliminary draft, on hold for more experiments: the label measurement, the 12-seed matches and the trial." },
     { date: "2026-12-30", summary: "The planned results by position type will use version 2.0.0 of the list instead of 1.0.0. No result by type had been seen." },
     {

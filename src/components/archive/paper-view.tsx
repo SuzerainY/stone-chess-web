@@ -1,12 +1,13 @@
 import { sideToMove } from "@/archive/board";
-import { bibtex } from "@/archive/citation";
+import { bibtex, type CitationLead } from "@/archive/citation";
 import { cellText, formula, isDerived } from "@/archive/derivation";
 import { appendixLetter, textContext, type TextContext } from "@/archive/labels";
 import {
   evidencePath,
   paperPath,
   provenancePath,
-  versionNumber,
+  revisionNumber,
+  seriesPath,
   pageIds,
   type Block,
   type BoardsBlock,
@@ -281,7 +282,7 @@ function BlockView({ block, paper, context }: BlockProps<Block>) {
 function Byline({ paper }: { paper: Paper }) {
   const parts = [
     paper.authors,
-    copy.version(versionNumber(paper)),
+    copy.revision(revisionNumber(paper)),
     archiveContent.dateline(paper),
     paper.license === undefined ? undefined : copy.licence(paper.license),
   ];
@@ -358,17 +359,17 @@ function References({ paper }: { paper: Paper }) {
   );
 }
 
-function Versions({ paper }: { paper: Paper }) {
+function Revisions({ paper }: { paper: Paper }) {
   const history = copy.history(paper.slug);
   return (
     <>
       <ol className="mt-4 space-y-2 text-sm leading-6">
-        {paper.versions.map((version, index) => (
-          <li key={version.date + version.summary}>
+        {paper.revisions.map((revision, index) => (
+          <li key={revision.date + revision.summary}>
             <span className="font-medium">
-              {copy.version(index + 1)}, {version.date}.
+              {copy.revision(index + 1)}, {revision.date}.
             </span>{" "}
-            <span className="text-muted-foreground">{version.summary}</span>
+            <span className="text-muted-foreground">{revision.summary}</span>
           </li>
         ))}
       </ol>
@@ -410,19 +411,30 @@ function SectionView({ section, heading, number, paper, context }: SectionProps)
   );
 }
 
-const citationLead = (paper: Paper) => ({
+const citationLead = (paper: Paper): CitationLead => ({
+  title: archiveContent.namedTitle(paper),
   statusNotice: archiveContent.statusNotices[paper.status],
-  edition: archiveContent.editionLine(paper.edition),
 });
+
+function PrintedAddresses({ paper, url, siteUrl }: { paper: Paper; url: string; siteUrl: string }) {
+  return (
+    <div className="mt-1 hidden text-sm text-muted-foreground print:block">
+      <p>{copy.onlineAt(url)}</p>
+      {paper.edition === undefined ? null : (
+        <p>{copy.newestEditionAt(`${siteUrl}${seriesPath(paper.edition.series)}`)}</p>
+      )}
+    </div>
+  );
+}
 
 function EditionLine({ paper }: { paper: Paper }) {
   const line = archiveContent.editionLine(paper.edition);
   return line === undefined ? null : <p className="mt-1 text-lg text-muted-foreground">{line}</p>;
 }
 
-type HeadingProps = { readonly paper: Paper; readonly url: string; readonly pdf: SharePdf | undefined };
+type HeadingProps = { readonly paper: Paper; readonly url: string; readonly siteUrl: string; readonly pdf: SharePdf | undefined };
 
-function PaperHeading({ paper, url, pdf }: HeadingProps) {
+function PaperHeading({ paper, url, siteUrl, pdf }: HeadingProps) {
   return (
     <>
       <p className="flex items-center gap-2 text-sm font-medium text-muted-foreground">
@@ -432,7 +444,7 @@ function PaperHeading({ paper, url, pdf }: HeadingProps) {
       <h1 className="mt-2 text-3xl font-semibold tracking-tight">{paper.title}</h1>
       <EditionLine paper={paper} />
       <Byline paper={paper} />
-      <p className="mt-1 hidden text-sm text-muted-foreground print:block">{copy.onlineAt(url)}</p>
+      <PrintedAddresses paper={paper} url={url} siteUrl={siteUrl} />
       <div className="mt-4 flex flex-wrap items-center gap-2 print:hidden">
         <PaperShare paper={paper} url={url} pdf={pdf} />
       </div>
@@ -446,7 +458,7 @@ export function PaperView({ paper, siteUrl, pdf }: PaperViewProps) {
   const context = textContext(paper, "");
   return (
     <article className="passages max-w-3xl min-w-0 print:max-w-none">
-      <PaperHeading paper={paper} url={`${siteUrl}${paperPath(paper)}`} pdf={pdf} />
+      <PaperHeading siteUrl={siteUrl} paper={paper} url={`${siteUrl}${paperPath(paper)}`} pdf={pdf} />
       <section aria-labelledby={pageIds.abstract} className="mt-8 rounded-xl border bg-muted/40 p-6">
         <h2 id={pageIds.abstract} className="font-semibold tracking-tight">
           {copy.abstract}
@@ -489,11 +501,11 @@ export function PaperView({ paper, siteUrl, pdf }: PaperViewProps) {
           context={context}
         />
       ))}
-      <section aria-labelledby={pageIds.versions}>
-        <h2 id={pageIds.versions} className={sectionHeading}>
-          {copy.versions}
+      <section aria-labelledby={pageIds.revisions}>
+        <h2 id={pageIds.revisions} className={sectionHeading}>
+          {copy.revisions}
         </h2>
-        <Versions paper={paper} />
+        <Revisions paper={paper} />
       </section>
       <section aria-labelledby={pageIds.cite}>
         <h2 id={pageIds.cite} className={sectionHeading}>

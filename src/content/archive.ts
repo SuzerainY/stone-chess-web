@@ -37,6 +37,7 @@ export type ArchiveContent = {
   readonly paperLabel: string;
   readonly statusLabels: Readonly<Record<PaperStatus, string>>;
   readonly statusNotices: Readonly<Record<PaperStatus, string | undefined>>;
+  readonly namedTitle: (paper: Paper) => string;
   readonly markedTitle: (paper: Paper) => string;
   readonly otherEditions: string;
   readonly newerEdition: (shown: Edition, newest: Edition) => NewerEditionNotice;
@@ -46,7 +47,7 @@ export type ArchiveContent = {
   readonly firstDate: (paper: Paper) => string;
   readonly dateline: (paper: Paper) => string;
   readonly labels: {
-    readonly version: (version: number) => string;
+    readonly revision: (revision: number) => string;
     readonly licence: (licence: string) => string;
     readonly abstract: string;
     readonly contributions: string;
@@ -60,7 +61,7 @@ export type ArchiveContent = {
     readonly derivation: (label: string, formula: string, value: string) => string;
     readonly references: string;
     readonly accessed: (date: string) => string;
-    readonly versions: string;
+    readonly revisions: string;
     readonly history: (slug: string) => Link<ExternalHref>;
     readonly cite: string;
     readonly share: string;
@@ -69,6 +70,7 @@ export type ArchiveContent = {
     readonly linkCopied: (credit: string, license: string | undefined) => string;
     readonly linkNotCopied: (url: string) => string;
     readonly onlineAt: (url: string) => string;
+    readonly newestEditionAt: (url: string) => string;
     readonly copy: string;
     readonly copied: string;
     readonly evidence: string;
@@ -163,6 +165,7 @@ export const archiveContent: ArchiveContent = {
   paperLabel: "White paper",
   statusLabels,
   statusNotices,
+  namedTitle,
   markedTitle: (paper) =>
     statusNotices[paper.status] === undefined ? namedTitle(paper) : `${statusLabels[paper.status]}: ${namedTitle(paper)}`,
   otherEditions: "Other editions",
@@ -180,7 +183,7 @@ export const archiveContent: ArchiveContent = {
   firstDate,
   dateline: (paper) => `${firstDate(paper)}, updated ${lastUpdated(paper)}`,
   labels: {
-    version: (version) => `Version ${version}`,
+    revision: (revision) => `Revision ${revision}`,
     licence: (licence) => `Text licensed ${licence}`,
     abstract: "Abstract",
     contributions: "Contributions",
@@ -194,7 +197,7 @@ export const archiveContent: ArchiveContent = {
     derivation: (label, formula, value) => `${label}: ${formula} = ${value}`,
     references: "References",
     accessed: (date) => `accessed ${date}`,
-    versions: "Version history",
+    revisions: "Revision history",
     history: (slug) => ({
       label: "Every change to this page on GitHub",
       href: `${repository}/commits/main/src/content/papers/${slug}.ts`,
@@ -212,6 +215,7 @@ export const archiveContent: ArchiveContent = {
         .join(" "),
     linkNotCopied: (url) => `The link couldn't be copied. Here it is to copy by hand: ${url}`,
     onlineAt: (url) => `Online at ${url}`,
+    newestEditionAt: (url) => `Newest edition: ${url}`,
     copy: "Copy BibTeX",
     copied: "Copied",
     evidence: "Data, code and hashes",

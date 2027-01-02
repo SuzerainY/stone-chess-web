@@ -24,8 +24,9 @@ Rules marked **(tested)** fail `npm test` when broken. The rest are for the writ
 | `in-progress` | Published, with more results to come | First published |
 | `complete` | Published, with no pending results **(tested)**. The badge says "Published" | First published |
 
-- A published paper has a version entry on its publication date **(tested)**, and that date never changes.
+- A published paper has a `revisions` entry on its publication date **(tested)**, and that date never changes.
 - A result that is still to come is a pending block, with the rule it will be judged by and the date that rule was fixed.
+- "Revision" is the word for a paper's text: each `revisions` entry is one, and the page shows its number. "Version" is only for the thing a paper describes, such as position types 2.0.0.
 
 ## Editions
 
@@ -36,9 +37,10 @@ A paper that describes a versioned list, such as the position types, is an editi
 - The current edition is the newest published one **(tested)**. A draft is current only while no edition is published, so a draft never replaces a published edition.
 - All editions of a list share one Archive card. It shows the current edition and links every other one **(tested)**. The grouping comes from `edition` alone, in [works.ts](../src/archive/works.ts).
 - An edition's page says so when a newer one is published, and links to it **(tested)**. Drafts do not count.
+- An edition's PDF gives the address of the newest edition under its own **(tested)**.
 - `/archive/<list>` leads to the current edition. It is a permanent address, but what it shows changes, so **citations never use it**: cite the edition's own address. Add a route like [position-types/route.ts](../src/app/archive/position-types/route.ts) for a new list.
 - Every version of the list gets its own edition. Earlier editions stay as they are, so a paper that cites one still points at the right rules. The steps are in the [README](../README.md#publish-a-new-edition).
-- A change to the list's wording alone waits for its next larger version. If the wording misleads readers meanwhile, correct the current edition with a dated `versions` entry, which is a revision of the text and not a new edition. Fix any other mistake in an edition the same way.
+- A change to the list's wording alone waits for its next larger version. If the wording misleads readers meanwhile, correct the current edition with a dated `revisions` entry, which is a revision of the text and not a new edition. Fix any other mistake in an edition the same way.
 
 ## Title and abstract
 
@@ -65,7 +67,7 @@ In this order, leaving out what does not apply:
 8. **Reproducibility:** commits, hashes, and every look at the data before and after a result.
 9. **What didn't work** **(tested)**
 
-Contributions, references, appendices, version history and the citation follow. Long rules, such as how examples were drawn, go in an appendix.
+Contributions, references, appendices, revision history and the citation follow. Long rules, such as how examples were drawn, go in an appendix.
 
 ## Claims
 

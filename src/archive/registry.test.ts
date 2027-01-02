@@ -5,7 +5,7 @@ import { newestFirst, paperWithSlug, sharedSlugs } from "./registry";
 import { fixtureEdition } from "./testdata/fixture-editions";
 import { fixtureDraft, fixturePaper } from "./testdata/fixture-paper";
 
-const older: Paper = { ...fixturePaper, slug: "older", versions: [{ date: "2026-11-01", summary: "a" }] };
+const older: Paper = { ...fixturePaper, slug: "older", revisions: [{ date: "2026-11-01", summary: "a" }] };
 const draft: Paper = { ...fixtureDraft, slug: "draft" };
 const papers = [older, fixturePaper, draft];
 

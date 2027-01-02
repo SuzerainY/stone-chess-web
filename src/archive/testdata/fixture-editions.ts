@@ -9,7 +9,7 @@ export function fixtureEdition(version: string, published: IsoDate = "2026-12-29
     slug: editionSlug(edition(version)),
     edition: edition(version),
     published,
-    versions: [{ date: published, summary: "First version." }],
+    revisions: [{ date: published, summary: "First version." }],
   };
 }
 

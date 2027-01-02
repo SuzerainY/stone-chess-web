@@ -495,8 +495,8 @@ export const positionTypesPaper2: PublishedPaper = {
     { set: "limits", licence: openLicence },
   ],
   references: [],
-  versions: [
-    { date: "2026-12-31", summary: "First version." },
+  revisions: [
+    { date: "2026-12-31", summary: "First published." },
     { date: "2026-12-31", summary: "A new abstract says what the standard is for. No rule, count or result changed." },
     { date: "2026-12-31", summary: "The opening of Section 1 is rewritten to match the abstract. No rule, count or result changed." },
     { date: "2026-12-31", summary: "Section 7 says that the result by type is now in the label-depth paper. No rule, count or result changed." },

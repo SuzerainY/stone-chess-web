@@ -8,7 +8,7 @@ export type ContentsLabels = {
   readonly contributions: string;
   readonly references: string;
   readonly appendix: (letter: string) => string;
-  readonly versions: string;
+  readonly revisions: string;
   readonly cite: string;
 };
 
@@ -33,7 +33,7 @@ export function contents(paper: Paper, labels: ContentsLabels): readonly Content
     ...paper.appendices.map((section, index) =>
       pagePart(section.id, `${labels.appendix(appendixLetter(index))} ${section.title}`),
     ),
-    pagePart(pageIds.versions, labels.versions),
+    pagePart(pageIds.revisions, labels.revisions),
     pagePart(pageIds.cite, labels.cite),
   ];
 }

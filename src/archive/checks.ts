@@ -27,6 +27,7 @@ import {
   type TableBlock,
   type TableCell,
 } from "./paper";
+import { paperJson } from "./pdf";
 import { parseProvenance, type Provenance } from "./provenance";
 import { boardLabel, positionProblems, type TypeBoard } from "./type-entry";
 
@@ -131,14 +132,14 @@ function contributionProblems(contributions: Contributions): string[] {
 }
 
 function publicationProblems(paper: Paper): string[] {
-  return paper.published === undefined || paper.versions.some((version) => version.date === paper.published)
+  return paper.published === undefined || paper.revisions.some((revision) => revision.date === paper.published)
     ? []
-    : [`no version is dated ${paper.published}, the day the paper was published`];
+    : [`no revision is dated ${paper.published}, the day the paper was published`];
 }
 
 function metadataProblems(paper: Paper): string[] {
   const draft = paper.status === "draft";
-  const dates = paper.versions.map((version) => version.date);
+  const dates = paper.revisions.map((revision) => revision.date);
   return [
     ...(slugPattern.test(paper.slug) || paper.edition !== undefined ? [] : [`slug ${paper.slug} is not lower-case words joined by hyphens`]),
     ...(paper.title.trim() === "" ? ["the title is empty"] : []),
@@ -150,12 +151,12 @@ function metadataProblems(paper: Paper): string[] {
     ...(draft || paper.license !== undefined ? [] : ["a paper past draft states its licence"]),
     ...(draft || paper.contributions !== undefined ? [] : ["a paper past draft has a contribution statement"]),
     ...(paper.contributions === undefined ? [] : contributionProblems(paper.contributions)),
-    ...dates.filter((date) => !isDate(date)).map((date) => `version date ${date} is not a date`),
+    ...dates.filter((date) => !isDate(date)).map((date) => `revision date ${date} is not a date`),
     ...(dates.every((date, index) => index === 0 || (dates[index - 1] ?? date) <= date)
       ? []
-      : ["versions are not in date order"]),
+      : ["revisions are not in date order"]),
     ...publicationProblems(paper),
-    ...paper.versions.filter((version) => version.summary.trim() === "").map((v) => `version ${v.date} has no summary`),
+    ...paper.revisions.filter((revision) => revision.summary.trim() === "").map((r) => `revision ${r.date} has no summary`),
   ];
 }
 
@@ -401,6 +402,6 @@ export function paperProblems(paper: Paper, read: EvidenceReader): readonly stri
     ...evidenceProblems(paper, parts, read),
     ...chartProblems(paper),
     ...derivationProblems(paper),
-    ...(machinePath.test(JSON.stringify(paper)) ? ["the paper holds a machine path"] : []),
+    ...(machinePath.test(paperJson(paper)) ? ["the paper holds a machine path"] : []),
   ];
 }

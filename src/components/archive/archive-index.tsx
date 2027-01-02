@@ -1,7 +1,7 @@
 import { ChevronRightIcon } from "lucide-react";
 
 import { textContext } from "@/archive/labels";
-import { paperPath, versionNumber, type Paper } from "@/archive/paper";
+import { paperPath, revisionNumber, type Paper } from "@/archive/paper";
 import type { EditionPaper } from "@/archive/works";
 import { ExpandableAbstract } from "@/components/archive/expandable-abstract";
 import { PaperAbstract } from "@/components/archive/paper-abstract";
@@ -75,7 +75,7 @@ type WorkCardProps = { readonly work: ArchiveWork; readonly siteUrl: string };
 function WorkCard({ work, siteUrl }: WorkCardProps) {
   const { paper, pdf } = work.current;
   const path = paperPath(paper);
-  const details = [archiveContent.paperLabel, copy.version(versionNumber(paper)), archiveContent.dateline(paper)];
+  const details = [archiveContent.paperLabel, copy.revision(revisionNumber(paper)), archiveContent.dateline(paper)];
   return (
     <li>
       <Card size="sm">

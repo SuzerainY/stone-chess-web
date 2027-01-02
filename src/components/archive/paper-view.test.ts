@@ -87,6 +87,7 @@ describe("PaperView", () => {
     expect(html).toContain('<div class="mt-4 flex flex-wrap items-center gap-2 print:hidden">');
     expect(html).toContain('aria-haspopup="menu"');
     expect(html).toContain(markup(copy.onlineAt("https://stonechess.com/archive/label-depth-fixture")));
+    expect(html).not.toContain("Newest edition");
     expect(html.indexOf(`${copy.share}</button>`)).toBeLessThan(html.indexOf(`id="${pageIds.abstract}"`));
   });
 
@@ -212,6 +213,6 @@ describe("PaperView", () => {
   });
 
   test("offers BibTeX naming the accountable person", () => {
-    expect(html).toContain(markup("note = {Version 2, updated 2026-12-29. Accountable: A. Owner (project owner)}"));
+    expect(html).toContain(markup("note = {Revision 2, updated 2026-12-29. Accountable: A. Owner (project owner)}"));
   });
 });
