@@ -204,6 +204,7 @@ The first version runs on the pinned v2.0.0, shows one line, and needs no engine
   - memory: ten minutes of stepping through a game without the browser reloading the page;
   - warmth and battery over the same ten minutes, judged by the project owner.
 - **Until then** `/analyze` is not in the navigation or the sitemap, asks search engines not to index it, and nothing links to it.
+- **When it goes live, Analyze takes Roadmap's place in the site header,** in the same change, so the header has as many links as before and still fits a phone. The roadmap stays on the home page, and `/#roadmap` still opens it.
 
 **Acceptance cases:**
 
@@ -331,7 +332,7 @@ The approaches considered:
 5. **The page, unlinked:** board, arrow, eval bar, engine area and bottom bar, with moves played on the board and a plain list of the current line.
 6. **The move list:** two columns, figurines, scores and nested variations, on phones and desktops.
 7. **Paste and copy,** and "Analyze this game" on Play's result screen, which stays off until the page is live.
-8. **Going live,** after the phone measurements: the final time caps, the navigation link, the sitemap, and "Analyze this game" turned on.
+8. **Going live,** after the phone measurements: the final time caps, the header link, the sitemap, and "Analyze this game" turned on.
 9. **Two lines and the settings panel,** with the v2.1.0 pin. Play and Analyze share one pinned engine, so the pin waits until Play's levels are set again for v2.1.0's net.
 
 **Later:**
