@@ -4,11 +4,19 @@ import { moveEquals } from "chessops/util";
 
 import type { Score } from "@/engine/score";
 
+export type TraceEntry = {
+  readonly depth: number;
+  readonly nodes: number;
+  readonly score: Score;
+  readonly move: NormalMove;
+};
+
 export type Analysis = {
   readonly depth: number;
   readonly nodes: number;
   readonly score: Score;
   readonly moves: readonly NormalMove[];
+  readonly trace: readonly TraceEntry[];
 };
 
 export type MoveNode = {

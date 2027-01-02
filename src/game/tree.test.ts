@@ -47,7 +47,7 @@ function outline(children: readonly MoveNode[]): string {
 const start: PlaceInTree = { tree: emptyTree(Chess.default()), path: [] };
 
 function searched(depth: number, cp: number): Analysis {
-  return { depth, nodes: depth * 100, score: { kind: "cp", cp }, moves: [e4] };
+  return { depth, nodes: depth * 100, score: { kind: "cp", cp }, moves: [e4], trace: [] };
 }
 
 describe("playFirst", () => {
