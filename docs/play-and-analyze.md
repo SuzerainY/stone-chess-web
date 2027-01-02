@@ -1,6 +1,6 @@
 # Play and Analyze with Stone
 
-This page specifies how visitors play against Stone and analyse with it on stonechess.com. Stone runs in the visitor's browser, so neither page needs a server engine. Play ships first, on the engine as it is today. Analyze follows once the engine can be stopped mid-search in a browser.
+This page specifies how visitors play against Stone and analyse with it on stonechess.com. Stone runs in the visitor's browser, so neither page needs a server engine. Play is live. Analyze is next, on the same pinned engine, v2.0.0.
 
 ## What makes it worth using
 
@@ -8,29 +8,28 @@ Lichess already offers free Stockfish analysis, and Stone does not try to beat i
 
 - **A real opponent.** Visitors play Stone at five strengths.
 - **Watching Stone think.** A live trace shows each depth's best move, score and node count, including where Stone changes its mind.
-- **Stone's own view.** Scores are labelled "Stone's view", never "best move". Later releases can be compared with earlier ones.
+- **Stone's own view.** Scores are labelled "Stone's view", never "best move" or "winning". Later releases can be compared with earlier ones.
 
 ## Pages
 
-There are two routes, `/play` and `/analyze`. They share one board component, one move tree and one engine worker. Both load their code only when opened, so the home page stays as light as it is now.
+There are two routes, `/play` and `/analyze`. They share one board component, one move tree and one engine build, and each starts its own worker. Both load their code only when opened, so the home page stays as light as it is now.
 
 ```
-/play                                         /analyze
-┌──────────────────────┬───────────────┐      ┌──┬────────────────────┬────────────────────┐
-│                      │ Stone · Club  │      │▓▓│                    │ +0.8  depth 18     │
-│                      │      4:12     │      │▓▓│                    │ 2.1M nodes         │
-│        board         │───────────────│      │▓▓│       board        │ 1. Nf3 d5 2. g3 …  │
-│                      │ 1. e4  e5     │      │░░│                    │────────────────────│
-│                      │ 2. Nf3 Nc6    │      │░░│                    │ 1. e4 e5 2. Nf3    │
-│                      │───────────────│      │░░│                    │   (2. f4 exf4 …)   │
-│                      │ You    4:47   │      │  │                    │ 2… Nc6 3. Bb5      │
-├──────────────────────┴───────────────┤      ├──┴────────────────────┴────────────────────┤
-│ Takeback · Offer draw · Resign       │      │ Stone thinking: d16 Nf3 +0.6 → d18 Bb5 +0.8 │
-└──────────────────────────────────────┘      │ Paste PGN/FEN · Lichess URL · Share · Export│
-                                              └─────────────────────────────────────────────┘
+/play                                         /analyze on a desktop
+┌──────────────────────┬───────────────┐      ┌──┬────────────────────┬──────────────────────┐
+│                      │ Stone · Club  │      │  │                    │ +0.4 · depth 18      │
+│                      │      4:12     │      │  │                    │ 3. ♗b5 a6 4. ♗a4 …   │
+│        board         │───────────────│      │▓▓│       board        │──────────────────────│
+│                      │ 1. e4  e5     │      │▓▓│                    │ 1. e4  +0.3  e5  +0.3│
+│                      │ 2. Nf3 Nc6    │      │▓▓│                    │ 2. ♘f3 +0.3  …       │
+│                      │───────────────│      │▓▓│                    │  │ 2. f4 exf4 3. ♘f3 │
+│                      │ You    4:47   │      │+0│                    │ 2. …         ♘c6 +0.4│
+├──────────────────────┴───────────────┤      ├──┴────────────────────┴──────────────────────┤
+│ Takeback · Offer draw · Resign       │      │ Menu · Stop · Back · Forward                 │
+└──────────────────────────────────────┘      └──────────────────────────────────────────────┘
 ```
 
-On a phone, the board is full width. Below it sit the clocks or a thin eval bar, then one collapsed engine line and a move list that scrolls sideways. Moves are made by tap-tap or drag. No feature depends on hover.
+On a phone, `/play` has the board at full width, with the clocks and a move list that scrolls sideways below it. `/analyze` has its own phone layout, [below](#analyze-on-a-phone). Moves are made by tap-tap or drag. No feature depends on hover.
 
 ## Play
 
@@ -60,7 +59,7 @@ On a phone, the board is full width. Below it sit the clocks or a thin eval bar,
   - Off the table, at a node that keeps no move for the level, and from Stone's second move on, every level plays its own search move.
   - Stone's own scores no longer choose: at the site's limits, v0.3.0's scores let through moves Stockfish scores more than 60 centipawns worse for the clubs, and more than 25 worse for Full strength.
   - A table move needs no search, so it shows after Stone's usual pacing.
-- **Full strength is labelled "depends on your device".** Stone in a browser runs at about a third of its native speed, so the estimated CCRL Blitz figure for the native engine is never quoted for browser play.
+- **Full strength is labelled "depends on your device".** Stone runs slower in a browser than natively (about a third of the speed before the net, not measured since), so the estimated CCRL Blitz figure for the native engine is never quoted for browser play.
 - **Clocks:** 3+2, 5+3, 10+5 and 15+10, plus Unlimited. Every clock has an increment, so a stalled browser rarely costs a game on time. Clocks pause while the tab is hidden.
   - Each side's first move is free, as on Lichess: both clocks start after the second ply of the game, and a free move earns no increment. There is no abort.
   - Timed games send Stone both clocks and increments. Full strength then plays on the clock, with a Move Overhead of 250 ms for the worker's round trips.
@@ -81,70 +80,221 @@ On a phone, the board is full width. Below it sit the clocks or a thin eval bar,
   - As on Lichess, the board dims and the choices stand on the promotion file, from the promotion square back: queen, knight, rook, bishop.
   - A tap anywhere else, Escape or moving focus out of the picker cancels the move. A typed move such as `e8=N` needs no picker.
 - **Premoves,** as on Lichess: one at a time, at every level and clock. A premove plays the moment Stone's move shows, if it is still legal; otherwise it is dropped. It costs the time it takes, about none, and earns the increment. A premove to the last rank opens the picker when it is made. The end of the game, a takeback, a new game, a right-click, Escape, or a click on an empty square or one of Stone's pieces clears it, unless the click sets a new premove, which replaces it. While the resign confirmation is open, Escape closes the confirmation first.
-- **Play from a position:** set one up by FEN, or press "Play from here" in Analyze.
+- **Play from a position:** set one up by FEN. "Play from here" in Analyze comes later.
 - **No visitor rating.** A local win, draw and loss record is kept for each level. A link sends anyone who wants rated games to StoneChessGo on Lichess.
 - **The result screen** offers "Analyze this game" once Analyze exists, plus Copy PGN and "Open in Lichess analysis".
 
 ## Analyze
 
-- **Eval bar and score:**
-  - Scores are always shown from White's point of view, as `+1.3`, `#5` or `#-3`. They are converted from the engine's side-to-move score once, where the worker's output is read.
-  - Rule draws show as "Draw".
-  - Once the halfmove clock passes 60, it is shown, because a winning score means nothing if the 50-move rule comes first. Without tablebases, a large score in an ending can still be a draw.
+The first version runs on the pinned v2.0.0, shows one line, and needs no engine work. It doesn't wait for v2.1.0, which brings [two lines and the settings panel](#two-lines-and-settings-with-v210).
+
+### What the first version does
+
+- **Brings in a game** from Play in one click, or from a pasted PGN or FEN.
+- **Shows Stone's score, depth, line and arrow** for the position on the board, live, with the trace of each depth.
+- **Grows a tree:** playing a move on the board, or tapping one in Stone's line, adds a variation, and a variation can be deleted.
+- **Copies** the PGN, with its variations, and the FEN.
+
+### Scores
+
+- **Scores are Stone's view.** They are always from White's side, with one decimal: `+1.3`, `-0.4`. The label is "Stone's view", never "best move" or "winning".
+- **`0.0` means level,** and is shown without a sign, also when a small score rounds to it. **"Draw" is shown only when the position is a draw by rule:** stalemate, insufficient material, threefold repetition or the 50-move rule. An imported game that continues past a threefold repetition or the 50-move mark keeps all its moves, because over the board a player has to claim those draws.
+- **Mates** are `#5` when White mates and `#-3` when Black does. Stone shows a mate's line to the end only when it can prove the line from its hash. Otherwise the line is shorter, and the page says "line incomplete".
+- **The 50-move clock** is shown from a halfmove clock of 60, as `64/100`, and prominently from 80, because a large score means nothing if the 50-move rule comes first. On a phone it takes the place of the node count.
+- **With seven pieces or fewer,** a note at the top of the move list says that Stone has no tablebases, so a large score can still be a draw.
+- **The previous position's score and depth stay visible** beside the current ones. The page never computes the difference or calls it a loss: the two scores come from searches of different depths.
 - **Depth and nodes** are shown in small type, and only from completed depths. Scores are never smoothed. Seldepth isn't shown, because Stone doesn't report it, and adding it would touch the search's hot path.
-- **Lines:** one line until the engine has MultiPV. After that, 3 by default, at most 5. Each line is in clickable SAN that plays it into the move tree.
-- **Arrows:** the best move is drawn as an arrow. Once MultiPV exists, the second line is drawn fainter.
-- **Analysis time:**
-  - On desktop it runs until stopped.
-  - On a phone it stops after about 20 seconds, with a "Go deeper" button.
-  - It always stops when the tab is hidden.
-- **The move tree:** playing a move on the board adds a variation. Variations can be promoted or deleted, and the arrow keys step through them.
+- **No win percentage and no WDL.** They need a curve fitted to Stone's own scores, again for each net. Lichess's formula is fitted to Stockfish's scores.
+
+### The eval bar
+
+- A slim vertical bar stands beside the board at every screen size, with White's share on White's side of the board, so it turns when the board is flipped.
+- It is level at `0.0` and full at a mate. Between them, White's share is 50% + 50% × s / (4 + |s|), with s in pawns: +1 fills 60% and +4 fills 75%. This is a drawing scale, not a chance of winning, and the page shows no percentage.
+- The score is printed inside the bar, at the end of the side that is ahead, in at most four characters: from ±10 on it drops the decimal (`+12`). At a rule draw the bar stands level with no number, and the engine area says "Draw". At checkmate it is full for the winner.
+
+### Stone's line and arrow
+
+- **The engine area stands above the board on a phone and at the top of the side column on a desktop.** Its first row holds the score, depth and nodes, then the previous position's score and depth. Each row after it is one line of Stone's, in SAN. The first version has one.
+- **The area is a list of lines,** each with its own score, so more lines add rows and change nothing else. Its height is fixed for the number of lines shown, so the board never moves during a search.
+- **Tapping the area opens it,** over the move list on a phone. It shows the whole line, each move of which can be tapped to play the line up to it into the tree, and the trace: each depth's move, score and nodes.
+- **An arrow** on the board shows the first move of each of Stone's lines. The first line's is in full color and full width, and the others are paler and narrower the further their score is behind it.
+  - The gap is measured in points of the eval bar's scale, from the side to move's point of view, so half a pawn counts for much at `0.0` and for little at `+8.0`.
+  - **An arrow disappears from a gap of 12 points on,** because its move is no longer a real alternative, and an arrow reads as a recommendation. From `0.0` that is about 1.3 pawns worse. From `+3.0`, a move that keeps `+1.0` still has its arrow, and one that falls to `0.0` doesn't. The line and its score still show. The first line always has its arrow.
+  - For the gap only, a mate for the side to move counts as `+10.0`, and a gap below zero as none, so a move that keeps `+8.0` beside a mate still has its arrow. A mate against the side to move counts as an empty bar.
+  - Lines with equal scores keep the engine's order, which decides the one in full color.
+  - All arrows are redrawn together, once every line of a depth has arrived.
+- **Every result belongs to the position it was searched for.** Stepping to another position clears the arrow and line at once, and output from the old search is discarded.
+
+### The move list
+
+- **Numbered rows of two columns,** White and Black, on phones and desktops alike. The current move is highlighted and kept in view, and tapping a move goes to it.
+- **Pieces are figurines,** drawn as images and not as Unicode characters, which some phones show as emoji. Pawn moves have no symbol, as in ordinary notation: `e4`, `exd5`. Each move's accessible name says it in words, with its score: "2. knight f3, plus 0.3 at depth 18".
+- **A move has a score only if Stone searched the position after it while the visitor was there.** It stands after the move in small grey type. Other moves show nothing: the first version doesn't search the game in the background.
+  - The tree keeps the score with its depth, and the result from the deepest search of that position. Going back to the move shows both in the engine area at once, until a new search passes that depth. That is how a phone shows a score's depth.
+- **Variations stand beneath the move they replace,** indented, in smaller type, as running text with move numbers and the same small scores.
+  - The main line resumes on a new row. After a variation on White's move, the row shows `4. …` and then Black's move.
+  - Each level of nesting adds 12 px of indent and its own vertical rule on the left. From the fourth level on, the indent stops growing and the variation stands in parentheses, so a deep tree never runs out of width.
+- **Editing:**
+  - A move that is already in the tree is followed, not added again. A new move at the end of a line extends it. Any other new move starts a variation, after those already there, and never replaces the main line.
+  - "Delete variation" in the menu removes the current variation from its first move on, and goes to the move before it. The main line can't be deleted. Promoting a variation comes later.
+- The arrow keys step through the current line.
+
+### Analyze on a phone
+
+```
+┌────────────────────────────────────┐
+│ +0.3 · depth 18 · 2.1M    was +0.2 │  engine area
+│ 5. d3 d6 6. O-O O-O 7. ♖e1 …       │
+├──┬─────────────────────────────────┤
+│  │                                 │
+│▓▓│              board              │
+│▓▓│                                 │
+│+0│                                 │
+├──┴─────────────────────────────────┤
+│ 3. ♗c4   +0.3      ♗c5   +0.2      │  move list,
+│ 4. c3    +0.2      …               │  scrolls
+│  │ 4. b4 ♗xb4 5. c3 ♗a5            │
+│ 4. …               ♘f6   +0.3      │
+├────────────────────────────────────┤
+│  Menu    Stop/Go deeper    ‹    ›  │  fixed bar
+└────────────────────────────────────┘
+```
+
+- **The workspace fills the screen:** engine area, board, move list, and a bar fixed to the bottom with Menu, Stop or Go deeper, Back and Forward. The menu holds flip, paste, copy PGN, copy FEN, delete variation, the move entry field and the page's introduction.
+- **The site header scrolls away on this page,** instead of staying on top as it does elsewhere. With it on top, a small phone would have room for one row of moves.
+- **Widths.** The page's side padding drops from 16 to 8 px. The eval bar takes 24 px, the narrowest that holds `+0.8` or `#-12` in 10 px type, and its gap 4 px. The rank numbers take about 10 px, as on `/play`.
+
+| Screen width | Board | Square |
+|---|---|---|
+| 390 px | 336 px | 42 px |
+| 375 px | 321 px | 40 px |
+| 360 px | 306 px | 38 px |
+| 320 px | 266 px | 33 px |
+
+- **Heights.** The engine area takes 26 px a row: 52 px with one line, 78 px with two. The file letters take 14 px, the bottom bar 48 px and the gaps 16 px. A row of moves is 32 px. The visible heights are estimates with the browser's own bars showing, to be checked on real phones.
+
+| Visible screen | Rows of moves, one line | Rows of moves, two lines |
+|---|---|---|
+| 390 × 664 px | 4, or 6 with the header scrolled away | 3, or 5 |
+| 375 × 553 px | 1, or 3 | 0, or 2 |
+| 360 × 560 px | 2, or 3 | 1, or 3 |
+
+- The move list is never shorter than two rows. Where that doesn't fit, the page scrolls: on the 375 px phone with two lines, the header has to scroll away before the list shows.
+- The bottom bar stays clear of the phone's own home indicator.
+- Landscape isn't designed for in the first version: it must work, by scrolling.
+
+### When Stone searches
+
+- **Each search is `go infinite`, ended by the page's own timer:** 60 seconds on a desktop, and 20 on a phone, a device whose pointer is coarse. `go movetime` doesn't fit, because a timed search may end at half its time, and ends at depth 1 when there is only one legal move.
+  - **These caps are provisional** until the speed, and the depth after 5, 20 and 60 seconds, are measured over about 20 positions on a desktop and a real phone.
+- **"Go deeper"** replaces Stop once a search has ended, and searches the position for the same time again. The search starts at depth 1 on a warm hash, so the page keeps the old result until the new one passes its depth.
+- **Going to another position starts a search,** once the visitor has stayed there for 150 ms, so stepping quickly through a game starts none.
+- **Stop means stop:** after it, going to another position shows stored results and starts nothing, until the visitor presses "Go deeper".
+- **A hidden tab stops the search,** and nothing resumes by itself when the tab is shown again. Going to another position then starts a search as usual, so a visitor who switches apps for a moment needn't turn Stone back on. If Stop was pressed before, it still holds.
+- **A mate ends the search early,** when its line is complete and ends in checkmate, and the depth has reached 2N + 7 for a mate in N by the side to move, or 2N + 8 when the side to move is being mated. By 2N + 7 Stone finds the shortest mate at every position of its own mate tests. The second figure allows for the one extra ply, and those tests don't cover it.
+- **Finished positions are not searched:** checkmate, and the rule draws. A game that ended by resignation, time or agreement can be searched at its last position.
 - **What Stone is sent:** the game's starting position, the standard start or the imported FEN, plus every move since, never the current FEN alone, so repetition history and the halfmove clock survive.
-- **Win percentage and WDL wait for a net trained on game results.** Lichess's formula is fitted to Stockfish's scores and would be invented on ours.
-- **Full-game review waits for the first net.**
-  - It will show marks (?!, ?, ??) and an eval graph, labelled "Stone's view, N nodes", and no accuracy percentage.
+- The hash is kept from position to position. A new game or a new import clears it with `ucinewgame`.
+
+### Before it goes live
+
+- **On a real phone:**
+  - `stop` to `bestmove` within 50 ms at the 99th percentile. In headless Edge on a desktop it was 16 to 18 ms in December 2026, before the net. It is measured again on the pinned release.
+  - nodes per second, and the depth after 5 and 20 seconds;
+  - memory: ten minutes of stepping through a game without the browser reloading the page;
+  - warmth and battery over the same ten minutes, judged by the project owner.
+- **Until then** `/analyze` is not in the navigation or the sitemap, asks search engines not to index it, and nothing links to it.
+- **When it goes live, Analyze takes Roadmap's place in the site header,** in the same change, so the header has as many links as before and still fits a phone. The roadmap stays on the home page, and `/#roadmap` still opens it.
+
+**Acceptance cases:**
+
+| Case | Position or action | Expected |
+|---|---|---|
+| Wrong bishop | `7k/7P/8/4K3/8/3B4/8/8 w - - 9 113` | The tablebase note; a large score is never called winning, and never "Draw" |
+| Two knights | king and two knights against king | The tablebase note; not "Draw", because no rule ends the game |
+| Queen against rook | `8/8/3Q4/2r5/8/2k5/4K3/8 b - - 0 80` | The tablebase note; White's score is positive with Black to move |
+| Stalemate | `7k/5Q2/6K1/8/8/8/8/8 b - - 0 1` | Accepted, "Draw", no search |
+| Threefold | repetition through the game's moves | "Draw" on the third occurrence, no search |
+| 50-move rule | halfmove clock at 99, then 100 | Prominent at 99, "Draw" at 100; a checkmate on the 100th ply stands |
+| Game continued past a draw | a PGN that goes on after a third occurrence | Every move imports; "Draw" shows only where the rule applies |
+| Mates | White and Black mating, each with either side to move | The sign, bar and line follow White's view |
+| Several lines | one good move, with a second line far behind | One arrow; both lines and scores show |
+| Moves | underpromotion and en passant | Played, listed and copied correctly |
+| Refused input | an illegal FEN, a Chess960 game | A plain message, and the current game stays |
+| Quick stepping | Back and Forward held during a search | No score, line or arrow from another position |
+
+### Two lines and settings, with v2.1.0
+
+Engine v2.1.0 adds MultiPV. Once the site pins it, `/analyze` shows two lines by default and has a settings panel, opened from the menu.
+
+| Setting | Choices | Default |
+|---|---|---|
+| Lines | 1 to 5 | 2 |
+| Search time | 20 s, 60 s or 5 minutes; on a phone 10, 20 or 60 s | 60 s; 20 s on a phone |
+| Hash, on desktops only | 16, 64 or 256 MB | 64 MB |
+| Arrows | on or off | on |
+| Eval bar | on or off | on |
+
+- **Settings are saved in the browser.** A stored value the page doesn't know falls back to its default.
+- **The cost of more lines is measured first,** in the WebAssembly build, on a desktop and a real phone: the nodes and time two and three lines need to reach the depth one line reaches. More lines make the first one shallower in the same time. Two lines are the default on a phone as well. If the measurement shows that the second line costs a phone too much depth, that default goes back to the project owner before the release.
+- **The first line may differ** between one line and several, even at the same depth. The page doesn't promise that they match, and the panel says that more lines search less deeply.
+- **The lines shown always come from one completed depth.** The bar and the scores in the move list come from the first line. A position with fewer legal moves shows fewer lines, and the area keeps its height.
+- **On a phone, two lines stay above the board.** With more, the rest show when the area is opened, so the board keeps its place.
+- **A new number of lines** restarts the search of the current position, and keeps the hash.
+- **A new hash size restarts the worker,** because WebAssembly memory never shrinks. The engine's hash is lost, but the scores in the move list stay. Phones keep 16 MB and don't show the setting: a larger hash risks the browser closing the page, and gains little in a short search.
+- **No search runs without an end,** so a tab left open can't drain a battery. The longer times are kept only if the phone stays within its warmth and battery check at 60 seconds.
+- **Turning the eval bar off** gives its 28 px to the board on a phone. The score stays in the engine area.
+- **There is no threads setting,** because Go's WebAssembly has no threads.
+
+### Later
+
+- **Promoting a variation.**
+- **"Play from here",** which starts a game in Play from the position on the board.
+- **Full-game review.** It will show marks (?!, ?, ??) and an eval graph, labelled "Stone's view, N nodes", and no accuracy percentage.
   - Accuracy scores swing with the engine and the depth, and visitors would set them beside Chess.com's.
-  - Before it ships, it is checked on the bot's games against our Stockfish review.
+  - The net it waited for is here. It now waits to be checked on the bot's games against our Stockfish review.
+- **WDL,** once a curve is fitted to Stone's own scores for the net in use.
 
 ## Bringing games in and out
 
-These are the imports in order of value. The first five come with the first version of Analyze.
+**In the first version:**
 
-1. **Paste PGN or FEN.**
-   - Variations, NAGs and `[%clk]` comments are accepted, as are `0-0` and the SetUp/FEN tags.
-   - An illegal move stops the import there, and the message says where it is.
-   - Illegal FENs are rejected with a plain message.
+1. **A finished game against Stone,** in one click. Play hands the PGN over in the tab's session storage, so it survives a reload and never leaves the device. Takebacks arrive as variations.
+2. **Paste PGN or FEN,** in one box.
+   - Variations are kept. Comments, `[%clk]` included, and NAGs are dropped, and the page says so when a game had any.
+   - `0-0` and the SetUp/FEN tags are accepted. Of several games, the first is taken, and the page says so.
+   - An illegal move ends its line there, and the message says where it is. The rest of the game is kept.
+   - Illegal FENs are rejected with a plain message. A finished position is accepted, unlike in Play, which refuses it as a start.
    - An en passant square is kept only where an en passant capture is legal.
-   - Chess960 games are flagged as unsupported.
-2. **A share link.**
-   - The main line goes in the query string, as `fen` and `moves`.
-   - The full tree goes in the fragment, compressed, so it never reaches server logs. It needs no server.
-3. **A finished game against Stone,** in one click.
-4. **A Lichess game URL or ID,** through Lichess's public export API. That request joins the same one-at-a-time queue as the live card.
-5. **StoneChessGo's last game,** from the Lichess card.
-6. Later: uploading a .pgn file, with a game picker.
-7. Later: a Chess.com picker of the visitor's recent games. Chess.com's public API lists games by username and month, not by game ID, so a single game can't be imported from its URL.
+   - Chess960 and other variants are refused as unsupported.
+   - An oversized paste is refused. chessops' `parsePgn` has no limit, so the import uses its `PgnParser`, which does.
+3. **Copy PGN,** with its variations, the headers it was imported with and an Annotator tag naming "Stone vX.Y.Z (browser)", and **copy FEN.**
 
-**Export** gives:
-- PGN with Lichess-style `[%eval]` comments, and a header naming "Stone vX.Y.Z (browser)" and the depth or nodes used;
-- copy FEN;
-- copy link.
+**Later:**
 
-Saved games are kept in the browser's own storage.
+- **Share links,** with everything in the fragment, which browsers never send to a server. A game in the query string would reach our server's logs.
+- **A Lichess game URL or ID,** through Lichess's public export API. That request joins the same one-at-a-time queue as the live card.
+- **StoneChessGo's last game,** from the Lichess card.
+- **`[%eval]` comments in the exported PGN,** Lichess-style, with the depth or nodes used.
+- **Saved games,** in the browser's own storage.
+- **Uploading a .pgn file,** with a game picker.
+- **A Chess.com picker** of the visitor's recent games. Chess.com's public API lists games by username and month, not by game ID, so a single game can't be imported from its URL.
 
 ## How Stone runs in the browser
 
 Stone is compiled from Go to WebAssembly (`GOOS=js GOARCH=wasm`) and runs in a Web Worker. Chad measured it on 17 December 2026, at commit 97069f0 with Go 1.27.4. An SPRT was running on the same machine, so the absolute speeds are under load. The speed ratios come from interleaved runs.
 
-| What | Result |
+**The speed, start-up and memory below predate the net.** v2.0.0 evaluates with a net, and its WebAssembly build runs the net's scalar code, so none of these figures describes the engine the site runs now. They are measured again before `/analyze` goes live, and aren't quoted to visitors.
+
+| What | Result, before the net |
 |---|---|
 | Bench node count | identical to native (3182378) |
 | Speed | 1.07M nodes/s in an Edge Web Worker, 1.24M in Node, against 3.88M native: about 0.3× |
-| Download | 3.16 MB raw, 905 KB gzip, 688 KB brotli |
+| Download | 3.16 MB raw, 905 KB gzip, 688 KB brotli; v2.0.0 is 3.92 MB raw, 1.24 MB gzip |
 | Start-up | 87–110 ms from a new worker to `uciok` (desktop, warm cache) |
 | Memory | about 41 MiB with a 16 MB hash, about 90 MiB with 64 MB |
-| `stop` during a search | never arrives without a yield; arrives in 23–28 ms with a yield every 32k nodes, at −1.2% speed |
-| SIMD for a future net | Go 1.27's archsimd (GOEXPERIMENT=simd) reaches WebAssembly SIMD: about 11× faster than scalar Go on a 1024-lane int16 add-and-subtract, the accumulator's core operation (144 ns against 1570 ns) |
+| `stop` during a search | 16–18 ms at the 99th percentile in headless Edge (18 December 2026), with a pause every 16 ms |
+| SIMD for the net | Go 1.27's archsimd (GOEXPERIMENT=simd) reaches WebAssembly SIMD: about 11× faster than scalar Go on a 1024-lane int16 add-and-subtract, the accumulator's core operation (144 ns against 1570 ns). v2.0.0's WebAssembly build doesn't use it |
 
 The approaches considered:
 - **Server-side engine: rejected.** It costs one server core per visitor, and it opens a door to abuse.
@@ -153,50 +303,46 @@ The approaches considered:
 
 **The hash** is 64 MB on desktop and 16 MB on phones, fixed when the worker starts. Go's WebAssembly memory never shrinks, so changing the size restarts the worker.
 
-**Play needs no engine change.**
-- The unmodified build should work when the worker supplies its own `fs` read and write in place of `wasm_exec.js`'s stub.
-- Each info line then lets the browser run, so the thinking trace streams live.
-- Node-limited and timed searches end by themselves.
-- A takeback or resign during Stone's turn ends the worker and starts a new one, from a module compiled once.
-- `scripts/build-engine.sh` builds the tag pinned in `src/engine/pin.json`, copies the same toolchain's `wasm_exec.js`, and checks that the wasm and native bench node counts both match the pin. Its output in `public/engine/<tag>/` is committed.
-- The mechanism was measured in Node, which uses its own asynchronous fs. The shim itself has not yet been built or run in a browser.
+**The worker** runs the engine's own browser entry point, `cmd/stone-wasm`, which passes UCI lines in order through postMessage.
+- Each completed depth arrives as one info line while the search runs, so the trace streams live.
+- The search pauses every 16 ms and lets the browser deliver messages, so `stop` and `position` reach it mid-search.
+- A `position` or `go` sent without `stop` ends the running search first. The old search still sends one bestmove, which the page discards.
+- In Play, a takeback or resign during Stone's turn ends the worker and starts a new one, from a module compiled once. Analyze sends `stop` and keeps the worker, and with it the hash.
+- From v2.1.0 the engine will repeat its last completed depth in one more info line when a search ends. The page accepts a repeated depth.
 
-**Analyze needs one engine change.** Without it, a stop reaches the engine only at the end of a depth, and stepping through moves would restart the worker with an empty hash.
-- The search calls a `pause` hook every 32k nodes. It is a no-op natively. In the browser it yields through a MessageChannel.
-- A new entry point, `cmd/stone-wasm`, passes UCI lines in order through postMessage.
-- Both land after a rules PR that adds the entry point to the engine's AGENTS.md and layer table.
-- The evidence asked for:
-  - a neutral native `NPS:` result;
-  - a check that scripted-clock decisions are unchanged;
-  - a `go infinite` and `stop` test;
-  - a CI check that the wasm bench count equals native.
-- Releases then publish the `.wasm` and its matching `wasm_exec.js` in SHA256SUMS. The site pins a version and its hash.
+**Everything Analyze needs is in v2.0.0:** the pause, `go infinite` and `stop`, a hash kept between positions, and mate lines walked on through the hash. The engine's tests specify each of them for the website, in `internal/uci/website_test.go`.
 
-**Timing.** The engine change is two to three developer days. It is done while Phase 5 waits on test machines, such as during continuation-history or Texel runs. It never blocks the next Phase 5 item. It lands before the first net's data run freezes the labelling binary; otherwise it waits until that run ends.
+`scripts/build-engine.sh` builds the tag pinned in `src/engine/pin.json`, copies the same toolchain's `wasm_exec.js`, and checks the bench node counts and the release's hashes. Its output in `public/engine/<tag>/` is committed.
 
 **Licences.**
 - The MIT engine ships inside the GPL site.
 - `wasm_exec.js` keeps its BSD notice.
 - chessops (GPL-3.0, from Lichess) parses PGN and FEN and generates legal moves for the board.
 
-**Accessibility.** Chessground has no ARIA support, so the SAN move list is the accessible record. Moves can be entered from the keyboard, and engine output is announced through a live region.
+**Accessibility.** Chessground has no ARIA support, so the move list is the accessible record. Moves can be entered from the keyboard. Engine output is announced through a live region when a search ends, not at every depth.
 
 ## Build order
 
-1. **`/play`, on today's engine.** It builds the board, move tree and worker that Analyze reuses. It includes calibrating the three v1 levels; Beginner and Casual follow in v1.1.
-2. **The engine's browser stop,** alongside step 1: the rules PR, then the yield and `cmd/stone-wasm`, then publishing the wasm with releases.
-3. **`/analyze`:** infinite analysis with stop, paste and share, Lichess and StoneChessGo import, export, and "Analyze this game" from Play.
-4. **Later:**
-   - MultiPV where the engine roadmap has it (after the first net's data run); `searchmoves` only if Analyze shows a need;
-   - the net in the browser, with a SIMD build and a scalar fallback;
-   - full-game review;
-   - WDL after a results-trained net;
-   - .pgn upload;
-   - Chess.com;
-   - Chess960, once the engine supports it;
-   - comparing releases from the first wasm release on, starting with "Play an older Stone";
-   - a measurement of TinyGo;
-   - openings sampled from our CC0 book.
+`/play` is live, and the engine's browser stop ships in the pinned release. `/analyze` is built in this order, one pull request each:
+
+1. **This specification.**
+2. **The engine client:** `stop`, depths streamed with their nodes and line, and a parser that reads them. Play uses the same client, so its tests and one browser game must pass.
+3. **The tree and import:** variations added without replacing the main line, deletion, a score on each move, and PGN and FEN import, with fuzz tests.
+4. **The analysis controller:** what is searched and when, the time caps, stored scores and discarded stale output, tested with a fake worker and without a page.
+5. **The page, unlinked:** board, arrow, eval bar, engine area and bottom bar, with moves played on the board and a plain list of the current line.
+6. **The move list:** two columns, figurines, scores and nested variations, on phones and desktops.
+7. **Paste and copy,** and "Analyze this game" on Play's result screen, which stays off until the page is live.
+8. **Going live,** after the phone measurements: the final time caps, the header link, the sitemap, and "Analyze this game" turned on.
+9. **Two lines and the settings panel,** with the v2.1.0 pin. Play and Analyze share one pinned engine, so the pin waits until Play's levels are set again for v2.1.0's net.
+
+**Later:**
+- what "Later" lists above for Analyze and for imports and exports;
+- `searchmoves`, only if Analyze shows a need;
+- a WebAssembly SIMD build of the net, with the scalar code as its fallback;
+- Chess960, once the engine supports it;
+- comparing releases from the first wasm release on, starting with "Play an older Stone";
+- a measurement of TinyGo;
+- openings sampled from our CC0 book.
 
 Never:
 - pondering in the browser, which burns the visitor's CPU;
