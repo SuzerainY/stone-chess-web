@@ -1,5 +1,5 @@
 import type { Color } from "chessops/types";
-import type { PropsWithChildren } from "react";
+import type { PropsWithChildren, ReactNode } from "react";
 
 const files = ["a", "b", "c", "d", "e", "f", "g", "h"] as const;
 const ranks = ["8", "7", "6", "5", "4", "3", "2", "1"] as const;
@@ -12,10 +12,13 @@ export function frameLabels(orientation: Color): { readonly files: readonly stri
     : { files: files.toReversed(), ranks: ranks.toReversed() };
 }
 
-export function BoardFrame({ orientation, children }: PropsWithChildren<{ orientation: Color }>) {
+type BoardFrameProps = PropsWithChildren<{ readonly orientation: Color; readonly beside?: ReactNode }>;
+
+export function BoardFrame({ orientation, beside, children }: BoardFrameProps) {
   const labels = frameLabels(orientation);
   return (
-    <div className="grid grid-cols-[auto_minmax(0,1fr)] gap-x-1">
+    <div className={`grid gap-x-1 ${beside === undefined ? "grid-cols-[auto_minmax(0,1fr)]" : "grid-cols-[auto_auto_minmax(0,1fr)]"}`}>
+      {beside}
       <div aria-hidden="true" className={`flex flex-col ${labelText}`}>
         {labels.ranks.map((rank) => (
           <span key={rank} className="flex flex-1 items-center">
@@ -24,7 +27,7 @@ export function BoardFrame({ orientation, children }: PropsWithChildren<{ orient
         ))}
       </div>
       {children}
-      <span />
+      <span className={beside === undefined ? undefined : "col-span-2"} />
       <div aria-hidden="true" className={`mt-1 flex ${labelText}`}>
         {labels.files.map((file) => (
           <span key={file} className="flex-1 text-center">
