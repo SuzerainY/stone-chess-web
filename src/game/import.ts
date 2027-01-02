@@ -22,6 +22,7 @@ export type IllegalMove = {
 
 export type ImportedGame = {
   readonly tree: MoveTree;
+  readonly playedPlies: number;
   readonly headers: PgnHeaders;
   readonly illegalMoves: readonly IllegalMove[];
   readonly droppedNotes: boolean;
@@ -111,9 +112,10 @@ function after(position: Chess, move: NormalMove): Chess {
   return next;
 }
 
-function legalMoves(start: Chess, moves: PgnNode): Pick<ImportedGame, "tree" | "illegalMoves"> {
+function legalMoves(start: Chess, moves: PgnNode): Pick<ImportedGame, "tree" | "playedPlies" | "illegalMoves"> {
   const root: GrowingNode[] = [];
   const illegalMoves: IllegalMove[] = [];
+  let playedPlies = 0;
   const pending: Branch[] = [{ source: moves, children: root, position: start, inVariation: false }];
   for (let branch = pending.pop(); branch !== undefined; branch = pending.pop()) {
     const { source, children, position, inVariation } = branch;
@@ -126,6 +128,7 @@ function legalMoves(start: Chess, moves: PgnNode): Pick<ImportedGame, "tree" | "
         illegalMoves.push({ number, turn, text: unreadMove(child.data) ?? child.data.san, inVariation: leavesMainLine });
         return;
       }
+      playedPlies += leavesMainLine ? 0 : 1;
       const grown = grow(children, position, move);
       next.push({
         source: child,
@@ -136,7 +139,7 @@ function legalMoves(start: Chess, moves: PgnNode): Pick<ImportedGame, "tree" | "
     });
     pending.push(...next.toReversed());
   }
-  return { tree: { ...emptyTree(start), children: root }, illegalMoves };
+  return { tree: { ...emptyTree(start), children: root }, playedPlies, illegalMoves };
 }
 
 function startOf(headers: ReadonlyMap<string, string>): ParsedPosition {
@@ -183,6 +186,7 @@ function importFen(text: string): Import {
         kind: "ok",
         game: {
           tree: emptyTree(parsed.position),
+          playedPlies: 0,
           headers: [],
           illegalMoves: [],
           droppedNotes: false,

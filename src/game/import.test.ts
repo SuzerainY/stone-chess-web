@@ -36,6 +36,32 @@ function mainLineEnd(game: ImportedGame) {
   );
 }
 
+describe("the number of plies played", () => {
+  test("is the length of the game's own line, not of its variations", () => {
+    expect(imported("1. e4 e5 (1... c5 2. Nf3 d6 3. d4) 2. Nf3 *").playedPlies).toBe(3);
+    expect(imported('[White "Stone"]\n\n*').playedPlies).toBe(0);
+  });
+
+  test("leaves out an engine line that repeats the last move and goes on", () => {
+    const game = imported(
+      "1. e4 { [%clk 0:05:00] } 1... e5 { [%eval 0.2,20] } ( 1... e5 2. Nf3 Nc6 3. Bc4 { [%eval 0.21,20] } ) *",
+    );
+    expect(outline(game.tree.children)).toBe("e4(e5(Nf3(Nc6(Bc4))))");
+    expect(game.playedPlies).toBe(2);
+  });
+
+  test("stops before an illegal move, even when a variation takes its place", () => {
+    const game = imported("1. e4 e5 2. Ke3 (2. Nf3 Nc6) 2... d6 *");
+    expect(outline(game.tree.children)).toBe("e4(e5(Nf3(Nc6)))");
+    expect(game.playedPlies).toBe(2);
+  });
+
+  test("is 0 when the first move is illegal, and for a FEN", () => {
+    expect(imported("1. Ke2 (1. e4 e5) *").playedPlies).toBe(0);
+    expect(imported(INITIAL_FEN).playedPlies).toBe(0);
+  });
+});
+
 describe("importing a PGN", () => {
   test("keeps the headers, the main line and every variation in order", () => {
     const game = imported(
