@@ -5,6 +5,7 @@ import { isNormal, type Color, type NormalMove } from "chessops/types";
 import { moveEquals } from "chessops/util";
 
 import { standardMove } from "./moves";
+import { parserText, unreadMove } from "./movetext";
 import type { PgnHeaders } from "./pgn";
 import { parsePosition, type ParsedPosition, type PositionProblem } from "./start";
 import { emptyTree, type MoveTree } from "./tree";
@@ -57,7 +58,7 @@ function parseGames(text: string): Parsed[] {
   const games: Parsed[] = [];
   const keep = (game: Game<PgnNodeData>, error: Error | undefined) => games.push({ game, complete: error === undefined });
   try {
-    new PgnParser(keep, emptyHeaders, pgnBudget).parse(text);
+    new PgnParser(keep, emptyHeaders, pgnBudget).parse(parserText(text));
   } catch (error) {
     if (!(error instanceof PgnError)) {
       throw error;
@@ -71,12 +72,16 @@ function hasContent({ game, complete }: Parsed): boolean {
   return !complete || game.headers.size > 0 || game.moves.children.length > 0;
 }
 
+function carriesNotes(data: PgnNodeData): boolean {
+  const notes = (data.comments ?? []).slice(unreadMove(data) === undefined ? 0 : 1);
+  return notes.length > 0 || data.startingComments !== undefined || data.nags !== undefined;
+}
+
 function hasNotes(game: Game<PgnNodeData>): boolean {
   const pending: PgnNode[] = [game.moves];
   for (let node = pending.pop(); node !== undefined; node = pending.pop()) {
     for (const child of node.children) {
-      const { startingComments, comments, nags } = child.data;
-      if (startingComments !== undefined || comments !== undefined || nags !== undefined) {
+      if (carriesNotes(child.data)) {
         return true;
       }
       pending.push(child);
@@ -118,7 +123,7 @@ function legalMoves(start: Chess, moves: PgnNode): Pick<ImportedGame, "tree" | "
       const move = legalMove(position, child.data.san);
       if (move === undefined) {
         const { fullmoves: number, turn } = position;
-        illegalMoves.push({ number, turn, text: child.data.san, inVariation: leavesMainLine });
+        illegalMoves.push({ number, turn, text: unreadMove(child.data) ?? child.data.san, inVariation: leavesMainLine });
         return;
       }
       const grown = grow(children, position, move);

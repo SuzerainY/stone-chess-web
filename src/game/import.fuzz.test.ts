@@ -111,7 +111,7 @@ function mutate(text: string, random: Random): string {
 
 const scraps = [
   "1.", "1...", "e4", "e5", "Nf3", "Nc6", "O-O", "0-0-0", "exd5", "e8=Q", "--", "@@@@", "P@e4", "(", ")", "{", "}", ";",
-  "$1", "$9999", "!?", "*", "1-0", "\n", "\n\n", "%", '[Event "x"]', '[FEN "', '"]', "[", "]", '"', "\\", "\u0000", "\ud800", "♞",
+  "$1", "$9999", "!?", "*", "1-0", "\n", "\n\n", "%", '[Event "x"]', '[FEN "', '"]', "[", "]", '"', "\\", "\u0000", "\ud800", "♞", "Sf3", "Lb5", "bb4", "N:f3", "\u0000unread ", "; x\n",
   "8/8/8/8/8/8/8/8 w - - 0 1", '[Variant "Chess960"]', "constructor", "__proto__",
 ];
 
@@ -191,6 +191,12 @@ describe("importText on hostile input", () => {
     ["digits", "88888888"],
     ["tiny games", "1. e4 *\n\n"],
     ["illegal moves", "Ke8 "],
+    ["one long word", "S"],
+    ["long words before squares", "SSSSSSSSSSf3"],
+    ["moves in another language", "Sf3 "],
+    ["line comments", ";\n"],
+    ["figurines", "♘"],
+    ["colons", ":"],
     ["moves that go back and forth", "Nf3 Nf6 Ng1 Ng8 "],
   ])(
     "answers in time to a full paste of %s",
