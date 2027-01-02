@@ -1,7 +1,7 @@
 "use client";
 
 import type { Color } from "chessops/types";
-import { useMemo } from "react";
+import { useMemo, type RefObject } from "react";
 
 import { formatClock } from "@/components/live-text";
 import { MoveBoard } from "@/components/move-board";
@@ -58,9 +58,10 @@ type PlayTableProps = {
   readonly view: PlayView;
   readonly game: PlayGame;
   readonly controller: PlayController;
+  readonly boardRef: RefObject<HTMLDivElement | null>;
 };
 
-export function PlayTable({ view, game, controller }: PlayTableProps) {
+export function PlayTable({ view, game, controller, boardRef }: PlayTableProps) {
   const line = useMemo(() => lineOf(game), [game]);
   const nodes = useMemo(() => nodesAlong(game.tree, game.path), [game.tree, game.path]);
   const position = line.current;
@@ -71,7 +72,7 @@ export function PlayTable({ view, game, controller }: PlayTableProps) {
 
   return (
     <div className="grid gap-6 md:grid-cols-[minmax(0,32rem)_minmax(17rem,1fr)] md:gap-8">
-      <div className="self-start">
+      <div ref={boardRef} className="scroll-mt-[calc(var(--header-height)+0.5rem)] self-start">
         <MoveBoard
           label={copy.boardLabel(playContent.colors[position.turn])}
           position={position}
