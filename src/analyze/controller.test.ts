@@ -481,6 +481,163 @@ describe("Stop and Go deeper", () => {
   });
 });
 
+describe("a position already searched", () => {
+  function searchedFully(): Harness {
+    const page = harness();
+    page.search();
+    page.engine().say(said(8));
+    page.clock.pass(searchMs);
+    return page;
+  }
+
+  test("shows its result as ended on return, and is searched again only by Go deeper", () => {
+    const { controller, clock, engine, view } = searchedFully();
+    play(controller, "e4");
+    controller.back();
+    clock.pass(searchMs);
+    expect(view()).toMatchObject({ status: "ended", canGoDeeper: true, result: { depth: 8 } });
+    expect(engine().requests).toHaveLength(1);
+    controller.goDeeper();
+    expect(engine().requests).toHaveLength(2);
+  });
+
+  test("counts as searched when Stone ended the search itself", async () => {
+    const { controller, search, clock, engine, view } = harness();
+    search();
+    engine().say(said(8));
+    await engine().answer();
+    play(controller, "e4");
+    controller.back();
+    clock.pass(searchMs);
+    expect(view().status).toBe("ended");
+  });
+
+  test("stays searched after a second search is cut short, even a deeper one", () => {
+    const { controller, search, engine, view } = searchedFully();
+    controller.goDeeper();
+    engine().say(said(9));
+    play(controller, "e4");
+    controller.back();
+    search();
+    expect(view()).toMatchObject({ status: "ended", result: { depth: 9 } });
+  });
+
+  test("counts as searched when the full search was shallower than one cut short before it", () => {
+    const { controller, search, clock, engine, view } = harness();
+    search();
+    engine().say(said(9));
+    controller.stop();
+    controller.goDeeper();
+    engine().say(said(8));
+    clock.pass(searchMs);
+    expect(view()).toMatchObject({ status: "ended", result: { depth: 9 } });
+    play(controller, "e4");
+    controller.back();
+    expect(view().status).toBe("ended");
+  });
+
+  test.each([
+    ["moving on", ({ controller }: Harness) => play(controller, "e4")],
+    ["Stop", ({ controller }: Harness) => controller.stop()],
+    ["a hidden tab", ({ controller }: Harness) => controller.setVisible(false)],
+    ["a failure", ({ engine }: Harness) => engine().fail()],
+  ])("is not one whose search was cut short by %s", async (_, cut) => {
+    const page = harness();
+    page.search();
+    page.engine().say(said(8));
+    page.clock.pass(searchMs - 1);
+    cut(page);
+    await page.engine().answer();
+    page.controller.goTo([]);
+    page.controller.retry();
+    page.controller.setVisible(true);
+    page.controller.goDeeper();
+    play(page.controller, "d4");
+    page.controller.goTo([]);
+    page.search();
+    expect(page.view()).toMatchObject({ status: "searching", result: { depth: 8, searchedMs: 0 } });
+  });
+
+  test("is not one of a game loaded later, nor the next position", () => {
+    const { controller, search, clock, view } = searchedFully();
+    play(controller, "e4");
+    expect(view()).toMatchObject({ status: "settling", previous: { searchedMs: searchMs } });
+    controller.load(game(twoLines));
+    clock.pass(searchMs);
+    expect(view()).toMatchObject({ status: "searching", result: undefined });
+    controller.forward();
+    search();
+    expect(view().status).toBe("searching");
+  });
+});
+
+describe("a proven mate", () => {
+  const mateInTwo = "7k/8/5K2/8/8/8/8/6Q1 w - - 0 1";
+
+  function mateLine(page: Harness, depth: number, plies = 3): SearchLine {
+    const moves = legalUciMoves(page.view().position, ["f6f7", "h8h7", "g1h1"]) ?? [];
+    return { depth, rank: 1, nodes: depth, score: { kind: "mate", moves: 2 }, moves: moves.slice(0, plies) };
+  }
+
+  test("is not searched again or deeper", () => {
+    const page = harness(game(mateInTwo));
+    const { controller, search, clock, engine, view } = page;
+    search();
+    engine().say(mateLine(page, 11));
+    expect(view()).toMatchObject({ status: "ended", canGoDeeper: false });
+    controller.goDeeper();
+    play(controller, "Kf7");
+    controller.back();
+    clock.pass(searchMs);
+    expect(view()).toMatchObject({ status: "ended", canGoDeeper: false });
+    expect(engine().requests).toHaveLength(1);
+  });
+
+  test("is not searched again when its proof arrived after Stop", () => {
+    const page = harness(game(mateInTwo));
+    const { controller, search, engine, view } = page;
+    search();
+    controller.stop();
+    engine().say(mateLine(page, 11));
+    play(controller, "Kf7");
+    controller.goDeeper();
+    controller.back();
+    expect(view()).toMatchObject({ status: "ended", canGoDeeper: false });
+  });
+
+  test("ends the search only once it is the result shown", () => {
+    const page = harness(game(mateInTwo));
+    const { controller, search, engine, view } = page;
+    search();
+    engine().say(mateLine(page, 14, 2));
+    controller.stop();
+    expect(view()).toMatchObject({ status: "stopped", canGoDeeper: true });
+    controller.goDeeper();
+    engine().say(mateLine(page, 13));
+    engine().say(mateLine(page, 14));
+    expect(view().status).toBe("searching");
+    engine().say(mateLine(page, 15));
+    expect(view()).toMatchObject({ status: "ended", canGoDeeper: false, result: { depth: 15, moves: { length: 3 } } });
+  });
+});
+
+describe("going deeper", () => {
+  test("is offered at rest only, and never at a finished position or after a failure", () => {
+    const { controller, search, engine, view, clock } = harness(game(foolsMate));
+    expect(view().canGoDeeper).toBe(false);
+    search();
+    expect(view().canGoDeeper).toBe(false);
+    engine().say(said(1));
+    clock.pass(searchMs);
+    expect(view().canGoDeeper).toBe(true);
+    controller.goTo([0, 0, 0, 0]);
+    expect(view()).toMatchObject({ status: "finished", canGoDeeper: false });
+    controller.back();
+    engine().fail();
+    expect(view()).toMatchObject({ status: "failed", canGoDeeper: false });
+  });
+});
+
 describe("a hidden tab", () => {
   test("stops the search, and nothing resumes on return until the visitor goes elsewhere", () => {
     const { controller, search, clock, engine, view } = harness();
@@ -499,22 +656,60 @@ describe("a hidden tab", () => {
   });
 
   test("cancels a search about to start, which Go deeper then starts", () => {
-    const { controller, clock, engine, view } = harness();
+    const { controller, search, clock, engine, view } = harness();
+    search();
+    play(controller, "e4");
     controller.setVisible(false);
     controller.setVisible(true);
     clock.pass(searchMs);
-    expect(engine().requests).toEqual([]);
+    expect(view()).toMatchObject({ status: "paused", canGoDeeper: true });
+    expect(engine().requests).toHaveLength(1);
     controller.goDeeper();
     expect(view().status).toBe("searching");
   });
 
-  test("starts no search for a game loaded in it", () => {
-    const { controller, clock, engine, view } = harness();
+  test("starts the first search of a game opened in it once it is shown, and only the first", () => {
+    const { controller, search, clock, engine, view } = harness();
+    search();
     controller.setVisible(false);
     controller.load(game(twoLines));
     clock.pass(searchMs);
     expect(view().status).toBe("paused");
-    expect(engine().requests).toEqual([]);
+    expect(engine().requests).toHaveLength(1);
+    controller.setVisible(true);
+    expect(view().status).toBe("settling");
+    search();
+    expect(engine().requests).toHaveLength(2);
+    controller.setVisible(false);
+    controller.setVisible(true);
+    clock.pass(searchMs);
+    expect(view().status).toBe("paused");
+    expect(engine().requests).toHaveLength(2);
+  });
+
+  test("starts the first search once shown when the page itself opened in it", () => {
+    const { controller, search, view } = harness();
+    controller.setVisible(false);
+    search();
+    expect(view().status).toBe("paused");
+    controller.setVisible(true);
+    search();
+    expect(view().status).toBe("searching");
+  });
+
+  test("starts nothing once shown if Stop still holds, or a position settles already", () => {
+    const { controller, clock, engine, view } = harness();
+    clock.pass(settleMs - 1);
+    controller.setVisible(true);
+    clock.pass(1);
+    expect(view().status).toBe("searching");
+    controller.stop();
+    controller.setVisible(false);
+    controller.load(game(twoLines));
+    controller.setVisible(true);
+    clock.pass(searchMs);
+    expect(view().status).toBe("stopped");
+    expect(engine().requests).toHaveLength(1);
   });
 
   test("leaves an ended search ended", () => {

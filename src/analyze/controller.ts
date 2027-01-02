@@ -15,6 +15,7 @@ import {
   emptyTree,
   isMainLine,
   keepDeepest,
+  markSearched,
   nodesAlong,
   type Analysis,
   type MoveTree,
@@ -40,6 +41,7 @@ export type AnalysisView = {
   readonly previous: Analysis | undefined;
   readonly status: SearchStatus;
   readonly searchDepth: number | undefined;
+  readonly canGoDeeper: boolean;
 };
 
 export type AnalysisDependencies = {
@@ -67,7 +69,7 @@ export type AnalysisController = {
 
 export const settleMs = 150;
 
-type Search = { readonly path: Path; readonly position: Chess; trace: readonly TraceEntry[] };
+type Search = { readonly path: Path; trace: readonly TraceEntry[] };
 
 type Place = Pick<AnalysisView, "tree" | "path" | "position" | "end" | "result" | "previous">;
 
@@ -113,8 +115,13 @@ function isRunning(status: SearchStatus): boolean {
   return status === "settling" || status === "searching";
 }
 
-function canGoDeeper(status: SearchStatus): boolean {
-  return status === "ended" || status === "stopped" || status === "paused";
+function hasProvenMate({ position, result }: Pick<Place, "position" | "result">): boolean {
+  return result !== undefined && isProvenMate(position, result);
+}
+
+function canGoDeeper(view: AnalysisView): boolean {
+  const resting = view.status === "ended" || view.status === "stopped" || view.status === "paused";
+  return resting && !hasProvenMate(view);
 }
 
 export function createAnalysisController(deps: AnalysisDependencies): AnalysisController {
@@ -124,6 +131,7 @@ export function createAnalysisController(deps: AnalysisDependencies): AnalysisCo
     ...placeAt({ tree: newGame().tree, path: [] }),
     status: "paused",
     searchDepth: undefined,
+    canGoDeeper: false,
   };
   let shown = latest;
   let engine: Engine | undefined;
@@ -132,17 +140,23 @@ export function createAnalysisController(deps: AnalysisDependencies): AnalysisCo
   let cancelFrame: (() => void) | undefined;
   let visible = true;
   let stopHolds = false;
+  let firstSearchDue = true;
+
+  function change(changes: Partial<AnalysisView>) {
+    const next = { ...latest, ...changes };
+    latest = { ...next, canGoDeeper: canGoDeeper(next) };
+  }
 
   function publish(changes: Partial<AnalysisView>) {
     cancelFrame?.();
     cancelFrame = undefined;
-    latest = { ...latest, ...changes };
+    change(changes);
     shown = latest;
     listeners.forEach((listener) => listener());
   }
 
   function publishNextFrame(changes: Partial<AnalysisView>) {
-    latest = { ...latest, ...changes };
+    change(changes);
     cancelFrame ??= deps.nextFrame(() => publish({}));
   }
 
@@ -171,6 +185,12 @@ export function createAnalysisController(deps: AnalysisDependencies): AnalysisCo
     publish({ status });
   }
 
+  function completeSearch() {
+    const { tree, path } = latest;
+    change(resultsAt(markSearched(tree, path, deps.searchMs), path));
+    endSearch("ended");
+  }
+
   function fail() {
     abandonSearch();
     publish({ status: "failed" });
@@ -183,13 +203,13 @@ export function createAnalysisController(deps: AnalysisDependencies): AnalysisCo
     }
     const { depth, nodes, score, moves } = line;
     if (latest.status === "searching" && current.trace.length === 0) {
-      startTimer(deps.searchMs, () => endSearch("ended"));
+      startTimer(deps.searchMs, completeSearch);
     }
     current.trace = [...current.trace.filter((entry) => entry.depth < depth), { depth, nodes, score, move }];
     const tree = keepDeepest(latest.tree, current.path, { depth, nodes, score, moves, trace: current.trace });
     publishNextFrame({ ...resultsAt(tree, current.path), searchDepth: depth });
-    if (latest.status === "searching" && isProvenMate(current.position, line)) {
-      endSearch("ended");
+    if (latest.status === "searching" && hasProvenMate(latest)) {
+      completeSearch();
     }
   }
 
@@ -200,13 +220,14 @@ export function createAnalysisController(deps: AnalysisDependencies): AnalysisCo
       return;
     }
     if (latest.status === "searching") {
-      endSearch("ended");
+      completeSearch();
     }
   }
 
   function startSearch() {
     const { tree, path, position } = latest;
-    const current: Search = { path, position, trace: [] };
+    const current: Search = { path, trace: [] };
+    firstSearchDue = false;
     clearTimer();
     search = current;
     engine
@@ -222,12 +243,19 @@ export function createAnalysisController(deps: AnalysisDependencies): AnalysisCo
     publish({ status: "searching", searchDepth: undefined });
   }
 
-  function statusOnArrival({ end }: Pick<Place, "end">): SearchStatus {
+  function isSearched(place: Place): boolean {
+    return (place.result?.searchedMs ?? 0) >= deps.searchMs || hasProvenMate(place);
+  }
+
+  function statusOnArrival(place: Place): SearchStatus {
     if (latest.status === "failed") {
       return "failed";
     }
-    if (end !== undefined) {
+    if (place.end !== undefined) {
       return "finished";
+    }
+    if (isSearched(place)) {
+      return "ended";
     }
     if (stopHolds) {
       return "stopped";
@@ -242,6 +270,12 @@ export function createAnalysisController(deps: AnalysisDependencies): AnalysisCo
       startTimer(settleMs, startSearch);
     }
     publish({ ...changes, status, searchDepth: undefined });
+  }
+
+  function startFirstSearch() {
+    if (firstSearchDue && latest.status === "paused") {
+      arrive(placeAt(latest));
+    }
   }
 
   function goTo(path: Path) {
@@ -274,6 +308,7 @@ export function createAnalysisController(deps: AnalysisDependencies): AnalysisCo
       return disconnect;
     },
     load({ tree, headers, playedPlies }) {
+      firstSearchDue = true;
       engine?.newGame();
       arrive({ ...placeAt({ tree, path: [] }), headers, playedPlies });
     },
@@ -303,7 +338,7 @@ export function createAnalysisController(deps: AnalysisDependencies): AnalysisCo
       }
     },
     goDeeper() {
-      if (canGoDeeper(latest.status)) {
+      if (latest.canGoDeeper) {
         stopHolds = false;
         startSearch();
       }
@@ -317,7 +352,9 @@ export function createAnalysisController(deps: AnalysisDependencies): AnalysisCo
     },
     setVisible(next) {
       visible = next;
-      if (!visible && isRunning(latest.status)) {
+      if (visible) {
+        startFirstSearch();
+      } else if (isRunning(latest.status)) {
         endSearch("paused");
       }
     },

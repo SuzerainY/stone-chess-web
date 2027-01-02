@@ -10,6 +10,7 @@ import {
   emptyTree,
   isMainLine,
   keepDeepest,
+  markSearched,
   nodesAlong,
   playFirst,
   type Analysis,
@@ -47,7 +48,7 @@ function outline(children: readonly MoveNode[]): string {
 const start: PlaceInTree = { tree: emptyTree(Chess.default()), path: [] };
 
 function searched(depth: number, cp: number): Analysis {
-  return { depth, nodes: depth * 100, score: { kind: "cp", cp }, moves: [e4], trace: [] };
+  return { depth, nodes: depth * 100, score: { kind: "cp", cp }, moves: [e4], trace: [], searchedMs: 0 };
 }
 
 describe("playFirst", () => {
@@ -178,6 +179,22 @@ describe("keepDeepest", () => {
   test("changes nothing for a position that is no longer in the tree", () => {
     expect(keepDeepest(line.tree, [3], searched(9, 20)).children).toEqual(line.tree.children);
     expect(keepDeepest(line.tree, [3, 0], searched(9, 20))).toBe(line.tree);
+  });
+});
+
+describe("markSearched", () => {
+  const line = keepDeepest(add(start, "e4").tree, [0], searched(9, 20));
+
+  test("keeps the longest time a position was searched for, whatever result replaces another", () => {
+    const marked = markSearched(line, [0], 20);
+    expect(analysisAt(marked, [0])).toEqual({ ...searched(9, 20), searchedMs: 20 });
+    expect(markSearched(marked, [0], 10)).toBe(marked);
+    expect(analysisAt(markSearched(marked, [0], 60), [0])?.searchedMs).toBe(60);
+    expect(analysisAt(keepDeepest(marked, [0], searched(10, 50)), [0])).toEqual({ ...searched(10, 50), searchedMs: 20 });
+  });
+
+  test("marks nothing without a result", () => {
+    expect(markSearched(line, [], 20)).toBe(line);
   });
 });
 

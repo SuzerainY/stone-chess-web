@@ -11,13 +11,15 @@ export type TraceEntry = {
   readonly move: NormalMove;
 };
 
-export type Analysis = {
+export type SearchResult = {
   readonly depth: number;
   readonly nodes: number;
   readonly score: Score;
   readonly moves: readonly NormalMove[];
   readonly trace: readonly TraceEntry[];
 };
+
+export type Analysis = SearchResult & { readonly searchedMs: number };
 
 export type MoveNode = {
   readonly move: NormalMove;
@@ -118,13 +120,22 @@ export function analysisAt(tree: MoveTree, path: Path): Analysis | undefined {
   return (nodesAlong(tree, path).at(-1) ?? tree).analysis;
 }
 
-export function keepDeepest(tree: MoveTree, path: Path, analysis: Analysis): MoveTree {
-  if ((analysisAt(tree, path)?.depth ?? 0) >= analysis.depth) {
-    return tree;
-  }
+function withAnalysis(tree: MoveTree, path: Path, analysis: Analysis): MoveTree {
   return path.length === 0
     ? { ...tree, analysis }
     : updateAt(tree, path.slice(0, -1), (children) =>
         children.map((child, index) => (index === path.at(-1) ? { ...child, analysis } : child)),
       );
+}
+
+export function keepDeepest(tree: MoveTree, path: Path, result: SearchResult): MoveTree {
+  const kept = analysisAt(tree, path);
+  return kept !== undefined && kept.depth >= result.depth
+    ? tree
+    : withAnalysis(tree, path, { ...result, searchedMs: kept?.searchedMs ?? 0 });
+}
+
+export function markSearched(tree: MoveTree, path: Path, searchedMs: number): MoveTree {
+  const kept = analysisAt(tree, path);
+  return kept === undefined || kept.searchedMs >= searchedMs ? tree : withAnalysis(tree, path, { ...kept, searchedMs });
 }
