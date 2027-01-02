@@ -6,6 +6,7 @@ export type FakeStone = {
   readonly received: readonly string[];
   readonly Go: GoConstructor;
   readonly searching: () => boolean;
+  readonly say: (line: string) => void;
   readonly finishSearch: () => void;
   readonly exit: () => void;
 };
@@ -28,9 +29,11 @@ export async function settleAll(): Promise<void> {
   }
 }
 
-function deliver(target: EventTarget, data: unknown, alive: () => boolean) {
-  queueMicrotask(() => alive() && target.dispatchEvent(new MessageEvent("message", { data })));
+function deliver(target: EventTarget, data: unknown, open: () => boolean) {
+  queueMicrotask(() => open() && target.dispatchEvent(new MessageEvent("message", { data })));
 }
+
+const evenAfterTermination = () => true;
 
 export function workerPair(): WorkerPair {
   const page = new EventTarget();
@@ -41,7 +44,7 @@ export function workerPair(): WorkerPair {
     addEventListener: inside.addEventListener.bind(inside),
     removeEventListener: inside.removeEventListener.bind(inside),
     dispatchEvent: inside.dispatchEvent.bind(inside),
-    postMessage: (reply: WorkerReply) => deliver(page, reply, isAlive),
+    postMessage: (reply: WorkerReply) => deliver(page, reply, evenAfterTermination),
   };
   const worker: StoneWorker = {
     postMessage: (request: unknown) => deliver(inside, request, isAlive),
@@ -92,7 +95,7 @@ export function fakeStone(scope: WorkerScope, bestMove: (position: string) => st
     }
     if (command === "go") {
       search = position;
-      post(`info depth 1 score cp 25 pv ${bestMove(position)}`);
+      post(`info depth 1 score cp 25 nodes 21 nps 21000 time 1 pv ${bestMove(position)}`);
     }
     answers[command]?.();
   }
@@ -123,6 +126,7 @@ export function fakeStone(scope: WorkerScope, bestMove: (position: string) => st
     received,
     Go,
     searching: () => search !== undefined,
+    say: post,
     finishSearch: stopSearch,
     exit: () => exited?.(),
   };

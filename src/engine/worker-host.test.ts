@@ -56,7 +56,7 @@ describe("hostStone", () => {
     send("position startpos\ngo nodes 400");
     await settleAll();
     expect(stone.received).toEqual(["isready", "position startpos", "go nodes 400"]);
-    expect(replies).toEqual(["readyok", "info depth 1 score cp 25 pv e2e4"]);
+    expect(replies).toEqual(["readyok", "info depth 1 score cp 25 nodes 21 nps 21000 time 1 pv e2e4"]);
   });
 
   test("reports that Stone stopped when it quits, and Stone reads nothing after", async () => {
