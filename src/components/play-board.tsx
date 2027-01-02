@@ -7,8 +7,10 @@ import "./chess-board.css";
 
 import { Chessground } from "@lichess-org/chessground";
 import type { Api } from "@lichess-org/chessground/api";
+import type { DrawShape } from "@lichess-org/chessground/draw";
 import type { Dests, Key } from "@lichess-org/chessground/types";
-import type { Color } from "chessops/types";
+import { chessgroundMove } from "chessops/compat";
+import type { Color, NormalMove } from "chessops/types";
 import { useEffect, useImperativeHandle, useLayoutEffect, useRef, type Ref, type RefObject } from "react";
 
 import { animatesMove } from "@/components/board-animation";
@@ -37,6 +39,7 @@ type PlayBoardProps = {
   readonly check: boolean;
   readonly revision: number;
   readonly events: BoardEvents;
+  readonly arrow: NormalMove | undefined;
   readonly ref: Ref<PlayBoardHandle>;
 };
 
@@ -63,6 +66,11 @@ function useEscapeClearsPremove(board: RefObject<Api | undefined>) {
     document.addEventListener("keydown", clearOnEscape);
     return () => document.removeEventListener("keydown", clearOnEscape);
   }, [board]);
+}
+
+function arrowShapes(move: NormalMove | undefined): DrawShape[] {
+  const [orig, dest] = move === undefined ? [] : chessgroundMove(move);
+  return orig === undefined ? [] : [{ orig, dest, brush: "paleBlue" }];
 }
 
 function mountBoard(element: HTMLElement, events: RefObject<BoardEvents>): Api {
@@ -100,6 +108,7 @@ export function PlayBoard({
   check,
   revision,
   events,
+  arrow,
   ref,
 }: PlayBoardProps) {
   const element = useRef<HTMLDivElement>(null);
@@ -146,6 +155,10 @@ export function PlayBoard({
     shownPly.current = ply;
     premoveSteps[action](api, latestEvents.current);
   }, [fen, ply, orientation, turnColor, movable, dests, lastMove, check, revision, reducedMotion]);
+
+  useLayoutEffect(() => {
+    board.current?.setAutoShapes(arrowShapes(arrow));
+  }, [arrow]);
 
   return <div ref={element} className="size-full" />;
 }
