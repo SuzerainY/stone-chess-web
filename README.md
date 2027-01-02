@@ -78,6 +78,23 @@ To read it first, run `npm run dev` and open `http://localhost:3000/archive`.
 
 Edit the paper file, add a `versions` entry that says what changed, and print the PDF again in the same pull request. The feed announces the new version. `published` keeps its first date.
 
+### Publish a new edition
+
+A paper about a versioned list, such as the position types, gets one edition for each version of the list. The rules are under "Editions" in [docs/white-papers.md](docs/white-papers.md#editions).
+
+1. Get the evidence from whoever released the list: boards, counts, limits and answers, all made with the new version. Old boards need their types worked out again, because a new type may apply to them.
+2. Add the release to `scripts/archive/type-doc.ts` and run `npm run sync:position-types`, which writes `src/content/papers/position-types/list-<version>.json`.
+3. Copy the last edition's content files and edit the copies. Never edit an older edition's files for a new one.
+4. Follow "Add a paper" from step 2, with `edition` set and the slug `<list>-<version>`. While it is a draft, the card lists it under "Other editions", which starts closed, and `/archive/<list>` does not move.
+5. Follow "Turn a draft into a published paper". The card, `/archive/<list>` and the notice on older editions then move to it by themselves. Older editions need no change and no new PDF.
+
+The second edition of the position types also needs these, once:
+
+- Rename the 2.0.0 files that have no version in their names: `position-types-counts.ts`, `-examples.ts`, `-layout.ts`, `-links.ts` and `-list.ts`, with their tests. Leave `position-types-2.0.0.ts` where it is, because its page and PDF link to that path. The label-depth paper must keep using the 2.0.0 boards.
+- Make `sync:position-types` take the version. It is fixed to 2.0.0.
+- Move `secondBoardTypes` and `nearMissTypes` out of `src/archive/type-entry.ts` into each edition, so that new boards can't fail an older edition's checks.
+- Add `changes` to `Edition`: the version it follows, and the types added, changed in rule and retired. 2.0.0 leaves it out, which keeps its PDF current. Test that every edition but the oldest has it, that it follows the edition before it, and that the types added match the two lists. The card and the notice then say what changed.
+
 ### Keep the PDF up to date
 
 Any change to a paper file makes its PDF out of date. The Share menu then stops offering the download, and for a published paper `npm test` fails until the PDF is printed again. Drafts are exempt from the test. A change to the page's design or shared wording is not detected, so print the PDFs again after one.

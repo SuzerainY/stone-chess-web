@@ -4,15 +4,12 @@ import { positionTypes2 } from "@/content/papers/position-types-list";
 
 import { paperProblems } from "./checks";
 import { editionRedirect } from "./edition";
-import { editionSlug, latestEdition, type Paper } from "./paper";
+import { editionSlug, type Paper } from "./paper";
+import { fixtureDraftEdition, fixtureEdition as edition } from "./testdata/fixture-editions";
 import { fixtureEvidence, fixturePaper } from "./testdata/fixture-paper";
 import { fixtureExamples } from "./testdata/position-types/examples";
 import { typeEntry, type TypeEntryBlock } from "./type-entry";
 import { listedType } from "./type-list";
-
-function edition(version: string): Paper {
-  return { ...fixturePaper, slug: `position-types-${version}`, edition: { series: "position-types", version } };
-}
 
 function outpostEntry(): TypeEntryBlock {
   const type = listedType(positionTypes2, "outpost");
@@ -33,14 +30,8 @@ describe("editions", () => {
     expect(editionSlug({ series: "position-types", version: "2.0.0" })).toBe("position-types-2.0.0");
   });
 
-  test("find the latest edition by version number, not by text", () => {
-    const papers = [edition("2.0.0"), edition("10.0.0"), edition("2.1.0"), fixturePaper];
-    expect(latestEdition(papers, "position-types")?.slug).toBe("position-types-10.0.0");
-    expect(latestEdition([fixturePaper], "position-types")).toBeUndefined();
-  });
-
-  test("send the series address to its latest edition with a temporary redirect", () => {
-    const response = editionRedirect([edition("2.0.0"), edition("2.1.0")], "position-types");
+  test("send the series address to its newest published edition with a temporary redirect", () => {
+    const response = editionRedirect([edition("2.0.0"), edition("2.1.0"), fixtureDraftEdition("3.0.0")], "position-types");
     expect(response.status).toBe(307);
     expect(response.headers.get("Location")).toBe("/archive/position-types-2.1.0");
   });

@@ -5,7 +5,8 @@ import { plainText } from "@/archive/citation";
 import { contents } from "@/archive/contents";
 import { isPrinted } from "@/archive/paper-pdf";
 import { paperDigest, paperDigestMeta } from "@/archive/pdf";
-import { archivePaper } from "@/archive/published";
+import { archivePaper, archiveSupersession } from "@/archive/published";
+import { EditionNotice } from "@/components/archive/edition-notice";
 import { BackToArchive, PaperContents } from "@/components/archive/paper-contents";
 import { sharePdf } from "@/components/archive/paper-share";
 import { PaperView } from "@/components/archive/paper-view";
@@ -43,6 +44,7 @@ export function PaperRoute({ slug }: { slug: string }) {
       <SiteHeader current="/archive" />
       <main className="mx-auto w-full max-w-5xl flex-1 px-6 pt-10 pb-16 print:max-w-none print:p-px">
         <BackToArchive link={archiveContent.backLink} className="mb-6 inline-flex lg:hidden print:hidden" />
+        <EditionNotice supersession={archiveSupersession(paper)} />
         <div className="lg:grid lg:grid-cols-[13rem_minmax(0,1fr)] lg:items-start lg:gap-12 print:block">
           <PaperContents
             entries={contents(paper, archiveContent.labels)}

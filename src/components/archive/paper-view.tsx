@@ -31,10 +31,10 @@ import { PaperBoard } from "@/components/archive/paper-board";
 import { PaperShare } from "@/components/archive/paper-share";
 import { PaperTextView, referenceAnchor } from "@/components/archive/paper-text";
 import type { SharePdf } from "@/components/archive/share-menu";
+import { StatusBadge } from "@/components/archive/status-badge";
 import { PairsView, ThresholdsView } from "@/components/archive/thresholds-view";
 import { ContextTypesView, TypeBitsView, TypeEntryView } from "@/components/archive/type-entry-view";
 import { SiteLink } from "@/components/site-link";
-import { Badge } from "@/components/ui/badge";
 import { archiveContent } from "@/content/archive";
 import { cn } from "cn"
 
@@ -407,12 +407,6 @@ function SectionView({ section, heading, number, paper, context }: SectionProps)
         </section>
       ))}
     </section>
-  );
-}
-
-function StatusBadge({ paper }: { paper: Paper }) {
-  return archiveContent.statusNotices[paper.status] === undefined ? null : (
-    <Badge variant="outline">{archiveContent.statusLabels[paper.status]}</Badge>
   );
 }
 

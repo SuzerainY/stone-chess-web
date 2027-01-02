@@ -4,6 +4,7 @@ import { archiveContent } from "@/content/archive";
 
 import { atomFeed, xmlEscape } from "./feed";
 import type { Paper } from "./paper";
+import { fixtureEdition } from "./testdata/fixture-editions";
 import { fixtureDraft, fixturePaper } from "./testdata/fixture-paper";
 
 const head = {
@@ -37,6 +38,14 @@ describe("atomFeed", () => {
 
   test("marks a draft in its title", () => {
     expect(atomFeed([fixtureDraft], head, "/archive/feed.xml")).toContain(`<title>${xmlEscape(`Draft: ${fixtureDraft.title}`)}, version 1</title>`);
+  });
+
+  test("keeps every edition's entries, each named by its edition", () => {
+    const editions = atomFeed([fixtureEdition("2.0.0"), fixtureEdition("3.0.0")], head, "/archive/feed.xml");
+    for (const version of ["2.0.0", "3.0.0"]) {
+      expect(editions).toContain(`<id>tag:stonechess.com,2026-12-29:/archive/position-types-${version}/v1</id>`);
+      expect(editions).toContain(`<title>${xmlEscape(fixturePaper.title)} (position types ${version}), version 1</title>`);
+    }
   });
 
   test("escapes titles", () => {

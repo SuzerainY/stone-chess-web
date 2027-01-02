@@ -1,5 +1,6 @@
 import { describe, expect, test } from "vitest";
 
+import { fixtureDraftEdition, fixtureEdition } from "@/archive/testdata/fixture-editions";
 import { fixtureDraft, fixturePaper } from "@/archive/testdata/fixture-paper";
 import { archiveContent } from "@/content/archive";
 
@@ -20,6 +21,11 @@ describe("archive copy", () => {
     expect(archiveContent.markedDescription(draft, "Abstract.")).toBe(`${archiveContent.statusNotices.draft} Abstract.`);
     expect(archiveContent.markedTitle(fixturePaper)).toBe(fixturePaper.title);
     expect(archiveContent.markedDescription(fixturePaper, "Abstract.")).toBe("Abstract.");
+  });
+
+  test("names an edition in its title, so two editions with one title can be told apart", () => {
+    expect(archiveContent.markedTitle(fixtureEdition("2.0.0"))).toBe(`${fixturePaper.title} (position types 2.0.0)`);
+    expect(archiveContent.markedTitle(fixtureDraftEdition("3.0.0"))).toBe(`Draft: ${fixturePaper.title} (position types 3.0.0)`);
   });
 
   test("says a draft's results are preliminary", () => {
