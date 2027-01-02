@@ -79,6 +79,10 @@ describe("the card of a paper with several editions", () => {
     expect(others).toContain("First drafted 2026-12-28");
   });
 
+  test("keeps the other editions closed until asked for", () => {
+    expect(card).toMatch(/<details class="[^"]*"><summary[^>]*>Other editions/);
+  });
+
   test("marks only the draft among them", () => {
     expect(others.match(/>Draft<\/span>/g)).toHaveLength(1);
     expect(others.indexOf(">Draft</span>")).toBeLessThan(others.indexOf("position-types-2.0.0"));

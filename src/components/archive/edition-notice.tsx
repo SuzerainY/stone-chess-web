@@ -6,12 +6,16 @@ import { archiveContent } from "@/content/archive";
 function Notice({ shown, newest }: Supersession) {
   const { lead, text, link } = archiveContent.newerEdition(shown.edition, newest.edition);
   return (
-    <p role="note" className="mb-8 rounded-xl border bg-muted/40 p-4 text-sm leading-6 print:hidden">
-      <strong className="font-semibold">{lead}</strong> {text}{" "}
-      <SiteLink href={paperPath(newest)} className="font-medium underline underline-offset-4">
-        {link}
-      </SiteLink>
-    </p>
+    <div role="note" className="mb-8 rounded-xl border bg-muted/40 p-4 text-sm leading-6 print:hidden">
+      <p>
+        <strong className="font-semibold">{lead}</strong> {text}
+      </p>
+      <p className="mt-2">
+        <SiteLink href={paperPath(newest)} className="font-medium underline underline-offset-4">
+          {link}
+        </SiteLink>
+      </p>
+    </div>
   );
 }
 

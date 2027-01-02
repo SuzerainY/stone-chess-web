@@ -1,3 +1,5 @@
+import { ChevronRightIcon } from "lucide-react";
+
 import { textContext } from "@/archive/labels";
 import { paperPath, versionNumber, type Paper } from "@/archive/paper";
 import type { EditionPaper } from "@/archive/works";
@@ -51,14 +53,20 @@ function OtherEdition({ entry: { paper, pdf } }: { entry: ArchiveEntry<EditionPa
 
 function OtherEditions({ entries }: { entries: readonly ArchiveEntry<EditionPaper>[] }) {
   return entries.length === 0 ? null : (
-    <div className="mb-4">
-      <h3 className="font-medium">{archiveContent.otherEditions}</h3>
-      <ul className="mt-1.5 space-y-2 text-muted-foreground">
+    <details className="group/editions mb-4">
+      <summary className="flex w-fit cursor-pointer list-none items-center gap-x-1.5 rounded-sm font-medium outline-none focus-visible:ring-3 focus-visible:ring-ring/50 [&::-webkit-details-marker]:hidden">
+        {archiveContent.otherEditions}
+        <ChevronRightIcon
+          aria-hidden
+          className="size-4 shrink-0 text-muted-foreground transition-transform group-open/editions:rotate-90 motion-reduce:transition-none"
+        />
+      </summary>
+      <ul className="mt-2 space-y-2 text-muted-foreground">
         {entries.map((entry) => (
           <OtherEdition key={entry.paper.slug} entry={entry} />
         ))}
       </ul>
-    </div>
+    </details>
   );
 }
 

@@ -85,7 +85,7 @@ A paper about a versioned list, such as the position types, gets one edition for
 1. Get the evidence from whoever released the list: boards, counts, limits and answers, all made with the new version. Old boards need their types worked out again, because a new type may apply to them.
 2. Add the release to `scripts/archive/type-doc.ts` and run `npm run sync:position-types`, which writes `src/content/papers/position-types/list-<version>.json`.
 3. Copy the last edition's content files and edit the copies. Never edit an older edition's files for a new one.
-4. Follow "Add a paper" from step 2, with `edition` set and the slug `<list>-<version>`. While it is a draft, the card lists it under "Other editions" and `/archive/<list>` does not move.
+4. Follow "Add a paper" from step 2, with `edition` set and the slug `<list>-<version>`. While it is a draft, the card lists it under "Other editions", which starts closed, and `/archive/<list>` does not move.
 5. Follow "Turn a draft into a published paper". The card, `/archive/<list>` and the notice on older editions then move to it by themselves. Older editions need no change and no new PDF.
 
 The second edition of the position types also needs these, once:
