@@ -117,7 +117,11 @@ The first version runs on the pinned v2.0.0, shows one line, and needs no engine
 - **The engine area stands above the board on a phone and at the top of the side column on a desktop.** Its first row holds the score, depth and nodes, then the previous position's score and depth. Each row after it is one line of Stone's, in SAN. The first version has one.
 - **The area is a list of lines,** each with its own score, so more lines add rows and change nothing else. Its height is fixed for the number of lines shown, so the board never moves during a search.
 - **Tapping the area opens it,** over the move list on a phone. It shows the whole line, each move of which can be tapped to play the line up to it into the tree, and the trace: each depth's move, score and nodes.
-- **An arrow** on the board shows the first move of Stone's line. With two lines or more, the second line's is fainter, and the others have none.
+- **An arrow** on the board shows the first move of each of Stone's lines. The first line's is in full color and full width, and the others are paler and narrower the further their score is behind it.
+  - The gap is measured on the eval bar's scale, from the side to move's point of view, so half a pawn counts for much at `0.0` and for little at `+8.0`. A mate counts as a full bar, so a second line that also mates stays near full size.
+  - An arrow is at its thinnest and palest from a gap of a fifth of the bar on. It is still drawn, so every line has its arrow.
+  - Lines with equal scores keep the engine's order, which decides the one in full color.
+  - All arrows are redrawn together, once every line of a depth has arrived.
 - **Every result belongs to the position it was searched for.** Stepping to another position clears the arrow and line at once, and output from the old search is discarded.
 
 ### The move list
