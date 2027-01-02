@@ -186,12 +186,16 @@ The first version runs on the pinned v2.0.0, shows one line, and needs no engine
 ### When Stone searches
 
 - **Each search is `go infinite`, ended by the page's own timer:** 60 seconds on a desktop, and 20 on a phone, a device whose pointer is coarse. `go movetime` doesn't fit, because a timed search may end at half its time, and ends at depth 1 when there is only one legal move.
+  - **The time counts from Stone's first line,** so a slow download doesn't use it up.
   - **These caps are provisional** until the speed, and the depth after 5, 20 and 60 seconds, are measured over about 20 positions on a desktop and a real phone.
 - **"Go deeper"** replaces Stop once a search has ended, and searches the position for the same time again. The search starts at depth 1 on a warm hash, so the page keeps the old result until the new one passes its depth.
 - **Going to another position starts a search,** once the visitor has stayed there for 150 ms, so stepping quickly through a game starts none.
+  - **A position already searched for its full time isn't searched again.** Neither is one with a proven mate. Both show their stored result as ended, and "Go deeper" still searches the first kind again.
+  - A position whose search was cut short is searched again.
 - **Stop means stop:** after it, going to another position shows stored results and starts nothing, until the visitor presses "Go deeper".
-- **A hidden tab stops the search,** and nothing resumes by itself when the tab is shown again. Going to another position then starts a search as usual, so a visitor who switches apps for a moment needn't turn Stone back on. If Stop was pressed before, it still holds.
+- **A hidden tab stops the search,** and nothing resumes by itself when the tab is shown again. Going to another position then starts a search as usual, so a visitor who switches apps for a moment needn't turn Stone back on. If Stop was pressed before, it still holds. A game opened in a hidden tab, where no search has started yet, starts its first one when the tab is shown.
 - **A mate ends the search early,** when its line is complete and ends in checkmate, and the depth has reached 2N + 7 for a mate in N by the side to move, or 2N + 8 when the side to move is being mated. By 2N + 7 Stone finds the shortest mate at every position of its own mate tests. The second figure allows for the one extra ply, and those tests don't cover it.
+  - Once the result shown is such a mate, searching longer is of no use, so "Go deeper" is hidden there.
 - **Finished positions are not searched:** checkmate, and the rule draws. A game that ended by resignation, time or agreement can be searched at its last position.
 - **What Stone is sent:** the game's starting position, the standard start or the imported FEN, plus every move since, never the current FEN alone, so repetition history and the halfmove clock survive.
 - The hash is kept from position to position. A new game or a new import clears it with `ucinewgame`.
