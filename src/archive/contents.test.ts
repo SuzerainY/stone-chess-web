@@ -48,6 +48,34 @@ describe("contents", () => {
     expect(labelled.slice(2, 5)).toEqual(["2. Parts", "2.1 First part", "2.2 Second part"]);
   });
 
+  test("places each subsection one level inside its section, however deep", () => {
+    const deep = {
+      ...fixturePaper,
+      sections: [
+        {
+          id: "parts",
+          title: "Parts",
+          blocks: [],
+          subsections: [
+            { id: "part", title: "Part", blocks: [], subsections: [{ id: "detail", title: "Detail", blocks: [] }] },
+            { id: "next-part", title: "Next part", blocks: [] },
+          ],
+        },
+      ],
+    };
+    const placed = contents(deep, archiveContent.labels).map(({ label, depth }) => [label, depth]);
+    expect(placed.slice(1, 5)).toEqual([
+      ["1. Parts", 0],
+      ["1.1 Part", 1],
+      ["1.1.1 Detail", 2],
+      ["1.2 Next part", 1],
+    ]);
+  });
+
+  test("keeps page parts and appendices at the top level", () => {
+    expect(new Set(entries.map((entry) => entry.depth))).toEqual(new Set([0]));
+  });
+
   test("leaves out references when the paper has none", () => {
     const without = contents({ ...fixturePaper, references: [] }, archiveContent.labels);
     expect(without.map((entry) => entry.id)).not.toContain(pageIds.references);
