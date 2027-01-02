@@ -308,10 +308,21 @@ export function createPlayController(deps: PlayDependencies): PlayController {
     });
   }
 
-  function restartFailedEngine() {
+  function connectEngine() {
+    const connected = deps.connectEngine((status) => engine === connected && update({ engine: status }));
+    engine = connected;
+  }
+
+  function disconnectEngine() {
+    engine?.dispose();
+    engine = undefined;
+  }
+
+  function reconnectFailedEngine() {
     if (view.engine === "failed") {
-      engine?.restart();
-      update({ engine: "ready" });
+      disconnectEngine();
+      update({ engine: "loading" });
+      connectEngine();
     }
   }
 
@@ -322,8 +333,7 @@ export function createPlayController(deps: PlayDependencies): PlayController {
     },
     view: () => view,
     connect() {
-      const connected = deps.connectEngine((status) => update({ engine: status }));
-      engine = connected;
+      connectEngine();
       const stopTicking = deps.every(tickMs, tick);
       if (view.game !== undefined) {
         requestStoneMove(view.game);
@@ -334,14 +344,13 @@ export function createPlayController(deps: PlayDependencies): PlayController {
           job.cancelPacing?.();
         }
         job = undefined;
-        connected.dispose();
-        engine = undefined;
+        disconnectEngine();
       };
     },
     start(settings, start) {
       abandonJob();
       random = seededRandom(deps.seed());
-      restartFailedEngine();
+      reconnectFailedEngine();
       engine?.newGame();
       const now = deps.now();
       commit(newGame(settings, start, now), now);
