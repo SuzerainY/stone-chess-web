@@ -104,7 +104,7 @@ The first version runs on the pinned v2.0.0, shows one line, and needs no engine
 - **Mates** are `#5` when White mates and `#-3` when Black does. Stone shows a mate's line to the end only when it can prove the line from its hash. Otherwise the line is shorter, and the page says "line incomplete".
 - **The 50-move clock** is shown from a halfmove clock of 60, as `64/100`, and prominently from 80, because a large score means nothing if the 50-move rule comes first. On a phone it takes the place of the node count.
 - **With seven pieces or fewer,** a note at the top of the move list says that Stone has no tablebases, so a large score can still be a draw.
-- **The previous position's score and depth stay visible** beside the current ones. The page never computes the difference or calls it a loss: the two scores come from searches of different depths.
+- **The previous position's score and depth stay visible** beside the current ones. Where the row is too short for everything, the node count gives way first. The previous depth gives way only while the 50-move clock shows, in a row narrower than 288 px. The page never computes the difference or calls it a loss: the two scores come from searches of different depths.
 - **Depth and nodes** are shown in small type, and only from completed depths. Scores are never smoothed. Seldepth isn't shown, because Stone doesn't report it, and adding it would touch the search's hot path.
 - **No win percentage and no WDL.** They need a curve fitted to Stone's own scores, again for each net. Lichess's formula is fitted to Stockfish's scores.
 
