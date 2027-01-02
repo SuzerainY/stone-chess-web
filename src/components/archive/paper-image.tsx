@@ -1,7 +1,7 @@
 import { ImageResponse } from "next/og";
 
 import SiteImage from "@/app/opengraph-image";
-import { lastUpdated, versionNumber, type Paper } from "@/archive/paper";
+import { lastUpdated, revisionNumber, type Paper } from "@/archive/paper";
 import { archivePaper } from "@/archive/published";
 import { graphite, ogBackground, ogSize } from "@/components/og-theme";
 import { archiveContent } from "@/content/archive";
@@ -13,7 +13,7 @@ function paperCard(paper: Paper) {
   const line = [
     archiveContent.paperLabel,
     archiveContent.statusLabels[paper.status],
-    archiveContent.labels.version(versionNumber(paper)),
+    archiveContent.labels.revision(revisionNumber(paper)),
     lastUpdated(paper),
   ].join(" · ");
   const edition = archiveContent.editionLine(paper.edition);

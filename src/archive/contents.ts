@@ -1,32 +1,40 @@
 import { appendixLetter } from "./labels";
-import { pageIds, type Paper } from "./paper";
+import { pageIds, type Paper, type Section } from "./paper";
 
-export type ContentsEntry = { readonly id: string; readonly label: string };
+export type ContentsEntry = { readonly id: string; readonly label: string; readonly depth: number };
 
 export type ContentsLabels = {
   readonly abstract: string;
   readonly contributions: string;
   readonly references: string;
   readonly appendix: (letter: string) => string;
-  readonly versions: string;
+  readonly revisions: string;
   readonly cite: string;
 };
 
+const pagePart = (id: string, label: string): ContentsEntry => ({ id, label, depth: 0 });
+
+function subsectionEntries(section: Section, number: string, depth: number): readonly ContentsEntry[] {
+  return (section.subsections ?? []).flatMap((sub, at) => {
+    const subNumber = `${number}.${at + 1}`;
+    return [{ id: sub.id, label: `${subNumber} ${sub.title}`, depth }, ...subsectionEntries(sub, subNumber, depth + 1)];
+  });
+}
+
 export function contents(paper: Paper, labels: ContentsLabels): readonly ContentsEntry[] {
   return [
-    { id: pageIds.abstract, label: labels.abstract },
+    pagePart(pageIds.abstract, labels.abstract),
     ...paper.sections.flatMap((section, index) => [
-      { id: section.id, label: `${index + 1}. ${section.title}` },
-      ...(section.subsections ?? []).map((sub, at) => ({ id: sub.id, label: `${index + 1}.${at + 1} ${sub.title}` })),
+      pagePart(section.id, `${index + 1}. ${section.title}`),
+      ...subsectionEntries(section, `${index + 1}`, 1),
     ]),
-    ...(paper.contributions === undefined ? [] : [{ id: pageIds.contributions, label: labels.contributions }]),
-    ...(paper.references.length === 0 ? [] : [{ id: pageIds.references, label: labels.references }]),
-    ...paper.appendices.map((section, index) => ({
-      id: section.id,
-      label: `${labels.appendix(appendixLetter(index))} ${section.title}`,
-    })),
-    { id: pageIds.versions, label: labels.versions },
-    { id: pageIds.cite, label: labels.cite },
+    ...(paper.contributions === undefined ? [] : [pagePart(pageIds.contributions, labels.contributions)]),
+    ...(paper.references.length === 0 ? [] : [pagePart(pageIds.references, labels.references)]),
+    ...paper.appendices.map((section, index) =>
+      pagePart(section.id, `${labels.appendix(appendixLetter(index))} ${section.title}`),
+    ),
+    pagePart(pageIds.revisions, labels.revisions),
+    pagePart(pageIds.cite, labels.cite),
   ];
 }
 

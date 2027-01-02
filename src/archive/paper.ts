@@ -166,7 +166,7 @@ export type Reference = {
   readonly accessed: IsoDate;
 };
 
-export type Version = {
+export type Revision = {
   readonly date: IsoDate;
   readonly summary: string;
 };
@@ -226,7 +226,7 @@ type PaperContent = {
   readonly appendices: readonly Section[];
   readonly evidence: readonly EvidenceSet[];
   readonly references: readonly Reference[];
-  readonly versions: readonly [Version, ...Version[]];
+  readonly revisions: readonly [Revision, ...Revision[]];
 };
 
 export type DraftPaper = PaperContent & {
@@ -247,20 +247,20 @@ export const pageIds = {
   abstract: "abstract",
   contributions: "contributions",
   references: "references",
-  versions: "versions",
+  revisions: "versions",
   cite: "cite",
 } as const;
 
 export function firstDrafted(paper: Paper): IsoDate {
-  return paper.versions[0].date;
+  return paper.revisions[0].date;
 }
 
 export function lastUpdated(paper: Paper): IsoDate {
-  return paper.versions.at(-1)?.date ?? firstDrafted(paper);
+  return paper.revisions.at(-1)?.date ?? firstDrafted(paper);
 }
 
-export function versionNumber(paper: Paper): number {
-  return paper.versions.length;
+export function revisionNumber(paper: Paper): number {
+  return paper.revisions.length;
 }
 
 export function paperPath(paper: Paper): PaperHref {
@@ -301,22 +301,10 @@ export function pendingBlocks(paper: Paper): readonly PendingBlock[] {
   );
 }
 
+export function seriesPath(series: EditionSeries): ArchiveHref {
+  return `/archive/${series}`;
+}
+
 export function editionSlug(edition: Edition): string {
   return `${edition.series}-${edition.version}`;
-}
-
-function versionParts(version: string): readonly number[] {
-  return version.split(".").map(Number);
-}
-
-function newerVersion(a: string, b: string): number {
-  const [left, right] = [versionParts(a), versionParts(b)];
-  return left.reduce((order, part, at) => order || part - (right[at] ?? 0), 0);
-}
-
-export function latestEdition(papers: readonly Paper[], series: EditionSeries): Paper | undefined {
-  return papers
-    .filter((paper) => paper.edition?.series === series)
-    .toSorted((a, b) => newerVersion(b.edition?.version ?? "", a.edition?.version ?? ""))
-    .at(0);
 }

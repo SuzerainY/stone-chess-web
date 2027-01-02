@@ -27,14 +27,14 @@ type Entry = { readonly date: string; readonly xml: string };
 function entries(paper: Paper, head: FeedHead): Entry[] {
   const url = `${head.siteUrl}${paperPath(paper)}`;
   const host = new URL(head.siteUrl).host;
-  return paper.versions.map((version, index) => ({
-    date: version.date,
+  return paper.revisions.map((revision, index) => ({
+    date: revision.date,
     xml: `  <entry>
-    <id>tag:${host},${version.date}:${paperPath(paper)}/v${index + 1}</id>
-    <title>${xmlEscape(`${head.titled(paper)}, version ${index + 1}`)}</title>
+    <id>tag:${host},${revision.date}:${paperPath(paper)}/v${index + 1}</id>
+    <title>${xmlEscape(`${head.titled(paper)}, revision ${index + 1}`)}</title>
     <link href="${xmlEscape(url)}"/>
-    <updated>${atTime(version.date)}</updated>
-    <summary>${xmlEscape(index === 0 ? plainText(paper.abstract) : version.summary)}</summary>
+    <updated>${atTime(revision.date)}</updated>
+    <summary>${xmlEscape(index === 0 ? plainText(paper.abstract) : revision.summary)}</summary>
   </entry>`,
   }));
 }

@@ -46,7 +46,7 @@ Papers live at `/archive`. Each one is a typed TypeScript file, not markdown, so
 
 | Part | Where |
 |---|---|
-| Text, tables, charts, references and version history | `src/content/papers/<slug>.ts` |
+| Text, tables, charts, references and revision history | `src/content/papers/<slug>.ts` |
 | Results, the programs that made them and a `provenance.json` for each set | `public/archive/<slug>/evidence/` |
 | Page, share image and PDF route | `src/app/archive/<slug>/` |
 | PDF, and the manifest that ties it to the text | `archive-pdf/` |
@@ -58,7 +58,7 @@ A draft is public. It goes live with the next release, marked as a draft, and th
 
 1. Agree on the claims and the text. Whoever ran the experiments checks every claim against the data.
 2. Add the evidence, with a `README.md` in its folder that carries the draft notice from `statusNotices` in `src/content/archive.ts`.
-3. Add the paper file with `status: "draft"` and a first entry in `versions`. That entry's date shows as "First drafted".
+3. Add the paper file with `status: "draft"` and a first entry in `revisions`. That entry's date shows as "First drafted".
 4. Copy the route folder of an existing paper, change its slug, and add the paper to `papers`.
 5. Run `npm test`. It fails when, for example, a quoted figure is not in its evidence, a hash does not match, a reference is never cited, or the "Limits" or "What didn't work" section is missing.
 6. Print the PDF, as below, so that readers can download it.
@@ -69,14 +69,31 @@ To read it first, run `npm run dev` and open `http://localhost:3000/archive`.
 ### Turn a draft into a published paper
 
 1. Get the project owner's approval of the final text.
-2. In the paper file, set `status` to `in-progress` (more results to come) or `complete`, set `published` to the day of publication, and add a `versions` entry with the same date.
+2. In the paper file, set `status` to `in-progress` (more results to come) or `complete`, set `published` to the day of publication, and add a `revisions` entry with the same date.
 3. Remove the draft notice from the evidence `README.md`.
 4. Print the PDF, as below, after the last change to the text.
 5. Open a pull request into `main` with all of it, then release. The page then shows "First published" with that date.
 
 ### Update a published paper
 
-Edit the paper file, add a `versions` entry that says what changed, and print the PDF again in the same pull request. The feed announces the new version. `published` keeps its first date.
+Edit the paper file, add a `revisions` entry that says what changed, and print the PDF again in the same pull request. The feed announces the new revision. `published` keeps its first date.
+
+### Publish a new edition
+
+A paper about a versioned list, such as the position types, gets one edition for each version of the list. The rules are under "Editions" in [docs/white-papers.md](docs/white-papers.md#editions).
+
+1. Get the evidence from whoever released the list: boards, counts, limits and answers, all made with the new version. Old boards need their types worked out again, because a new type may apply to them.
+2. Add the release to `scripts/archive/type-doc.ts` and run `npm run sync:position-types`, which writes `src/content/papers/position-types/list-<version>.json`.
+3. Copy the last edition's content files and edit the copies. Never edit an older edition's files for a new one.
+4. Follow "Add a paper" from step 2, with `edition` set and the slug `<list>-<version>`. While it is a draft, the card lists it under "Other editions", which starts closed, and `/archive/<list>` does not move.
+5. Follow "Turn a draft into a published paper". The card, `/archive/<list>` and the notice on older editions then move to it by themselves. Older editions need no change and no new PDF.
+
+The second edition of the position types also needs these, once:
+
+- Rename the 2.0.0 files that have no version in their names: `position-types-counts.ts`, `-examples.ts`, `-layout.ts`, `-links.ts` and `-list.ts`, with their tests. Leave `position-types-2.0.0.ts` where it is, because its page and PDF link to that path. The label-depth paper must keep using the 2.0.0 boards.
+- Make `sync:position-types` take the version. It is fixed to 2.0.0.
+- Move `secondBoardTypes` and `nearMissTypes` out of `src/archive/type-entry.ts` into each edition, so that new boards can't fail an older edition's checks.
+- Add `changes` to `Edition`: the version it follows, and the types added, changed in rule and retired. 2.0.0 leaves it out, which keeps its PDF current. Test that every edition but the oldest has it, that it follows the edition before it, and that the types added match the two lists. The card and the notice then say what changed.
 
 ### Keep the PDF up to date
 
@@ -84,7 +101,7 @@ Any change to a paper file makes its PDF out of date. The Share menu then stops 
 
 1. Build and start the site: `npm run build && npm run start`.
 2. In another shell, run `npm run print:paper -- <slug> --browser <path to Chrome or Edge>`, or set `STONE_PDF_BROWSER` instead of `--browser`. `--base` gives another server address than `http://localhost:3000`. The script refuses a server built from other content than the checkout's.
-3. Read through the PDF: page breaks, wide tables, charts and maths.
+3. Read through the PDF: page breaks, wide tables, charts and maths. `pdftotext` and `pdftoppm`, from poppler, help to compare it with the last one.
 4. Commit `archive-pdf/<slug>.pdf` and `archive-pdf/manifest.json` with the change that made them.
 5. Build again to see the download in the Share menu.
 
@@ -291,3 +308,4 @@ Copyright (C) 2026 Ryan White.
 This site is free software: you can redistribute it and modify it under the terms of the GNU General Public License, version 3 or (at your option) any later version, as published by the Free Software Foundation. See [LICENSE](LICENSE).
 The source of the deployed site is the `production` branch of this repository.
 The Stone Chess engine itself is a separate project under the MIT License; its WebAssembly build in `public/engine/` keeps that licence, and Go's `wasm_exec.js` keeps its BSD licence.
+Formulas use the STIX Two Math font, which is under the SIL Open Font License 1.1: [stix-two-math-OFL.txt](src/app/fonts/stix-two-math-OFL.txt).

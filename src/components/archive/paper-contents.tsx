@@ -9,6 +9,7 @@ import type { Link } from "@/content/site";
 
 const readingLinePx = 96;
 const endSlackPx = 2;
+const indentRem = 0.75;
 
 function measure(entries: readonly ContentsEntry[]): string | undefined {
   const page = document.documentElement;
@@ -89,7 +90,8 @@ export function PaperContents({ entries, label, back }: PaperContentsProps) {
               <SiteLink
                 href={`#${entry.id}`}
                 aria-current={entry.id === current ? "location" : undefined}
-                className="-ml-px block border-l border-transparent py-[3px] pl-3 text-muted-foreground hover:text-foreground aria-[current=location]:border-foreground aria-[current=location]:font-medium aria-[current=location]:text-foreground"
+                style={{ paddingLeft: `${indentRem * (entry.depth + 1)}rem` }}
+                className="-ml-px block border-l border-transparent py-[3px] text-muted-foreground hover:text-foreground aria-[current=location]:border-foreground aria-[current=location]:font-medium aria-[current=location]:text-foreground"
               >
                 {entry.label}
               </SiteLink>
