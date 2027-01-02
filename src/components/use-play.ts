@@ -1,6 +1,7 @@
 import { useEffect, useState, useSyncExternalStore } from "react";
 
 import { compileStone, createEngine, spawnStoneWorker } from "@/engine/engine";
+import { createModuleLoader } from "@/engine/module-loader";
 import { hashMbFor, startupCommands } from "@/engine/options";
 import { createPlayController, type PlayController, type PlayDependencies, type PlayView } from "@/play/controller";
 import { randomSeed } from "@/play/random";
@@ -15,13 +16,13 @@ function storage(): Storage | undefined {
 }
 
 function browserDependencies(): PlayDependencies {
-  let compiled: Promise<WebAssembly.Module> | undefined;
+  const loadModule = createModuleLoader(compileStone);
   return {
     now: () => Date.now(),
     loadRecord: () => decodeRecord(storage()?.getItem(recordStorageKey) ?? null),
     saveRecord: (record) => storage()?.setItem(recordStorageKey, encodeRecord(record)),
     connectEngine: (onStatus) => {
-      compiled ??= compileStone();
+      const compiled = loadModule();
       compiled.then(
         () => onStatus("ready"),
         () => onStatus("failed"),

@@ -7,7 +7,7 @@ import { beforeEach, describe, expect, test } from "vitest";
 import type { Engine, SearchOutcome, SearchRequest } from "@/engine/engine";
 import { nodesAlong } from "@/game/tree";
 
-import { createPlayController, type PlayController } from "./controller";
+import { createPlayController, type EngineStatus, type PlayController } from "./controller";
 import { drawCheckGo } from "./draw-offer";
 import { replyWaits, type LevelId } from "./levels";
 import { nodeKey, tableMoves } from "./opening-table";
@@ -22,6 +22,8 @@ type Harness = {
   readonly timers: Timer[];
   readonly saved: PlayRecord[];
   readonly restarts: () => number;
+  readonly disposals: () => number;
+  readonly connections: ((status: EngineStatus) => void)[];
   readonly answer: (outcome: SearchOutcome) => void;
   readonly setNow: (now: number) => void;
 };
@@ -31,7 +33,9 @@ function harness(): Harness {
   const timers: Timer[] = [];
   const saved: PlayRecord[] = [];
   const answers: ((outcome: SearchOutcome) => void)[] = [];
+  const connections: ((status: EngineStatus) => void)[] = [];
   let restarts = 0;
+  let disposals = 0;
   let now = 1_000;
   const engine: Engine = {
     search(request) {
@@ -44,13 +48,18 @@ function harness(): Harness {
       restarts += 1;
       answers.splice(0).forEach((resolve) => resolve({ kind: "cancelled" }));
     },
-    dispose() {},
+    dispose() {
+      disposals += 1;
+    },
   };
   const controller = createPlayController({
     now: () => now,
     loadRecord: () => decodeRecord(null),
     saveRecord: (record) => saved.push(record),
-    connectEngine: () => engine,
+    connectEngine: (onStatus) => {
+      connections.push(onStatus);
+      return { ...engine };
+    },
     every: () => () => undefined,
     after: (ms, task) => {
       const timer: Timer = { ms, task, cancelled: false };
@@ -68,6 +77,8 @@ function harness(): Harness {
     timers,
     saved,
     restarts: () => restarts,
+    disposals: () => disposals,
+    connections,
     answer: (outcome) => answers.shift()?.(outcome),
     setNow: (value) => {
       now = value;
@@ -231,6 +242,48 @@ describe("the play controller", () => {
     expect(h.restarts()).toBe(1);
     expect(h.controller.view().drawOffer).toBe("none");
     expect(h.requests[2]?.position).toBe(`position fen ${pastTheOpeningFen} moves e2e4 e7e5 g1f3`);
+  });
+});
+
+describe("a game started after Stone failed", () => {
+  const settings = { stoneColor: "black", level: "strongClub", control: "3+2" } as const;
+
+  test("connects a new Stone, which answers the first move", () => {
+    const h = harness();
+    h.connections[0]?.("failed");
+    h.controller.start(settings, pastTheOpening);
+    expect(h.disposals()).toBe(1);
+    expect(h.connections).toHaveLength(2);
+    expect(h.controller.view().engine).toBe("loading");
+    h.connections[1]?.("ready");
+    expect(h.controller.view().engine).toBe("ready");
+    h.controller.move(e2e4);
+    expect(h.requests).toHaveLength(1);
+  });
+
+  test("says so when the new Stone fails too", () => {
+    const h = harness();
+    h.connections[0]?.("failed");
+    h.controller.start(settings, pastTheOpening);
+    h.connections[1]?.("failed");
+    expect(h.controller.view().engine).toBe("failed");
+  });
+
+  test("ignores what the old Stone still reports", () => {
+    const h = harness();
+    h.connections[0]?.("failed");
+    h.controller.start(settings, pastTheOpening);
+    h.connections[1]?.("ready");
+    h.connections[0]?.("failed");
+    expect(h.controller.view().engine).toBe("ready");
+  });
+
+  test("keeps the Stone it has when nothing failed", () => {
+    const h = harness();
+    h.connections[0]?.("ready");
+    h.controller.start(settings, pastTheOpening);
+    expect(h.connections).toHaveLength(1);
+    expect(h.disposals()).toBe(0);
   });
 });
 
