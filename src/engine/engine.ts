@@ -3,7 +3,7 @@ import type { Color, NormalMove } from "chessops/types";
 import type { WorkerReply, WorkerRequest } from "./messages";
 import { engineAssets } from "./pin";
 import type { Score } from "./score";
-import { parseEngineLine } from "./uci";
+import { firstRank, parseEngineLine, type SearchLine } from "./uci";
 
 export type SearchRequest = {
   readonly position: string;
@@ -16,8 +16,11 @@ export type SearchOutcome =
   | { readonly kind: "cancelled" }
   | { readonly kind: "failed" };
 
+export type LineListener = (line: SearchLine) => void;
+
 export type Engine = {
-  readonly search: (request: SearchRequest) => Promise<SearchOutcome>;
+  readonly search: (request: SearchRequest, onLine?: LineListener) => Promise<SearchOutcome>;
+  readonly stop: () => void;
   readonly newGame: () => void;
   readonly restart: () => void;
   readonly dispose: () => void;
@@ -35,6 +38,7 @@ export type EngineOptions = {
 type PendingSearch = {
   readonly rootTurn: Color;
   readonly resolve: (outcome: SearchOutcome) => void;
+  readonly onLine: LineListener | undefined;
   score: Score | undefined;
 };
 
@@ -89,7 +93,12 @@ export function createEngine({ module, startup, onFailure, spawnWorker }: Engine
     const parsed = parseEngineLine(line, search.rootTurn);
     switch (parsed.kind) {
       case "info":
-        search.score = parsed.score;
+        if ((parsed.line?.rank ?? firstRank) === firstRank) {
+          search.score = parsed.score;
+        }
+        if (parsed.line !== undefined) {
+          search.onLine?.(parsed.line);
+        }
         return;
       case "bestmove":
         settle(parsed.move === undefined ? { kind: "failed" } : { kind: "move", move: parsed.move, score: search.score });
@@ -139,13 +148,18 @@ export function createEngine({ module, startup, onFailure, spawnWorker }: Engine
   }
 
   return {
-    search(request) {
+    search(request, onLine) {
       supersede();
       return new Promise((resolve) => {
-        pending = { rootTurn: request.rootTurn, resolve, score: undefined };
+        pending = { rootTurn: request.rootTurn, resolve, onLine, score: undefined };
         send(request.position);
         send(request.go);
       });
+    },
+    stop() {
+      if (pending !== undefined) {
+        send("stop");
+      }
     },
     newGame() {
       supersede();
