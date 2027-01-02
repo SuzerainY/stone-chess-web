@@ -38,6 +38,7 @@ function harness(): Harness {
       requests.push(request);
       return new Promise((resolve) => answers.push(resolve));
     },
+    stop() {},
     newGame() {},
     restart() {
       restarts += 1;
