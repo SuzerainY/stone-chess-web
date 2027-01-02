@@ -1,35 +1,70 @@
+import type { Chess } from "chessops/chess";
+import { INITIAL_FEN, makeFen } from "chessops/fen";
 import { ChildNode, makePgn, Node, type PgnNodeData } from "chessops/pgn";
 
 import type { MoveNode, MoveTree } from "./tree";
 
 export type PgnHeaders = readonly (readonly [string, string])[];
 
-function pgnNode(node: MoveNode, startingComments: string[] | undefined, children: ChildNode<PgnNodeData>[]) {
-  const pgn = new ChildNode<PgnNodeData>({ san: node.san, startingComments });
-  pgn.children = children;
-  return pgn;
+type PgnNode = Node<PgnNodeData>;
+
+type Siblings = { readonly nodes: readonly MoveNode[]; readonly parent: PgnNode };
+
+function pgnMoves(
+  tree: MoveTree,
+  kept: (siblings: readonly MoveNode[]) => readonly MoveNode[],
+  variationComments: string[] | undefined,
+): PgnNode {
+  const root: PgnNode = new Node();
+  const pending: Siblings[] = [{ nodes: tree.children, parent: root }];
+  for (let next = pending.pop(); next !== undefined; next = pending.pop()) {
+    const { nodes, parent } = next;
+    parent.children = kept(nodes).map((node, index) => {
+      const child = new ChildNode<PgnNodeData>({
+        san: node.san,
+        startingComments: index === 0 ? undefined : variationComments,
+      });
+      pending.push({ nodes: node.children, parent: child });
+      return child;
+    });
+  }
+  return root;
 }
 
-function withVariations(nodes: readonly MoveNode[], variationComment: string): ChildNode<PgnNodeData>[] {
-  return nodes.map((node, index) =>
-    pgnNode(node, index === 0 ? undefined : [variationComment], withVariations(node.children, variationComment)),
-  );
+function everyMove(siblings: readonly MoveNode[]): readonly MoveNode[] {
+  return siblings;
 }
 
-function mainLineOnly(nodes: readonly MoveNode[]): ChildNode<PgnNodeData>[] {
-  return nodes.slice(0, 1).map((node) => pgnNode(node, undefined, mainLineOnly(node.children)));
+function mainMove(siblings: readonly MoveNode[]): readonly MoveNode[] {
+  return siblings.slice(0, 1);
 }
 
-function write(headers: PgnHeaders, children: ChildNode<PgnNodeData>[]): string {
-  const moves = new Node<PgnNodeData>();
-  moves.children = children;
+function write(headers: PgnHeaders, moves: PgnNode): string {
   return makePgn({ headers: new Map(headers), moves });
 }
 
 export function treePgn(tree: MoveTree, headers: PgnHeaders, variationComment: string): string {
-  return write(headers, withVariations(tree.children, variationComment));
+  return write(headers, pgnMoves(tree, everyMove, [variationComment]));
 }
 
 export function mainLinePgn(tree: MoveTree, headers: PgnHeaders): string {
-  return write(headers, mainLineOnly(tree.children));
+  return write(headers, pgnMoves(tree, mainMove, undefined));
+}
+
+const startTags: readonly string[] = ["SetUp", "FEN"];
+
+function startHeaders(start: Chess): PgnHeaders {
+  const fen = makeFen(start.toSetup());
+  return fen === INITIAL_FEN
+    ? []
+    : [
+        ["SetUp", "1"],
+        ["FEN", fen],
+      ];
+}
+
+export function analysisPgn(tree: MoveTree, imported: PgnHeaders, annotator: string): string {
+  const kept = imported.filter(([name]) => !startTags.includes(name) && name !== "Annotator");
+  const headers: PgnHeaders = [...kept, ["Annotator", annotator], ...startHeaders(tree.start)];
+  return write(headers, pgnMoves(tree, everyMove, undefined));
 }
