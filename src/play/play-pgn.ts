@@ -1,11 +1,13 @@
 import { INITIAL_FEN } from "chessops/fen";
 
+import { lineMoves, lineText } from "@/analyze/line-text";
 import type { PlayContent } from "@/content/play";
 import { site, type ExternalHref } from "@/content/site";
 import { stoneVersion } from "@/engine/pin";
 import { mainLinePgn, treePgn, type PgnHeaders } from "@/game/pgn";
+import { endAt, linesAfter } from "@/game/tree";
 
-import { startFen, type GameEnd, type PlayGame } from "./game";
+import { lineOf, startFen, type GameEnd, type PlayGame } from "./game";
 import { levelStrengths, nodeLimit, type LevelId } from "./levels";
 import { resultToken } from "./result-text";
 import { controls, pgnTimeControl } from "./time-control";
@@ -53,6 +55,19 @@ export function pgnEvent(level: LevelId, levelLabel: string, copy: PgnCopy): str
   return copy.event(levelLabel, nodeLimit(levelStrengths[level]));
 }
 
+function takenBackAtEnd(game: PlayGame, copy: PgnCopy): readonly string[] {
+  const position = lineOf(game).current;
+  const lines = linesAfter(game.tree, game.path).map((nodes) =>
+    lineText(
+      lineMoves(
+        position,
+        nodes.map((node) => node.move),
+      ),
+    ),
+  );
+  return lines.length === 0 ? [] : [copy.takenBackAtEnd(lines)];
+}
+
 export function playPgn(game: PlayGame, levelLabel: string, copy: PgnCopy): string {
   const headers: PgnHeaders = [
     ["Event", pgnEvent(game.settings.level, levelLabel, copy)],
@@ -65,10 +80,10 @@ export function playPgn(game: PlayGame, levelLabel: string, copy: PgnCopy): stri
     ["Termination", termination(game.end)],
     ...setupHeaders(game),
   ];
-  return treePgn(game.tree, headers, copy.takenBack);
+  return treePgn(endAt(game.tree, game.path), headers, copy.takenBack, takenBackAtEnd(game, copy));
 }
 
 export function lichessAnalysisUrl(game: PlayGame): ExternalHref {
-  const pgn = mainLinePgn(game.tree, setupHeaders(game)).trim().replaceAll(" ", "_");
+  const pgn = mainLinePgn(endAt(game.tree, game.path), setupHeaders(game)).trim().replaceAll(" ", "_");
   return `${lichessAnalysisPrefix}${encodeURIComponent(pgn)}`;
 }

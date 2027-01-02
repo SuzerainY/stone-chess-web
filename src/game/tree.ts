@@ -77,6 +77,37 @@ function updateAt(tree: MoveTree, path: Path, update: UpdateChildren): MoveTree 
   return { ...tree, children: updated };
 }
 
+export function endAt(tree: MoveTree, path: Path): MoveTree {
+  return updateAt(tree, path, () => []);
+}
+
+type Step = { readonly node: MoveNode; readonly previous: Step | undefined };
+
+function stepsTo(children: readonly MoveNode[], previous: Step | undefined): readonly Step[] {
+  return children.toReversed().map((node) => ({ node, previous }));
+}
+
+function lineTo(last: Step): readonly MoveNode[] {
+  const line: MoveNode[] = [];
+  for (let step: Step | undefined = last; step !== undefined; step = step.previous) {
+    line.push(step.node);
+  }
+  return line.reverse();
+}
+
+export function linesAfter(tree: MoveTree, path: Path): readonly (readonly MoveNode[])[] {
+  const lines: (readonly MoveNode[])[] = [];
+  const pending = [...stepsTo((nodesAlong(tree, path).at(-1) ?? tree).children, undefined)];
+  for (let step = pending.pop(); step !== undefined; step = pending.pop()) {
+    if (step.node.children.length === 0) {
+      lines.push(lineTo(step));
+    } else {
+      pending.push(...stepsTo(step.node.children, step));
+    }
+  }
+  return lines;
+}
+
 function firstWith(children: readonly MoveNode[], move: NormalMove, san: string): readonly MoveNode[] {
   const existing = children.find((child) => moveEquals(child.move, move));
   return [existing ?? { move, san, children: [] }, ...children.filter((child) => child !== existing)];

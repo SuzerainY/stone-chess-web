@@ -71,6 +71,8 @@ On a phone, `/play` has the board at full width, with the clocks and a move list
   - Full strength's own time management sets its pace, but it never shows a move sooner than 1 s for a move from the opening table or 0.6 s for any other.
 - **Colour:** White, Black or Random. Random is the default.
 - **Takebacks are always allowed,** and the saved PGN records them.
+  - Moves taken back and replaced stand as a variation, commented "Taken back".
+  - When the game ends straight after a takeback, by resignation, agreement or time, it ends at the position it ended in. The moves taken back from there stand in a closing comment, such as `1. e4 e5 { Taken back: 2. Nf3 Nc6 } 0-1`, and not in the Lichess link.
 - **There are no hints.** Analysis is one click away once the game ends.
 - **Resign and draw offers.**
   - Resigning asks for confirmation.
@@ -264,7 +266,7 @@ Engine v2.1.0 adds MultiPV. Once the site pins it, `/analyze` shows two lines by
 
 **In the first version:**
 
-1. **A finished game against Stone,** in one click. Play hands the PGN over in the tab's session storage, so it survives a reload and never leaves the device. Takebacks arrive as variations.
+1. **A finished game against Stone,** in one click. Play hands the PGN over in the tab's session storage, so it survives a reload and never leaves the device. Takebacks arrive as variations, except those in the closing comment, which the import drops like any comment.
 2. **Paste PGN or FEN,** in one box.
    - Variations are kept. Comments, `[%clk]` included, and NAGs are dropped, and the page says so when a game had any.
    - `0-0` and the SetUp/FEN tags are accepted. Of several games, the first is taken, and the page says so.

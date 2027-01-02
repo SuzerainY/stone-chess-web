@@ -39,12 +39,23 @@ function mainMove(siblings: readonly MoveNode[]): readonly MoveNode[] {
   return siblings.slice(0, 1);
 }
 
-function write(headers: PgnHeaders, moves: PgnNode): string {
+function write(headers: PgnHeaders, moves: PgnNode, closingComments: readonly string[] = []): string {
+  const comments = [...closingComments];
+  const last = [...moves.mainlineNodes()].at(-1);
+  if (last === undefined) {
+    return makePgn({ headers: new Map(headers), comments, moves });
+  }
+  last.data.comments = comments;
   return makePgn({ headers: new Map(headers), moves });
 }
 
-export function treePgn(tree: MoveTree, headers: PgnHeaders, variationComment: string): string {
-  return write(headers, pgnMoves(tree, everyMove, [variationComment]));
+export function treePgn(
+  tree: MoveTree,
+  headers: PgnHeaders,
+  variationComment: string,
+  closingComments: readonly string[] = [],
+): string {
+  return write(headers, pgnMoves(tree, everyMove, [variationComment]), closingComments);
 }
 
 export function mainLinePgn(tree: MoveTree, headers: PgnHeaders): string {

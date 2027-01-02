@@ -6,9 +6,12 @@ import { describe, expect, test } from "vitest";
 
 import { playContent } from "@/content/play";
 import { stoneVersion } from "@/engine/pin";
-import { playFirst } from "@/game/tree";
+import { importText } from "@/game/import";
+import { nodesAlong, playFirst } from "@/game/tree";
 
 import {
+  answerDrawOffer,
+  flag,
   isStoneTurn,
   lineOf,
   newGame,
@@ -86,6 +89,85 @@ describe("playPgn", () => {
     const opened = moves(newGame(stoneBlack, Chess.default(), playedAt), ["e4", "e5"]);
     const replayed = moves(takeBack(opened, playedAt), ["d4"]);
     expect(playPgn(replayed, "Club", copy)).toContain("1. d4 ( { Taken back } 1. e4 e5 ) *");
+  });
+});
+
+describe("a game that ends straight after a takeback", () => {
+  const start = newGame(stoneBlack, Chess.default(), playedAt);
+  const takenBack = takeBack(moves(start, ["e4", "e5", "Nf3", "Nc6"]), playedAt);
+  const resigned = (game: PlayGame) => resign(game, playedAt);
+  const movetext = (game: PlayGame) => playPgn(game, "Club", copy).split("\n\n")[1];
+  const lichessMoves = (game: PlayGame) =>
+    decodeURIComponent(lichessAnalysisUrl(game)).slice("https://lichess.org/analysis/pgn/".length);
+
+  test.each([
+    ["resignation", resigned(takenBack), "0-1"],
+    ["an agreed draw", answerDrawOffer(takenBack, { kind: "mate", moves: 3 }, undefined, playedAt), "1/2-1/2"],
+    ["the visitor's time running out", flag(takenBack, playedAt + 3_600_000), "0-1"],
+  ])("ends at its final position by %s, with the moves taken back in a comment", (_, game, result) => {
+    expect(game.end).toBeDefined();
+    expect(movetext(game)).toBe(`1. e4 e5 { Taken back: 2. Nf3 Nc6 } ${result}\n`);
+    expect(lichessMoves(game)).toBe("1._e4_e5_*");
+  });
+
+  test("names one line for two takebacks in a row", () => {
+    const game = takeBack(moves(takenBack, ["Nf3", "Nc6", "Bb5", "a6"]), playedAt);
+    expect(movetext(resigned(takeBack(game, playedAt)))).toBe(
+      "1. e4 e5 { Taken back: 2. Nf3 Nc6 3. Bb5 a6 } 0-1\n",
+    );
+  });
+
+  test("names every line taken back from the final position, the latest first", () => {
+    const game = takeBack(moves(takenBack, ["Bc4", "Nf6"]), playedAt);
+    expect(movetext(resigned(game))).toBe("1. e4 e5 { Taken back: 2. Bc4 Nf6; 2. Nf3 Nc6 } 0-1\n");
+  });
+
+  test("numbers Black's moves when the visitor takes back as Black", () => {
+    const black = newGame({ ...stoneBlack, stoneColor: "white" }, Chess.default(), playedAt);
+    const game = takeBack(moves(black, ["e4", "e5", "Nf3"]), playedAt);
+    expect(movetext(resigned(game))).toBe("1. e4 { Taken back: 1... e5 2. Nf3 } 1-0\n");
+  });
+
+  test("leaves the visitor to move after a takeback while Stone thinks", () => {
+    const game = takeBack(moves(start, ["e4", "e5", "Nf3"]), playedAt);
+    expect(isStoneTurn(game, lineOf(game))).toBe(false);
+    expect(movetext(resigned(game))).toBe("1. e4 e5 { Taken back: 2. Nf3 } 0-1\n");
+  });
+
+  test("has no moves when all were taken back", () => {
+    const game = resigned(takeBack(moves(start, ["e4", "e5"]), playedAt));
+    expect(movetext(game)).toBe("{ Taken back: 1. e4 e5 } 0-1\n");
+    expect(lichessMoves(game)).toBe("*");
+  });
+
+  test("keeps its set-up position when all moves were taken back", () => {
+    const fen = "4k3/8/8/8/8/8/4P3/4K3 w - - 0 40";
+    const setUp = newGame(stoneBlack, Chess.fromSetup(parseFen(fen).unwrap()).unwrap(), playedAt);
+    const game = resigned(takeBack(moves(setUp, ["e4", "Kd7"]), playedAt));
+    expect(movetext(game)).toBe("{ Taken back: 40. e4 Kd7 } 0-1\n");
+    expect(lichessMoves(game)).toBe(`[SetUp_"1"]\n[FEN_"${fen.replaceAll(" ", "_")}"]\n\n*`);
+  });
+
+  test("still shows an earlier takeback as a variation", () => {
+    const replayed = moves(takenBack, ["Bc4", "Nf6", "d3", "d6"]);
+    expect(movetext(resigned(takeBack(replayed, playedAt)))).toBe(
+      "1. e4 e5 2. Bc4 ( { Taken back } 2. Nf3 Nc6 ) 2... Nf6 { Taken back: 3. d3 d6 } 0-1\n",
+    );
+  });
+
+  test("is imported as the game alone, without the moves taken back", () => {
+    const imported = importText(playPgn(resigned(takenBack), "Club", copy));
+    if (imported.kind === "error") {
+      throw new Error(imported.problem);
+    }
+    const { tree, playedPlies } = imported.game;
+    expect(nodesAlong(tree, [0, 0, 0]).map((node) => node.san)).toEqual(["e4", "e5"]);
+    expect(playedPlies).toBe(2);
+  });
+
+  test("is imported as a game without moves when all were taken back", () => {
+    const pgn = playPgn(resigned(takeBack(moves(start, ["e4", "e5"]), playedAt)), "Club", copy);
+    expect(importText(pgn)).toMatchObject({ kind: "ok", game: { playedPlies: 0, tree: { children: [] } } });
   });
 });
 
