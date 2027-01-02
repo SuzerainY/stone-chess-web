@@ -88,20 +88,35 @@ describe("contents", () => {
 });
 
 describe("currentHeading", () => {
+  const clearance = 80;
   const headings = [
-    { id: "abstract", top: -500 },
-    { id: "method", top: 60 },
-    { id: "versions", top: 400 },
-    { id: "cite", top: 600 },
+    { id: "abstract", top: -500, clearance },
+    { id: "method", top: 60, clearance },
+    { id: "versions", top: 400, clearance },
+    { id: "cite", top: 600, clearance },
   ];
-  const reading = { line: 80, atEnd: false, target: "" };
+  const reading = { atEnd: false, target: "" };
 
   test("is the last heading above the reading line", () => {
     expect(currentHeading(headings, reading)).toBe("method");
   });
 
+  test.each([80, 124])("is the heading a jump leaves %i px down, clear of the bars above it", (clear) => {
+    const landed = [
+      { id: "method", top: -300, clearance: clear },
+      { id: "versions", top: clear, clearance: clear },
+      { id: "cite", top: clear + 200, clearance: clear },
+    ];
+    expect(currentHeading(landed, reading)).toBe("versions");
+  });
+
+  test("changes 16 px before a heading reaches the place a jump leaves it", () => {
+    const at = (top: number) => currentHeading([{ id: "abstract", top: 0, clearance }, { id: "method", top, clearance }], reading);
+    expect([at(97), at(96)]).toEqual(["abstract", "method"]);
+  });
+
   test("is the first heading before any has been reached", () => {
-    expect(currentHeading([{ id: "abstract", top: 200 }], reading)).toBe("abstract");
+    expect(currentHeading([{ id: "abstract", top: 200, clearance }], reading)).toBe("abstract");
   });
 
   test("is the last heading at the end of the page, which it can't scroll past", () => {
@@ -110,5 +125,9 @@ describe("currentHeading", () => {
 
   test("is the heading a reader jumped to when the page ends before it reaches the line", () => {
     expect(currentHeading(headings, { ...reading, atEnd: true, target: "versions" })).toBe("versions");
+  });
+
+  test("is the last heading at the end of the page, not one the reader jumped to and then scrolled past", () => {
+    expect(currentHeading(headings, { ...reading, atEnd: true, target: "method" })).toBe("cite");
   });
 });

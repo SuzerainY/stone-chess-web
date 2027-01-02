@@ -163,7 +163,7 @@ Marks say what is drawn, not what it means: the key says what it means. Every ki
 
 ## Page and PDF
 
-- The page has the site header, a contents list on the left with a way back to the Archive, and a Share menu.
+- The page has the site header, a contents list with a way back to the Archive, and a Share menu. The list is on the left from 1024 px. On narrower screens it opens from a bar under the header, which names the current section.
 - Prose is justified. Files and outside links open in a new tab.
 - The PDF is US Letter with half-inch margins, and is printed again after every change **(tested once published)**. Boards and charts print as shapes, not pictures, and each stays on one page with its caption.
 - Headings, and labels that lead into a list or a strip, stay on the page of what follows them. Headings do this through `globals.css`. Give a label of your own `print:break-after-avoid`.
