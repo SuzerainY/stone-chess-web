@@ -16,7 +16,8 @@ export type AnalyzeContent = {
   readonly stonesView: string;
   readonly depth: (depth: number) => string;
   readonly nodes: string;
-  readonly before: (score: string, depth: number) => string;
+  readonly before: (score: string) => string;
+  readonly beforeDepth: (depth: number) => string;
   readonly fiftyMoves: string;
   readonly lineIncomplete: string;
   readonly noResult: string;
@@ -63,7 +64,8 @@ export const analyzeContent: AnalyzeContent = {
   stonesView: "Stone's view",
   depth: (depth) => `depth ${depth}`,
   nodes: "nodes",
-  before: (score, depth) => `was ${score} at depth ${depth}`,
+  before: (score) => `was ${score}`,
+  beforeDepth: (depth) => `at depth ${depth}`,
   fiftyMoves: "50-move rule",
   lineIncomplete: "line incomplete",
   noResult: "Not searched yet",
