@@ -10,6 +10,7 @@ import { paperProblems } from "./checks";
 import { evidenceReader, evidenceRoot } from "./evidence";
 import { editionSeries } from "./paper";
 import { pdfProblems, pdfRoot, pdfStore } from "./pdf";
+import { sharedSlugs } from "./registry";
 
 const archiveRoutes = join(process.cwd(), "src", "app", "archive");
 const sharedRoutes: ReadonlySet<string> = new Set(["feed.xml", ...editionSeries]);
@@ -32,6 +33,10 @@ describe("archive papers", () => {
   test("give each edition series one address that only redirects", () => {
     const files = editionSeries.map((series) => readdirSync(join(archiveRoutes, series)));
     expect(files).toEqual(editionSeries.map(() => ["route.ts"]));
+  });
+
+  test("have an address each, so no edition is registered twice", () => {
+    expect(sharedSlugs(papers)).toEqual([]);
   });
 
   test("have one route folder each, and every route folder is a paper", () => {

@@ -1,8 +1,9 @@
 import type { Metadata } from "next";
 
+import type { Paper } from "@/archive/paper";
 import { isPrinted } from "@/archive/paper-pdf";
-import { archivePapers } from "@/archive/published";
-import { ArchiveIndex } from "@/components/archive/archive-index";
+import { archiveWorks } from "@/archive/published";
+import { ArchiveIndex, type ArchiveEntry } from "@/components/archive/archive-index";
 import { archiveFooterLinks } from "@/components/archive/paper-route";
 import { sharePdf } from "@/components/archive/paper-share";
 import { SiteFooter } from "@/components/site-footer";
@@ -16,13 +17,20 @@ export const metadata: Metadata = {
   alternates: { types: { "application/atom+xml": archiveContent.feed.href } },
 };
 
+function entry<P extends Paper>(paper: P): ArchiveEntry<P> {
+  return { paper, pdf: sharePdf(paper, isPrinted(paper)) };
+}
+
 export default function ArchivePage() {
-  const entries = archivePapers().map((paper) => ({ paper, pdf: sharePdf(paper, isPrinted(paper)) }));
+  const works = archiveWorks().map(({ current, otherEditions }) => ({
+    current: entry(current),
+    otherEditions: otherEditions.map((paper) => entry(paper)),
+  }));
   return (
     <>
       <SiteHeader current="/archive" />
       <main className="mx-auto w-full max-w-5xl flex-1 px-6 pt-10 pb-16">
-        <ArchiveIndex entries={entries} siteUrl={site.url} />
+        <ArchiveIndex works={works} siteUrl={site.url} />
       </main>
       <SiteFooter links={archiveFooterLinks} />
     </>

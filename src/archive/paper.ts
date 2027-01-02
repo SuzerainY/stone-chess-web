@@ -304,19 +304,3 @@ export function pendingBlocks(paper: Paper): readonly PendingBlock[] {
 export function editionSlug(edition: Edition): string {
   return `${edition.series}-${edition.version}`;
 }
-
-function versionParts(version: string): readonly number[] {
-  return version.split(".").map(Number);
-}
-
-function newerVersion(a: string, b: string): number {
-  const [left, right] = [versionParts(a), versionParts(b)];
-  return left.reduce((order, part, at) => order || part - (right[at] ?? 0), 0);
-}
-
-export function latestEdition(papers: readonly Paper[], series: EditionSeries): Paper | undefined {
-  return papers
-    .filter((paper) => paper.edition?.series === series)
-    .toSorted((a, b) => newerVersion(b.edition?.version ?? "", a.edition?.version ?? ""))
-    .at(0);
-}
