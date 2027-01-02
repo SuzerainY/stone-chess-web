@@ -118,8 +118,9 @@ The first version runs on the pinned v2.0.0, shows one line, and needs no engine
 - **The area is a list of lines,** each with its own score, so more lines add rows and change nothing else. Its height is fixed for the number of lines shown, so the board never moves during a search.
 - **Tapping the area opens it,** over the move list on a phone. It shows the whole line, each move of which can be tapped to play the line up to it into the tree, and the trace: each depth's move, score and nodes.
 - **An arrow** on the board shows the first move of each of Stone's lines. The first line's is in full color and full width, and the others are paler and narrower the further their score is behind it.
-  - The gap is measured on the eval bar's scale, from the side to move's point of view, so half a pawn counts for much at `0.0` and for little at `+8.0`. A mate counts as a full bar, so a second line that also mates stays near full size.
-  - An arrow is at its thinnest and palest from a gap of a fifth of the bar on. It is still drawn, so every line has its arrow.
+  - The gap is measured in points of the eval bar's scale, from the side to move's point of view, so half a pawn counts for much at `0.0` and for little at `+8.0`.
+  - **An arrow disappears from a gap of 12 points on,** because its move is no longer a real alternative, and an arrow reads as a recommendation. From `0.0` that is about 1.3 pawns worse. From `+3.0`, a move that keeps `+1.0` still has its arrow, and one that falls to `0.0` doesn't. The line and its score still show. The first line always has its arrow.
+  - For the gap only, a mate for the side to move counts as `+10.0`, and a gap below zero as none, so a move that keeps `+8.0` beside a mate still has its arrow. A mate against the side to move counts as an empty bar.
   - Lines with equal scores keep the engine's order, which decides the one in full color.
   - All arrows are redrawn together, once every line of a depth has arrived.
 - **Every result belongs to the position it was searched for.** Stepping to another position clears the arrow and line at once, and output from the old search is discarded.
@@ -216,6 +217,7 @@ The first version runs on the pinned v2.0.0, shows one line, and needs no engine
 | 50-move rule | halfmove clock at 99, then 100 | Prominent at 99, "Draw" at 100; a checkmate on the 100th ply stands |
 | Game continued past a draw | a PGN that goes on after a third occurrence | Every move imports; "Draw" shows only where the rule applies |
 | Mates | White and Black mating, each with either side to move | The sign, bar and line follow White's view |
+| Several lines | one good move, with a second line far behind | One arrow; both lines and scores show |
 | Moves | underpromotion and en passant | Played, listed and copied correctly |
 | Refused input | an illegal FEN, a Chess960 game | A plain message, and the current game stays |
 | Quick stepping | Back and Forward held during a search | No score, line or arrow from another position |
